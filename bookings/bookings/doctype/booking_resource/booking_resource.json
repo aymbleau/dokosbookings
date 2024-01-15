@@ -6,7 +6,12 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "resource_name"
+  "resource_name",
+  "item",
+  "disabled",
+  "services_section",
+  "services_html",
+  "services"
  ],
  "fields": [
   {
@@ -14,11 +19,42 @@
    "fieldtype": "Data",
    "label": "Resource Name",
    "unique": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "services_section",
+   "fieldtype": "Section Break",
+   "label": "Services"
+  },
+  {
+   "fieldname": "services",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Services",
+   "options": "Booking Services"
+  },
+  {
+   "fieldname": "services_html",
+   "fieldtype": "HTML",
+   "label": "Services"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-15 09:13:26.031212",
+ "modified": "2024-01-15 10:10:56.887782",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
