@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:contract_type",
+ "creation": "2024-01-15 21:02:06.795511",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_section",
+  "contract_type",
+  "contract_template",
+  "billing_tab",
+  "recurring_billing_item",
+  "billing_recurrence",
+  "column_break_azoq",
+  "one_time_billing_item"
+ ],
+ "fields": [
+  {
+   "fieldname": "contract_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Contract Type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "contract_template",
+   "fieldtype": "Text Editor",
+   "label": "Contract Template"
+  },
+  {
+   "fieldname": "template_section",
+   "fieldtype": "Section Break",
+   "label": "Template"
+  },
+  {
+   "fieldname": "billing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Billing"
+  },
+  {
+   "fieldname": "billing_recurrence",
+   "fieldtype": "Link",
+   "label": "Billing Recurrence",
+   "options": "Recurrence Period",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_azoq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "one_time_billing_item",
+   "fieldtype": "Link",
+   "label": "On-time Billing Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "recurring_billing_item",
+   "fieldtype": "Link",
+   "label": "Recurring Billing Item",
+   "options": "Item",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-01-16 16:28:20.125304",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Contract Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
