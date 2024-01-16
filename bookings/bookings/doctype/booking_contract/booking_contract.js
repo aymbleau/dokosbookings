@@ -24,5 +24,25 @@ frappe.ui.form.on("Booking Contract", {
 				})
 			});
 		}
+
+		if (frm.doc.contract_type) {
+			frm.trigger("set_on_time_fees")
+		}
+	},
+
+	contract_type(frm) {
+		if (frm.doc.contract_type) {
+			frm.trigger("set_on_time_fees")
+		}
+	},
+
+	set_on_time_fees(frm) {
+		frappe.db.get_value("Booking Contract Type", frm.doc.contract_type, "one_time_billing_item", r => {
+			if (r && r.one_time_billing_item) {
+				frm.toggle_display("one_time_fees", true);
+			} else {
+				frm.toggle_display("one_time_fees", false);
+			}
+		})
 	}
 });

@@ -67,8 +67,8 @@ required_apps = ["dokos/webshop"]
 # Installation
 # ------------
 
-# before_install = "bookings.install.before_install"
-# after_install = "bookings.install.after_install"
+after_install = "bookings.install.after_install"
+after_migrate = "bookings.install.after_migrate"
 
 # Uninstallation
 # ------------

@@ -10,7 +10,10 @@
   "contract_type",
   "contract_template",
   "billing_tab",
-  "item"
+  "recurring_billing_item",
+  "billing_recurrence",
+  "column_break_azoq",
+  "one_time_billing_item"
  ],
  "fields": [
   {
@@ -37,16 +40,33 @@
    "label": "Billing"
   },
   {
-   "fieldname": "item",
+   "fieldname": "billing_recurrence",
    "fieldtype": "Link",
-   "label": "Billing Item",
+   "label": "Billing Recurrence",
+   "options": "Recurrence Period",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_azoq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "one_time_billing_item",
+   "fieldtype": "Link",
+   "label": "On-time Billing Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "recurring_billing_item",
+   "fieldtype": "Link",
+   "label": "Recurring Billing Item",
    "options": "Item",
    "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-16 15:59:15.551143",
+ "modified": "2024-01-16 16:28:20.125304",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

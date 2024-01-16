@@ -35,7 +35,36 @@ class BookingContract(Document):
 		return True
 
 	def on_submit(self):
+		self.create_sales_order()
 		self.db_set("status", "Active")
+
+	def create_sales_order(self):
+		contract_type = frappe.get_doc("Booking Contract Type", self.contract_type)
+
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.customer = self.customer
+		sales_order.delivery_date = self.contract_start_date
+		sales_order.recurrence_period = contract_type.billing_recurrence
+		sales_order.skip_delivery_note = True
+		sales_order.booking_contract = self.name
+		sales_order.append("items", {
+			"qty": 1,
+			"item_code": contract_type.recurring_billing_item,
+			"rate": self.monthly_rate
+		})
+
+		if self.one_time_fees and contract_type.one_time_billing_item:
+			sales_order.append("items", {
+				"qty": 1,
+				"item_code": contract_type.one_time_billing_item,
+				"rate": self.one_time_fees
+			})
+
+		sales_order.run_method("set_missing_values")
+		sales_order.run_method("set_taxes")
+		sales_order.run_method("calculate_taxes_and_totals")
+		sales_order.insert()
+		sales_order.submit()
 
 	def on_webform_save(self, webform):
 		if self.signature:
