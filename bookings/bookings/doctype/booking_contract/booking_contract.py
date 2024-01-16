@@ -1,8 +1,136 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-# import frappe
+from urllib.parse import urlencode
+
+import frappe
+from frappe import _
 from frappe.model.document import Document
+from frappe.model.docstatus import DocStatus
 
 class BookingContract(Document):
-	pass
+	def validate(self):
+		self.get_email_address()
+		self.write_contract()
+
+	def get_email_address(self):
+		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
+				self.contact = primary_contact[0].name
+
+	def before_submit(self):
+		if not self.email:
+			frappe.throw(_("Please add a default email address in the contact associated with this contract"))
+
+	def write_contract(self):
+		if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "contract_template")):
+			self.contract = frappe.render_template(template, {"doc": self})
+
+	def has_webform_permission(self):
+		if frappe.session.user != self.email:
+			return False
+
+		if frappe.form_dict.is_edit and self.docstatus in (DocStatus.submitted(), DocStatus.cancelled()):
+			return False
+
+		return True
+
+	def on_submit(self):
+		self.db_set("status", "Active")
+
+	def on_webform_save(self, webform):
+		if self.signature:
+			self.submit()
+
+	@frappe.whitelist()
+	def send_to_customer(self):
+		from frappe.utils import get_url
+
+		user, is_new = self.create_or_get_user()
+
+		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
+		if not webform_route:
+			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
+
+		redirect_to = urlencode({"redirect-to": frappe.request.url})
+		link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}")
+
+		email_args = {
+			"recipients": self.email,
+			"sender": frappe.session.user if frappe.session.user not in ("Administrator", "Guest") else None,
+			"now": True,
+			"attachments": [
+				frappe.attach_print(
+					self.doctype,
+					self.name,
+					file_name=self.name,
+					print_format=self.print_format,
+				)
+			]
+			if self.print_format
+			else [],
+			"args": dict(
+				link= link,
+				site_url=get_url(),
+				first_name=user.first_name or user.last_name or _("user"),
+				last_name=user.last_name,
+				user=user.name,
+				created_by=self.owner,
+				user_is_new=is_new
+			),
+		}
+
+		if custom_template_name := frappe.db.get_single_value("Booking Settings", "contract_notification_template"):
+			email_template = frappe.get_doc("Email Template", custom_template_name)
+			formatted_email = email_template.get_formatted_email(self.as_dict())
+
+			email_args.update({
+				"subject": formatted_email.get("subject"),
+				"message": formatted_email.get("message"),
+			})
+
+		else:
+			email_args.update({
+				"template": "booking_contract",
+			})
+
+		frappe.enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+		self.db_set("status", "Pending Signature")
+
+
+	def create_or_get_user(self):
+		if contact_user := frappe.db.get_value("Contact", self.contact_person, "user"):
+			return frappe.get_doc("User", contact_user), False
+
+		else:
+			contact = frappe.get_doc("Contact", self.contact_person)
+
+			if not contact.email_id:
+				frappe.throw(_("Please set Email Address"))
+
+			if contact.has_permission("write"):
+				user = frappe.get_doc(
+					{
+						"doctype": "User",
+						"first_name": contact.first_name,
+						"last_name": contact.last_name,
+						"email": contact.email_id,
+						"user_type": "Website User",
+						"send_welcome_email": 0,
+					}
+				).insert(ignore_permissions=True)
+
+				return user, True
+
+
+def get_customer_primary_contact(customer):
+	con = frappe.qb.DocType("Contact")
+	dlink = frappe.qb.DocType("Dynamic Link")
+
+	return (
+		frappe.qb.from_(con)
+		.join(dlink)
+		.on(con.name == dlink.parent)
+		.select(con.name, con.email_id)
+		.where(dlink.link_name == customer)
+		.run(as_dict=True)
+	)

@@ -6,8 +6,31 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "customer_section",
   "customer",
-  "naming_series"
+  "naming_series",
+  "column_break_zpwf",
+  "status",
+  "contact_person",
+  "email",
+  "section_break_trae",
+  "contract_type",
+  "pricing_section",
+  "monthly_rate",
+  "column_break_nduq",
+  "one_time_fees",
+  "contract_duration_section",
+  "fixed_duration",
+  "contract_start_date",
+  "contract_end_date",
+  "minimum_duration",
+  "section_break_cgdj",
+  "signature",
+  "amended_from",
+  "contract_tab",
+  "contract",
+  "print_settings_tab",
+  "print_format"
  ],
  "fields": [
   {
@@ -26,17 +49,155 @@
    "label": "Naming Series",
    "options": "BOOK-CONTRACT-.YYYY.-",
    "reqd": 1
+  },
+  {
+   "fieldname": "section_break_trae",
+   "fieldtype": "Section Break",
+   "label": "Contract Type"
+  },
+  {
+   "fieldname": "contract_type",
+   "fieldtype": "Link",
+   "label": "Contract Type",
+   "options": "Booking Contract Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "contract",
+   "fieldtype": "Text Editor",
+   "label": "Contract",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pricing_section",
+   "fieldtype": "Section Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "monthly_rate",
+   "fieldtype": "Currency",
+   "label": "Monthly Rate"
+  },
+  {
+   "fieldname": "column_break_nduq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "one_time_fees",
+   "fieldtype": "Currency",
+   "label": "One-time Fees"
+  },
+  {
+   "fieldname": "contract_duration_section",
+   "fieldtype": "Section Break",
+   "label": "Contract Duration"
+  },
+  {
+   "default": "0",
+   "fieldname": "fixed_duration",
+   "fieldtype": "Check",
+   "label": "Fixed Duration"
+  },
+  {
+   "fieldname": "contract_start_date",
+   "fieldtype": "Date",
+   "label": "Contract Start Date"
+  },
+  {
+   "depends_on": "eval:doc.fixed_duration",
+   "fieldname": "contract_end_date",
+   "fieldtype": "Date",
+   "label": "Contract End Date"
+  },
+  {
+   "fieldname": "minimum_duration",
+   "fieldtype": "Int",
+   "label": "Minimum Duration (Months)"
+  },
+  {
+   "fieldname": "column_break_zpwf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Status",
+   "options": "Draft\nPending Signature\nActive"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Booking Contract",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "contact.email_id",
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
+  },
+  {
+   "depends_on": "eval:doc.docstatus > 0",
+   "fieldname": "section_break_cgdj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "signature",
+   "fieldtype": "Signature",
+   "label": "Signature",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "contract_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contract"
+  },
+  {
+   "fieldname": "print_settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Print Settings"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "print_format",
+   "fieldtype": "Link",
+   "label": "Print Format",
+   "options": "Print Format"
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2024-01-15 09:14:43.771920",
+ "modified": "2024-01-16 16:09:48.463631",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -47,10 +208,25 @@
    "role": "System Manager",
    "select": 1,
    "share": 1,
+   "submit": 1,
    "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [
+  {
+   "color": "Red",
+   "title": "Draft"
+  },
+  {
+   "color": "Orange",
+   "title": "Pending Signature"
+  },
+  {
+   "color": "Green",
+   "title": "Active"
+  }
+ ],
+ "title_field": "customer"
 }
