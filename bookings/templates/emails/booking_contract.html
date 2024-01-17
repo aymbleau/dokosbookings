@@ -2,7 +2,7 @@
 	{{_("Hello")}} {{ first_name }}{% if last_name %} {{ last_name}}{% endif %},
 </p>
 {% set site_link = "<a href='" + site_url + "'>" + site_url + "</a>" %}
-<p>{{ _("Your contract is ready to be signed  at {0}.").format(site_link) }}</p>
+<p>{{ _("Your contract is ready to be signed at {0}.").format(site_link) }}</p>
 
 {% if user_is_new %}
 <p>{{_("A new account has been created for you automatically.")}}.</p>
