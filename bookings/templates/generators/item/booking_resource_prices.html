@@ -1,0 +1,78 @@
+<section>
+	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
+	<div class="bookings__chip-list bookings__chip-list--large">
+		{% for price in prices %}
+		<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" onclick="bookings_prices.scrollIntoView()">
+			{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
+
+			{% if price.uom %}
+			<div class="ml-2 mr-auto bookings__price-uom">
+				{{ price.uom }}
+			</div>
+			{% endif %}
+
+			<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
+				{# Filled with JavaScript #}
+			</div>
+
+			<div class="ml-4 bookings__price-rate">
+				{% if price.rate %}
+				{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
+				{{ show_price_display_suffix() }}
+				{% else %}
+				{{ _("Free") }}
+				{% endif %}
+			</div>
+
+			{{ right_chevron(_("Click to select this price")) }}
+		</button>
+		{% endfor %}
+		{{ '<div style="visibility:hidden;"></div>' * 6 }}
+	</div>
+</section>
+
+<script>
+function bookings_showNextAvailability() {
+	const ITEM_CODE = {{ booking_resource.get("item") | json }};
+	refreshAll();
+
+	function format_ymd(date) {
+		return moment(date).format("YYYY-MM-DD");
+	}
+
+	async function refreshOne(element) {
+		const uom = element.dataset.uom;
+		const today = frappe.datetime.now_date();
+		const result = await frappe.call("webshop.templates.pages.cart.get_availabilities_for_cart", {
+			start: format_ymd(today),
+			end: format_ymd(frappe.datetime.add_days(today, 7)),
+			item: ITEM_CODE,
+			uom: uom,
+		});
+
+		const availabilities = result?.message;
+		availabilities?.sort((a, b) => {
+			return String(a.start || a.starts_on).localeCompare(b.start || b.starts_on);
+		});
+		console.log(uom, availabilities);
+		const availability = availabilities?.find(a => a.status === "available");
+
+		let formatted = "";
+		if (availability) {
+			const formattedDate = frappe.format(availability.start || availability.starts_on, { fieldtype: "Datetime" });
+			formatted = `${__("Available")} ⋅ ${formattedDate}`
+		} else {
+			formatted = __("Unavailable");
+		}
+
+		element.innerText = formatted;
+	}
+
+	async function refreshAll() {
+		const elements = $("[data-booking-slot='availability']:visible");
+		await Promise.all(Array.from(elements).map(refreshOne));
+	}
+}
+
+frappe.ready(bookings_showNextAvailability);
+</script>

@@ -1,0 +1,167 @@
+# Copyright (c) 2024, Dokos SAS and contributors
+# For license information, please see license.txt
+
+from collections import defaultdict
+from dataclasses import dataclass
+
+import frappe
+from frappe.types import DF
+from frappe.utils import flt
+
+FILTER_MAP = {
+	"Item Price": {
+		"item": "item_code",
+		"rate": "price_list_rate",
+		"uom": "uom",
+	},
+}
+
+FIELD_MAP = {
+	"Item Price": {
+		"item_price": "name",
+	},
+}
+
+LINKED_DOCTYPES = sorted(FILTER_MAP.keys())
+
+
+def remap_get_fields(doctype: str) -> set[str]:
+	res = set()
+	for f in FILTER_MAP.get(doctype, {}).values():
+		res.add(f)
+	for f in FIELD_MAP.get(doctype, {}).values():
+		res.add(f)
+	return res
+
+
+def remap_filters(
+	doctype: str, filters: list[tuple[str, str, str, str]]
+) -> list[tuple[str, str, str, str]]:
+	"""
+	Remap filters to the correct doctype
+	"""
+	out = []
+	mapp = FILTER_MAP.get(doctype, {})
+	for f in filters:
+		fn = mapp.get(f[1], f[1])
+		if fn and frappe.get_meta(doctype).get_field(fn):
+			out.append((doctype, fn, f[2], f[3]))
+	return out
+
+
+def remap_fields(doctype: str, doc: dict):
+	"""
+	Remap fields to the correct doctype
+	"""
+	out = frappe._dict()
+	mapp = {
+		**FILTER_MAP.get(doctype, {}),
+		**FIELD_MAP.get(doctype, {}),
+	}
+	mapp = {v: k for k, v in mapp.items()}
+	for k, v in doc.items():
+		if k in mapp:
+			out[mapp[k]] = v
+		else:
+			out[k] = v
+	return out
+
+
+@dataclass
+class BookingResourcePricingHandler(frappe._dict):
+	item_price: DF.Link | None
+	item: DF.Link
+	rate: DF.Currency
+	uom: DF.Link
+	name: str | None = None
+	doctype: str | None = None
+	parent: str | None = None
+	parenttype: str | None = None
+	parentfield: str | None = None
+	idx: int | None = None
+
+	@staticmethod
+	def create_or_update_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
+		# Get Item Price
+		price_list: str | None = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+		dflts = {
+			"customer": "",
+			"item_code": doc.item,
+			"price_list": price_list,
+			"buying": False,
+			"selling": True,
+		}
+		if item_price_name := frappe.db.get_value(
+			"Item Price", {**dflts, "item_code": doc.item, "uom": doc.uom}, "name"
+		):
+			item_price_doc = frappe.get_doc("Item Price", item_price_name)
+		else:
+			item_price_doc = frappe.new_doc("Item Price")
+			item_price_doc.update(dflts)
+
+		for brp_field, ip_field in FILTER_MAP["Item Price"].items():
+			value = doc.get(brp_field)
+			item_price_doc.set(ip_field, value)
+
+		item_price_doc.save(ignore_permissions=ignore_permissions)
+		doc.item_price = item_price_doc.name
+
+	@staticmethod
+	def delete_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
+		# Drop the item price
+		if doc.item_price:
+			frappe.delete_doc(
+				"Item Price", doc.item_price, ignore_missing=True, ignore_permissions=ignore_permissions
+			)
+
+	@staticmethod
+	def list_item_prices(
+		base_filters, ignore_permissions=False
+	) -> list["BookingResourcePricingHandler"]:
+		docs_for_doctype = {}
+
+		for dt in LINKED_DOCTYPES:
+			filters = remap_filters(dt, base_filters)
+			fields = remap_get_fields(dt)
+			docs = frappe.get_list(
+				dt, fields=fields, filters=filters, ignore_permissions=ignore_permissions
+			)
+			docs: list[BookingResourcePricingHandler] = [remap_fields(dt, doc) for doc in docs]
+			docs_for_doctype[dt] = docs
+
+		# Merge docs by grouping by (item, uom)
+		merged = defaultdict(frappe._dict)  # (item, uom) -> [doc]
+		for dt, docs in docs_for_doctype.items():
+			for doc in docs:
+				key = (flt(doc.rate), frappe.cstr(doc.item), frappe.cstr(doc.uom))
+				merged[key].update(doc)
+
+		parent: str | None = None
+		parenttype: str | None = None
+		parentfield: str | None = None
+
+		for f in base_filters:
+			if f[1] == "parent":
+				parent = f[3]
+			elif f[1] == "parenttype":
+				parenttype = f[3]
+			elif f[1] == "parentfield":
+				parentfield = f[3]
+
+		def _iterate():
+			idx = 1
+			for key, doc in sorted(merged.items()):
+				yield BookingResourcePricingHandler(
+					**{
+						"doctype": "Booking Resource Pricing",
+						"name": f"{'.'.join(map(str, key))}.{idx}",
+						"idx": idx,
+						"parent": parent,
+						"parenttype": parenttype,
+						"parentfield": parentfield,
+						**doc,
+					}
+				)
+				idx += 1
+
+		return list(_iterate())

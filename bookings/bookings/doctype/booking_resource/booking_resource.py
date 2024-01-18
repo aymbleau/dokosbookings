@@ -1,22 +1,198 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe.model.document import Document
 
+from bookings.bookings.utils.pricing import BookingResourcePricingHandler
+
+if TYPE_CHECKING:
+	from erpnext.stock.doctype.item.item import Item
+	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
+
+
 class BookingResource(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
+
+		disabled: DF.Check
+		html_description: DF.TextEditor | None
+		image: DF.AttachImage | None
+		item: DF.Link | None
+		label: DF.Data
+		new_prices: DF.JSON | None
+		route: DF.SmallText | None
+		schedule: DF.Link | None
+		services: DF.Table[BookingServices]
+		simultaneous_bookings_allowed: DF.Int
+		slideshow: DF.Link | None
+		website_item: DF.Link | None
+	# end: auto-generated types
+
+	def onload(self):
+		self.set_onload("current_prices", self.bookings_load_prices())
+
+	def validate(self):
+		if frappe.cint(self.simultaneous_bookings_allowed) > 1:
+			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
+				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
+
+		self.bookings_generate_uoms()
+		self.sync_item()
+		self.sync_item_prices()
+		self.sync_website_item()
+
 	def on_update(self):
-		self.check_item()
+		if webitem_doc := self.get_website_item_doc():
+			webitem_doc.db_set("booking_resource", self.name)
 
-	def check_item(self):
-		if not self.item:
-			self.create_item()
-			self.synchronize_item()
+	def on_trash(self):
+		if item_doc := self.get_item_doc():
+			item_doc.db_set("disabled", 1)
+		if webitem_doc := self.get_website_item_doc():
+			webitem_doc.db_set("booking_resource", "")  # Unlink
+			webitem_doc.db_set("published", 1)
+
+	def sync_item(self):
+		item_doc = self.get_item_doc()
+		item_doc.update(
+			{
+				# "description": self.html_description,
+				"disabled": self.disabled,
+				"enable_item_booking": 1,
+				"image": self.image,
+				"is_sales_item": 1,
+				"is_stock_item": 0,
+				"item_name": self.label,
+				"sales_uom": self.bookings_get_default_uom(),
+				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
+				"stock_uom": self.bookings_get_default_uom(),
+				"taxes": self.bookings_get_item_taxes(),
+				"uoms": [],
+			}
+		)
+		item_doc.save()
+		self.item = item_doc.name
+
+	def sync_website_item(self):
+		webitem_doc = self.get_website_item_doc()
+		webitem_doc.update(
+			{
+				"enable_item_booking": 1,
+				"enabled_booking_uom": self.bookings_get_uoms(),
+				"website_image": self.image,
+				"is_recurring_item": 0,
+				"item_code": self.item,
+				"published": not self.disabled,
+				"slideshow": self.slideshow,
+				"web_item_name": self.label,
+				# "web_long_description": self.html_description,
+			}
+		)
+		if self.route:
+			webitem_doc.route = self.route
+		webitem_doc.save()
+		self.website_item = webitem_doc.name
+		self.route = webitem_doc.route
+
+	def get_item_doc(self) -> "Item":
+		if self.item:
+			return frappe.get_doc("Item", self.item)
 		else:
-			self.synchronize_item()
+			item_doc = frappe.new_doc("Item")
+			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
+			return item_doc
 
-	def create_item(self):
-		pass
+	def get_website_item_doc(self) -> "WebsiteItem":
+		if self.website_item:
+			return frappe.get_doc("Website Item", self.website_item)
+		else:
+			return frappe.new_doc("Website Item")
 
-	def synchronize_item(self):
-		pass
+	def bookings_get_uoms(self):
+		return [{"uom": uom_name} for uom_name in self._bookings_get_uoms()]
+
+	def bookings_get_default_uom(self):
+		try:
+			return next(self._bookings_get_uoms())
+		except StopIteration:
+			return frappe.db.get_single_value("Venue Settings", "minute_uom")
+
+	def _bookings_get_uoms(self):
+		for price in self.bookings_load_prices():
+			yield price.uom
+		# yield bookings_generate_uom("Demi-journée", 4 * 60)
+		# yield bookings_generate_uom("Heure", 60)
+
+	def bookings_generate_uoms(self):
+		list(self._bookings_get_uoms())
+
+	def bookings_get_item_taxes(self):
+		return [
+			{
+				"tax_category": "",
+				"item_tax_template": "TVA 20% (sur Prix TTC) - DKY",
+			}
+		]
+
+	def bookings_load_prices(self):
+		return BookingResourcePricingHandler.list_item_prices(
+			[
+				("", "item", "=", self.item),
+				("", "parent", "=", self.name),
+				("", "parenttype", "=", self.doctype),
+				("", "parentfield", "=", "prices"),
+			]
+		)
+
+	def sync_item_prices(self):
+		new_prices = self.new_prices
+		self.new_prices = None  # Clear the field (unnecessary because it's virtual)
+		if isinstance(new_prices, (str, list)):
+			try:
+				new_prices = frappe.parse_json(new_prices)
+			except ValueError:
+				raise
+		else:
+			return  # Don't do anything because the client has not changed the prices
+
+		if not isinstance(new_prices, list):
+			return
+
+		new_prices = [frappe._dict(price) for price in new_prices]
+		if self.get_latest():
+			old_prices = self.get_latest().bookings_load_prices()
+		else:
+			old_prices = []
+
+		removed = set(d.uom for d in old_prices) - set(d.uom for d in new_prices)
+
+		for doc in old_prices:
+			if doc.uom in removed:
+				doc.item = self.item
+				BookingResourcePricingHandler.delete_item_price(doc)
+
+		for doc in new_prices:
+			doc.item = self.item
+			BookingResourcePricingHandler.create_or_update_item_price(doc)
+
+	def render_services(self):
+		# First, collect all the services
+		service_names = [row.service for row in self.services]
+		fields = ["label", "icon", "description"]
+		service_specs = frappe.get_all(
+			"Booking Service",
+			filters={"name": ("in", service_names)},
+			fields=fields,
+			order_by="label",
+		)
+		return service_specs

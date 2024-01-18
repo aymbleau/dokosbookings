@@ -1,5 +1,4 @@
 import click
-
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -16,6 +15,7 @@ def add_custom_fields():
 	custom_fields = get_custom_fields()
 	create_custom_fields(custom_fields)
 
+
 def get_custom_fields():
 	return {
 		"Sales Order": [
@@ -30,5 +30,17 @@ def get_custom_fields():
 				"insert_after": "external_reference",
 				"translatable": 0,
 			},
+		],
+		"Website Item": [
+			{
+				"fieldname": "booking_resource",
+				"fieldtype": "Link",
+				"label": "Booking Resource",
+				"read_only": 1,
+				"hidden": 1,
+				"options": "Booking Resource",
+				"print_hide": 1,
+				"insert_after": "enabled_booking_uom",
+			}
 		],
 	}

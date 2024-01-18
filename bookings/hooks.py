@@ -14,7 +14,7 @@ required_apps = ["dokos/webshop"]
 # app_include_js = "/assets/bookings/js/bookings.js"
 
 # include js, css files in header of web template
-# web_include_css = "/assets/bookings/css/bookings.css"
+web_include_css = "/assets/bookings/css/bookings.css"
 # web_include_js = "/assets/bookings/js/bookings.js"
 
 # include custom scss in every website theme (without file extension ".scss")
@@ -225,4 +225,3 @@ export_python_type_annotations = True
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-

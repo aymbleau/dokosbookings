@@ -1,0 +1,31 @@
+{% from "bookings/templates/generators/item/booking_macros.html" import smart_icon, service_row, right_chevron %}
+{% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
+
+<div class="product-container mt-8 w-100">
+	<section>
+		<h2 class="bookings__small-title">{{ _("About") }}</h2>
+		<div class="bookings__description">
+			{{ booking_resource.html_description | safe }}
+		</div>
+	</section>
+
+	{% set services = booking_resource.render_services() %}
+	{% if services %}
+	<br>
+	<section>
+		<h2 class="bookings__small-title">{{ _("Services") }}</h2>
+		<div class="bookings__chip-list">
+			{% for service in services %}
+			{{ service_row(service) }}
+			{% endfor %}
+			{{ '<div style="visibility:hidden;"></div>' * 6 }}
+		</div>
+	</section>
+	{% endif %}
+
+	{% set prices = booking_resource.bookings_load_prices() %}
+	{% if prices %}
+	<br>
+	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
+	{% endif %}
+</div>

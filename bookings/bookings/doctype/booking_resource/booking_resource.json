@@ -1,30 +1,45 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:resource_name",
+ "autoname": "field:label",
  "creation": "2024-01-15 09:12:47.635982",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "resource_name",
-  "item",
+  "bookings_tab",
+  "section_break_hhaj",
+  "label",
   "disabled",
+  "column_break_irag",
+  "bookings_section",
+  "simultaneous_bookings_allowed",
+  "schedule",
+  "column_break_uewm",
+  "prices_html",
+  "new_prices",
+  "hidden_section",
+  "item",
+  "website_item",
+  "description_tab",
+  "section_break_cuvc",
+  "column_break_gbum",
+  "image",
+  "column_break_amxd",
+  "slideshow",
+  "section_break_nphl",
+  "html_description",
   "services_section",
   "services_html",
-  "services"
+  "services",
+  "section_break_dakd",
+  "route"
  ],
  "fields": [
   {
-   "fieldname": "resource_name",
-   "fieldtype": "Data",
-   "label": "Resource Name",
-   "unique": 1
-  },
-  {
    "fieldname": "item",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Item",
+   "no_copy": 1,
    "options": "Item"
   },
   {
@@ -48,13 +63,136 @@
   },
   {
    "fieldname": "services_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "no_copy": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "html_description",
+   "fieldtype": "Text Editor",
+   "label": "Description",
+   "max_height": "150px"
+  },
+  {
+   "fetch_from": ".",
+   "fieldname": "website_item",
+   "fieldtype": "Link",
+   "label": "Website Item",
+   "no_copy": 1,
+   "options": "Website Item"
+  },
+  {
+   "fieldname": "hidden_section",
+   "fieldtype": "Section Break",
+   "label": "Links"
+  },
+  {
+   "fieldname": "bookings_section",
+   "fieldtype": "Section Break",
+   "label": "Bookings"
+  },
+  {
+   "fetch_from": "item.simultaneous_bookings_allowed",
+   "fetch_if_empty": 1,
+   "fieldname": "simultaneous_bookings_allowed",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Simultaneous bookings allowed"
+  },
+  {
+   "fieldname": "section_break_hhaj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_irag",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Small Text",
+   "label": "Route",
+   "max_height": "5em"
+  },
+  {
+   "fieldname": "section_break_cuvc",
+   "fieldtype": "Section Break",
+   "hide_border": 1,
+   "label": "Description"
+  },
+  {
+   "fieldname": "prices_html",
    "fieldtype": "HTML",
-   "label": "Services"
+   "label": "Prices"
+  },
+  {
+   "fieldname": "new_prices",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "is_virtual": 1,
+   "max_height": "0px"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Schedule",
+   "options": "Item Booking Calendar"
+  },
+  {
+   "fieldname": "column_break_uewm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 4,
+   "fieldname": "column_break_gbum",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "description_tab",
+   "fieldtype": "Tab Break",
+   "label": "Web Site"
+  },
+  {
+   "fieldname": "bookings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Overview"
+  },
+  {
+   "fieldname": "section_break_dakd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_amxd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The image will be replaced by this slideshow.",
+   "fieldname": "slideshow",
+   "fieldtype": "Link",
+   "label": "Slideshow",
+   "options": "Website Slideshow"
+  },
+  {
+   "fieldname": "section_break_nphl",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image",
+   "options": "Public"
   }
  ],
+ "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-15 10:10:56.887782",
+ "modified": "2024-01-18 18:11:52.611355",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
@@ -77,5 +215,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "label"
 }

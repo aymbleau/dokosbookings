@@ -1,0 +1,52 @@
+{% macro right_chevron(title="", color="var(--primary)") %}
+<div class="bookings__right-chevron">
+	<span class="sr-only">{{ title or _("Click for more information") }}</span>
+	{{ smart_icon("right-chevron", size="md", style="--icon-stroke:" ~ color ~ ";") }}
+</div>
+{% endmacro %}
+
+{% macro service_row(service) %}
+{% set html = (service.description or '') | trim %}
+{% set title = frappe.utils.strip_html(html) %}
+{% set tag = "button" if html else "div" %}
+{% set id = frappe.utils.generate_hash(length=12) %}
+<{{ tag }} class="btn-reset bookings__chip" title="{{ title }}" id="{{ id|e }}">
+	{% if service.icon %}
+	{{ smart_icon(service.icon, size="md", size_px=20, style="color:var(--primary);") }}
+	&nbsp;
+	{% endif %}
+	{{ service.label | e }}
+	{% if html %}
+	{{ right_chevron(_("Click for more information")) }}
+	{% endif %}
+</{{ tag }}>
+{% if html %}
+<script>
+document.getElementById("{{ id|e }}").addEventListener("click", function() {
+	frappe.msgprint({{ html | json }}, "{{ service.label | e }}");
+});
+</script>
+{% endif %}
+{% endmacro %}
+
+
+{% macro smart_icon(icon, size="md", size_px=18, style="") %}
+{%- if not (icon is string) -%}
+<!-- invalid icon: {{ icon | e }} -->
+{%- elif icon.endswith(".svg") -%}
+<span style="display:inline-block;transform:translateY(-2px);{{ style }}">
+	<img height="{{ size_px }}" width="{{ size_px }}" src="{{ icon }}" alt="" />
+</span>
+{%- elif (icon != (icon | lower)) %} {# If icon contains uppercase letters #}
+<span style="display:inline-block;transform:translateY(-2px);{{ style }}">
+	{# <img height="{{ size_px }}" width="{{ size_px }}" src="/images/bookings/icons/{{ icon | replace(' ', '-') | lower }}.svg" alt="" /> #}
+	<svg height="{{ size_px }}" width="{{ size_px }}" alt="">
+		<use xlink:href="/images/bookings/icons.svg#{{ icon | replace(' ', '-') | lower }}"></use>
+	</svg>
+</span>
+{%- else -%}
+<svg class="es-icon es-line icon-{{ size }}" aria-hidden="true" style="{{ style }}">
+	<use href="#es-line-{{ icon }}"></use>
+</svg>
+{%- endif -%}
+{% endmacro %}
