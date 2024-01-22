@@ -83,7 +83,7 @@ class BookingResourcePricingHandler(frappe._dict):
 	@staticmethod
 	def create_or_update_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
 		# Get Item Price
-		price_list: str | None = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+		price_list: str | None = frappe.db.get_single_value("Webshop Settings", "price_list")
 		dflts = {
 			"customer": "",
 			"item_code": doc.item,
