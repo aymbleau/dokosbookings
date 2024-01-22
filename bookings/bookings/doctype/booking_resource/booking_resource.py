@@ -76,10 +76,11 @@ class BookingResource(Document):
 				"sales_uom": self.bookings_get_default_uom(),
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
 				"stock_uom": self.bookings_get_default_uom(),
-				"taxes": self.bookings_get_item_taxes(),
 				"uoms": [],
 			}
 		)
+		if taxes := self.bookings_get_item_taxes():
+			item_doc.taxes = taxes
 		item_doc.save()
 		self.item = item_doc.name
 
@@ -137,12 +138,8 @@ class BookingResource(Document):
 		list(self._bookings_get_uoms())
 
 	def bookings_get_item_taxes(self):
-		return [
-			{
-				"tax_category": "",
-				"item_tax_template": "TVA 20% (sur Prix TTC) - DKY",
-			}
-		]
+		return None  # TODO: Handle item-based taxes
+		# return [{"tax_category": "", "item_tax_template": "..."}]
 
 	def bookings_load_prices(self):
 		return BookingResourcePricingHandler.list_item_prices(
