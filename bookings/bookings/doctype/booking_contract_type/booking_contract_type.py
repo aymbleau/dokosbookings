@@ -21,6 +21,7 @@ class BookingContractType(Document):
 		billing_recurrence: DF.Link
 		contract_template: DF.TextEditor | None
 		contract_type: DF.Data
+		disabled: DF.Check
 		one_time_billing_item: DF.Link | None
 		recurring_billing_item: DF.Link
 	# end: auto-generated types

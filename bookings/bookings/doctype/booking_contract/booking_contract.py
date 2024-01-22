@@ -44,7 +44,7 @@ class BookingContract(Document):
 
 	def get_email_address(self):
 		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
-				self.contact = primary_contact[0].name
+			self.contact = primary_contact[0].name
 
 	def before_submit(self):
 		if not self.email:
