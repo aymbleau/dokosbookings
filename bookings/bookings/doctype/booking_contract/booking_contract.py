@@ -55,7 +55,7 @@ class BookingContract(Document):
 			self.contract = frappe.render_template(template, {"doc": self})
 
 	def has_webform_permission(self):
-		if frappe.session.user != self.email:
+		if frappe.session.user != self.email.lower():
 			return False
 
 		if frappe.form_dict.is_edit and self.docstatus in (DocStatus.submitted(), DocStatus.cancelled()):
@@ -91,6 +91,7 @@ class BookingContract(Document):
 				"rate": self.one_time_fees
 			})
 
+		sales_order.flags.ignore_permissions = True
 		sales_order.run_method("set_missing_values")
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
@@ -170,6 +171,8 @@ class BookingContract(Document):
 
 
 	def create_or_get_user(self):
+		if not self.contact_person:
+			frappe.throw(_("Please add a contact person to your contract first"))
 		if contact_user := frappe.db.get_value("Contact", self.contact_person, "user"):
 			return frappe.get_doc("User", contact_user), False
 
