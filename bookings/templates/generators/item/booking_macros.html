@@ -11,14 +11,14 @@
 {% set tag = "button" if html else "div" %}
 {% set id = frappe.utils.generate_hash(length=12) %}
 <{{ tag }} class="btn-reset bookings__chip" title="{{ title }}" id="{{ id|e }}">
-	{% if service.icon %}
-	{{ smart_icon(service.icon, size="md", size_px=20, style="color:var(--primary);") }}
-	&nbsp;
-	{% endif %}
+	{%- if service.icon -%}
+	{{- smart_icon(service.icon, size="md", size_px=20, style="color:var(--primary);") -}}
+	&ensp;
+	{%- endif -%}
 	{{ service.label | e }}
-	{% if html %}
+	{%- if html -%}
 	{{ right_chevron(_("Click for more information")) }}
-	{% endif %}
+	{%- endif -%}
 </{{ tag }}>
 {% if html %}
 <script>
