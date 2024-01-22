@@ -1,8 +1,9 @@
 <section>
 	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
 	<div class="bookings__chip-list bookings__chip-list--large">
+		{% set click_js = "document.getElementById('bookings_prices')?.scrollIntoView();" %}
 		{% for price in prices %}
-		<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" onclick="bookings_prices.scrollIntoView()">
+		<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" onclick="{{ click_js | e }}">
 			{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
 
 			{% if price.uom %}
@@ -11,9 +12,12 @@
 			</div>
 			{% endif %}
 
+			{% if not hide_booking_calendar %}
 			<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
 				{# Filled with JavaScript #}
 			</div>
+			{{ right_chevron(_("Click to select this price")) }}
+			{% endif %}
 
 			<div class="ml-4 bookings__price-rate">
 				{% if price.rate %}
@@ -23,14 +27,20 @@
 				{{ _("Free") }}
 				{% endif %}
 			</div>
-
-			{{ right_chevron(_("Click to select this price")) }}
 		</button>
 		{% endfor %}
 		{{ '<div style="visibility:hidden;"></div>' * 6 }}
 	</div>
+
+	{% if hide_booking_calendar %}
+	<p>
+		{{ _("This item cannot be booked on the website.") }}
+		<button class="btn btn-inquiry font-md" data-item-code="{{ item_code }}">{{ _('Contact Us') }}</button>
+	</p>
+	{% endif %}
 </section>
 
+{% if not hide_booking_calendar %}
 <script>
 function bookings_showNextAvailability() {
 	const ITEM_CODE = {{ booking_resource.get("item") | json }};
@@ -76,3 +86,4 @@ function bookings_showNextAvailability() {
 
 frappe.ready(bookings_showNextAvailability);
 </script>
+{% endif %}
