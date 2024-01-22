@@ -81,7 +81,7 @@ class BookingContract(Document):
 		sales_order.append("items", {
 			"qty": 1,
 			"item_code": contract_type.recurring_billing_item,
-			"rate": self.monthly_rate
+			"rate": self.recurring_rate
 		})
 
 		if self.one_time_fees and contract_type.one_time_billing_item:
@@ -193,6 +193,13 @@ class BookingContract(Document):
 
 				return user, True
 
+	@frappe.whitelist()
+	def get_contract_pricing(self):
+		if self.contract_type and self.customer:
+			doc = frappe.get_doc("Booking Contract Type", self.contract_type)
+			return doc.run_method("get_contract_pricing", company=self.company, customer=self.customer)
+
+		return 0.0
 
 def get_customer_primary_contact(customer):
 	con = frappe.qb.DocType("Contact")

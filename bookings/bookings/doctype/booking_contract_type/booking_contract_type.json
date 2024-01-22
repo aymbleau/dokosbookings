@@ -65,8 +65,14 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2024-01-16 16:28:20.125304",
+ "links": [
+  {
+   "group": "Contract Type",
+   "link_doctype": "Booking Contract",
+   "link_fieldname": "contract_type"
+  }
+ ],
+ "modified": "2024-01-22 12:00:09.799571",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

@@ -43,4 +43,15 @@ def get_custom_fields():
 				"insert_after": "enabled_booking_uom",
 			}
 		],
+		"Subscription": [
+			{
+				"fieldname": "booking_contract",
+				"fieldtype": "Link",
+				"label": "Booking Contract",
+				"read_only": 1,
+				"options": "Booking Contract",
+				"print_hide": 1,
+				"insert_after": "terms_and_conditions",
+			}
+		],
 	}
