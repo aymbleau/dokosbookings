@@ -225,3 +225,5 @@ export_python_type_annotations = True
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
+
+get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
