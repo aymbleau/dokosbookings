@@ -1,7 +1,7 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-from urllib.parse import urlencode
+from urllib.parse import urlencode, quote
 
 import frappe
 from frappe import _
@@ -44,7 +44,8 @@ class BookingContract(Document):
 
 	def get_email_address(self):
 		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
-			self.contact = primary_contact[0].name
+			self.contact_person = primary_contact[0].name
+			self.email = primary_contact[0].email_id
 
 	def before_submit(self):
 		if not self.email:
@@ -107,11 +108,14 @@ class BookingContract(Document):
 			self.submit()
 
 			if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
-				sales_order_doc = frappe.get_doc("Sales order", sales_order)
+				sales_order_doc = frappe.get_doc("Sales Order", sales_order)
+				redirect_url = sales_order_doc.get_redirect_url(
+					get_shopping_cart_settings(),
+					payment_link=True
+				)
+
 				return {
-					"redirect": sales_order_doc.get_redirect_url(
-						get_shopping_cart_settings()
-					)
+					"redirect": redirect_url or f"/orders/{quote(sales_order)}"
 				}
 
 	@frappe.whitelist()

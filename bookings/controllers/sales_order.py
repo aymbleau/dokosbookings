@@ -28,8 +28,8 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract.insert()
 		self.db_set("booking_contract", contract.name)
 
-	def get_redirect_url(self, shopping_cart_settings):
-		if self.booking_contract and (webform_route := frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")):
-			return f"{webform_route}/{self.booking_contract}/edit"
+	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
+		if not payment_link and self.booking_contract and (webform_route := frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")):
+			return f"/{webform_route}/{self.booking_contract}/edit"
 
 		return super(BookingSalesOrder, self).get_redirect_url(shopping_cart_settings)
