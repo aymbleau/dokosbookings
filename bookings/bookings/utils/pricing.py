@@ -122,10 +122,11 @@ class BookingResourcePricingHandler(frappe._dict):
 
 		for dt in LINKED_DOCTYPES:
 			filters = remap_filters(dt, base_filters)
-			# filters += [
-			# 	[dt, "valid_from", "<=", frappe.utils.getdate()],
-			# 	[dt, "valid_upto", ">=", frappe.utils.getdate()],
-			# ]
+			filters += [
+				[dt, "valid_from", "<=", frappe.utils.getdate()],
+				[dt, "ifnull(valid_upto, '9999-12-31')", ">=", frappe.utils.getdate()],
+				[dt, "price_list", "=", frappe.db.get_single_value("Webshop Settings", "price_list")]
+			]
 			fields = remap_get_fields(dt)
 			docs = frappe.get_all(dt, fields=fields, filters=filters, ignore_permissions=ignore_permissions)
 			docs: list[BookingResourcePricingHandler] = [remap_fields(dt, doc) for doc in docs]
