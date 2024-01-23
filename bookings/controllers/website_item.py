@@ -26,7 +26,7 @@ class BookingWebsiteItem(WebsiteItem):
 			.where(contract_resources.booking_resource == resource)
 		)
 
-		if isinstance(customers, list):
+		if customers and isinstance(customers, list):
 			query = query.where(contract.customer.isin(customers))
 
 		has_contracts = query.run(as_dict=True)
