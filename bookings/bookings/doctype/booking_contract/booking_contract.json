@@ -25,6 +25,9 @@
   "contract_start_date",
   "contract_end_date",
   "minimum_duration",
+  "resources_section",
+  "resources_html",
+  "resources",
   "section_break_cgdj",
   "signature_datetime",
   "signatory",
@@ -208,6 +211,23 @@
    "label": "Signatory",
    "options": "User",
    "read_only": 1
+  },
+  {
+   "fieldname": "resources_section",
+   "fieldtype": "Section Break",
+   "label": "Resources"
+  },
+  {
+   "fieldname": "resources_html",
+   "fieldtype": "HTML",
+   "label": "Resources HTML"
+  },
+  {
+   "fieldname": "resources",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Resources",
+   "options": "Booking Contract Resources"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -219,7 +239,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-01-23 10:36:01.515886",
+ "modified": "2024-01-23 12:01:43.565584",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

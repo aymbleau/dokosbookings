@@ -16,6 +16,8 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 
 	def make_contract(self, contract_type):
+		contract_type_doc = frappe.get_doc("Booking Contract Type", contract_type)
+
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
 		contract.contract_type = contract_type.name
@@ -23,6 +25,11 @@ class BookingSalesOrder(WebshopSalesOrder):
 			if item.item_code == contract_type.recurring_billing_item:
 				contract.recurring_rate = item.rate
 				break
+
+		for resource in contract_type_doc.resources:
+			contract.append("resources", {
+				"booking_resource": resource.booking_resource
+			})
 
 		contract.flags.ignore_permissions = True
 		contract.insert()

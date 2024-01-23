@@ -1,6 +1,8 @@
 // Copyright (c) 2024, Dokos SAS and contributors
 // For license information, please see license.txt
 
+frappe.provide("bookings")
+
 frappe.ui.form.on("Booking Contract", {
 	setup(frm) {
 		frappe.dynamic_link = {doc: frm.doc, fieldname: 'customer', doctype: 'Customer'}
@@ -28,12 +30,15 @@ frappe.ui.form.on("Booking Contract", {
 		if (frm.doc.contract_type) {
 			frm.trigger("set_on_time_fees")
 		}
+
+		frm.trigger("load_resources_editor")
 	},
 
 	contract_type(frm) {
 		if (frm.doc.contract_type) {
 			frm.trigger("set_on_time_fees")
 			frm.trigger("set_unit_price")
+			frm.trigger("set_resources")
 		}
 	},
 
@@ -58,6 +63,34 @@ frappe.ui.form.on("Booking Contract", {
 				if (r.message.one_time_fee) {
 					frm.set_value("one_time_fees", r.message.on_time_fee)
 				}
+			}
+		})
+	},
+
+	load_resources_editor(frm) {
+		frappe.require('bookings.bundle.js', function() {
+			if (!frm.resources_editor) {
+				const resources_area = $(frm.fields_dict.resources_html.wrapper);
+				const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
+				frm.resources_editor = new bookings.ResourcesEditor(resources_area, frm, !has_write_permission);
+			}
+			frm.resources_editor.show();
+		})
+	},
+
+	set_resources(frm) {
+		frappe.model.with_doc("Booking Contract Type", frm.doc.contract_type, r => {
+			const doc = frappe.get_doc("Booking Contract Type", frm.doc.contract_type)
+			doc.resources.forEach(template => {
+				if (!frm.doc.resources.find((d) => d.booking_resource === template.booking_resource)) {
+					let res_doc = frappe.model.add_child(frm.doc, "Booking Contract Resources", "resources");
+					res_doc.booking_resource = template.booking_resource;
+				}
+			})
+			frm.dirty();
+
+			if (frm.resources_editor) {
+				frm.resources_editor.refresh()
 			}
 		})
 	}
