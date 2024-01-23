@@ -46,9 +46,10 @@ class BookingResource(Document):
 			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
 				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
 
+		self.sync_item_prices()
+
 		self.bookings_generate_uoms()
 		self.sync_item()
-		self.sync_item_prices()
 		self.sync_website_item()
 
 	def on_update(self):
