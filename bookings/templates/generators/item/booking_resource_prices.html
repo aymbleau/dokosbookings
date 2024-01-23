@@ -64,12 +64,12 @@ function bookings_showNextAvailability() {
 		availabilities?.sort((a, b) => {
 			return String(a.start || a.starts_on).localeCompare(b.start || b.starts_on);
 		});
-		console.log(uom, availabilities);
 		const availability = availabilities?.find(a => a.status === "available");
 
 		let formatted = "";
 		if (availability) {
-			const formattedDate = frappe.format(availability.start || availability.starts_on, { fieldtype: "Datetime" });
+			const start = frappe.datetime.convert_to_system_tz(availability.start || availability.starts_on);
+			const formattedDate = frappe.format(start, { fieldtype: "Datetime" });
 			formatted = `${__("Available")} ⋅ ${formattedDate}`
 		} else {
 			formatted = __("Unavailable");
