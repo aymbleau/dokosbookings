@@ -15,28 +15,7 @@ class BookingService(Document):
 		from frappe.types import DF
 
 		description: DF.TextEditor | None
-		icon: DF.Literal[
-			"",
-			"Arrow Circle",
-			"Check",
-			"Clock",
-			"Credit Card Plus",
-			"Desk",
-			"Link",
-			"Mail",
-			"Meeting",
-			"Monitor",
-			"Mug",
-			"Phone",
-			"Phone Call",
-			"Pin",
-			"Printer",
-			"Surface Area",
-			"Tram",
-			"User",
-			"Wheelchair",
-			"Wi-Fi",
-		]
+		icon: DF.Literal["", "Arrow Circle", "Check", "Clock", "Credit Card Plus", "Desk", "Link", "Mail", "Meeting", "Monitor", "Mug", "Phone", "Phone Call", "Pin", "Printer", "Surface Area", "Tram", "User", "Wheelchair", "Wi-Fi"]
 		label: DF.Data
 	# end: auto-generated types
 

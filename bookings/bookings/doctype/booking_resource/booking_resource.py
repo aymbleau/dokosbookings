@@ -21,9 +21,8 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
+		from frappe.types import DF
 
 		disabled: DF.Check
 		html_description: DF.TextEditor | None
