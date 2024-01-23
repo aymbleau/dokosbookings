@@ -33,6 +33,7 @@ frappe.ui.form.on("Booking Contract", {
 	contract_type(frm) {
 		if (frm.doc.contract_type) {
 			frm.trigger("set_on_time_fees")
+			frm.trigger("set_unit_price")
 		}
 	},
 
@@ -42,6 +43,21 @@ frappe.ui.form.on("Booking Contract", {
 				frm.toggle_display("one_time_fees", true);
 			} else {
 				frm.toggle_display("one_time_fees", false);
+			}
+		})
+	},
+
+	set_unit_price(frm) {
+		frappe.call({
+			method: "get_contract_pricing",
+			doc: frm.doc
+		}).then(r => {
+			if (!r.exc && r.message) {
+				frm.set_value("recurring_rate", r.message.recurring_fee)
+
+				if (r.message.one_time_fee) {
+					frm.set_value("one_time_fees", r.message.on_time_fee)
+				}
 			}
 		})
 	}

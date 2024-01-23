@@ -1,21 +1,51 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-from urllib.parse import urlencode
+from urllib.parse import urlencode, quote
 
 import frappe
 from frappe import _
+from frappe.utils import now_datetime
 from frappe.model.document import Document
 from frappe.model.docstatus import DocStatus
 
 class BookingContract(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		amended_from: DF.Link | None
+		company: DF.Link
+		contact_person: DF.Link | None
+		contract: DF.TextEditor | None
+		contract_end_date: DF.Date | None
+		contract_start_date: DF.Date | None
+		contract_type: DF.Link
+		customer: DF.Link
+		email: DF.Data | None
+		fixed_duration: DF.Check
+		minimum_duration: DF.Int
+		naming_series: DF.Literal["BOOK-CONTRACT-.YYYY.-"]
+		one_time_fees: DF.Currency
+		print_format: DF.Link | None
+		recurring_rate: DF.Currency
+		signatory: DF.Link | None
+		signature_datetime: DF.Datetime | None
+		status: DF.Literal["Draft", "Pending Signature", "Active"]
+	# end: auto-generated types
+
 	def validate(self):
 		self.get_email_address()
 		self.write_contract()
 
 	def get_email_address(self):
 		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
-				self.contact = primary_contact[0].name
+			self.contact_person = primary_contact[0].name
+			self.email = primary_contact[0].email_id
 
 	def before_submit(self):
 		if not self.email:
@@ -26,7 +56,7 @@ class BookingContract(Document):
 			self.contract = frappe.render_template(template, {"doc": self})
 
 	def has_webform_permission(self):
-		if frappe.session.user != self.email:
+		if frappe.session.user != self.email.lower():
 			return False
 
 		if frappe.form_dict.is_edit and self.docstatus in (DocStatus.submitted(), DocStatus.cancelled()):
@@ -35,7 +65,9 @@ class BookingContract(Document):
 		return True
 
 	def on_submit(self):
-		self.create_sales_order()
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+			self.create_sales_order()
+
 		self.db_set("status", "Active")
 
 	def create_sales_order(self):
@@ -50,7 +82,7 @@ class BookingContract(Document):
 		sales_order.append("items", {
 			"qty": 1,
 			"item_code": contract_type.recurring_billing_item,
-			"rate": self.monthly_rate
+			"rate": self.recurring_rate
 		})
 
 		if self.one_time_fees and contract_type.one_time_billing_item:
@@ -60,6 +92,7 @@ class BookingContract(Document):
 				"rate": self.one_time_fees
 			})
 
+		sales_order.flags.ignore_permissions = True
 		sales_order.run_method("set_missing_values")
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
@@ -67,8 +100,23 @@ class BookingContract(Document):
 		sales_order.submit()
 
 	def on_webform_save(self, webform):
+		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+
 		if self.signature:
+			self.signatory == frappe.session.user
+			self.signature_datetime = now_datetime()
 			self.submit()
+
+			if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+				sales_order_doc = frappe.get_doc("Sales Order", sales_order)
+				redirect_url = sales_order_doc.get_redirect_url(
+					get_shopping_cart_settings(),
+					payment_link=True
+				)
+
+				return {
+					"redirect": redirect_url or f"/orders/{quote(sales_order)}"
+				}
 
 	@frappe.whitelist()
 	def send_to_customer(self):
@@ -127,6 +175,8 @@ class BookingContract(Document):
 
 
 	def create_or_get_user(self):
+		if not self.contact_person:
+			frappe.throw(_("Please add a contact person to your contract first"))
 		if contact_user := frappe.db.get_value("Contact", self.contact_person, "user"):
 			return frappe.get_doc("User", contact_user), False
 
@@ -150,6 +200,13 @@ class BookingContract(Document):
 
 				return user, True
 
+	@frappe.whitelist()
+	def get_contract_pricing(self):
+		if self.contract_type and self.customer:
+			doc = frappe.get_doc("Booking Contract Type", self.contract_type)
+			return doc.run_method("get_contract_pricing", company=self.company, customer=self.customer)
+
+		return 0.0
 
 def get_customer_primary_contact(customer):
 	con = frappe.qb.DocType("Contact")

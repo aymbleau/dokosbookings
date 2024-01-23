@@ -114,9 +114,9 @@ after_migrate = "bookings.install.after_migrate"
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder"
+}
 
 # Document Events
 # ---------------

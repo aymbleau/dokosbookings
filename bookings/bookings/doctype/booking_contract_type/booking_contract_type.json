@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "template_section",
+  "disabled",
   "contract_type",
   "contract_template",
   "billing_tab",
@@ -25,6 +26,7 @@
    "unique": 1
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "contract_template",
    "fieldtype": "Text Editor",
    "label": "Contract Template"
@@ -35,6 +37,7 @@
    "label": "Template"
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "billing_tab",
    "fieldtype": "Tab Break",
    "label": "Billing"
@@ -62,11 +65,23 @@
    "label": "Recurring Billing Item",
    "options": "Item",
    "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2024-01-16 16:28:20.125304",
+ "links": [
+  {
+   "group": "Contract Type",
+   "link_doctype": "Booking Contract",
+   "link_fieldname": "contract_type"
+  }
+ ],
+ "modified": "2024-01-22 21:19:51.618354",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
