@@ -6,6 +6,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 def after_install():
 	add_custom_fields()
+	frappe.db.set_value("Workspace", "Venue", "hidden", 1)
 
 
 def after_migrate():

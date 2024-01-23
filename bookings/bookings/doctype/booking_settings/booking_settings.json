@@ -24,7 +24,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-16 13:26:16.400843",
+ "modified": "2024-01-23 20:58:53.831688",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
@@ -37,6 +37,17 @@
    "print": 1,
    "read": 1,
    "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Venue Manager",
    "select": 1,
    "share": 1,
    "write": 1

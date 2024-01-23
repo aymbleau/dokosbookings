@@ -107,7 +107,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-01-23 12:08:44.964984",
+ "modified": "2024-01-23 20:58:03.275574",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
@@ -123,6 +123,19 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Venue Manager",
    "select": 1,
    "share": 1,
    "write": 1
