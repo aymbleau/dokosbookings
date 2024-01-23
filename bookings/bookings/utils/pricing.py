@@ -85,7 +85,7 @@ class BookingResourcePricingHandler(frappe._dict):
 		# Get Item Price
 		price_list: str | None = frappe.db.get_single_value("Webshop Settings", "price_list")
 		dflts = {
-			"customer": "",
+			"customer": None,
 			"item_code": doc.item,
 			"price_list": price_list,
 			"buying": False,
