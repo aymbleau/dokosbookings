@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils.nestedset import get_root_of
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler
 
@@ -111,6 +112,7 @@ class BookingResource(Document):
 		else:
 			item_doc = frappe.new_doc("Item")
 			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
+			item_doc.item_group = frappe.db.get_single_value("Stock Settings", "item_group") or get_root_of("Item Group") # TODO: Automatically set a hierarchy based on resource groups ?
 			return item_doc
 
 	def get_website_item_doc(self) -> "WebsiteItem":
