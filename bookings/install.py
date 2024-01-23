@@ -1,4 +1,6 @@
 import click
+
+import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -8,6 +10,7 @@ def after_install():
 
 def after_migrate():
 	add_custom_fields()
+	add_property_setters()
 
 
 def add_custom_fields():
@@ -55,3 +58,19 @@ def get_custom_fields():
 			}
 		],
 	}
+
+
+def add_property_setters():
+	for fieldname in ["enable_item_booking", "simultaneous_bookings_allowed"]:
+		frappe.make_property_setter(
+			dict(
+				doctype="Item",
+				doctype_or_field="DocField",
+				fieldname=fieldname,
+				property="read_only",
+				value=1,
+				property_type="Check",
+			),
+			validate_fields_for_doctype=False,
+			is_system_generated=True
+		)
