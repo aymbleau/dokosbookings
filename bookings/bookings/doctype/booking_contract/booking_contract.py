@@ -5,10 +5,39 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
+from frappe.utils import now_datetime
 from frappe.model.document import Document
 from frappe.model.docstatus import DocStatus
 
 class BookingContract(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		amended_from: DF.Link | None
+		company: DF.Link
+		contact_person: DF.Link | None
+		contract: DF.TextEditor | None
+		contract_end_date: DF.Date | None
+		contract_start_date: DF.Date | None
+		contract_type: DF.Link
+		customer: DF.Link
+		email: DF.Data | None
+		fixed_duration: DF.Check
+		minimum_duration: DF.Int
+		naming_series: DF.Literal["BOOK-CONTRACT-.YYYY.-"]
+		one_time_fees: DF.Currency
+		print_format: DF.Link | None
+		recurring_rate: DF.Currency
+		signatory: DF.Link | None
+		signature_datetime: DF.Datetime | None
+		status: DF.Literal["Draft", "Pending Signature", "Active"]
+	# end: auto-generated types
+
 	def validate(self):
 		self.get_email_address()
 		self.write_contract()
@@ -35,7 +64,9 @@ class BookingContract(Document):
 		return True
 
 	def on_submit(self):
-		self.create_sales_order()
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+			self.create_sales_order()
+
 		self.db_set("status", "Active")
 
 	def create_sales_order(self):
@@ -67,8 +98,20 @@ class BookingContract(Document):
 		sales_order.submit()
 
 	def on_webform_save(self, webform):
+		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+
 		if self.signature:
+			self.signatory == frappe.session.user
+			self.signature_datetime = now_datetime()
 			self.submit()
+
+			if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+				sales_order_doc = frappe.get_doc("Sales order", sales_order)
+				return {
+					"redirect": sales_order_doc.get_redirect_url(
+						get_shopping_cart_settings()
+					)
+				}
 
 	@frappe.whitelist()
 	def send_to_customer(self):

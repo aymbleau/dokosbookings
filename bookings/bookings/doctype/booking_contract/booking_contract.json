@@ -6,6 +6,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "company",
   "customer_section",
   "customer",
   "naming_series",
@@ -16,7 +17,7 @@
   "section_break_trae",
   "contract_type",
   "pricing_section",
-  "monthly_rate",
+  "recurring_rate",
   "column_break_nduq",
   "one_time_fees",
   "contract_duration_section",
@@ -25,6 +26,8 @@
   "contract_end_date",
   "minimum_duration",
   "section_break_cgdj",
+  "signature_datetime",
+  "signatory",
   "signature",
   "amended_from",
   "contract_tab",
@@ -79,11 +82,6 @@
    "label": "Pricing"
   },
   {
-   "fieldname": "monthly_rate",
-   "fieldtype": "Currency",
-   "label": "Monthly Rate"
-  },
-  {
    "fieldname": "column_break_nduq",
    "fieldtype": "Column Break"
   },
@@ -115,6 +113,7 @@
    "label": "Contract End Date"
   },
   {
+   "depends_on": "eval:!doc.fixed_duration",
    "fieldname": "minimum_duration",
    "fieldtype": "Int",
    "label": "Minimum Duration (Months)"
@@ -142,7 +141,7 @@
    "search_index": 1
   },
   {
-   "fetch_from": "contact.email_id",
+   "fetch_from": "contact_person.email_id",
    "fieldname": "email",
    "fieldtype": "Data",
    "label": "Email",
@@ -165,7 +164,8 @@
    "fieldname": "signature",
    "fieldtype": "Signature",
    "label": "Signature",
-   "no_copy": 1
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "contract_tab",
@@ -183,6 +183,31 @@
    "fieldtype": "Link",
    "label": "Print Format",
    "options": "Print Format"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recurring_rate",
+   "fieldtype": "Currency",
+   "label": "Billing Rate"
+  },
+  {
+   "fieldname": "signature_datetime",
+   "fieldtype": "Datetime",
+   "label": "Signature Date / Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "signatory",
+   "fieldtype": "Link",
+   "label": "Signatory",
+   "options": "User",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -194,7 +219,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-01-16 16:39:03.581004",
+ "modified": "2024-01-23 10:36:01.515886",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
