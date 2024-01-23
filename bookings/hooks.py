@@ -115,7 +115,8 @@ after_migrate = "bookings.install.after_migrate"
 # Override standard doctype classes
 
 override_doctype_class = {
-	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder"
+	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
+	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem"
 }
 
 # Document Events
