@@ -10,6 +10,10 @@
   "disabled",
   "contract_type",
   "contract_template",
+  "resources_tab",
+  "enabed_resources_section",
+  "resources_html",
+  "resources",
   "billing_tab",
   "recurring_billing_item",
   "billing_recurrence",
@@ -71,6 +75,28 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "resources_tab",
+   "fieldtype": "Tab Break",
+   "label": "Resources"
+  },
+  {
+   "fieldname": "resources",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Resources",
+   "options": "Booking Contract Resources"
+  },
+  {
+   "fieldname": "resources_html",
+   "fieldtype": "HTML",
+   "label": "Resources HTML"
+  },
+  {
+   "fieldname": "enabed_resources_section",
+   "fieldtype": "Section Break",
+   "label": "Grant Access to the Following Resources "
   }
  ],
  "index_web_pages_for_search": 1,
@@ -81,7 +107,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-01-22 21:19:51.618354",
+ "modified": "2024-01-23 12:08:44.964984",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

@@ -16,6 +16,7 @@ class BookingContract(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from frappe.types import DF
 
 		amended_from: DF.Link | None
@@ -33,6 +34,7 @@ class BookingContract(Document):
 		one_time_fees: DF.Currency
 		print_format: DF.Link | None
 		recurring_rate: DF.Currency
+		resources: DF.Table[BookingContractResources]
 		signatory: DF.Link | None
 		signature_datetime: DF.Datetime | None
 		status: DF.Literal["Draft", "Pending Signature", "Active"]

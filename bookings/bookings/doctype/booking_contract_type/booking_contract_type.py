@@ -16,6 +16,7 @@ class BookingContractType(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from frappe.types import DF
 
 		billing_recurrence: DF.Link
@@ -24,6 +25,7 @@ class BookingContractType(Document):
 		disabled: DF.Check
 		one_time_billing_item: DF.Link | None
 		recurring_billing_item: DF.Link
+		resources: DF.Table[BookingContractResources]
 	# end: auto-generated types
 
 	def get_contract_pricing(self, company, customer):
