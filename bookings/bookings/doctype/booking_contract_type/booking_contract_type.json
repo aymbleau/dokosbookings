@@ -96,7 +96,7 @@
   {
    "fieldname": "enabed_resources_section",
    "fieldtype": "Section Break",
-   "label": "Grant Access to the Following Resources "
+   "label": "Grant Access to the Following Resources"
   }
  ],
  "index_web_pages_for_search": 1,
