@@ -1,0 +1,89 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
+ "creation": "2024-01-24 08:00:02.425960",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "milestone",
+ "idx": 0,
+ "is_hidden": 0,
+ "is_standard": 1,
+ "label": "Contracts",
+ "links": [
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contracts",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Contracts",
+   "link_count": 0,
+   "link_to": "Booking Contract",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Contract Types",
+   "link_count": 0,
+   "link_to": "Booking Contract Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Subscriptions",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Subscriptions",
+   "link_count": 0,
+   "link_to": "Subscription",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2024-01-24 08:14:48.952693",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Contracts",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "Bookings",
+ "public": 1,
+ "quick_lists": [
+  {
+   "document_type": "Booking Contract",
+   "label": "Pending Contracts",
+   "quick_list_filter": "[[\"Booking Contract\",\"status\",\"=\",\"Pending Signature\",false]]"
+  }
+ ],
+ "roles": [],
+ "sequence_id": 51.0,
+ "shortcuts": [],
+ "title": "Contracts"
+}
