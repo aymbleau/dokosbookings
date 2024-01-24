@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">Events &amp; Resource Bookings</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3Your Shortcuts\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Booking Credits\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">Events &amp; Resource Bookings</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfc3Your Shortcuts</span>\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Booking Credits\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2024-01-24 08:02:18.462564",
  "custom_blocks": [],
  "docstatus": 0,
@@ -73,38 +73,6 @@
    "label": "Event Slot Bookings",
    "link_count": 0,
    "link_to": "Event Slot Booking",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Resource Bookings",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Item Bookings",
-   "link_count": 0,
-   "link_to": "Item Booking",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Item Booking Calendars",
-   "link_count": 0,
-   "link_to": "Item Booking Calendar",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -194,9 +162,52 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Resource Bookings",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Bookings",
+   "link_count": 0,
+   "link_to": "Item Booking",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Resources",
+   "link_count": 0,
+   "link_to": "Booking Resource",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Booking Calendars",
+   "link_count": 0,
+   "link_to": "Item Booking Calendar",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2024-01-24 08:28:43.660625",
+ "modified": "2024-01-24 08:46:19.315600",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Events & Resources",
