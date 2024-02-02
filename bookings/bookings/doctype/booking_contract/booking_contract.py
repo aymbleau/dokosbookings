@@ -5,7 +5,7 @@ from urllib.parse import urlencode, quote
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import now_datetime, month_diff, add_months, format_date
 from frappe.model.document import Document
 from frappe.model.docstatus import DocStatus
 
@@ -233,3 +233,22 @@ def get_customer_primary_contact(customer):
 		.where(dlink.link_name == customer)
 		.run(as_dict=True)
 	)
+
+
+def on_subscription_validation(doc, method):
+	if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
+		end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
+		doc.cancellation_date = end_date
+
+	validate_subscription_cancellation(doc)
+
+
+def validate_subscription_cancellation(doc):
+	if not doc.cancellation_date:
+		return
+
+	if minimum_duration := frappe.db.get_value("Booking Contract", doc.booking_contract, "minimum_duration"):
+		if month_diff(doc.cancellation_date, doc.start) < minimum_duration:
+			frappe.throw(_("This subscription cannot be cancelled before the {0}").format(
+				format_date(add_months(doc.start, minimum_duration))
+			))
