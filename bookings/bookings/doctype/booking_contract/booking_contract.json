@@ -131,7 +131,8 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Status",
-   "options": "Draft\nPending Signature\nActive"
+   "no_copy": 1,
+   "options": "Draft\nPending\nPending Signature\nActive"
   },
   {
    "fieldname": "amended_from",
@@ -200,15 +201,19 @@
    "label": "Billing Rate"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "signature_datetime",
    "fieldtype": "Datetime",
    "label": "Signature Date / Time",
+   "no_copy": 1,
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "signatory",
    "fieldtype": "Link",
    "label": "Signatory",
+   "no_copy": 1,
    "options": "User",
    "read_only": 1
   },
@@ -237,9 +242,14 @@
    "group": "Sales Orders",
    "link_doctype": "Sales Order",
    "link_fieldname": "booking_contract"
+  },
+  {
+   "group": "Sales Invoices",
+   "link_doctype": "Sales Invoice",
+   "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-01-23 20:58:15.174117",
+ "modified": "2024-02-02 15:49:46.714900",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -288,6 +298,10 @@
   },
   {
    "color": "Orange",
+   "title": "Pending"
+  },
+  {
+   "color": "Yellow",
    "title": "Pending Signature"
   },
   {

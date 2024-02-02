@@ -79,7 +79,7 @@
   {
    "document_type": "Booking Contract",
    "label": "Pending Contracts",
-   "quick_list_filter": "[[\"Booking Contract\",\"status\",\"=\",\"Pending Signature\",false]]"
+   "quick_list_filter": "[[\"Booking Contract\",\"status\",\"=\",\"Pending\",false]]"
   }
  ],
  "roles": [],

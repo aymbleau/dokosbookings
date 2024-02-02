@@ -35,6 +35,19 @@ def get_custom_fields():
 				"translatable": 0,
 			},
 		],
+		"Sales Invoice": [
+			{
+				"fieldname": "booking_contract",
+				"fieldtype": "Link",
+				"label": "Booking Contract",
+				"read_only": 1,
+				"hidden": 0,
+				"options": "Booking Contract",
+				"print_hide": 1,
+				"insert_after": "subscription",
+				"translatable": 0,
+			},
+		],
 		"Website Item": [
 			{
 				"fieldname": "booking_resource",

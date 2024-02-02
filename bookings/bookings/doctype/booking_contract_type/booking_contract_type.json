@@ -77,6 +77,7 @@
    "label": "Disabled"
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "resources_tab",
    "fieldtype": "Tab Break",
    "label": "Resources"
@@ -107,7 +108,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-01-23 20:58:03.275574",
+ "modified": "2024-02-02 15:51:07.260208",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

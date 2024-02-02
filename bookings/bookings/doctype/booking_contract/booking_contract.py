@@ -5,7 +5,7 @@ from urllib.parse import urlencode, quote
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import now_datetime, month_diff, add_months, format_date
 from frappe.model.document import Document
 from frappe.model.docstatus import DocStatus
 
@@ -37,7 +37,7 @@ class BookingContract(Document):
 		resources: DF.Table[BookingContractResources]
 		signatory: DF.Link | None
 		signature_datetime: DF.Datetime | None
-		status: DF.Literal["Draft", "Pending Signature", "Active"]
+		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active"]
 	# end: auto-generated types
 
 	def validate(self):
@@ -61,16 +61,13 @@ class BookingContract(Document):
 		if frappe.session.user != self.email.lower():
 			return False
 
-		if frappe.form_dict.is_edit and self.docstatus in (DocStatus.submitted(), DocStatus.cancelled()):
+		if frappe.form_dict.is_edit and (self.docstatus == DocStatus.cancelled() or self.signatory):
 			return False
 
 		return True
 
 	def on_submit(self):
-		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
-			self.create_sales_order()
-
-		self.db_set("status", "Active")
+		self.db_set("status", "Pending")
 
 	def create_sales_order(self):
 		contract_type = frappe.get_doc("Booking Contract Type", self.contract_type)
@@ -103,26 +100,26 @@ class BookingContract(Document):
 
 	def on_webform_save(self, webform):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
-
 		if self.signature:
-			self.signatory == frappe.session.user
-			self.signature_datetime = now_datetime()
-			self.submit()
+			self.validate_contract()
+		
+		if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+			sales_order_doc = frappe.get_doc("Sales Order", sales_order)
+			redirect_url = sales_order_doc.get_redirect_url(
+				get_shopping_cart_settings(),
+				payment_link=True
+			)
 
-			if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
-				sales_order_doc = frappe.get_doc("Sales Order", sales_order)
-				redirect_url = sales_order_doc.get_redirect_url(
-					get_shopping_cart_settings(),
-					payment_link=True
-				)
-
-				return {
-					"redirect": redirect_url or f"/orders/{quote(sales_order)}"
-				}
+			return {
+				"redirect": redirect_url or f"/orders/{quote(sales_order)}"
+			}
 
 	@frappe.whitelist()
 	def send_to_customer(self):
 		from frappe.utils import get_url
+
+		if frappe.session.user == "Guest":
+			frappe.throw(_("This user is not allowed to send this contract"))
 
 		user, is_new = self.create_or_get_user()
 
@@ -130,51 +127,65 @@ class BookingContract(Document):
 		if not webform_route:
 			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
 
-		redirect_to = urlencode({"redirect-to": frappe.request.url})
-		link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}")
+		if frappe.session.user != "Administrator":
+			redirect_to = urlencode({"redirect-to": frappe.request.url})
+			link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}/edit")
 
-		email_args = {
-			"recipients": self.email,
-			"sender": frappe.session.user if frappe.session.user not in ("Administrator", "Guest") else None,
-			"now": True,
-			"attachments": [
-				frappe.attach_print(
-					self.doctype,
-					self.name,
-					file_name=self.name,
-					print_format=self.print_format,
-				)
-			]
-			if self.print_format
-			else [],
-			"args": dict(
-				link= link,
-				site_url=get_url(),
-				first_name=user.first_name or user.last_name or _("user"),
-				last_name=user.last_name,
-				user=user.name,
-				created_by=self.owner,
-				user_is_new=is_new
-			),
-		}
+			email_args = {
+				"recipients": self.email,
+				"sender": frappe.session.user,
+				"now": True,
+				"attachments": [
+					frappe.attach_print(
+						self.doctype,
+						self.name,
+						file_name=self.name,
+						print_format=self.print_format,
+					)
+				]
+				if self.print_format
+				else [],
+				"args": dict(
+					link= link,
+					site_url=get_url(),
+					first_name=user.first_name or user.last_name or _("user"),
+					last_name=user.last_name,
+					user=user.name,
+					created_by=self.owner,
+					user_is_new=is_new
+				),
+			}
 
-		if custom_template_name := frappe.db.get_single_value("Booking Settings", "contract_notification_template"):
-			email_template = frappe.get_doc("Email Template", custom_template_name)
-			formatted_email = email_template.get_formatted_email(self.as_dict())
+			if custom_template_name := frappe.db.get_single_value("Booking Settings", "contract_notification_template"):
+				email_template = frappe.get_doc("Email Template", custom_template_name)
+				formatted_email = email_template.get_formatted_email(self.as_dict())
 
-			email_args.update({
-				"subject": formatted_email.get("subject"),
-				"message": formatted_email.get("message"),
-			})
+				email_args.update({
+					"subject": formatted_email.get("subject"),
+					"message": formatted_email.get("message"),
+				})
 
-		else:
-			email_args.update({
-				"template": "booking_contract",
-			})
+			else:
+				email_args.update({
+					"template": "booking_contract",
+				})
 
-		frappe.enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+			frappe.enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+
 		self.db_set("status", "Pending Signature")
 
+
+	@frappe.whitelist()
+	def validate_contract(self):
+		self.signatory = frappe.session.user
+		self.signature_datetime = now_datetime()
+		self.db_set("signatory", self.signatory)
+		self.db_set("signature_datetime", self.signature_datetime)
+
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+			self.create_sales_order()
+
+		self.db_set("status", "Active")
 
 	def create_or_get_user(self):
 		if not self.contact_person:
@@ -222,3 +233,23 @@ def get_customer_primary_contact(customer):
 		.where(dlink.link_name == customer)
 		.run(as_dict=True)
 	)
+
+
+def on_subscription_validation(doc, method):
+	if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
+		end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
+		doc.cancellation_date = end_date
+
+	else:
+		validate_subscription_cancellation(doc)
+
+
+def validate_subscription_cancellation(doc):
+	if not doc.cancellation_date:
+		return
+
+	if minimum_duration := frappe.db.get_value("Booking Contract", doc.booking_contract, "minimum_duration"):
+		if month_diff(doc.cancellation_date, doc.start) < minimum_duration:
+			frappe.throw(_("This subscription cannot be cancelled before the {0}").format(
+				format_date(add_months(doc.start, minimum_duration))
+			))
