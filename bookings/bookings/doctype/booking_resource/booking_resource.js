@@ -21,6 +21,12 @@ frappe.ui.form.on("Booking Resource", {
 
 		setupPriceTable(frm);
 		frm.get_field("new_prices").$wrapper.hide();
+
+		if (frm.doc.__onload?.current_prices) {
+			if (frm.doc.__onload.current_prices?.length === 0) {
+				frm.set_intro(__("Make sure to have at least one price for this resource, or disable it."), "red");
+			}
+		}
 	},
 
 	before_save(frm) {
