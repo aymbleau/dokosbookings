@@ -60,6 +60,14 @@ def get_custom_fields():
 				"insert_after": "enabled_booking_uom",
 			}
 		],
+		"Item": [
+			{
+				"fieldname": "is_deposit",
+				"fieldtype": "Check",
+				"label": "Is an upfront deposit",
+				"insert_after": "is_down_payment_item",
+			}
+		],
 		"Subscription": [
 			{
 				"fieldname": "booking_contract",

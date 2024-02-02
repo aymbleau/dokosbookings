@@ -14,6 +14,7 @@ class BookingSettings(Document):
 		from frappe.types import DF
 
 		contract_notification_template: DF.Link | None
+		security_deposit_item: DF.Link | None
 	# end: auto-generated types
 
 	pass

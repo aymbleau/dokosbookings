@@ -28,7 +28,12 @@ web_include_css = "/assets/bookings/css/bookings.css"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	"Item" : "public/js/item.js",
+	"Quotation" : "public/js/deposits.js",
+	"Sales Order" : "public/js/deposits.js",
+	"Sales Invoice" : "public/js/deposits.js"
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}

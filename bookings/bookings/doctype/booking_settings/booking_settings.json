@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "contract_section",
-  "contract_notification_template"
+  "contract_notification_template",
+  "security_deposit_tab",
+  "security_deposit_item"
  ],
  "fields": [
   {
@@ -19,12 +21,23 @@
    "fieldtype": "Link",
    "label": "Contract Notification Template",
    "options": "Email Template"
+  },
+  {
+   "fieldname": "security_deposit_tab",
+   "fieldtype": "Tab Break",
+   "label": "Security Deposit"
+  },
+  {
+   "fieldname": "security_deposit_item",
+   "fieldtype": "Link",
+   "label": "Security Deposit Item",
+   "options": "Item"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-23 20:58:53.831688",
+ "modified": "2024-02-02 17:13:22.498698",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
