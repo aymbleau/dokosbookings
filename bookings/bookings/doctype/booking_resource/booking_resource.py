@@ -21,8 +21,9 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
 		disabled: DF.Check
 		html_description: DF.TextEditor | None
@@ -39,18 +40,16 @@ class BookingResource(Document):
 	# end: auto-generated types
 
 	def onload(self):
-		self.set_onload("current_prices", self.bookings_load_prices())
+		self.set_onload("current_prices", self.get_prices_from_db())
 
 	def validate(self):
 		if frappe.cint(self.simultaneous_bookings_allowed) > 1:
 			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
 				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
 
-		self.sync_item_prices()
-
-		self.bookings_generate_uoms()
 		self.sync_item()
 		self.sync_website_item()
+		self.sync_item_prices()
 
 	def on_update(self):
 		if webitem_doc := self.get_website_item_doc():
@@ -90,7 +89,7 @@ class BookingResource(Document):
 		webitem_doc.update(
 			{
 				"enable_item_booking": 1,
-				"enabled_booking_uom": self.bookings_get_uoms(),
+				"enabled_booking_uom": self.bookings_get_uoms_multiselect(),
 				"website_image": self.image,
 				"is_recurring_item": 0,
 				"item_code": self.item,
@@ -112,7 +111,11 @@ class BookingResource(Document):
 		else:
 			item_doc = frappe.new_doc("Item")
 			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
-			item_doc.item_group = frappe.db.get_single_value("Stock Settings", "item_group") or get_root_of("Item Group") # TODO: Automatically set a hierarchy based on resource groups ?
+			# TODO: Automatically set a hierarchy based on resource groups?
+			default_item_group = frappe.db.get_single_value("Stock Settings", "item_group") or get_root_of(
+				"Item Group"
+			)
+			item_doc.item_group = default_item_group
 			return item_doc
 
 	def get_website_item_doc(self) -> "WebsiteItem":
@@ -121,27 +124,44 @@ class BookingResource(Document):
 		else:
 			return frappe.new_doc("Website Item")
 
-	def bookings_get_uoms(self):
-		return [{"uom": uom_name} for uom_name in self._bookings_get_uoms()]
+	def bookings_get_uoms_multiselect(self):
+		return [{"uom": uom_name} for uom_name in self.bookings_get_uoms()]
+
+	def bookings_get_uoms(self) -> list[str]:
+		new_prices = self.get_new_prices_from_form()
+		if not new_prices and isinstance(new_prices, list):
+			# Empty list = Intent to remove all prices
+			return []
+		elif new_prices:
+			return [d.uom for d in new_prices]
+		elif current_prices := self.get_prices_from_db():
+			return [d.uom for d in current_prices]
+		return []
 
 	def bookings_get_default_uom(self):
-		try:
-			return next(self._bookings_get_uoms())
-		except StopIteration:
-			return frappe.db.get_single_value("Venue Settings", "minute_uom")
-
-	def _bookings_get_uoms(self):
-		for price in self.bookings_load_prices():
-			yield price.uom
-		# yield bookings_generate_uom("Demi-journée", 4 * 60)
-		# yield bookings_generate_uom("Heure", 60)
-
-	def bookings_generate_uoms(self):
-		list(self._bookings_get_uoms())
+		if uoms := self.bookings_get_uoms():
+			return uoms[0]
+		else:
+			return str(frappe.db.get_single_value("Venue Settings", "minute_uom"))
 
 	def bookings_get_item_taxes(self):
 		return None  # TODO: Handle item-based taxes
 		# return [{"tax_category": "", "item_tax_template": "..."}]
+
+	def get_new_prices_from_form(self):
+		if isinstance(self.new_prices, (str, list)):
+			try:
+				out = frappe.parse_json(self.new_prices)
+				if isinstance(out, list):
+					return [frappe._dict(price) for price in out]
+			except ValueError:
+				raise
+
+	def get_prices_from_db(self):
+		if doc := self.get_latest():
+			doc: "BookingResource"
+			return doc.bookings_load_prices()
+		return None
 
 	def bookings_load_prices(self):
 		return BookingResourcePricingHandler.list_item_prices(
@@ -154,25 +174,12 @@ class BookingResource(Document):
 		)
 
 	def sync_item_prices(self):
-		new_prices = self.new_prices
-		self.new_prices = None  # Clear the field (unnecessary because it's virtual)
-		if isinstance(new_prices, (str, list)):
-			try:
-				new_prices = frappe.parse_json(new_prices)
-			except ValueError:
-				raise
-		else:
-			return  # Don't do anything because the client has not changed the prices
+		new_prices = self.get_new_prices_from_form()
+		self.new_prices = None  # Clear the field
+		if new_prices is None:
+			return  # Nothing to sync
 
-		if not isinstance(new_prices, list):
-			return
-
-		new_prices = [frappe._dict(price) for price in new_prices]
-		if self.get_latest():
-			old_prices = self.get_latest().bookings_load_prices()
-		else:
-			old_prices = []
-
+		old_prices = self.get_prices_from_db() or []
 		removed = set(d.uom for d in old_prices) - set(d.uom for d in new_prices)
 
 		for doc in old_prices:

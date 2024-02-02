@@ -134,7 +134,6 @@
    "fieldname": "new_prices",
    "fieldtype": "JSON",
    "hidden": 1,
-   "is_virtual": 1,
    "max_height": "0px"
   },
   {
