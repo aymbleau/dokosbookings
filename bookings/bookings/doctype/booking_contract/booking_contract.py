@@ -240,7 +240,8 @@ def on_subscription_validation(doc, method):
 		end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
 		doc.cancellation_date = end_date
 
-	validate_subscription_cancellation(doc)
+	else:
+		validate_subscription_cancellation(doc)
 
 
 def validate_subscription_cancellation(doc):

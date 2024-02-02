@@ -4,6 +4,16 @@
 frappe.provide("bookings")
 
 frappe.ui.form.on("Booking Contract", {
+	onload(frm) {
+		frm.set_query("print_format", function () {
+			return {
+				filters: {
+					doc_type: frm.doc.doctype,
+				},
+			};
+		});
+	},
+
 	setup(frm) {
 		frappe.dynamic_link = {doc: frm.doc, fieldname: 'customer', doctype: 'Customer'}
 		frm.set_query('contact_person', erpnext.queries.contact_query)
