@@ -10,8 +10,8 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	refresh(frm) {
-		if (!frm.is_new()) {
-			frm.page.set_primary_action(__('Send to customer'), () => {
+		if (frm.doc.docstatus == 1 && frm.doc.status == "Pending") {
+			frm.page.add_action_item(__('Send to customer'), () => {
 				frappe.call({
 					method: "send_to_customer",
 					doc: frm.doc
@@ -21,10 +21,25 @@ frappe.ui.form.on("Booking Contract", {
 							message: __("Contract sent to customer"),
 							indicator: "green"
 						})
-						frm.reload()
+						frm.reload_doc()
 					}
 				})
 			});
+
+			frm.page.add_action_item(__('Validate contract'), () => {
+				frappe.call({
+					method: "validate_contract",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract validated"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			})
 		}
 
 		if (frm.doc.contract_type) {
