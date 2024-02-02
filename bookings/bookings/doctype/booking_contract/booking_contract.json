@@ -242,9 +242,14 @@
    "group": "Sales Orders",
    "link_doctype": "Sales Order",
    "link_fieldname": "booking_contract"
+  },
+  {
+   "group": "Sales Invoices",
+   "link_doctype": "Sales Invoice",
+   "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-02-02 15:24:18.599494",
+ "modified": "2024-02-02 15:49:46.714900",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
