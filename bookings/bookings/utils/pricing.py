@@ -67,6 +67,18 @@ def remap_fields(doctype: str, doc: dict):
 	return out
 
 
+def get_default_price_list() -> str | None:
+	price_list: str | None = None
+	if price_list := frappe.db.get_single_value("Webshop Settings", "price_list"):
+		return price_list
+	frappe.throw("Please define a Price List in Webshop Settings")
+	# if price_list := frappe.db.get_default("selling_price_list"):
+	# 	return price_list
+	# if price_list := frappe.db.get_value("Price List", {"selling": 1}, "name"):
+	# 	return price_list
+	# return None
+
+
 @dataclass
 class BookingResourcePricingHandler(frappe._dict):
 	item_price: DF.Link | None
@@ -83,11 +95,10 @@ class BookingResourcePricingHandler(frappe._dict):
 	@staticmethod
 	def create_or_update_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
 		# Get Item Price
-		price_list: str | None = frappe.db.get_single_value("Webshop Settings", "price_list")
 		dflts = {
 			"customer": None,
 			"item_code": doc.item,
-			"price_list": price_list,
+			"price_list": get_default_price_list(),
 			"buying": False,
 			"selling": True,
 		}
@@ -125,7 +136,7 @@ class BookingResourcePricingHandler(frappe._dict):
 			filters += [
 				[dt, "valid_from", "<=", frappe.utils.getdate()],
 				[dt, "ifnull(valid_upto, '9999-12-31')", ">=", frappe.utils.getdate()],
-				[dt, "price_list", "=", frappe.db.get_single_value("Webshop Settings", "price_list")]
+				[dt, "price_list", "=", get_default_price_list()],
 			]
 			fields = remap_get_fields(dt)
 			docs = frappe.get_all(dt, fields=fields, filters=filters, ignore_permissions=ignore_permissions)

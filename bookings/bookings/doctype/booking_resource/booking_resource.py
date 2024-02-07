@@ -26,11 +26,13 @@ class BookingResource(Document):
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
 		disabled: DF.Check
+		hide_calendar_from_guests: DF.Check
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		item: DF.Link | None
 		label: DF.Data
 		new_prices: DF.JSON | None
+		published: DF.Check
 		route: DF.SmallText | None
 		schedule: DF.Link | None
 		services: DF.Table[BookingServices]
@@ -47,6 +49,9 @@ class BookingResource(Document):
 			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
 				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
 
+		if self.disabled:
+			self.published = 0
+
 		self.sync_item()
 		self.sync_website_item()
 		self.sync_item_prices()
@@ -60,7 +65,7 @@ class BookingResource(Document):
 			item_doc.db_set("disabled", 1)
 		if webitem_doc := self.get_website_item_doc():
 			webitem_doc.db_set("booking_resource", "")  # Unlink
-			webitem_doc.db_set("published", 1)
+			webitem_doc.db_set("published", 0)
 
 	def sync_item(self):
 		item_doc = self.get_item_doc()
@@ -93,9 +98,10 @@ class BookingResource(Document):
 				"website_image": self.image,
 				"is_recurring_item": 0,
 				"item_code": self.item,
-				"published": not self.disabled,
+				"published": self.published,
 				"slideshow": self.slideshow,
 				"web_item_name": self.label,
+				"hide_calendar_from_guests": self.hide_calendar_from_guests,
 				# "web_long_description": self.html_description,
 			}
 		)
