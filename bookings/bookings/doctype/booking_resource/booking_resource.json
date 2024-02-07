@@ -10,10 +10,12 @@
   "section_break_hhaj",
   "label",
   "disabled",
+  "published",
   "column_break_irag",
   "bookings_section",
   "simultaneous_bookings_allowed",
   "schedule",
+  "hide_calendar_from_guests",
   "column_break_uewm",
   "prices_html",
   "new_prices",
@@ -186,12 +188,25 @@
    "fieldtype": "Attach Image",
    "label": "Image",
    "options": "Public"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "label": "Published on Website"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_calendar_from_guests",
+   "fieldtype": "Check",
+   "label": "Only show calendar to logged in users"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-23 20:58:27.868407",
+ "modified": "2024-02-07 18:40:35.213114",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
