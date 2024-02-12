@@ -9,8 +9,8 @@
 {% set html = (service.description or '') | trim %}
 {% set title = frappe.utils.strip_html(html) %}
 {% set tag = "button" if html else "div" %}
-{% set id = frappe.utils.generate_hash(length=12) %}
-<{{ tag }} class="btn-reset bookings__chip" title="{{ title }}" id="{{ id|e }}">
+{% set script = "frappe.msgprint(" ~ (html | json) ~ ", " ~ (service.label | json) ~ ")" if html else "" %}
+<{{ tag }} class="btn-reset bookings__chip" title="{{ title }}" onclick="{{ script | e }}">
 	{%- if service.icon -%}
 	{{- smart_icon(service.icon, size="md", size_px=20, style="color:var(--primary);") -}}
 	&ensp;
@@ -20,13 +20,6 @@
 	{{ right_chevron(_("Click for more information")) }}
 	{%- endif -%}
 </{{ tag }}>
-{% if html %}
-<script>
-document.getElementById("{{ id|e }}").addEventListener("click", function() {
-	frappe.msgprint({{ html | json }}, "{{ service.label | e }}");
-});
-</script>
-{% endif %}
 {% endmacro %}
 
 

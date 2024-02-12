@@ -13,6 +13,20 @@
 	gap: 10px;
 }
 
+/* @supports (display: grid) {
+	.bookings__chip-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+		justify-content: space-between;
+	}
+	.bookings__chip-list--large {
+		grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+	}
+	.bookings__chip-list > div:empty {
+		display: none;
+	}
+} */
+
 .bookings__chip-list>* {
 	flex: 1 1 250px;
 }
@@ -30,7 +44,7 @@
 	flex: 1 1 100%;
 } */
 
-.bookings__chip {
+.bookings__chip, .bookings__chip:hover {
 	background-color: inherit;
 	border-radius: var(--border-radius);
 	border: 1px solid var(--border-color);
@@ -39,9 +53,10 @@
 	padding: 15px 25px 15px 15px;
 	transition: all 0.2s ease;
 	position: relative;
+	text-decoration: none;
 }
 
-.bookings__chip--large {
+.bookings__chip--large, .bookings__chip--large:hover {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
@@ -49,7 +64,7 @@
 	font-size: 1.3em;
 }
 
-button.bookings__chip:is(:hover, :focus) {
+:is(a, button).bookings__chip:is(:hover, :focus) {
 	cursor: pointer;
 	box-shadow: var(--shadow-md), 0 0 0 1px var(--border-color);
 	z-index: 1;
