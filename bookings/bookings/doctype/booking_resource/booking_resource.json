@@ -14,14 +14,15 @@
   "column_break_irag",
   "bookings_section",
   "simultaneous_bookings_allowed",
-  "schedule",
+  "default_calendar",
   "hide_calendar_from_guests",
   "column_break_uewm",
-  "prices_html",
-  "new_prices",
+  "prices",
   "hidden_section",
   "item",
   "website_item",
+  "column_break_kmso",
+  "html_contract_types",
   "description_tab",
   "section_break_cuvc",
   "column_break_gbum",
@@ -128,24 +129,6 @@
    "label": "Description"
   },
   {
-   "fieldname": "prices_html",
-   "fieldtype": "HTML",
-   "label": "Prices"
-  },
-  {
-   "fieldname": "new_prices",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "max_height": "0px"
-  },
-  {
-   "fieldname": "schedule",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Schedule",
-   "options": "Item Booking Calendar"
-  },
-  {
    "fieldname": "column_break_uewm",
    "fieldtype": "Column Break"
   },
@@ -201,12 +184,33 @@
    "fieldname": "hide_calendar_from_guests",
    "fieldtype": "Check",
    "label": "Only show calendar to logged in users"
+  },
+  {
+   "fieldname": "prices",
+   "fieldtype": "Table",
+   "label": "Prices",
+   "options": "Booking Resource Pricing"
+  },
+  {
+   "fieldname": "default_calendar",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Default Calendar",
+   "options": "Item Booking Calendar"
+  },
+  {
+   "fieldname": "html_contract_types",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "column_break_kmso",
+   "fieldtype": "Column Break"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-07 18:40:35.213114",
+ "modified": "2024-02-08 15:23:35.425689",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

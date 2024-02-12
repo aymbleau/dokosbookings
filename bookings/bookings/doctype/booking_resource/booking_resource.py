@@ -6,12 +6,21 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe.model.document import Document
 from frappe.utils.nestedset import get_root_of
+from pypika.functions import Coalesce
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
+
+
+def get_default_item_group() -> str:
+	if ig := frappe.db.get_single_value("Stock Settings", "item_group"):
+		return str(ig)
+	ig = get_root_of("Item Group")
+	assert ig
+	return str(ig)
 
 
 class BookingResource(Document):
@@ -23,38 +32,51 @@ class BookingResource(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
+			BookingResourcePricing,
+		)
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
+		default_calendar: DF.Link | None
 		disabled: DF.Check
 		hide_calendar_from_guests: DF.Check
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		item: DF.Link | None
 		label: DF.Data
-		new_prices: DF.JSON | None
+		prices: DF.Table[BookingResourcePricing]
 		published: DF.Check
 		route: DF.SmallText | None
-		schedule: DF.Link | None
 		services: DF.Table[BookingServices]
 		simultaneous_bookings_allowed: DF.Int
 		slideshow: DF.Link | None
 		website_item: DF.Link | None
 	# end: auto-generated types
 
-	def onload(self):
-		self.set_onload("current_prices", self.get_prices_from_db())
+	@staticmethod
+	def pricing_unique_key(pricing: "BookingResourcePricing") -> tuple:
+		return (pricing.uom,)
 
 	def validate(self):
-		if frappe.cint(self.simultaneous_bookings_allowed) > 1:
-			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
-				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
-
 		if self.disabled:
 			self.published = 0
+		else:
+			self.bookings_validate_and_show_messages()
 
+		# Order of operations is important here
 		self.sync_item()
 		self.sync_website_item()
 		self.sync_item_prices()
+
+	def bookings_validate_and_show_messages(self):
+		if not self.prices:
+			frappe.msgprint(
+				frappe._("Make sure to have at least one price for this resource, or disable it.")
+			)
+
+		if frappe.cint(self.simultaneous_bookings_allowed) > 1:
+			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
+				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
 
 	def on_update(self):
 		if webitem_doc := self.get_website_item_doc():
@@ -78,6 +100,7 @@ class BookingResource(Document):
 				"is_sales_item": 1,
 				"is_stock_item": 0,
 				"item_name": self.label,
+				"item_group": self.get_item_group(),
 				"sales_uom": self.bookings_get_default_uom(),
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
 				"stock_uom": self.bookings_get_default_uom(),
@@ -111,30 +134,30 @@ class BookingResource(Document):
 		self.website_item = webitem_doc.name
 		self.route = webitem_doc.route
 
+	def get_item_group(self):
+		return get_default_item_group()
+
 	def get_item_doc(self) -> "Item":
 		if self.item:
-			return frappe.get_doc("Item", self.item)
+			return frappe.get_doc("Item", self.item)  # type: ignore
 		else:
-			item_doc = frappe.new_doc("Item")
+			item_doc: "Item" = frappe.new_doc("Item")  # type: ignore
 			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
 			# TODO: Automatically set a hierarchy based on resource groups?
-			default_item_group = frappe.db.get_single_value("Stock Settings", "item_group") or get_root_of(
-				"Item Group"
-			)
-			item_doc.item_group = default_item_group
+			item_doc.item_group = self.get_item_group()
 			return item_doc
 
 	def get_website_item_doc(self) -> "WebsiteItem":
 		if self.website_item:
-			return frappe.get_doc("Website Item", self.website_item)
+			return frappe.get_doc("Website Item", self.website_item)  # type: ignore
 		else:
-			return frappe.new_doc("Website Item")
+			return frappe.new_doc("Website Item")  # type: ignore
 
 	def bookings_get_uoms_multiselect(self):
 		return [{"uom": uom_name} for uom_name in self.bookings_get_uoms()]
 
 	def bookings_get_uoms(self) -> list[str]:
-		new_prices = self.get_new_prices_from_form()
+		new_prices = self.prices
 		if not new_prices and isinstance(new_prices, list):
 			# Empty list = Intent to remove all prices
 			return []
@@ -155,18 +178,12 @@ class BookingResource(Document):
 		# return [{"tax_category": "", "item_tax_template": "..."}]
 
 	def get_new_prices_from_form(self):
-		if isinstance(self.new_prices, (str, list)):
-			try:
-				out = frappe.parse_json(self.new_prices)
-				if isinstance(out, list):
-					return [frappe._dict(price) for price in out]
-			except ValueError:
-				raise
+		return self.prices
 
 	def get_prices_from_db(self):
-		if doc := self.get_latest():
+		if doc := self.get_latest():  # type: ignore
 			doc: "BookingResource"
-			return doc.bookings_load_prices()
+			return doc.prices + self.bookings_load_prices()
 		return None
 
 	def bookings_load_prices(self):
@@ -181,15 +198,14 @@ class BookingResource(Document):
 
 	def sync_item_prices(self):
 		new_prices = self.get_new_prices_from_form()
-		self.new_prices = None  # Clear the field
-		if new_prices is None:
-			return  # Nothing to sync
-
 		old_prices = self.get_prices_from_db() or []
-		removed = set(d.uom for d in old_prices) - set(d.uom for d in new_prices)
+
+		removed = set(self.pricing_unique_key(d) for d in old_prices) - set(
+			self.pricing_unique_key(d) for d in new_prices
+		)
 
 		for doc in old_prices:
-			if doc.uom in removed:
+			if self.pricing_unique_key(doc) in removed:
 				doc.item = self.item
 				BookingResourcePricingHandler.delete_item_price(doc)
 
@@ -208,3 +224,73 @@ class BookingResource(Document):
 			order_by="label",
 		)
 		return service_specs
+
+	@frappe.whitelist()
+	def grab_prices_from_price_list(self):
+		self.prices = []
+		for p in self.bookings_load_prices():
+			p.name = None
+			p.parent = None
+			p.parenttype = None
+			p.parentfield = None
+			self.append("prices", p)
+		return self
+
+	@frappe.whitelist()
+	def grab_contract_types(self):
+		website_item = frappe.qb.DocType("Website Item")
+		contract_type = frappe.qb.DocType("Booking Contract Type")
+		contract_resources = frappe.qb.DocType("Booking Contract Resources")
+		recurrence_period = frappe.qb.DocType("Recurrence Period")
+
+		query = (
+			frappe.qb.from_(contract_type)
+			.inner_join(contract_resources)
+			.on(
+				(contract_resources.parent == contract_type.name)
+				& (contract_resources.parenttype == "Booking Contract Type")
+				& (contract_resources.booking_resource == self.name)
+			)
+			.inner_join(website_item)
+			.on(
+				website_item.item_code
+				== Coalesce(contract_type.one_time_billing_item, contract_type.recurring_billing_item)
+			)
+			.inner_join(recurrence_period)
+			.on(recurrence_period.name == contract_type.billing_recurrence)
+			.where((contract_type.disabled == 0) & (website_item.published == 1))
+			.select(
+				contract_type.contract_type.as_("label"),
+				website_item.route.as_("website_item_route"),
+				contract_type.name.as_("contract_type"),
+				recurrence_period.billing_interval.as_("uom"),
+			)
+		)
+		res = query.run(as_dict=True)
+		return res
+
+
+def get_active_contracts_for(resource: str, customers: list[str]) -> list[str]:
+	if not resource:
+		return []
+	if not customers or not isinstance(customers, list):
+		return []
+
+	contract = frappe.qb.DocType("Booking Contract")
+	contract_resources = frappe.qb.DocType("Booking Contract Resources")
+	query = (
+		frappe.qb.from_(contract)
+		.inner_join(contract_resources)
+		.on(
+			(contract_resources.parent == contract.name)
+			& (contract_resources.parenttype == "Booking Contract")
+			& (contract_resources.booking_resource == resource)
+		)
+		.select(contract.name)
+		.where(contract.customer.isin(customers))
+		.where(contract.docstatus == 1)
+		.where(contract.status.isin(["Active"]))
+	)
+
+	contracts = query.run(as_dict=True)
+	return [c.name for c in contracts]

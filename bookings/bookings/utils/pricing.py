@@ -79,6 +79,16 @@ def get_default_price_list() -> str | None:
 	# return None
 
 
+def get_defaults(item: str):
+	return {
+		"customer": None,
+		"item_code": item,
+		"price_list": get_default_price_list(),
+		"buying": False,
+		"selling": True,
+	}
+
+
 @dataclass
 class BookingResourcePricingHandler(frappe._dict):
 	item_price: DF.Link | None
@@ -92,16 +102,13 @@ class BookingResourcePricingHandler(frappe._dict):
 	parentfield: str | None = None
 	idx: int | None = None
 
+	def db_set(self, *args, **kwargs):
+		return None
+
 	@staticmethod
 	def create_or_update_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
 		# Get Item Price
-		dflts = {
-			"customer": None,
-			"item_code": doc.item,
-			"price_list": get_default_price_list(),
-			"buying": False,
-			"selling": True,
-		}
+		dflts = get_defaults(doc.item)
 		if item_price_name := frappe.db.get_value(
 			"Item Price", {**dflts, "item_code": doc.item, "uom": doc.uom}, "name"
 		):
@@ -121,8 +128,16 @@ class BookingResourcePricingHandler(frappe._dict):
 	def delete_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
 		# Drop the item price
 		if doc.item_price:
+			doc.db_set("item_price", None)
 			frappe.delete_doc(
 				"Item Price", doc.item_price, ignore_missing=True, ignore_permissions=ignore_permissions
+			)
+		else:
+			frappe.delete_doc(
+				"Item Price",
+				get_defaults(doc.item),
+				ignore_missing=True,
+				ignore_permissions=ignore_permissions,
 			)
 
 	@staticmethod

@@ -9,8 +9,8 @@
   "column_break_xsag",
   "rate",
   "uom",
-  "item",
-  "item_price"
+  "calendar",
+  "quantity"
  ],
  "fields": [
   {
@@ -18,6 +18,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "0",
    "fieldname": "rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -33,25 +34,23 @@
    "reqd": 1
   },
   {
-   "fieldname": "item",
+   "fieldname": "calendar",
    "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Item",
-   "options": "Item"
+   "label": "Calendar",
+   "options": "Item Booking Calendar"
   },
   {
-   "fieldname": "item_price",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Item Price",
-   "options": "Item Price"
+   "default": "1",
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Quantity",
+   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 1,
- "is_virtual": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-01-16 17:21:09.277236",
+ "modified": "2024-02-08 14:50:57.857845",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource Pricing",
