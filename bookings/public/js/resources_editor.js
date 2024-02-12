@@ -1,4 +1,4 @@
-frappe.provide("bookings")
+frappe.provide("bookings");
 
 bookings.ResourcesEditor = class {
 	constructor(wrapper, frm, disable) {
@@ -88,8 +88,7 @@ bookings.ResourcesEditor = class {
 
 		checked_options.map((resource) => {
 			if (!resources_documents.find((d) => d.booking_resource === resource)) {
-				let res_doc = frappe.model.add_child(this.frm.doc, "Booking Contract Resources", "resources");
-				res_doc.booking_resource = resource;
+				this.frm.add_child("resources", { booking_resource: resource });
 			}
 		});
 
