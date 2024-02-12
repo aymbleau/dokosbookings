@@ -14,12 +14,13 @@ class BookingResourcePricing(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		item: DF.Link | None
-		item_price: DF.Link | None
+		calendar: DF.Link | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
+		quantity: DF.Int
 		rate: DF.Currency
 		uom: DF.Link
 	# end: auto-generated types
+
 	pass

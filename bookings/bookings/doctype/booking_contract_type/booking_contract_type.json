@@ -60,13 +60,14 @@
   {
    "fieldname": "one_time_billing_item",
    "fieldtype": "Link",
-   "label": "On-time Billing Item",
+   "label": "One-time Billing Item",
    "options": "Item"
   },
   {
    "fieldname": "recurring_billing_item",
    "fieldtype": "Link",
    "label": "Recurring Billing Item",
+   "link_filters": "[[{\"fieldname\":\"recurring_billing_item\",\"field_option\":\"Item\"},\"is_recurring_item\",\"=\",1]]",
    "options": "Item",
    "reqd": 1
   },
@@ -108,7 +109,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-02 15:51:07.260208",
+ "modified": "2024-02-12 14:06:49.251917",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

@@ -1,35 +1,62 @@
+{% macro booking_price(price) %}
+<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" onclick="{{ click_js | e }}">
+	{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
+
+	{% if price.uom %}
+	<div class="ml-2 mr-auto bookings__price-uom">
+		{{ price.uom }}
+	</div>
+	{% endif %}
+
+	{% if not hide_booking_calendar %}
+	<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
+		{# Filled with JavaScript #}
+	</div>
+	{{ right_chevron(_("Click to select this price")) }}
+	{% endif %}
+
+	<div class="ml-4 bookings__price-rate">
+		{% if skip_cart %}
+			{{ _("Subscriber") }}
+		{% elif show_price and price.rate %}
+			{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
+			{{ show_price_display_suffix() }}
+		{% elif show_price %}
+			{{ _("Free") }}
+		{% endif %}
+	</div>
+</button>
+{% endmacro %}
+
+{% macro booking_price_contract(contract_type) %}
+<a class="bookings__chip bookings__chip--large" href="/{{ contract_type.website_item_route | e }}">
+	{{ smart_icon("Date Range", size_px=24, style="color:var(--primary);") }}
+
+	{% if contract_type.uom %}
+	<div class="ml-2 mr-auto bookings__price-uom">
+		{{ contract_type.uom | e }}
+	</div>
+	{% endif %}
+
+	{{ right_chevron(_("Click to select this subscription")) }}
+
+	<div class="ml-4 font-size-sm hidden-xs">
+		{{ contract_type.label }}
+	</div>
+</a>
+{% endmacro %}
+
 <section>
 	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
 	<div class="bookings__chip-list bookings__chip-list--large">
-		{% set click_js = "document.getElementById('bookings_prices')?.scrollIntoView();" %}
+		{% set click_js = "document.getElementById('booking-container')?.scrollIntoView({behavior:'smooth'});" %}
 		{% for price in prices %}
-		<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" onclick="{{ click_js | e }}">
-			{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
-
-			{% if price.uom %}
-			<div class="ml-2 mr-auto bookings__price-uom">
-				{{ price.uom }}
-			</div>
-			{% endif %}
-
-			{% if not hide_booking_calendar %}
-			<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
-				{# Filled with JavaScript #}
-			</div>
-			{{ right_chevron(_("Click to select this price")) }}
-			{% endif %}
-
-			<div class="ml-4 bookings__price-rate">
-				{% if price.rate %}
-				{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
-				{{ show_price_display_suffix() }}
-				{% else %}
-				{{ _("Free") }}
-				{% endif %}
-			</div>
-		</button>
+			{{ booking_price(price) }}
 		{% endfor %}
-		{{ '<div style="visibility:hidden;"></div>' * 6 }}
+		{% for contract_type in booking_resource.grab_contract_types() %}
+			{{ booking_price_contract(contract_type) }}
+		{% endfor %}
+		{{ '<div style="visibility:hidden;"></div>' * 4 }}
 	</div>
 
 	{% if hide_booking_calendar %}

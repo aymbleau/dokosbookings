@@ -19,18 +19,11 @@ frappe.ui.form.on("Booking Resource", {
 			frm.add_web_link("/" + frm.doc.route);
 		}
 
-		setupPriceTable(frm);
-		frm.get_field("new_prices").$wrapper.hide();
-
-		if (frm.doc.__onload?.current_prices) {
-			if (frm.doc.__onload.current_prices?.length === 0) {
-				frm.set_intro(__("Make sure to have at least one price for this resource, or disable it."), "red");
-			}
+		if (frm.doc.prices?.length === 0) {
+			frm.set_intro(__("Make sure to have at least one price for this resource, or disable it."), "red");
 		}
-	},
 
-	before_save(frm) {
-		frm.doc.new_prices = JSON.stringify(frm.prices_html_control.get_value());
+		setupPriceTable(frm);
 	},
 
 	on_tab_change(frm) {
@@ -71,54 +64,73 @@ async function openCreateUomDialog(callback) {
 }
 
 async function setupPriceTable(frm) {
-	const wrapper = frm.get_field("prices_html").$wrapper.get(0);
-	wrapper.innerHTML = "";
-	await frappe.model.with_doctype("Booking Resource Pricing");
+	frm.set_query("uom", "prices", () => ({
+		query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms"
+	}));
 
-	const fields = [];
-	for (const df of frappe.get_meta("Booking Resource Pricing").fields) {
-		const field = frappe.meta.get_docfield("Booking Resource Pricing", df.fieldname, frm.doc.name);
-		if (field) {
-			fields.push(field);
-		}
+	const cb1 = () => openCreateUomDialog((name) => {
+		const row = frm.get_field("prices").grid.add_new_row(null, null, null, { uom: name });
+		frappe.model.set_value(row.doctype, row.name, "uom", name);
+	});
+	const label1 = __("Create {0}", [__("UOM")]);
+	const btn1 = document.createElement("button");
+	btn1.textContent = label1;
+	btn1.className = "btn btn-xs btn-secondary";
+	btn1.name = "bookings-create-uom";
+	btn1.onclick = cb1;
+	const $wrapper = frm.get_field("prices").grid.wrapper.find(".grid-buttons");
+	$wrapper.find("[name='bookings-create-uom']").remove();
+	$wrapper.append(btn1);
+	// frm.get_field("prices").grid.add_custom_button(label1, cb1);
 
-		if (df.fieldname === "uom") {
-			field.get_query = () => ({
-				query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms"
-			});
+	if (frm.doc.prices?.length === 0) {
+		await frm.call("grab_prices_from_price_list");
+		if (frm.doc.prices?.length) {
+			frm.dirty();
 		}
 	}
 
-	frappe.meta.make_docfield_copy_for(frm.doc.doctype, frm.doc.name, [
-		{
-			parent: frm.doc.doctype,
-			parentfield: "fields",
-			parenttype: "DocType",
-			fieldname: "prices_input",
-			fieldtype: "Table",
-			label: "Prices",
-			options: "Booking Resource Pricing",
-			fields: fields,
-		},
-	]);
-	const df = frappe.meta.get_docfield(frm.doc.doctype, "prices_input", frm.doc.name);
+	setupContractTypeLinks(frm);
 
-	frm.prices_html_control = frappe.ui.form.make_control({
-		parent: wrapper,
-		df: { ...df, data: frm.doc.__onload?.current_prices },
-		render_input: true,
-	});
-	frm.prices_html_control.$wrapper.get(0).addEventListener("click", () => frm.dirty(), { capture: true });
+	// const cb2 = () => {
+	// 	frm.call("grab_prices_from_price_list");
+	// };
+	// const label2 = ("Fetch Prices");
+	// frm.get_field("prices").grid.add_custom_button(label2, cb2, "top");
+}
 
-	const btn = document.createElement("button");
-	btn.classList.add("btn", "btn-secondary", "btn-xs");
-	btn.textContent = __("Create {0}", [__("UOM")]);
-	btn.addEventListener("click", () => {
-		openCreateUomDialog((name) => {
-			frm.prices_html_control.grid.add_new_row(null, null, null, { uom: name });
-		});
-	});
-	wrapper.appendChild(btn);
+
+async function setupContractTypeLinks(frm) {
+	const $wrapper = frm.get_field("html_contract_types").$wrapper;
+
+	if (!frm.doc.__islocal) {
+		const contract_types = await frappe.xcall("bookings.api.grab_contract_types", { booking_resource: frm.doc.name });
+		$wrapper.empty();
+
+		if (contract_types.length === 0) {
+			return;
+		}
+
+		const title = document.createElement("div");
+		title.classList.add("control-label");
+		title.textContent = __("Booking Contract Types");
+		$wrapper.append(title);
+
+		const ul = document.createElement("ul");
+		$wrapper.append(ul);
+
+		for (const contract_type of contract_types) {
+			const li = document.createElement("li");
+			const a = document.createElement("a");
+			li.appendChild(a);
+			ul.append(li);
+
+			a.textContent = contract_type;
+			a.href = frappe.utils.get_form_link("Booking Contract Type", contract_type);
+		}
+	} else {
+		$wrapper.empty();
+	}
 }
 
 
@@ -210,8 +222,7 @@ bookings.ServicesEditor = class {
 
 		checked_options.map((service) => {
 			if (!resource_services.find((d) => d.service === service)) {
-				let service_doc = frappe.model.add_child(this.frm.doc, "Booking Services", "services");
-				service_doc.service = service;
+				this.frm.add_child("services", { service });
 			}
 		});
 
