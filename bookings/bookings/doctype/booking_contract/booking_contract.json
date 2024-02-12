@@ -20,6 +20,7 @@
   "recurring_rate",
   "column_break_nduq",
   "one_time_fees",
+  "deposit",
   "contract_duration_section",
   "fixed_duration",
   "contract_start_date",
@@ -233,6 +234,11 @@
    "hidden": 1,
    "label": "Resources",
    "options": "Booking Contract Resources"
+  },
+  {
+   "fieldname": "deposit",
+   "fieldtype": "Currency",
+   "label": "Deposit"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -249,7 +255,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-02-02 15:49:46.714900",
+ "modified": "2024-02-12 09:12:31.100672",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 
 from webshop.controllers.sales_order import WebshopSalesOrder
 
@@ -40,3 +41,30 @@ class BookingSalesOrder(WebshopSalesOrder):
 			return f"/{webform_route}/{self.booking_contract}/edit"
 
 		return super(BookingSalesOrder, self).get_redirect_url(shopping_cart_settings)
+
+	def set_status(self, update=False, status=None, update_modified=True):
+		super(BookingSalesOrder, self).set_status(update, status, update_modified)
+
+		if self.advance_paid == self.grand_total and self.booking_deposit:
+			bd_status = frappe.db.get_value("Booking Deposit", self.booking_deposit, "status")
+			if bd_status != "Refunded":
+				frappe.db.set_value("Booking Deposit", self.booking_deposit, "status", "Paid")
+
+
+def on_transaction_validation(doc, method):
+	if doc.booking_deposit:
+		if booking_deposit_account := frappe.db.get_value("Company", doc.company, "booking_deposit_account"):
+			if not [row for row in doc.taxes if row.account_head == booking_deposit_account]:
+				doc.append("taxes", {
+					"charge_type": "Actual",
+					"account_head": booking_deposit_account,
+					"description": _("Booking Deposit"),
+					"tax_amount": frappe.db.get_value("Booking Deposit", doc.booking_deposit, "amount")
+				})
+
+			else:
+				for row in doc.taxes:
+					if row.account_head == booking_deposit_account:
+						row.tax_amount = frappe.db.get_value("Booking Deposit", doc.booking_deposit, "amount")
+
+			doc.run_method("calculate_taxes_and_totals")

@@ -30,9 +30,6 @@ web_include_css = "/assets/bookings/css/bookings.css"
 # include js in doctype views
 doctype_js = {
 	"Item" : "public/js/item.js",
-	"Quotation" : "public/js/deposits.js",
-	"Sales Order" : "public/js/deposits.js",
-	"Sales Invoice" : "public/js/deposits.js"
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -121,6 +118,7 @@ after_migrate = "bookings.install.after_migrate"
 
 override_doctype_class = {
 	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
+	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
 	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem"
 }
 
@@ -131,6 +129,9 @@ override_doctype_class = {
 doc_events = {
 	"Subscription": {
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
+	},
+	"Sales Order": {
+		"validate": "bookings.controllers.sales_order.on_transaction_validation",
 	}
 }
 
