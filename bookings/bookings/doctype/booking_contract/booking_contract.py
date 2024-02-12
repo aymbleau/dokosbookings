@@ -27,6 +27,7 @@ class BookingContract(Document):
 		contract_start_date: DF.Date | None
 		contract_type: DF.Link
 		customer: DF.Link
+		deposit: DF.Currency
 		email: DF.Data | None
 		fixed_duration: DF.Check
 		minimum_duration: DF.Int
@@ -81,7 +82,7 @@ class BookingContract(Document):
 		sales_order.append("items", {
 			"qty": 1,
 			"item_code": contract_type.recurring_billing_item,
-			"rate": self.recurring_rate
+			"rate": self.recurring_rate,
 		})
 
 		if self.one_time_fees and contract_type.one_time_billing_item:
@@ -91,12 +92,27 @@ class BookingContract(Document):
 				"rate": self.one_time_fees
 			})
 
+		if self.deposit:
+			sales_order.booking_deposit = self.create_deposit()
+
 		sales_order.flags.ignore_permissions = True
 		sales_order.run_method("set_missing_values")
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
 		sales_order.insert()
 		sales_order.submit()
+
+	def create_deposit(self):
+		deposit = frappe.new_doc("Booking Deposit")
+		deposit.company = self.company
+		deposit.customer = self.customer
+		deposit.amount = self.deposit
+		deposit.booking_contract = self.name
+		deposit.posting_date = self.contract_start_date
+		deposit.insert()
+		deposit.submit()
+
+		return deposit.name
 
 	def on_webform_save(self, webform):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
@@ -220,6 +236,8 @@ class BookingContract(Document):
 			return doc.run_method("get_contract_pricing", company=self.company, customer=self.customer)
 
 		return 0.0
+
+
 
 def get_customer_primary_contact(customer):
 	con = frappe.qb.DocType("Contact")

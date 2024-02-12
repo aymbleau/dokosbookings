@@ -6,7 +6,18 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series"
+  "naming_series",
+  "company",
+  "customer",
+  "column_break_pxpt",
+  "posting_date",
+  "amount",
+  "section_break_mowc",
+  "booking_contract",
+  "refund_entry",
+  "column_break_apiw",
+  "status",
+  "amended_from"
  ],
  "fields": [
   {
@@ -17,17 +28,92 @@
    "label": "Naming Series",
    "options": "BOOK-DEPOSIT-.YYYY.-",
    "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "booking_contract",
+   "fieldtype": "Link",
+   "label": "Booking Contract",
+   "options": "Booking Contract"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Status",
+   "options": "Draft\nRequested\nPaid\nRefunded\nCancelled"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Booking Deposit",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_pxpt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Depo Date"
+  },
+  {
+   "fieldname": "section_break_mowc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_apiw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "refund_entry",
+   "fieldtype": "Link",
+   "label": "Refund Entry",
+   "options": "Journal Entry",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2024-01-15 09:42:10.904997",
+ "modified": "2024-02-12 17:45:08.963519",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Deposit",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -38,10 +124,48 @@
    "role": "System Manager",
    "select": 1,
    "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Venue Manager",
+   "select": 1,
+   "share": 1,
+   "submit": 1,
    "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [
+  {
+   "color": "Red",
+   "title": "Draft"
+  },
+  {
+   "color": "Blue",
+   "title": "Requested"
+  },
+  {
+   "color": "Yellow",
+   "title": "Paid"
+  },
+  {
+   "color": "Green",
+   "title": "Refunded"
+  },
+  {
+   "color": "Gray",
+   "title": "Cancelled"
+  }
+ ]
 }
