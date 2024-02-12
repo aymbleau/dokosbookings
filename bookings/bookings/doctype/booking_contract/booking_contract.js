@@ -106,10 +106,10 @@ frappe.ui.form.on("Booking Contract", {
 	set_resources(frm) {
 		frappe.model.with_doc("Booking Contract Type", frm.doc.contract_type, r => {
 			const doc = frappe.get_doc("Booking Contract Type", frm.doc.contract_type)
-			doc.resources.forEach(template => {
-				if (!frm.doc.resources.find((d) => d.booking_resource === template.booking_resource)) {
-					let res_doc = frappe.model.add_child(frm.doc, "Booking Contract Resources", "resources");
-					res_doc.booking_resource = template.booking_resource;
+			doc.resources.forEach((template) => {
+				const { booking_resource } = template;
+				if (!frm.doc.resources.find((d) => d.booking_resource === booking_resource)) {
+					frm.add_child("resources", { booking_resource });
 				}
 			})
 			frm.dirty();
