@@ -30,12 +30,9 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
-			BookingResourcePricing,
-		)
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
+		from frappe.types import DF
 
 		default_calendar: DF.Link | None
 		disabled: DF.Check
@@ -100,10 +97,10 @@ class BookingResource(Document):
 				"is_sales_item": 1,
 				"is_stock_item": 0,
 				"item_name": self.label,
-				"item_group": self.get_item_group(),
-				"sales_uom": self.bookings_get_default_uom(),
+				"item_group": item_doc.item_group or self.get_item_group(),
+				"sales_uom": item_doc.sales_uom or self.bookings_get_default_uom(),
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
-				"stock_uom": self.bookings_get_default_uom(),
+				"stock_uom": item_doc.stock_uom or self.bookings_get_default_uom(),
 				"uoms": [],
 			}
 		)

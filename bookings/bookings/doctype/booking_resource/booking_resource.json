@@ -17,6 +17,7 @@
   "default_calendar",
   "hide_calendar_from_guests",
   "column_break_uewm",
+  "section_break_vwcq",
   "prices",
   "hidden_section",
   "item",
@@ -98,6 +99,7 @@
   {
    "fieldname": "bookings_section",
    "fieldtype": "Section Break",
+   "hide_border": 1,
    "label": "Bookings"
   },
   {
@@ -205,12 +207,16 @@
   {
    "fieldname": "column_break_kmso",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_vwcq",
+   "fieldtype": "Section Break"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-08 15:23:35.425689",
+ "modified": "2024-02-13 17:52:29.795979",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
