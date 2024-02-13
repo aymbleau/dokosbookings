@@ -97,10 +97,10 @@ class BookingResource(Document):
 				"is_sales_item": 1,
 				"is_stock_item": 0,
 				"item_name": self.label,
-				"item_group": self.item_group or self.get_item_group(),
-				"sales_uom": self.sales_uom or self.bookings_get_default_uom(),
+				"item_group": item_doc.item_group or self.get_item_group(),
+				"sales_uom": item_doc.sales_uom or self.bookings_get_default_uom(),
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
-				"stock_uom": self.stock_uom or self.bookings_get_default_uom(),
+				"stock_uom": item_doc.stock_uom or self.bookings_get_default_uom(),
 				"uoms": [],
 			}
 		)
