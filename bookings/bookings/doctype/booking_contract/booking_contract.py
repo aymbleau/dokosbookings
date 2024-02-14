@@ -118,7 +118,7 @@ class BookingContract(Document):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 		if self.signature:
 			self.validate_contract()
-		
+
 		if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
 			sales_order_doc = frappe.get_doc("Sales Order", sales_order)
 			redirect_url = sales_order_doc.get_redirect_url(
@@ -229,13 +229,16 @@ class BookingContract(Document):
 
 				return user, True
 
-	@frappe.whitelist()
-	def get_contract_pricing(self):
-		if self.contract_type and self.customer:
-			doc = frappe.get_doc("Booking Contract Type", self.contract_type)
-			return doc.run_method("get_contract_pricing", company=self.company, customer=self.customer)
 
-		return 0.0
+@frappe.whitelist()
+def get_contract_pricing(doc):
+	doc: "BookingContract" = frappe.parse_json(doc)  # type: ignore
+	# doc = frappe.get_doc("Booking Contract", name)
+	if doc.contract_type and doc.customer and doc.company:
+		contract_type = frappe.get_doc("Booking Contract Type", doc.contract_type)
+		return contract_type.run_method("get_contract_pricing", company=doc.company, customer=doc.customer)
+
+	return 0.0
 
 
 
