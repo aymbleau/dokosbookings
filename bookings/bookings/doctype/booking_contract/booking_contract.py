@@ -56,7 +56,11 @@ class BookingContract(WebsiteGenerator):
 		pass
 
 	def make_route(self):
-		return "booking-contract/" + self.name
+		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
+		if not webform_route:
+			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
+
+		return webform_route + "/" + self.name
 
 	def get_email_address(self):
 		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
@@ -252,17 +256,6 @@ class BookingContract(WebsiteGenerator):
 
 				return user, True
 
-
-@frappe.whitelist()
-def get_contract_pricing(doc):
-	doc: "BookingContract" = frappe.parse_json(doc)  # type: ignore
-	# doc = frappe.get_doc("Booking Contract", name)
-	if doc.contract_type and doc.customer and doc.company:
-		contract_type = frappe.get_doc("Booking Contract Type", doc.contract_type)
-		return contract_type.run_method("get_contract_pricing", company=doc.company, customer=doc.customer)
-
-	return 0.0
-
 	def has_website_permission(self, ptype, user, verbose=False):
 		customers, _ = get_customers_suppliers("Customer", frappe.session.user)
 		if customers:
@@ -290,6 +283,17 @@ def get_contract_pricing(doc):
 
 		self.db_set("contract_end_date", termination_date)
 		self.set_status()
+
+
+@frappe.whitelist()
+def get_contract_pricing(doc):
+	doc: "BookingContract" = frappe.parse_json(doc)  # type: ignore
+	# doc = frappe.get_doc("Booking Contract", name)
+	if doc.contract_type and doc.customer and doc.company:
+		contract_type = frappe.get_doc("Booking Contract Type", doc.contract_type)
+		return contract_type.run_method("get_contract_pricing", company=doc.company, customer=doc.customer)
+
+	return 0.0
 
 
 def get_customer_primary_contact(customer):
