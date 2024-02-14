@@ -53,7 +53,7 @@ frappe.ui.form.on("Booking Contract", {
 		}
 
 		if (frm.doc.contract_type) {
-			frm.trigger("set_on_time_fees")
+			frm.trigger("set_one_time_fees")
 		}
 
 		frm.trigger("load_resources_editor")
@@ -65,9 +65,19 @@ frappe.ui.form.on("Booking Contract", {
 
 	contract_type(frm) {
 		if (frm.doc.contract_type) {
-			frm.trigger("set_on_time_fees")
-			frm.trigger("set_unit_price")
-			frm.trigger("set_resources")
+			frappe.model.with_doc("Booking Contract Type", frm.doc.contract_type, r => {
+				const doc = frappe.get_doc("Booking Contract Type", frm.doc.contract_type)
+				frm.events.set_resources(frm, doc);
+
+				frm.meta.fields.forEach(field => {
+					if (!(frappe.model.table_fields + frappe.model.layout_fields).includes(field.fieldtype) && Object.keys(doc).includes(field.fieldname)) {
+						frm.set_value(field.fieldname, doc[field.fieldname])
+					}
+				})
+
+				frm.trigger("set_unit_price");
+				frm.trigger("set_one_time_fees");
+			})
 		}
 	},
 
@@ -85,12 +95,10 @@ frappe.ui.form.on("Booking Contract", {
 		const r = await frappe.xcall("bookings.bookings.doctype.booking_contract.booking_contract.get_contract_pricing", {
 			doc: frm.doc,
 		});
-		if (!r?.exc && r?.message) {
-			frm.set_value("recurring_rate", r.message.recurring_fee);
 
-			if (r.message.one_time_fee) {
-				frm.set_value("one_time_fees", r.message.on_time_fee);
-			}
+		if (!r?.exc) {
+			frm.set_value("recurring_rate", r.recurring_fee);
+			frm.set_value("one_time_fees", r.one_time_fee);
 		}
 	},
 
@@ -105,21 +113,18 @@ frappe.ui.form.on("Booking Contract", {
 		})
 	},
 
-	set_resources(frm) {
-		frappe.model.with_doc("Booking Contract Type", frm.doc.contract_type, r => {
-			const doc = frappe.get_doc("Booking Contract Type", frm.doc.contract_type)
-			frm.set_value("resources", []);
-			doc.resources.forEach((template) => {
-				const { booking_resource } = template;
-				if (!frm.doc.resources.find((d) => d.booking_resource === booking_resource)) {
-					frm.add_child("resources", { booking_resource });
-				}
-			})
-			frm.refresh_fields("resources")
-
-			if (frm.resources_editor) {
-				frm.resources_editor.refresh()
+	set_resources(frm, doc) {
+		frm.set_value("resources", []);
+		doc.resources.forEach((template) => {
+			const { booking_resource } = template;
+			if (!frm.doc.resources.find((d) => d.booking_resource === booking_resource)) {
+				frm.add_child("resources", { booking_resource });
 			}
 		})
+		frm.refresh_fields("resources")
+
+		if (frm.resources_editor) {
+			frm.resources_editor.refresh()
+		}
 	}
 });

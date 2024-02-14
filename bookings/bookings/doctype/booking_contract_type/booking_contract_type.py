@@ -16,17 +16,19 @@ class BookingContractType(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import (
-			BookingContractResources,
-		)
-
 		billing_recurrence: DF.Link
+		contract_duration: DF.Int
 		contract_template: DF.TextEditor | None
 		contract_type: DF.Data
+		deposit: DF.Currency
 		disabled: DF.Check
+		fixed_contract: DF.Check
+		minimum_duration: DF.Int
 		one_time_billing_item: DF.Link | None
+		prior_notice: DF.Int
 		recurring_billing_item: DF.Link
 		resources: DF.Table[BookingContractResources]
 	# end: auto-generated types
@@ -45,12 +47,14 @@ class BookingContractType(Document):
 				item_doc.save()
 
 	def get_contract_pricing(self, company, customer):
+		recurring_uom = frappe.db.get_value("Recurrence Period", self.billing_recurrence, "billing_interval")
+		one_time_uoms = frappe.db.get_value("Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True)
 		return {
-			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer),
-			"on_time_fee": self.get_item_price(company, self.one_time_billing_item, customer),
+			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
+			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.sales_uom or one_time_uoms.stock_uom),
 		}
 
-	def get_item_price(self, company, item, customer):
+	def get_item_price(self, company, item, customer, uom=None):
 		customer_doc = frappe.get_doc("Customer", customer)
 		price_list = get_default_price_list(customer_doc)
 		if not price_list:
@@ -63,7 +67,7 @@ class BookingContractType(Document):
 			"transaction_date": nowdate(),
 			"qty": 1,
 			"customer": customer,
-			"uom": frappe.db.get_value("Recurrence Period", self.billing_recurrence, "billing_interval"),
+			"uom": uom,
 		}
 
 		price_list_rate = get_price_list_rate_for(args, item)

@@ -269,6 +269,8 @@ class BookingContract(WebsiteGenerator):
 
 		minimum_termination_date = max(add_months(self.contract_start_date, self.minimum_duration), getdate(nowdate()))
 		if self.prior_notice:
+			if minimum_termination_date >= add_months(getdate(nowdate()), self.prior_notice):
+				return minimum_termination_date
 			return add_months(minimum_termination_date, self.prior_notice)
 
 		return minimum_termination_date
@@ -288,7 +290,6 @@ class BookingContract(WebsiteGenerator):
 @frappe.whitelist()
 def get_contract_pricing(doc):
 	doc: "BookingContract" = frappe.parse_json(doc)  # type: ignore
-	# doc = frappe.get_doc("Booking Contract", name)
 	if doc.contract_type and doc.customer and doc.company:
 		contract_type = frappe.get_doc("Booking Contract Type", doc.contract_type)
 		return contract_type.run_method("get_contract_pricing", company=doc.company, customer=doc.customer)
