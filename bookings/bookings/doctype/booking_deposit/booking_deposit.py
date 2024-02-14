@@ -53,19 +53,6 @@ class BookingDeposit(Document):
 			"debit_in_account_currency": self.amount,
 		})
 
-		# journal_entry.append("accounts", {
-		# 	"account": self.get_debtor_account(),
-		# 	"party_type": "Customer",
-		# 	"party": self.customer,
-		# 	"credit_in_account_currency": self.amount,
-		# })
-
-		# journal_entry.append("accounts", {
-		# 	"account": self.get_debtor_account(),
-		# 	"party_type": "Customer",
-		# 	"party": self.customer,
-		# 	"debit_in_account_currency": self.amount,
-		# })
 
 		journal_entry.append("accounts", {
 			"account": bank_account,
@@ -81,11 +68,17 @@ class BookingDeposit(Document):
 		self.set_status("Refunded")
 
 	def get_asset_account(self):
-		return frappe.db.get_value("Company", self.company, "booking_deposit_account")
+		if booking_deposit_account := frappe.db.get_value("Company", self.company, "booking_deposit_account"):
+			return booking_deposit_account
+
+		frappe.throw(_("Please add a booking deposit account in company {0}").format(self.company))
 
 	def get_debtor_account(self):
-		return get_party_account(
+		if debtor_account := get_party_account(
 			party_type="Customer",
 			party=self.customer,
 			company=self.company,
-		)
+		):
+			return debtor_account
+
+		frappe.throw(_("Please add a debtor account for customer {0} and company {1}").format(self.customer, self.company))
