@@ -59,6 +59,10 @@ frappe.ui.form.on("Booking Contract", {
 		frm.trigger("load_resources_editor")
 	},
 
+	customer(frm) {
+		erpnext.utils.get_party_details(frm);
+	},
+
 	contract_type(frm) {
 		if (frm.doc.contract_type) {
 			frm.trigger("set_on_time_fees")
@@ -104,13 +108,14 @@ frappe.ui.form.on("Booking Contract", {
 	set_resources(frm) {
 		frappe.model.with_doc("Booking Contract Type", frm.doc.contract_type, r => {
 			const doc = frappe.get_doc("Booking Contract Type", frm.doc.contract_type)
+			frm.set_value("resources", []);
 			doc.resources.forEach((template) => {
 				const { booking_resource } = template;
 				if (!frm.doc.resources.find((d) => d.booking_resource === booking_resource)) {
 					frm.add_child("resources", { booking_resource });
 				}
 			})
-			frm.dirty();
+			frm.refresh_fields("resources")
 
 			if (frm.resources_editor) {
 				frm.resources_editor.refresh()

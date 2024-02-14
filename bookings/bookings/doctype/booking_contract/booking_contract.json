@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "company",
+  "column_break_liyj",
   "customer_section",
   "customer",
   "naming_series",
@@ -26,16 +27,20 @@
   "contract_start_date",
   "contract_end_date",
   "minimum_duration",
+  "prior_notice",
   "resources_section",
   "resources_html",
   "resources",
   "section_break_cgdj",
-  "signature_datetime",
-  "signatory",
-  "signature",
   "amended_from",
+  "route",
   "contract_tab",
   "contract",
+  "section_break_qlml",
+  "signature_datetime",
+  "signatory",
+  "column_break_htiw",
+  "signature",
   "print_settings_tab",
   "print_format"
  ],
@@ -65,6 +70,7 @@
   {
    "fieldname": "contract_type",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Contract Type",
    "options": "Booking Contract Type",
    "reqd": 1
@@ -103,18 +109,23 @@
    "default": "0",
    "fieldname": "fixed_duration",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Fixed Duration"
   },
   {
    "fieldname": "contract_start_date",
    "fieldtype": "Date",
-   "label": "Contract Start Date"
+   "in_list_view": 1,
+   "label": "Contract Start Date",
+   "reqd": 1
   },
   {
-   "depends_on": "eval:doc.fixed_duration",
+   "depends_on": "eval:doc.fixed_duration||doc.docstatus==1",
    "fieldname": "contract_end_date",
    "fieldtype": "Date",
-   "label": "Contract End Date"
+   "in_list_view": 1,
+   "label": "Contract End Date",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:!doc.fixed_duration",
@@ -131,9 +142,10 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "hidden": 1,
+   "in_list_view": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "Draft\nPending\nPending Signature\nActive"
+   "options": "Draft\nPending\nPending Signature\nActive\nTerminated"
   },
   {
    "fieldname": "amended_from",
@@ -239,8 +251,34 @@
    "fieldname": "deposit",
    "fieldtype": "Currency",
    "label": "Deposit"
+  },
+  {
+   "fieldname": "column_break_liyj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Data",
+   "label": "Route",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_qlml",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_htiw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:!doc.fixed_duration",
+   "fieldname": "prior_notice",
+   "fieldtype": "Int",
+   "label": "Prior Notice (Months)"
   }
  ],
+ "has_web_view": 1,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [
@@ -255,7 +293,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-02-12 09:12:31.100672",
+ "modified": "2024-02-14 15:19:38.088020",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -295,6 +333,7 @@
    "write": 1
   }
  ],
+ "route": "booking-contracts",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [
@@ -313,6 +352,10 @@
   {
    "color": "Green",
    "title": "Active"
+  },
+  {
+   "color": "Gray",
+   "title": "Terminated"
   }
  ],
  "title_field": "customer"
