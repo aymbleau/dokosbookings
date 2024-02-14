@@ -3,11 +3,17 @@
 
 frappe.ui.form.on("Booking Deposit", {
 	refresh(frm) {
-		if (!frm.is_new() && frm.doc.status != "Refunded") {
+		if (!frm.is_new() && frm.doc.status == "Paid") {
 			frm.page.add_action_item(__("Refund"),
 				() => frm.trigger("trigger_refund"),
-				"es-line-add",
-				"btn-secondary"
+			);
+		}
+
+		if (!frm.is_new() && frm.doc.status == "Requested") {
+			frm.page.add_action_item(__("Set as Paid"),
+				() => {
+					frm.set_value("status", "Paid");
+				},
 			);
 		}
 	},

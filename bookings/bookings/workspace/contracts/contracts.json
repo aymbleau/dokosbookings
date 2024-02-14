@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
+ "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Booking Deposits\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
  "creation": "2024-01-24 08:00:02.425960",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,38 +13,6 @@
  "is_standard": 1,
  "label": "Contracts",
  "links": [
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Contracts",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Contracts",
-   "link_count": 0,
-   "link_to": "Booking Contract",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Contract Types",
-   "link_count": 0,
-   "link_to": "Booking Contract Type",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
   {
    "columns": 4,
    "hidden": 0,
@@ -65,9 +33,52 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contracts",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Contracts",
+   "link_count": 0,
+   "link_to": "Booking Contract",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Deposits",
+   "link_count": 0,
+   "link_to": "Booking Deposit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Contract Types",
+   "link_count": 0,
+   "link_to": "Booking Contract Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2024-01-24 08:14:48.952693",
+ "modified": "2024-02-14 08:36:43.695809",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Contracts",
@@ -80,6 +91,11 @@
    "document_type": "Booking Contract",
    "label": "Pending Contracts",
    "quick_list_filter": "[[\"Booking Contract\",\"status\",\"=\",\"Pending\",false]]"
+  },
+  {
+   "document_type": "Booking Deposit",
+   "label": "Booking Deposits",
+   "quick_list_filter": "[[\"Booking Deposit\",\"status\",\"not in\",[\"Draft\",\"Cancelled\",null],false]]"
   }
  ],
  "roles": [],
