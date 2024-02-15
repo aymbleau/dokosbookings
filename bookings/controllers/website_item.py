@@ -6,11 +6,9 @@ from bookings.bookings.doctype.booking_resource.booking_resource import get_acti
 
 
 class BookingWebsiteItem(WebsiteItem):
-	def get_context(self, context):
-		super(BookingWebsiteItem, self).get_context(context)
-
-		if context.skip_cart:
-			return  # Already skipping cart
+	def can_skip_cart(self) -> bool | None:
+		if super().can_skip_cart():
+			return True
 
 		customers, _ = get_customers_suppliers("Booking Contract", frappe.session.user)
 		if not customers:
@@ -22,4 +20,4 @@ class BookingWebsiteItem(WebsiteItem):
 
 		contracts = get_active_contracts_for(resource=resource, customers=customers)
 		if contracts:
-			context.skip_cart = True
+			return True
