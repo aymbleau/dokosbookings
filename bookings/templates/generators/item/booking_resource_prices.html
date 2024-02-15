@@ -50,7 +50,7 @@
 	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
 	<div class="bookings__chip-list bookings__chip-list--large">
 		{% set click_js = "document.getElementById('booking-container')?.scrollIntoView({behavior:'smooth'});" %}
-		{% for price in prices %}
+		{% for price in booking_resource.prices %}
 			{{ booking_price(price) }}
 		{% endfor %}
 		{% for contract_type in booking_resource.grab_contract_types() %}
