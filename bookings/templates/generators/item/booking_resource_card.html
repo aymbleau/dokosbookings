@@ -25,8 +25,7 @@
 	</section>
 	{% endif %}
 
-	{% set prices = booking_resource.bookings_load_prices() %}
-	{% if prices %}
+	{% if booking_resource.prices %}
 	<br>
 	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
 	{% endif %}
