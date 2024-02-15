@@ -175,6 +175,9 @@ doc_events = {
 # 	"Task": "bookings.task.get_dashboard_data"
 # }
 
+
+override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
+
 # exempt linked doctypes from being automatically cancelled
 #
 # auto_cancel_exempted_doctypes = ["Auto Repeat"]

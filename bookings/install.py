@@ -22,6 +22,29 @@ def add_custom_fields():
 
 def get_custom_fields():
 	return {
+		"Quotation": [
+			{
+				"fieldname": "booking_contract_accepted_user",
+				"fieldtype": "Link",
+				"label": "Booking Contract Accepted by User",
+				"hidden": 0,
+				"options": "User",
+				"print_hide": 1,
+				"read_only": 1,
+				"insert_after": "territory",
+				"translatable": 0,
+			},
+			{
+				"fieldname": "booking_contract_accepted_datetime",
+				"fieldtype": "Datetime",
+				"label": "Booking Contract Acceptance Date/Time",
+				"read_only": 1,
+				"hidden": 0,
+				"print_hide": 1,
+				"insert_after": "booking_contract_accepted_user",
+				"translatable": 0,
+			},
+		],
 		"Sales Order": [
 			{
 				"fieldname": "booking_contract",

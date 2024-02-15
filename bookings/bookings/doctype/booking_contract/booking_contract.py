@@ -47,6 +47,10 @@ class BookingContract(WebsiteGenerator):
 		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Terminated"]
 	# end: auto-generated types
 
+	website = frappe._dict(
+		condition_field="status",
+	)
+
 	def validate(self):
 		super(BookingContract, self).validate()
 		self.get_email_address()
@@ -85,7 +89,10 @@ class BookingContract(WebsiteGenerator):
 		return True
 
 	def on_submit(self):
-		self.db_set("status", "Pending")
+		if self.signatory:
+			self.db_set("status", "Active")
+		else:
+			self.db_set("status", "Pending")
 
 	def on_cancel(self):
 		self.db_set("status", "Cancelled")

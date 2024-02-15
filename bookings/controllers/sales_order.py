@@ -9,7 +9,10 @@ class BookingSalesOrder(WebshopSalesOrder):
 			return
 
 		items = [item.item_code for item in self.items]
-		contract_types = [ct for ct in frappe.get_all("Booking Contract Type", filters={"disabled": 0, "recurring_billing_item": ("in", items)}, fields=["name", "recurring_billing_item"])]
+		contract_types = [ct for ct in frappe.get_all("Booking Contract Type",
+			filters={"disabled": 0, "recurring_billing_item": ("in", items)},
+			fields=["name", "recurring_billing_item"]
+		)]
 		if not contract_types:
 			return
 
@@ -32,13 +35,24 @@ class BookingSalesOrder(WebshopSalesOrder):
 				"booking_resource": resource.booking_resource
 			})
 
+		quotations = {item.prevdoc_docname for item in self.items}
+		quotations_are_signed = frappe.get_all("Quotation", filters={"name": ("in", list(quotations))}, fields=["booking_contract_accepted_user", "booking_contract_accepted_datetime"])
+		signatories = list(set(q.booking_contract_accepted_user for q in quotations_are_signed))
+
+		if len(signatories) == 1 and signatories[0] is not None:
+			contract.signatory = signatories[0]
+			contract.signature_datetime = quotations_are_signed[0].booking_contract_accepted_datetime
+
 		contract.flags.ignore_permissions = True
 		contract.insert()
+		contract.submit()
 		self.db_set("booking_contract", contract.name)
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
-		if not payment_link and self.booking_contract and (webform_route := frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")):
-			return f"/{webform_route}/{self.booking_contract}/edit"
+		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")
+		if not payment_link and self.booking_contract and webform_route:
+			if not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
+				return f"/{webform_route}/{self.booking_contract}/edit"
 
 		return super(BookingSalesOrder, self).get_redirect_url(shopping_cart_settings)
 
