@@ -1,0 +1,38 @@
+{
+ "__unsaved": 1,
+ "creation": "2024-02-14 17:10:42.747602",
+ "docstatus": 0,
+ "doctype": "Web Template",
+ "fields": [
+  {
+   "fieldname": "checkbox_content",
+   "fieldtype": "Markdown Editor",
+   "label": "Text",
+   "reqd": 0
+  },
+  {
+   "__unsaved": 1,
+   "fieldname": "add_link",
+   "fieldtype": "Check",
+   "label": "Add link to Quotation",
+   "reqd": 0
+  },
+  {
+   "__islocal": 1,
+   "__unsaved": 1,
+   "fieldname": "link_content",
+   "fieldtype": "Markdown Editor",
+   "label": "Link Text",
+   "reqd": 0
+  }
+ ],
+ "idx": 2,
+ "modified": "2024-02-15 10:29:29.626454",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Acceptance Checkbox",
+ "owner": "Administrator",
+ "standard": 1,
+ "template": "",
+ "type": "Component"
+}

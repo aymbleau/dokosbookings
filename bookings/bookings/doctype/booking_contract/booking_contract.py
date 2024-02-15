@@ -41,6 +41,10 @@ class BookingContract(Document):
 		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active"]
 	# end: auto-generated types
 
+	website = frappe._dict(
+		condition_field="status",
+	)
+
 	def validate(self):
 		self.get_email_address()
 		self.write_contract()
@@ -68,7 +72,10 @@ class BookingContract(Document):
 		return True
 
 	def on_submit(self):
-		self.db_set("status", "Pending")
+		if self.signatory:
+			self.db_set("status", "Active")
+		else:
+			self.db_set("status", "Pending")
 
 	def create_sales_order(self):
 		contract_type = frappe.get_doc("Booking Contract Type", self.contract_type)
