@@ -29,7 +29,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract.contract_start_date = nowdate()
 		if contract_type_doc.fixed_contract:
 			contract.fixed_duration = contract_type_doc.fixed_contract
-			contract.contrat_end_date = add_days(add_months(contract.contrat_start_date, contract_type_doc.contract_duration), -1)
+			contract.contract_end_date = add_days(add_months(contract.contract_start_date, contract_type_doc.contract_duration), -1)
 		else:
 			contract.minimum_duration = contract_type_doc.minimum_duration
 			contract.prior_notice = contract_type_doc.prior_notice
