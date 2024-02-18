@@ -26,7 +26,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
 		contract.contract_type = contract_type.name
-		contract.contrat_start_date = nowdate()
+		contract.contract_start_date = nowdate()
 		if contract_type_doc.fixed_contract:
 			contract.fixed_duration = contract_type_doc.fixed_contract
 			contract.contrat_end_date = add_days(add_months(contract.contrat_start_date, contract_type_doc.contract_duration), -1)
