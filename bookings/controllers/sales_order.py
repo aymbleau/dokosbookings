@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import nowdate
+from frappe.utils import nowdate, add_months, add_days
 
 from webshop.controllers.sales_order import WebshopSalesOrder
 
@@ -27,9 +27,9 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract.customer = self.customer
 		contract.contract_type = contract_type.name
 		contract.contrat_start_date = nowdate()
-		if contract_type_doc.fixed_duration:
-			contract.fixed_duration = contract_type_doc.fixed_duration
-			contract.contrat_end_date
+		if contract_type_doc.fixed_contract:
+			contract.fixed_duration = contract_type_doc.fixed_contract
+			contract.contrat_end_date = add_days(add_months(contract.contrat_start_date, contract_type_doc.contract_duration), -1)
 		else:
 			contract.minimum_duration = contract_type_doc.minimum_duration
 			contract.prior_notice = contract_type_doc.prior_notice
