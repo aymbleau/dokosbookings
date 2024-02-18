@@ -1,5 +1,6 @@
 import frappe
 from frappe import _
+from frappe.utils import nowdate
 
 from webshop.controllers.sales_order import WebshopSalesOrder
 
@@ -25,6 +26,14 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
 		contract.contract_type = contract_type.name
+		contract.contrat_start_date = nowdate()
+		if contract_type_doc.fixed_duration:
+			contract.fixed_duration = contract_type_doc.fixed_duration
+			contract.contrat_end_date
+		else:
+			contract.minimum_duration = contract_type_doc.minimum_duration
+			contract.prior_notice = contract_type_doc.prior_notice
+
 		for item in self.items:
 			if item.item_code == contract_type.recurring_billing_item:
 				contract.recurring_rate = item.rate
