@@ -117,7 +117,7 @@
    "label": "Fixed Contract"
   },
   {
-   "depends_on": "eval:doc.fixed_duration",
+   "depends_on": "eval:doc.fixed_contract",
    "fieldname": "contract_duration",
    "fieldtype": "Int",
    "label": "Contract Duration (Months)"
@@ -146,7 +146,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-14 15:44:01.670594",
+ "modified": "2024-02-18 14:46:12.197392",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

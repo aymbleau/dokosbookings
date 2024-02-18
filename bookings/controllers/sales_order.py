@@ -20,7 +20,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 
 	def make_contract(self, contract_type):
-		contract_type_doc = frappe.get_doc("Booking Contract Type", contract_type)
+		contract_type_doc = frappe.get_doc("Booking Contract Type", contract_type.name)
 
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
