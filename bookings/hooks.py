@@ -132,6 +132,9 @@ doc_events = {
 	},
 	"Sales Order": {
 		"validate": "bookings.controllers.sales_order.on_transaction_validation",
+	},
+	"Quotation": {
+		"validate": "bookings.controllers.quotation.on_quotation_validation"
 	}
 }
 
