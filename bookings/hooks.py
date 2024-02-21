@@ -133,8 +133,8 @@ doc_events = {
 	"Sales Order": {
 		"validate": "bookings.controllers.sales_order.on_transaction_validation",
 	},
-	"Quotation": {
-		"validate": "bookings.controllers.quotation.on_quotation_validation"
+    "Quotation": {
+		"validate": "bookings.controllers.quotation.on_transaction_validation",
 	}
 }
 
@@ -180,6 +180,9 @@ doc_events = {
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
+
+on_cart_item_removal = "bookings.controllers.quotation.on_cart_item_removal"
+on_cart_item_update = "bookings.controllers.quotation.on_cart_item_update"
 
 # exempt linked doctypes from being automatically cancelled
 #
