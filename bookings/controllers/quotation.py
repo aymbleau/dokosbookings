@@ -1,0 +1,58 @@
+import frappe
+
+from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
+
+from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction, remove_deposit_from_transaction
+
+def on_cart_item_update(quotation, quotation_items, request_args):
+	items = [item.item_code for item in quotation.get("items")]
+	if contract_types := get_contract_types(items):
+		add_contract_fees(quotation, contract_types[0])
+
+def on_cart_item_removal(quotation, quotation_items, request_args):
+	for contract_type in get_contract_types([request_args.get("item_code")]):
+		remove_contract_fees(quotation, quotation_items, contract_type)
+
+
+def get_contract_types(items):
+	return [ct for ct in frappe.get_all("Booking Contract Type",
+		filters={"disabled": 0, "recurring_billing_item": ("in", items)},
+		fields=["name", "recurring_billing_item"],
+		distinct=1
+	)]
+
+
+def add_contract_fees(quotation, contract_type):
+	contract_type_doc = frappe.get_cached_doc("Booking Contract Type", contract_type)
+
+	if contract_type_doc.one_time_billing_item and not any(item for item in quotation.get("items") if item.item_code == contract_type_doc.one_time_billing_item):
+		info = get_product_info_for_website(contract_type_doc.one_time_billing_item, True)
+		quotation.append("items", {
+			"qty": 1,
+			"item_code": contract_type_doc.one_time_billing_item,
+			"rate": info.get("product_info", {}).get("price", {}).get("price_list_rate"),
+		})
+
+
+def remove_contract_fees(quotation, quotation_items: list, contract_type):
+	contract_type_doc = frappe.get_doc("Booking Contract Type", contract_type)
+
+	if contract_type_doc.deposit:
+		remove_deposit_from_transaction(quotation, contract_type_doc.get("deposit"))
+
+	items_to_keep = []
+	if contract_type_doc.one_time_billing_item:
+		for item in quotation_items:
+			if item.item_code != contract_type_doc.one_time_billing_item:
+				items_to_keep.append(item)
+
+
+	quotation_items.clear()
+	quotation_items.extend(items_to_keep)
+
+
+def on_transaction_validation(doc, method):
+	items = [item.item_code for item in doc.get("items")]
+	if contract_types := get_contract_types(items):
+		if deposit := frappe.get_cached_value("Booking Contract Type", contract_types[0], "deposit"):
+			add_deposit_to_transaction(doc, deposit)
