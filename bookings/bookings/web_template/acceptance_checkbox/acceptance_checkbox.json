@@ -5,29 +5,15 @@
  "doctype": "Web Template",
  "fields": [
   {
+   "dynamic_template": 1,
    "fieldname": "checkbox_content",
    "fieldtype": "Markdown Editor",
    "label": "Text",
    "reqd": 0
-  },
-  {
-   "__unsaved": 1,
-   "fieldname": "add_link",
-   "fieldtype": "Check",
-   "label": "Add link to Quotation",
-   "reqd": 0
-  },
-  {
-   "__islocal": 1,
-   "__unsaved": 1,
-   "fieldname": "link_content",
-   "fieldtype": "Markdown Editor",
-   "label": "Link Text",
-   "reqd": 0
   }
  ],
  "idx": 2,
- "modified": "2024-02-15 10:29:29.626454",
+ "modified": "2024-02-21 08:40:12.655222",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Acceptance Checkbox",
