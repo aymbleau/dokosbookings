@@ -4,6 +4,8 @@ from frappe.utils import nowdate, add_months, add_days
 
 from webshop.controllers.sales_order import WebshopSalesOrder
 
+from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
+
 class BookingSalesOrder(WebshopSalesOrder):
 	def validate_subscription_creation(self):
 		if self.booking_contract:
@@ -76,18 +78,4 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 def on_transaction_validation(doc, method):
 	if doc.booking_deposit:
-		if booking_deposit_account := frappe.db.get_value("Company", doc.company, "booking_deposit_account"):
-			if not [row for row in doc.taxes if row.account_head == booking_deposit_account]:
-				doc.append("taxes", {
-					"charge_type": "Actual",
-					"account_head": booking_deposit_account,
-					"description": _("Booking Deposit"),
-					"tax_amount": frappe.db.get_value("Booking Deposit", doc.booking_deposit, "amount")
-				})
-
-			else:
-				for row in doc.taxes:
-					if row.account_head == booking_deposit_account:
-						row.tax_amount = frappe.db.get_value("Booking Deposit", doc.booking_deposit, "amount")
-
-			doc.run_method("calculate_taxes_and_totals")
+		add_deposit_to_transaction(doc)
