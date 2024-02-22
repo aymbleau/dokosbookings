@@ -22,10 +22,11 @@ class BookingContractType(Document):
 		billing_recurrence: DF.Link
 		contract_duration: DF.Int
 		contract_template: DF.TextEditor | None
+		contract_template_selector: DF.Link | None
 		contract_type: DF.Data
 		deposit: DF.Currency
 		disabled: DF.Check
-		fixed_contract: DF.Check
+		fixed_duration: DF.Check
 		minimum_duration: DF.Int
 		one_time_billing_item: DF.Link | None
 		prior_notice: DF.Int
@@ -34,6 +35,10 @@ class BookingContractType(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		if self.contract_template_selector and not self.contract_template:
+			template = frappe.db.get_value("Contract Template", self.contract_template_selector, "contract_terms")
+			self.contract_template = template
+
 		if self.recurring_billing_item and self.billing_recurrence:
 			item_doc = frappe.get_doc("Item", self.recurring_billing_item)
 			expected_recurrence = {"recurrence_period": self.billing_recurrence}
@@ -51,7 +56,7 @@ class BookingContractType(Document):
 		one_time_uoms = frappe.db.get_value("Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True)
 		return {
 			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
-			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.sales_uom or one_time_uoms.stock_uom),
+			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
 		}
 
 	def get_item_price(self, company, item, customer, uom=None):

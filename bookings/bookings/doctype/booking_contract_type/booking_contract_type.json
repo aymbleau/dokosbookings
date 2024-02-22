@@ -9,9 +9,10 @@
   "template_section",
   "disabled",
   "contract_type",
+  "contract_template_selector",
   "contract_template",
   "section_break_mirk",
-  "fixed_contract",
+  "fixed_duration",
   "contract_duration",
   "minimum_duration",
   "prior_notice",
@@ -107,17 +108,12 @@
    "label": "Grant Access to the Following Resources"
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "section_break_mirk",
    "fieldtype": "Section Break"
   },
   {
-   "default": "0",
-   "fieldname": "fixed_contract",
-   "fieldtype": "Check",
-   "label": "Fixed Contract"
-  },
-  {
-   "depends_on": "eval:doc.fixed_contract",
+   "depends_on": "eval:doc.fixed_duration",
    "fieldname": "contract_duration",
    "fieldtype": "Int",
    "label": "Contract Duration (Months)"
@@ -136,6 +132,19 @@
    "fieldname": "deposit",
    "fieldtype": "Currency",
    "label": "Deposit Amount"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "contract_template_selector",
+   "fieldtype": "Link",
+   "label": "Select a Contract Template",
+   "options": "Contract Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "fixed_duration",
+   "fieldtype": "Check",
+   "label": "Fixed Contract"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -146,7 +155,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-18 14:46:12.197392",
+ "modified": "2024-02-22 16:28:25.249164",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
