@@ -1,7 +1,7 @@
 {% set month_uom = frappe.db.get_single_value("Venue Settings", "month_uom") %}
 
 {% macro booking_price(price) %}
-<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" data-count="{{ price.count | e }}" onclick="{{ click_js | e }}">
+<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" data-count="{{ price.count | e }}" data-is-long-stay="{{ 1 if (price.uom == month_uom) else 0 }}" onclick="{{ click_js | e }}">
 	{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
 
 	{% if price.uom %}
