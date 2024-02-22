@@ -15,10 +15,10 @@ class BookingResourcePricing(Document):
 		from frappe.types import DF
 
 		calendar: DF.Link | None
+		count: DF.Int
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		quantity: DF.Int
 		rate: DF.Currency
 		uom: DF.Link
 	# end: auto-generated types
