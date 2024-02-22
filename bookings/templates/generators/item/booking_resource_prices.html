@@ -10,7 +10,7 @@
 			{{ price.quantity }}
 			&times;
 		{% endif %}
-		{% if price.count > 1 %}
+		{% if price.count > 1 or price.uom == month_uom %}
 			{{ price.count }}
 		{% endif %}
 		{{ price.uom }}
