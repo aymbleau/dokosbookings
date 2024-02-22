@@ -26,7 +26,7 @@ class BookingContractType(Document):
 		contract_type: DF.Data
 		deposit: DF.Currency
 		disabled: DF.Check
-		fixed_contract: DF.Check
+		fixed_duration: DF.Check
 		minimum_duration: DF.Int
 		one_time_billing_item: DF.Link | None
 		prior_notice: DF.Int
@@ -56,7 +56,7 @@ class BookingContractType(Document):
 		one_time_uoms = frappe.db.get_value("Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True)
 		return {
 			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
-			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.sales_uom or one_time_uoms.stock_uom),
+			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
 		}
 
 	def get_item_price(self, company, item, customer, uom=None):

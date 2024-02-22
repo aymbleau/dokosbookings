@@ -5,7 +5,7 @@ from urllib.parse import urlencode, quote
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime, month_diff, add_months, format_date, nowdate, getdate
+from frappe.utils import now_datetime, month_diff, add_months, format_date, nowdate, getdate, add_days
 from frappe.website.website_generator import WebsiteGenerator
 from frappe.model.docstatus import DocStatus
 
@@ -55,6 +55,7 @@ class BookingContract(WebsiteGenerator):
 
 	def validate(self):
 		super(BookingContract, self).validate()
+		self.validate_dates()
 		self.get_email_address()
 		self.write_contract()
 
@@ -67,6 +68,15 @@ class BookingContract(WebsiteGenerator):
 			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
 
 		return webform_route + "/" + self.name
+
+	def validate_dates(self):
+		if self.fixed_duration:
+
+			if not self.contract_end_date:
+				duration = frappe.db.get_value("Booking Contract Type", self.contract_type, "contract_duration") or 1
+				self.contract_end_date = add_days(add_months(self.contract_start_date, duration), -1)
+
+			self.validate_from_to_dates("contract_start_date", "contract_end_date")
 
 	def get_email_address(self):
 		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):

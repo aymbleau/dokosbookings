@@ -12,7 +12,7 @@
   "contract_template_selector",
   "contract_template",
   "section_break_mirk",
-  "fixed_contract",
+  "fixed_duration",
   "contract_duration",
   "minimum_duration",
   "prior_notice",
@@ -113,13 +113,7 @@
    "fieldtype": "Section Break"
   },
   {
-   "default": "0",
-   "fieldname": "fixed_contract",
-   "fieldtype": "Check",
-   "label": "Fixed Contract"
-  },
-  {
-   "depends_on": "eval:doc.fixed_contract",
+   "depends_on": "eval:doc.fixed_duration",
    "fieldname": "contract_duration",
    "fieldtype": "Int",
    "label": "Contract Duration (Months)"
@@ -145,6 +139,12 @@
    "fieldtype": "Link",
    "label": "Select a Contract Template",
    "options": "Contract Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "fixed_duration",
+   "fieldtype": "Check",
+   "label": "Fixed Contract"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -155,7 +155,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-22 15:59:26.257655",
+ "modified": "2024-02-22 16:28:25.249164",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

@@ -126,5 +126,17 @@ frappe.ui.form.on("Booking Contract", {
 		if (frm.resources_editor) {
 			frm.resources_editor.refresh()
 		}
+	},
+
+	contract_start_date(frm) {
+		if (frm.doc.contract_start_date) {
+			frappe.db.get_value("Booking Contract Type", frm.doc.contract_type, "contract_duration", r => {
+				if (r && r.contract_duration) {
+					frm.set_value("contract_end_date", frappe.datetime.add_days(
+						frappe.datetime.add_months(frm.doc.contract_start_date, r.contract_duration), -1
+					));
+				}
+			})
+		}
 	}
 });
