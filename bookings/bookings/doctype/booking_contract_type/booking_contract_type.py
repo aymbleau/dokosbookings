@@ -22,6 +22,7 @@ class BookingContractType(Document):
 		billing_recurrence: DF.Link
 		contract_duration: DF.Int
 		contract_template: DF.TextEditor | None
+		contract_template_selector: DF.Link | None
 		contract_type: DF.Data
 		deposit: DF.Currency
 		disabled: DF.Check
@@ -34,6 +35,10 @@ class BookingContractType(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		if self.contract_template_selector and not self.contract_template:
+			template = frappe.db.get_value("Contract Template", self.contract_template_selector, "contract_terms")
+			self.contract_template = template
+
 		if self.recurring_billing_item and self.billing_recurrence:
 			item_doc = frappe.get_doc("Item", self.recurring_billing_item)
 			expected_recurrence = {"recurrence_period": self.billing_recurrence}

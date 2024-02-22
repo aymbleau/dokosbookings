@@ -9,6 +9,7 @@
   "template_section",
   "disabled",
   "contract_type",
+  "contract_template_selector",
   "contract_template",
   "section_break_mirk",
   "fixed_contract",
@@ -107,6 +108,7 @@
    "label": "Grant Access to the Following Resources"
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "section_break_mirk",
    "fieldtype": "Section Break"
   },
@@ -136,6 +138,13 @@
    "fieldname": "deposit",
    "fieldtype": "Currency",
    "label": "Deposit Amount"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "contract_template_selector",
+   "fieldtype": "Link",
+   "label": "Select a Contract Template",
+   "options": "Contract Template"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -146,7 +155,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-18 14:46:12.197392",
+ "modified": "2024-02-22 15:59:26.257655",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

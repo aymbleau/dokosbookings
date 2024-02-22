@@ -12,4 +12,12 @@ frappe.ui.form.on("Booking Contract Type", {
 			frm.resources_editor.show();
 		})
 	},
+
+	contract_template_selector(frm) {
+		if (frm.doc.contract_template_selector) {
+			frappe.db.get_value("Contract Template", frm.doc.contract_type, "contract_terms", r => {
+				frm.set_value("contract_template", r.contract_terms)
+			})
+		}
+	}
 });

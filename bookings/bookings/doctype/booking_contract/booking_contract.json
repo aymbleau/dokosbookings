@@ -9,8 +9,10 @@
   "company",
   "column_break_liyj",
   "customer_section",
-  "customer",
   "naming_series",
+  "customer",
+  "customer_address",
+  "address_display",
   "column_break_zpwf",
   "status",
   "contact_person",
@@ -116,6 +118,7 @@
    "label": "Fixed Duration"
   },
   {
+   "default": "Today",
    "fieldname": "contract_start_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -282,6 +285,19 @@
    "fieldname": "prior_notice",
    "fieldtype": "Int",
    "label": "Prior Notice (Months)"
+  },
+  {
+   "fieldname": "customer_address",
+   "fieldtype": "Link",
+   "label": "Customer Address",
+   "options": "Address",
+   "reqd": 1
+  },
+  {
+   "fieldname": "address_display",
+   "fieldtype": "Small Text",
+   "label": "Address",
+   "read_only": 1
   }
  ],
  "has_web_view": 1,
@@ -297,9 +313,14 @@
    "group": "Sales Invoices",
    "link_doctype": "Sales Invoice",
    "link_fieldname": "booking_contract"
+  },
+  {
+   "group": "Subscriptions",
+   "link_doctype": "Subscription",
+   "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-02-14 16:58:27.877483",
+ "modified": "2024-02-22 13:52:29.145646",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

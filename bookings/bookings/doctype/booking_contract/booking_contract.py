@@ -23,6 +23,7 @@ class BookingContract(WebsiteGenerator):
 		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from frappe.types import DF
 
+		address_display: DF.SmallText | None
 		amended_from: DF.Link | None
 		company: DF.Link
 		contact_person: DF.Link | None
@@ -31,6 +32,7 @@ class BookingContract(WebsiteGenerator):
 		contract_start_date: DF.Date
 		contract_type: DF.Link
 		customer: DF.Link
+		customer_address: DF.Link
 		deposit: DF.Currency
 		email: DF.Data | None
 		fixed_duration: DF.Check
