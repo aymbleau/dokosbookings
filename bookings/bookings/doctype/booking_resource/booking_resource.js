@@ -124,6 +124,8 @@ async function setupContractTypeLinks(frm) {
 			return;
 		}
 
+		frm.toggle_display("hidden_section", 1)
+
 		const title = document.createElement("div");
 		title.classList.add("control-label");
 		title.textContent = __("Booking Contract Types");

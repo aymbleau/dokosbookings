@@ -12,6 +12,8 @@ frappe.ui.form.on("Booking Contract", {
 				},
 			};
 		});
+
+		frm.set_query("customer_address", erpnext.queries.address_query);
 	},
 
 	setup(frm) {
