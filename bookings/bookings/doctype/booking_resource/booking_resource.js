@@ -24,11 +24,24 @@ frappe.ui.form.on("Booking Resource", {
 		}
 
 		setupPriceTable(frm);
+
+		if (!frm.doc.item_group) {
+			frm.trigger("set_item_group")
+		}
 	},
 
 	on_tab_change(frm) {
 		frm.services_editor?.multicheck?.refresh();
 	},
+
+	set_item_group(frm) {
+		frappe.call({
+			method: "get_item_group",
+			doc: frm.doc
+		}).then(r => {
+			frm.set_value("item_group", r.message)
+		})
+	}
 });
 
 

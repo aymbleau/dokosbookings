@@ -20,10 +20,13 @@
   "section_break_vwcq",
   "prices",
   "hidden_section",
-  "item",
-  "website_item",
-  "column_break_kmso",
+  "column_break_nnmb",
   "html_contract_types",
+  "billing_tab",
+  "item_group",
+  "description",
+  "item_link_section",
+  "item",
   "description_tab",
   "section_break_cuvc",
   "column_break_gbum",
@@ -36,10 +39,13 @@
   "services_html",
   "services",
   "section_break_dakd",
-  "route"
+  "route",
+  "website_item_link_section",
+  "website_item"
  ],
  "fields": [
   {
+   "description": "Leave empty for auto-creation",
    "fieldname": "item",
    "fieldtype": "Link",
    "label": "Item",
@@ -84,6 +90,7 @@
    "max_height": "150px"
   },
   {
+   "description": "Leave empty for auto-creation",
    "fetch_from": ".",
    "fieldname": "website_item",
    "fieldtype": "Link",
@@ -94,6 +101,7 @@
   {
    "fieldname": "hidden_section",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Links"
   },
   {
@@ -205,18 +213,46 @@
    "fieldtype": "HTML"
   },
   {
-   "fieldname": "column_break_kmso",
+   "fieldname": "section_break_vwcq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "billing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Billing"
+  },
+  {
+   "description": "Shown on invoices, quotations and orders",
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "fieldname": "column_break_nnmb",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "section_break_vwcq",
-   "fieldtype": "Section Break"
+   "fieldname": "item_link_section",
+   "fieldtype": "Section Break",
+   "label": "Item Link"
+  },
+  {
+   "fieldname": "website_item_link_section",
+   "fieldtype": "Section Break",
+   "label": "Website Item Link"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-13 17:52:29.795979",
+ "modified": "2024-02-22 21:02:41.361066",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

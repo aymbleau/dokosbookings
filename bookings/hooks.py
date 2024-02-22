@@ -30,6 +30,7 @@ web_include_css = "/assets/bookings/css/bookings.css"
 # include js in doctype views
 doctype_js = {
 	"Company" : "public/js/company.js",
+	"Item" : "public/js/item.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -133,7 +134,7 @@ doc_events = {
 	"Sales Order": {
 		"validate": "bookings.controllers.sales_order.on_transaction_validation",
 	},
-    "Quotation": {
+	"Quotation": {
 		"validate": "bookings.controllers.quotation.on_transaction_validation",
 	}
 }

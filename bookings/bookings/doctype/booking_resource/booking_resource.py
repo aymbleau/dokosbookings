@@ -18,9 +18,6 @@ if TYPE_CHECKING:
 def get_default_item_group() -> str:
 	if ig := frappe.db.get_single_value("Stock Settings", "item_group"):
 		return str(ig)
-	ig = get_root_of("Item Group")
-	assert ig
-	return str(ig)
 
 
 class BookingResource(Document):
@@ -35,11 +32,13 @@ class BookingResource(Document):
 		from frappe.types import DF
 
 		default_calendar: DF.Link | None
+		description: DF.TextEditor | None
 		disabled: DF.Check
 		hide_calendar_from_guests: DF.Check
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		item: DF.Link | None
+		item_group: DF.Link
 		label: DF.Data
 		prices: DF.Table[BookingResourcePricing]
 		published: DF.Check
@@ -90,14 +89,14 @@ class BookingResource(Document):
 		item_doc = self.get_item_doc()
 		item_doc.update(
 			{
-				# "description": self.html_description,
+				"description": self.description or item_doc.description,
 				"disabled": self.disabled,
 				"enable_item_booking": 1,
 				"image": self.image,
 				"is_sales_item": 1,
 				"is_stock_item": 0,
 				"item_name": self.label,
-				"item_group": item_doc.item_group or self.get_item_group(),
+				"item_group": self.item_group or item_doc.item_group,
 				"sales_uom": item_doc.sales_uom or self.bookings_get_default_uom(),
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
 				"stock_uom": item_doc.stock_uom or self.bookings_get_default_uom(),
@@ -106,8 +105,11 @@ class BookingResource(Document):
 		)
 		if taxes := self.bookings_get_item_taxes():
 			item_doc.taxes = taxes
+
 		item_doc.save()
+
 		self.item = item_doc.name
+		self.description = item_doc.description
 
 	def sync_website_item(self):
 		webitem_doc = self.get_website_item_doc()
@@ -131,7 +133,11 @@ class BookingResource(Document):
 		self.website_item = webitem_doc.name
 		self.route = webitem_doc.route
 
+	@frappe.whitelist()
 	def get_item_group(self):
+		if self.item:
+			return frappe.db.get_value("Item", self.item, "item_group")
+
 		return get_default_item_group()
 
 	def get_item_doc(self) -> "Item":
@@ -141,7 +147,7 @@ class BookingResource(Document):
 			item_doc: "Item" = frappe.new_doc("Item")  # type: ignore
 			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
 			# TODO: Automatically set a hierarchy based on resource groups?
-			item_doc.item_group = self.get_item_group()
+			item_doc.item_group = self.item_group
 			return item_doc
 
 	def get_website_item_doc(self) -> "WebsiteItem":
