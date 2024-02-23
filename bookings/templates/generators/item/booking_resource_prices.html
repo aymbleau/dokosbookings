@@ -6,7 +6,7 @@
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
-		{% if price.get("quantity", 0) > 1 %}
+		{% if price.get("quantity", 0) and price.quantity > 1 %}
 			{{ price.quantity }}
 			&times;
 		{% endif %}
