@@ -18,6 +18,7 @@
   "hide_calendar_from_guests",
   "column_break_uewm",
   "section_break_vwcq",
+  "column_break_gpga",
   "prices",
   "hidden_section",
   "column_break_nnmb",
@@ -196,6 +197,7 @@
    "label": "Only show calendar to logged in users"
   },
   {
+   "description": "The first line of the table is used as the default UOM for the underlying item and website item",
    "fieldname": "prices",
    "fieldtype": "Table",
    "label": "Prices",
@@ -247,12 +249,16 @@
    "fieldname": "website_item_link_section",
    "fieldtype": "Section Break",
    "label": "Website Item Link"
+  },
+  {
+   "fieldname": "column_break_gpga",
+   "fieldtype": "Column Break"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-22 21:02:41.361066",
+ "modified": "2024-02-28 14:56:56.322484",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
