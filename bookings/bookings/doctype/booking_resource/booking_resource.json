@@ -198,6 +198,7 @@
    "label": "Only show calendar to logged in users"
   },
   {
+   "description": "The first line of the table is used as the default UOM",
    "fieldname": "prices",
    "fieldtype": "Table",
    "label": "Prices",
@@ -272,7 +273,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-28 12:19:05.942266",
+ "modified": "2024-02-29 11:07:07.682160",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
