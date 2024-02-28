@@ -142,23 +142,11 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"bookings.tasks.all"
-# 	],
-# 	"daily": [
-# 		"bookings.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"bookings.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"bookings.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"bookings.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges"
+	],
+}
 
 # Testing
 # -------

@@ -1,10 +1,10 @@
 import frappe
-from frappe.utils import nowdate
 
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 from bookings.bookings.doctype.booking_resource.booking_resource import get_active_contracts_for
+from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 
 
 class BookingWebsiteItem(WebsiteItem):
@@ -39,10 +39,3 @@ class BookingWebsiteItem(WebsiteItem):
 					context.booking_enabled = False
 
 		return context
-
-
-def get_user_badges(user):
-	return frappe.get_all("Booking Badge", filters={
-		"user": user,
-		"ifnull(expiration_date, '9999-12-31')": (">=", nowdate())
-	}, pluck="badge_type")

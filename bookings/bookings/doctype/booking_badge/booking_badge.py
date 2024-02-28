@@ -1,7 +1,9 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
+from frappe import _
+from frappe.utils import nowdate
 from frappe.model.document import Document
 
 class BookingBadge(Document):
@@ -13,10 +15,45 @@ class BookingBadge(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		amended_from: DF.Link | None
 		badge_type: DF.Link
 		expiration_date: DF.Date | None
 		naming_series: DF.Literal[".{user}.-.{badge_type}.-.####"]
+		status: DF.Literal["Draft", "Active", "Expired", "Cancelled"]
 		user: DF.Link
 	# end: auto-generated types
 
-	pass
+	def on_cancel(self):
+		self.status = "Cancelled"
+
+	def on_submit(self):
+		if self.has_this_badge():
+			frappe.throw(_("This user is already linked to a valid version of this badge."))
+
+		if self.expiration_date and self.expiration_date < nowdate():
+			self.status = "Expired"
+		else:
+			self.status = "Active"
+
+	def has_this_badge(self):
+		return frappe.db.exists("Booking Badge", {
+			"user": self.user,
+			"badge_type": self.badge_type,
+			"status": "Active"
+		})
+
+
+def set_status_for_badges():
+	for badge in frappe.get_all("Booking Badge", filters={
+		"status": ("!=", "Expired"),
+		"docstatus": 1,
+		"ifnull(expiration_date, '9999-12-31')": ("<", nowdate())
+	}, pluck="name"):
+		frappe.db.set_value("Booking Badge", badge, "status", "Expired")
+
+
+def get_user_badges(user):
+	return frappe.get_all("Booking Badge", filters={
+		"user": user,
+		"status": "Active"
+	}, pluck="badge_type", distinct=1)

@@ -26,7 +26,7 @@
  "image_field": "badge_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-28 11:16:30.933309",
+ "modified": "2024-02-28 14:27:53.909859",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Badge Type",
@@ -42,6 +42,19 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Venue Manager",
    "select": 1,
    "share": 1,
    "write": 1
