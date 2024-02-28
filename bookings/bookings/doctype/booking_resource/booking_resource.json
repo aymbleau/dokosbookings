@@ -19,6 +19,9 @@
   "column_break_uewm",
   "section_break_vwcq",
   "prices",
+  "necessary_badges_section",
+  "badges_html",
+  "badges",
   "hidden_section",
   "column_break_nnmb",
   "html_contract_types",
@@ -91,7 +94,6 @@
   },
   {
    "description": "Leave empty for auto-creation",
-   "fetch_from": ".",
    "fieldname": "website_item",
    "fieldtype": "Link",
    "label": "Website Item",
@@ -247,12 +249,30 @@
    "fieldname": "website_item_link_section",
    "fieldtype": "Section Break",
    "label": "Website Item Link"
+  },
+  {
+   "description": "Check the badges a user needs to have to book this resource",
+   "fieldname": "necessary_badges_section",
+   "fieldtype": "Section Break",
+   "label": "Necessary Badges"
+  },
+  {
+   "fieldname": "badges_html",
+   "fieldtype": "HTML",
+   "label": "Badges HTML"
+  },
+  {
+   "fieldname": "badges",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Badges",
+   "options": "Booking Resource Badges"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-22 21:02:41.361066",
+ "modified": "2024-02-28 11:45:07.474738",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

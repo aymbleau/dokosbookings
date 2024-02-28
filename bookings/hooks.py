@@ -175,9 +175,9 @@ doc_events = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "bookings.task.get_dashboard_data"
-# }
+override_doctype_dashboards = {
+	"User": "bookings.controllers.user.get_dashboard_data"
+}
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"

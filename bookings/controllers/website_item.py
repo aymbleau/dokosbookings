@@ -1,4 +1,6 @@
 import frappe
+from frappe.utils import nowdate
+
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
@@ -21,3 +23,22 @@ class BookingWebsiteItem(WebsiteItem):
 		contracts = get_active_contracts_for(resource=resource, customers=customers)
 		if contracts:
 			return True
+
+	def get_context(self, context):
+		context = super(BookingWebsiteItem, self).get_context(context)
+
+		if resource := frappe.db.get_value("Booking Resource", dict(website_item=self.name)):
+			resource_doc = frappe.get_cached_doc("Booking Resource", resource)
+			if necessary_badges := [badge.badge_type for badge in resource_doc.badges]:
+				user_badges = get_user_badges(frappe.session.user)
+				if not set(necessary_badges).issubset(user_badges):
+					context.booking_enabled = False
+
+		return context
+
+
+def get_user_badges(user):
+	return frappe.get_all("Booking Badge", filters={
+		"user": user,
+		"ifnull(expiration_date, '9999-12-31')": (">=", nowdate())
+	}, pluck="badge_type")
