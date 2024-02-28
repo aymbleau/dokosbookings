@@ -27,10 +27,12 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
 		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
+		badges: DF.Table[BookingResourceBadges]
 		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check

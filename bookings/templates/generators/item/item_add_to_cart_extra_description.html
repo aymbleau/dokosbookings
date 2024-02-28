@@ -1,0 +1,25 @@
+{% from "frappe/templates/includes/avatar_macro.html" import avatar %}
+
+{% if booking_resource and booking_resource_badges %}
+<div id="booking-resource-badge" class="mt-4">
+	{% for badge in booking_resource.badges %}
+	{{ avatar(
+		full_name=badge.badge_type,
+		image=booking_resource_badges[badge.badge_type]
+	) }}
+	{% endfor %}
+	{% if missing_badges %}
+	<div class="text-muted small my-4">
+	{{ "You need the following badges in order to book this resource" }}
+	<ul>
+		{% for missing_badge in missing_badges %}
+			<li>
+				{{ missing_badge }}
+			</li>
+		{% endfor %}
+	</ul>
+	</div>
+	{% endif %}
+</div>
+{% endif %}
+

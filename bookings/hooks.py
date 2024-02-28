@@ -142,23 +142,11 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"bookings.tasks.all"
-# 	],
-# 	"daily": [
-# 		"bookings.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"bookings.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"bookings.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"bookings.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges"
+	],
+}
 
 # Testing
 # -------
@@ -175,9 +163,9 @@ doc_events = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "bookings.task.get_dashboard_data"
-# }
+override_doctype_dashboards = {
+	"User": "bookings.controllers.user.get_dashboard_data"
+}
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
