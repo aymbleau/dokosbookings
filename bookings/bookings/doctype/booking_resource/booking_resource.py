@@ -102,7 +102,11 @@ class BookingResource(Document):
 				"stock_uom": item_doc.stock_uom or self.bookings_get_default_uom(),
 				"uoms": [],
 			}
-		)
+		)		
+		if self.prices:
+			item_doc.sales_uom = self.prices[0].uom
+			item_doc.stock_uom = self.prices[0].uom
+   
 		if taxes := self.bookings_get_item_taxes():
 			item_doc.taxes = taxes
 
