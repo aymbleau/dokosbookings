@@ -26,7 +26,7 @@ class BookingBadge(Document):
 	def on_cancel(self):
 		self.status = "Cancelled"
 
-	def on_submit(self):
+	def before_submit(self):
 		if self.has_this_badge():
 			frappe.throw(_("This user is already linked to a valid version of this badge."))
 
@@ -55,5 +55,6 @@ def set_status_for_badges():
 def get_user_badges(user):
 	return frappe.get_all("Booking Badge", filters={
 		"user": user,
-		"status": "Active"
-	}, pluck="badge_type", distinct=1)
+		"status": "Active",
+		"docstatus": 1
+	}, pluck="badge_type", distinct=True)
