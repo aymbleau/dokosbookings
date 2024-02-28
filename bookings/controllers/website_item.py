@@ -30,8 +30,12 @@ class BookingWebsiteItem(WebsiteItem):
 		if resource := frappe.db.get_value("Booking Resource", dict(website_item=self.name)):
 			resource_doc = frappe.get_cached_doc("Booking Resource", resource)
 			if necessary_badges := [badge.badge_type for badge in resource_doc.badges]:
+				context.booking_resource_badges = {
+					badge_type: frappe.db.get_value("Booking Badge Type", badge_type, "badge_image") for badge_type in necessary_badges
+				}
 				user_badges = get_user_badges(frappe.session.user)
 				if not set(necessary_badges).issubset(user_badges):
+					context.missing_badges = list(set(necessary_badges).difference(user_badges))
 					context.booking_enabled = False
 
 		return context

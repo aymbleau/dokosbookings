@@ -251,7 +251,7 @@
    "label": "Website Item Link"
   },
   {
-   "description": "Check the badges a user needs to have to book this resource",
+   "description": "Check the badges required to book this resource",
    "fieldname": "necessary_badges_section",
    "fieldtype": "Section Break",
    "label": "Necessary Badges"
@@ -272,7 +272,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-28 11:45:07.474738",
+ "modified": "2024-02-28 12:19:05.942266",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

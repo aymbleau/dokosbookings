@@ -262,10 +262,14 @@ bookings.BadgesEditor = class {
 
 	get_options() {
 		const checked_options = this.frm.doc.badges?.map((a) => a.badge_type) ?? [];
-		return frappe.db.get_list("Booking Badge Type").then((badge_types) => {
+		return frappe.db.get_list("Booking Badge Type", { fields: ["name", "badge_image"] }).then((badge_types) => {
 			return badge_types.map((badge_type) => {
 				return {
-					label: __(badge_type.name),
+					label: frappe.get_avatar(
+						null,
+						__(badge_type.name),
+						badge_type.badge_image
+					) + " " + __(badge_type.name),
 					value: badge_type.name,
 					checked: checked_options.includes(badge_type.name),
 				};
