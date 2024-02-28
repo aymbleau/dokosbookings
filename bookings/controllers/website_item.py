@@ -8,8 +8,10 @@ from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badge
 
 
 class BookingWebsiteItem(WebsiteItem):
-	def can_skip_cart(self) -> bool | None:
-		if super().can_skip_cart():
+	booking_resource: str | None
+
+	def can_skip_cart(self, **kwargs) -> bool | None:
+		if super().can_skip_cart(**kwargs):
 			return True
 
 		customers, _ = get_customers_suppliers("Booking Contract", frappe.session.user)
