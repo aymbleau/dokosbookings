@@ -127,7 +127,7 @@ class BookingResourcePricingHandler(frappe._dict):
 	@staticmethod
 	def delete_item_price(doc: "BookingResourcePricingHandler", ignore_permissions=False):
 		# Drop the item price
-		if doc.item_price:
+		if doc.get("item_price"):
 			doc.db_set("item_price", None)
 			frappe.delete_doc(
 				"Item Price", doc.item_price, ignore_missing=True, ignore_permissions=ignore_permissions
