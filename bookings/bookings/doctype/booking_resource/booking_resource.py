@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils.nestedset import get_root_of
 from pypika.functions import Coalesce
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler
+from bookings.bookings.utils.web_prices import get_website_prices
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
@@ -229,6 +229,9 @@ class BookingResource(Document):
 			order_by="label",
 		)
 		return service_specs
+
+	def get_website_prices(self):
+		return list(get_website_prices(self))
 
 	@frappe.whitelist()
 	def grab_prices_from_price_list(self):

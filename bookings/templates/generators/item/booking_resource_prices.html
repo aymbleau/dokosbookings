@@ -1,28 +1,54 @@
-{% set month_uom = frappe.db.get_single_value("Venue Settings", "month_uom") %}
+{%- macro booking_price_data_attributes(price) -%}
+onclick="{{ click_js | e }}"
+data-uom="{{ price.uom | e }}"
+{% if price.is_long %}
+data-selector="long"
+data-long-type="{{ price.type | e }}"
+data-long-count="{{ price.conversion_factor | e }}"
+{% endif %}
+{%- endmacro -%}
 
-{% macro booking_price(price) %}
-<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" data-uom="{{ price.uom | e }}" data-count="{{ price.count | e }}" data-is-long-stay="{{ 1 if (price.uom == month_uom) else 0 }}" onclick="{{ click_js | e }}">
+{% macro booking_short_price(price) %}
+<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" {{ booking_price_data_attributes(price) }}>
 	{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
-		{% if price.get("quantity", 0) and price.quantity > 1 %}
-			{{ price.quantity }}
-			&times;
-		{% endif %}
-		{% if price.count > 1 or price.uom == month_uom %}
-			{{ price.count or 1 }}
-		{% endif %}
 		{{ price.uom }}
 	</div>
 	{% endif %}
 
 	{% if not hide_booking_calendar %}
-	{% if price.uom != month_uom %}
 	<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
 		{# Filled with JavaScript #}
 	</div>
+	{{ right_chevron(_("Click to select this price")) }}
 	{% endif %}
+
+	<div class="ml-4 bookings__price-rate">
+		{% if skip_cart %}
+			{{ _("Subscriber") }}
+		{% elif show_price and price.rate %}
+			{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
+			{{ show_price_display_suffix() }}
+		{% elif show_price %}
+			{{ _("Free") }}
+		{% endif %}
+	</div>
+</button>
+{% endmacro %}
+
+{% macro booking_long_price(price) %}
+<button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" {{ booking_price_data_attributes(price) }}>
+	{{ smart_icon("Date Range", size_px=24, style="color:var(--primary);") }}
+
+	{% if price.uom %}
+	<div class="ml-2 mr-auto bookings__price-uom">
+		{{ price.uom }}
+	</div>
+	{% endif %}
+
+	{% if not hide_booking_calendar %}
 	{{ right_chevron(_("Click to select this price")) }}
 	{% endif %}
 
@@ -61,8 +87,12 @@
 	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
 	<div class="bookings__chip-list bookings__chip-list--large">
 		{% set click_js = "document.getElementById('booking-container')?.scrollIntoView({behavior:'smooth'});" %}
-		{% for price in booking_resource.prices %}
-			{{ booking_price(price) }}
+		{% for price in booking_resource.get_website_prices() %}
+			{% if price.is_long %}
+				{{ booking_long_price(price) }}
+			{% else %}
+				{{ booking_short_price(price) }}
+			{% endif %}
 		{% endfor %}
 		{% for contract_type in booking_resource.grab_contract_types() %}
 			{{ booking_price_contract(contract_type) }}

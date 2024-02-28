@@ -9,8 +9,7 @@
   "column_break_xsag",
   "rate",
   "uom",
-  "calendar",
-  "count"
+  "calendar"
  ],
  "fields": [
   {
@@ -39,20 +38,12 @@
    "in_list_view": 1,
    "label": "Calendar",
    "options": "Item Booking Calendar"
-  },
-  {
-   "default": "1",
-   "description": "To use only with the Month UOM. For other UOMs leave 1.",
-   "fieldname": "count",
-   "fieldtype": "Int",
-   "label": "Count",
-   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-02-22 21:01:39.912681",
+ "modified": "2024-02-28 14:06:01.879174",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource Pricing",
