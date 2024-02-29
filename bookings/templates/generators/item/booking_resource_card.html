@@ -2,18 +2,18 @@
 {% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
 
 <div class="product-container mt-8 w-100">
-	{% if booking_resource.html_description %}
+	{% if booking_resource.html_description | striptags %}
 	<section>
 		<h2 class="bookings__small-title">{{ _("About") }}</h2>
 		<div class="bookings__description">
 			{{ booking_resource.html_description | safe }}
 		</div>
 	</section>
+	<br>
 	{% endif %}
 
 	{% set services = booking_resource.render_services() %}
 	{% if services %}
-	<br>
 	<section>
 		<h2 class="bookings__small-title">{{ _("Services") }}</h2>
 		<div class="bookings__chip-list">
@@ -23,10 +23,10 @@
 			{{ '<div style="visibility:hidden;"></div>' * 4 }}
 		</div>
 	</section>
+	<br>
 	{% endif %}
 
 	{% if booking_resource.prices %}
-	<br>
 	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
 	{% endif %}
 </div>
