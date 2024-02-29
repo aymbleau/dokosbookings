@@ -8,7 +8,7 @@ from frappe.model.document import Document
 from pypika.functions import Coalesce
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler
-from bookings.bookings.utils.web_prices import get_website_prices
+from bookings.bookings.utils.web_prices import get_website_prices, validate_uoms
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
@@ -27,10 +27,15 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
+			BookingResourceBadges,
+		)
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
+			BookingResourcePricing,
+		)
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
 		badges: DF.Table[BookingResourceBadges]
 		default_calendar: DF.Link | None
@@ -65,6 +70,10 @@ class BookingResource(Document):
 		self.sync_item()
 		self.sync_website_item()
 		self.sync_item_prices()
+		self.validate_uoms()
+
+	def validate_uoms(self):
+		validate_uoms(self)
 
 	def bookings_validate_and_show_messages(self):
 		if not self.prices:

@@ -13,6 +13,10 @@ if TYPE_CHECKING:
 	)
 
 
+class BookingsUnsupportedUOM(frappe.ValidationError):
+	pass
+
+
 @dataclass
 class base_uom_t:
 	uom: str
@@ -58,6 +62,16 @@ def get_website_prices(booking_resource: "BookingResource"):
 			if details := price_mapping.get(price.uom):
 				details.price_doc = price
 				yield details
+
+
+def validate_uoms(booking_resource: "BookingResource"):
+	# Explicitly consume the iterator to raise an exception if there are any unsupported UOMs
+	source_uoms = {price.uom for price in booking_resource.prices}
+	seen_uoms = {x.from_uom for x in get_uom_details(booking_resource)}
+
+	unsupported_uoms = source_uoms - seen_uoms
+	if unsupported_uoms:
+		raise BookingsUnsupportedUOM(f"Unsupported UOMs: {unsupported_uoms}")
 
 
 def get_uom_details(booking_resource: "BookingResource"):
