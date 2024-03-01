@@ -1,4 +1,3 @@
-{% set booking_resource = doc and doc.booking_resource and frappe.get_doc("Booking Resource", doc.booking_resource) %}
 {% if booking_resource %}
 
 {% set width_class = "expand" if not slides else "" %}

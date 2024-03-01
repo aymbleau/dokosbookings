@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils.nestedset import get_root_of
 from pypika.functions import Coalesce
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler
+from bookings.bookings.utils.web_prices import get_website_prices, validate_uoms
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
@@ -27,10 +27,15 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
+			BookingResourceBadges,
+		)
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
+			BookingResourcePricing,
+		)
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
 		badges: DF.Table[BookingResourceBadges]
 		default_calendar: DF.Link | None
@@ -65,6 +70,10 @@ class BookingResource(Document):
 		self.sync_item()
 		self.sync_website_item()
 		self.sync_item_prices()
+		self.validate_uoms()
+
+	def validate_uoms(self):
+		validate_uoms(self)
 
 	def bookings_validate_and_show_messages(self):
 		if not self.prices:
@@ -89,6 +98,16 @@ class BookingResource(Document):
 
 	def sync_item(self):
 		item_doc = self.get_item_doc()
+
+		uoms = self.bookings_get_uoms()
+		default_uom = self.bookings_get_default_uom()
+		sales_uom = item_doc.sales_uom or default_uom
+		stock_uom = item_doc.stock_uom or default_uom
+		if sales_uom not in uoms:
+			sales_uom = default_uom
+		if stock_uom not in uoms:
+			stock_uom = default_uom
+
 		item_doc.update(
 			{
 				"description": self.description or item_doc.description,
@@ -99,12 +118,16 @@ class BookingResource(Document):
 				"is_stock_item": 0,
 				"item_name": self.label,
 				"item_group": self.item_group or item_doc.item_group,
-				"sales_uom": item_doc.sales_uom or self.bookings_get_default_uom(),
+				"sales_uom": sales_uom,
 				"simultaneous_bookings_allowed": self.simultaneous_bookings_allowed,
-				"stock_uom": item_doc.stock_uom or self.bookings_get_default_uom(),
-				"uoms": [],
+				"stock_uom": stock_uom,
 			}
 		)
+
+		item_doc.uoms = []
+		for uom in uoms:
+			item_doc.append("uoms", {"uom": uom, "conversion_factor": 1})
+
 		if taxes := self.bookings_get_item_taxes():
 			item_doc.taxes = taxes
 
@@ -176,6 +199,7 @@ class BookingResource(Document):
 		if uoms := self.bookings_get_uoms():
 			return uoms[0]
 		else:
+			# raise frappe.ValidationError(("Please set at least one UOM for this resource."))
 			return str(frappe.db.get_single_value("Venue Settings", "minute_uom"))
 
 	def bookings_get_item_taxes(self):
@@ -229,6 +253,9 @@ class BookingResource(Document):
 			order_by="label",
 		)
 		return service_specs
+
+	def get_website_prices(self):
+		return list(get_website_prices(self))
 
 	@frappe.whitelist()
 	def grab_prices_from_price_list(self):

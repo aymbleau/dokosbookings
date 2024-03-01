@@ -29,8 +29,8 @@ web_include_css = "/assets/bookings/css/bookings.css"
 
 # include js in doctype views
 doctype_js = {
-	"Company" : "public/js/company.js",
-	"Item" : "public/js/item.js",
+	"Company": "public/js/company.js",
+	"Item": "public/js/item.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -120,7 +120,7 @@ after_migrate = "bookings.install.after_migrate"
 override_doctype_class = {
 	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
-	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem"
+	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
 }
 
 # Document Events
@@ -136,16 +136,14 @@ doc_events = {
 	},
 	"Quotation": {
 		"validate": "bookings.controllers.quotation.on_transaction_validation",
-	}
+	},
 }
 
 # Scheduled Tasks
 # ---------------
 
 scheduler_events = {
-	"daily": [
-		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges"
-	],
+	"daily": ["bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges"],
 }
 
 # Testing
@@ -163,9 +161,7 @@ scheduler_events = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-override_doctype_dashboards = {
-	"User": "bookings.controllers.user.get_dashboard_data"
-}
+override_doctype_dashboards = {"User": "bookings.controllers.user.get_dashboard_data"}
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
@@ -230,3 +226,5 @@ export_python_type_annotations = True
 # }
 
 get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
+
+before_tests = "erpnext.setup.utils.before_tests"
