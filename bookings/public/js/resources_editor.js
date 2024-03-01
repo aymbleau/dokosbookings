@@ -10,7 +10,7 @@ bookings.ResourcesEditor = class {
 
 	get_options() {
 		const checked_options = this.frm.doc.resources?.map((a) => a.booking_resource) ?? [];
-		return frappe.db.get_list("Booking Resource").then((resources) => {
+		return frappe.db.get_list("Booking Resource", { limit: 9999 }).then((resources) => {
 			return resources.map((resource) => {
 				return {
 					label: __(resource.name),
