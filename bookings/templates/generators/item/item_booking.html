@@ -1,6 +1,5 @@
 {# https://discuss.frappe.io/t/override-existing-template/43694/8 #}
 
-{% set booking_resource = doc and doc.booking_resource and frappe.get_doc("Booking Resource", doc.booking_resource) %}
 {% if booking_resource %}
 	{% include "bookings/templates/generators/item/booking_resource_card.html" %}
 {% endif %}

@@ -132,7 +132,7 @@ def get_base_uom_mapping():
 
 
 def get_base_uoms():
-	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
+	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
 
 	if venue_settings.minute_uom:
 		yield base_uom_t(venue_settings.minute_uom, "Minute", False)
