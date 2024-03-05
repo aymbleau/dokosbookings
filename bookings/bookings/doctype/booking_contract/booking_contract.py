@@ -21,6 +21,7 @@ class BookingContract(WebsiteGenerator):
 
 	if TYPE_CHECKING:
 		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
+		from bookings.bookings.doctype.booking_contract_services.booking_contract_services import BookingContractServices
 		from frappe.types import DF
 
 		address_display: DF.SmallText | None
@@ -44,6 +45,7 @@ class BookingContract(WebsiteGenerator):
 		recurring_rate: DF.Currency
 		resources: DF.Table[BookingContractResources]
 		route: DF.Data | None
+		services: DF.Table[BookingContractServices]
 		signatory: DF.Link | None
 		signature_datetime: DF.Datetime | None
 		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Terminated"]

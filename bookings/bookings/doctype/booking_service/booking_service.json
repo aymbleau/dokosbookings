@@ -8,8 +8,8 @@
  "field_order": [
   "section_break_ltdo",
   "label",
-  "column_break_hwyc",
   "icon",
+  "column_break_hwyc",
   "section_break_ljuk",
   "description"
  ],
@@ -53,7 +53,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-23 20:58:35.440355",
+ "modified": "2024-03-05 16:29:04.090846",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Service",
