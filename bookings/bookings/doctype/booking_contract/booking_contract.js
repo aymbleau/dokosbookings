@@ -19,6 +19,8 @@ frappe.ui.form.on("Booking Contract", {
 	setup(frm) {
 		frappe.dynamic_link = {doc: frm.doc, fieldname: 'customer', doctype: 'Customer'}
 		frm.set_query('contact_person', erpnext.queries.contact_query)
+
+		frm.ignore_doctypes_on_cancel_all = ['Booking Deposit', 'Sales Order']
 	},
 
 	refresh(frm) {

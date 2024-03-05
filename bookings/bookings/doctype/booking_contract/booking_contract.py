@@ -110,6 +110,10 @@ class BookingContract(WebsiteGenerator):
 
 	def on_cancel(self):
 		self.db_set("status", "Cancelled")
+		self.ignore_linked_doctypes = (
+			'Booking Deposit',
+			'Sales Order'
+		)
 
 	def set_status(self):
 		if self.docstatus == 2:
