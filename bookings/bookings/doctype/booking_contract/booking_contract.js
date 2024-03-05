@@ -58,7 +58,10 @@ frappe.ui.form.on("Booking Contract", {
 			frm.trigger("set_one_time_fees")
 		}
 
-		frm.trigger("load_resources_editor")
+		frappe.require('bookings.bundle.js', function() {
+			frm.trigger("load_resources_editor");
+			frm.trigger("load_services_editor");
+		})
 	},
 
 	customer(frm) {
@@ -105,14 +108,12 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	load_resources_editor(frm) {
-		frappe.require('bookings.bundle.js', function() {
-			if (!frm.resources_editor) {
-				const resources_area = $(frm.fields_dict.resources_html.wrapper);
-				const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
-				frm.resources_editor = new bookings.ResourcesEditor(resources_area, frm, !has_write_permission);
-			}
-			frm.resources_editor.show();
-		})
+		if (!frm.resources_editor) {
+			const resources_area = $(frm.fields_dict.resources_html.wrapper);
+			const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
+			frm.resources_editor = new bookings.ResourcesEditor(resources_area, frm, !has_write_permission);
+		}
+		frm.resources_editor.show();
 	},
 
 	set_resources(frm, doc) {
@@ -123,10 +124,47 @@ frappe.ui.form.on("Booking Contract", {
 				frm.add_child("resources", { booking_resource });
 			}
 		})
-		frm.refresh_fields("resources")
 
 		if (frm.resources_editor) {
 			frm.resources_editor.refresh()
+		}
+	},
+
+	load_services_editor(frm) {
+		if (!frm.services_editor) {
+			const services_area = $(frm.fields_dict.services_html.wrapper);
+			const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
+			frm.services_editor = new bookings.ServicesEditor(services_area, frm, !has_write_permission);
+		}
+		frm.services_editor.show();
+	},
+
+	set_services(frm) {
+		frm.set_value("services", []);
+
+		if (!frm.doc.resources.length && frm.services_editor) {
+			frm.services_editor.refresh();
+		} else {
+			frm.doc.resources.forEach((template) => {
+				frappe.model.with_doc("Booking Resource", template.booking_resource, () => {
+					const doc = frappe.get_doc("Booking Resource", template.booking_resource)
+					frm.events.add_services(frm, doc.services);
+				})
+			})
+		}
+	},
+
+	add_services(frm, services) {
+		services.forEach(row => {
+			const { service } = row;
+			if (!frm.doc.services.find((d) => d.service === service)) {
+				frm.add_child("services", { service: service });
+			}
+		})
+
+		// TODO: Handle refresh after update
+		if (frm.services_editor) {
+			frm.services_editor.refresh()
 		}
 	},
 
@@ -140,5 +178,13 @@ frappe.ui.form.on("Booking Contract", {
 				}
 			})
 		}
+	},
+
+	resource_added(frm) {
+		frm.trigger("set_services");
+	},
+
+	resource_removed(frm) {
+		frm.trigger("set_services");
 	}
 });

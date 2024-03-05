@@ -33,6 +33,9 @@
   "resources_section",
   "resources_html",
   "resources",
+  "services_section",
+  "services_html",
+  "services",
   "section_break_cgdj",
   "amended_from",
   "route",
@@ -298,6 +301,23 @@
    "fieldtype": "Small Text",
    "label": "Address",
    "read_only": 1
+  },
+  {
+   "fieldname": "services_section",
+   "fieldtype": "Section Break",
+   "label": "Services"
+  },
+  {
+   "fieldname": "services_html",
+   "fieldtype": "HTML",
+   "label": "Services HTML"
+  },
+  {
+   "fieldname": "services",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Services",
+   "options": "Booking Contract Services"
   }
  ],
  "has_web_view": 1,
@@ -320,7 +340,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-02-22 13:52:29.145646",
+ "modified": "2024-03-05 17:15:27.851302",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

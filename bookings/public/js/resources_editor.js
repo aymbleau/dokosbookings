@@ -83,12 +83,14 @@ bookings.ResourcesEditor = class {
 		resources_documents.map((resource_doc) => {
 			if (!checked_options.includes(resource_doc.booking_resource)) {
 				frappe.model.clear_doc(resource_doc.doctype, resource_doc.name);
+				this.frm.trigger("resource_removed")
 			}
 		});
 
 		checked_options.map((resource) => {
 			if (!resources_documents.find((d) => d.booking_resource === resource)) {
 				this.frm.add_child("resources", { booking_resource: resource });
+				this.frm.trigger("resource_added")
 			}
 		});
 
