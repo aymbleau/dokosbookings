@@ -10,7 +10,7 @@ bookings.ServicesEditor = class {
 
 	get_options() {
 		const checked_options = this.frm.doc.services?.map((a) => a.service) ?? [];
-		return frappe.db.get_list("Booking Service").then((services) => {
+		return frappe.db.get_list("Booking Service", { limit: 9999 }).then((services) => {
 			return services.map((service) => {
 				return {
 					label: __(service.name),
