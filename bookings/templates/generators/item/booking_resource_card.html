@@ -2,11 +2,11 @@
 {% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
 
 <div class="product-container mt-8 w-100">
-	{% if booking_resource.html_description | striptags %}
+	{% if booking_resource.html_description and booking_resource.html_description | striptags %}
 	<section>
 		<h2 class="bookings__small-title">{{ _("About") }}</h2>
 		<div class="bookings__description">
-			{{ booking_resource.html_description | safe }}
+			{{ (booking_resource.html_description | safe) }}
 		</div>
 	</section>
 	<br>
