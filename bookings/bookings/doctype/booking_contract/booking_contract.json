@@ -303,6 +303,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "services_section",
    "fieldtype": "Section Break",
    "label": "Services"
@@ -340,7 +341,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-03-05 17:15:27.851302",
+ "modified": "2024-03-06 09:26:27.925076",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
