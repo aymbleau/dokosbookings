@@ -1,10 +1,8 @@
 {%- macro booking_price_data_attributes(price) -%}
 onclick="{{ click_js | e }}"
 data-uom="{{ price.uom | e }}"
-{% if price.is_long %}
-data-selector="long"
-data-long-type="{{ price.type | e }}"
-data-long-count="{{ price.conversion_factor | e }}"
+{% if price.selector == "long" %}
+data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 {% endif %}
 {%- endmacro -%}
 
@@ -86,7 +84,7 @@ data-long-count="{{ price.conversion_factor | e }}"
 	<div class="bookings__chip-list bookings__chip-list--large">
 		{% set click_js = "document.getElementById('booking-container')?.scrollIntoView({behavior:'smooth'});" %}
 		{% for price in booking_resource.get_website_prices() %}
-			{% if price.is_long %}
+			{% if price.selector == "long" %}
 				{{ booking_long_price(price) }}
 			{% else %}
 				{{ booking_short_price(price) }}
