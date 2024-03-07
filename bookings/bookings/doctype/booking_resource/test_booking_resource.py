@@ -82,6 +82,6 @@ class TestBookingResource(FrappeTestCase):
 		prices = list()
 		for price in resource.get_website_prices():
 			prices.append(
-				f"{price.from_uom} = {price.conversion_factor:g} x {price.to_uom} ({price.type}) ${price.rate:g} #{'long' if price.is_long else 'short'}"
+				f"{price.from_uom} = {price.conversion_factor:g} x {price.to_uom} ({price.target_type}) ${price.rate:g} #{price.selector or 'short'}"
 			)
 		self.assertSetEqual(set(prices), expected_prices)

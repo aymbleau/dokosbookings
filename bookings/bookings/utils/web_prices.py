@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from itertools import chain
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import frappe
 
@@ -18,13 +18,6 @@ class BookingsUnsupportedUOM(frappe.ValidationError):
 
 
 @dataclass
-class base_uom_t:
-	uom: str
-	type: str
-	is_long: bool
-
-
-@dataclass
 class uom_conversion_factor_t:
 	from_uom: str
 	to_uom: str
@@ -35,9 +28,9 @@ class uom_conversion_factor_t:
 class price_details_t:
 	from_uom: str
 	to_uom: str
-	type: str
-	is_long: bool
-	conversion_factor: float
+	target_type: Literal["Minute", "Day", "Week", "Month", "Year"]
+	conversion_factor: float = 1.0
+	selector: Literal["short", "long", None] = None
 	price_doc: "BookingResourcePricing | None" = None
 
 	@property
@@ -75,12 +68,20 @@ def validate_uoms(booking_resource: "BookingResource"):
 
 
 def get_uom_details(booking_resource: "BookingResource"):
-	base_uom_mapping = get_base_uom_mapping()
+	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
+	uom_infos = venue_settings.get_uom_infos()
 
 	source_uoms = {price.uom for price in booking_resource.prices}
-	target_uoms = set(base_uom_mapping.keys())
+	target_uoms = set(uom_infos.keys())
 
-	implicit_conversion_factors = get_base_conversion_factors(base_uom_mapping)
+	implicit_conversion_factors = [
+		uom_conversion_factor_t(
+			from_uom=info.from_uom,
+			to_uom=info.to_uom,
+			value=info.value or 1.0,
+		)
+		for info in uom_infos.values()
+	]
 	explicit_conversion_factors: list[uom_conversion_factor_t] = frappe.get_all(
 		"UOM Conversion Factor",
 		filters={
@@ -113,8 +114,8 @@ def get_uom_details(booking_resource: "BookingResource"):
 		yield price_details_t(
 			from_uom=src_uom,
 			to_uom=tgt_uom,
-			type=base_uom_mapping[tgt_uom].type,
-			is_long=base_uom_mapping[tgt_uom].is_long,
+			target_type=uom_infos[tgt_uom].target_type,
+			selector=uom_infos[tgt_uom].selector,
 			conversion_factor=factor.value,
 		)
 
@@ -125,29 +126,3 @@ def get_conversion_factor(from_uom, to_uom):
 		{"from_uom": from_uom, "to_uom": to_uom},
 		"value",
 	)
-
-
-def get_base_uom_mapping():
-	return {uom.uom: uom for uom in get_base_uoms()}
-
-
-def get_base_uoms():
-	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-
-	if venue_settings.minute_uom:
-		yield base_uom_t(venue_settings.minute_uom, "Minute", False)
-	if venue_settings.day_uom:
-		yield base_uom_t(venue_settings.day_uom, "Day", True)
-	if venue_settings.week_uom:
-		yield base_uom_t(venue_settings.week_uom, "Week", True)
-	if venue_settings.month_uom:
-		yield base_uom_t(venue_settings.month_uom, "Month", True)
-
-
-def get_base_conversion_factors(base_uom_mapping: dict[str, base_uom_t] | list[str]):
-	for uom in base_uom_mapping:
-		yield uom_conversion_factor_t(
-			from_uom=uom,
-			to_uom=uom,
-			value=1,
-		)
