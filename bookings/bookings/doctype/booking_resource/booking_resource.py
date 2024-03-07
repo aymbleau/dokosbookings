@@ -101,12 +101,8 @@ class BookingResource(Document):
 
 		uoms = self.bookings_get_uoms()
 		default_uom = self.bookings_get_default_uom()
-		sales_uom = item_doc.sales_uom or default_uom
-		stock_uom = item_doc.stock_uom or default_uom
-		if sales_uom not in uoms:
-			sales_uom = default_uom
-		if stock_uom not in uoms:
-			stock_uom = default_uom
+		sales_uom = default_uom or item_doc.sales_uom
+		stock_uom = default_uom or item_doc.stock_uom
 
 		item_doc.update(
 			{
