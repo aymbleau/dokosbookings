@@ -185,6 +185,8 @@ class BookingContract(WebsiteGenerator):
 	@frappe.whitelist()
 	def send_to_customer(self):
 		from frappe.utils import get_url
+		from frappe.core.doctype.communication.email import _make as make_communication
+		from frappe.utils.jinja import get_email_from_template
 
 		if frappe.session.user == "Guest":
 			frappe.throw(_("This user is not allowed to send this contract"))
@@ -195,50 +197,55 @@ class BookingContract(WebsiteGenerator):
 		if not webform_route:
 			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
 
-		if frappe.session.user != "Administrator":
-			redirect_to = urlencode({"redirect-to": frappe.request.url})
-			link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}/edit")
+		redirect_to = urlencode({"redirect-to": frappe.request.url})
+		link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}/edit")
 
-			email_args = {
-				"recipients": self.email,
-				"sender": frappe.session.user,
-				"now": True,
-				"attachments": [
-					frappe.attach_print(
-						self.doctype,
-						self.name,
-						file_name=self.name,
-						print_format=self.print_format,
-					)
-				]
-				if self.print_format
-				else [],
-				"args": dict(
-					link= link,
-					site_url=get_url(),
-					first_name=user.first_name or user.last_name or _("user"),
-					last_name=user.last_name,
-					user=user.name,
-					created_by=self.owner,
-					user_is_new=is_new
-				),
-			}
+		email_args = {
+			"doctype": self.doctype,
+			"name": self.name,
+			"recipients": self.email,
+			"sender": frappe.session.user,
+			"now": True,
+			"attachments": [
+				frappe.attach_print(
+					self.doctype,
+					self.name,
+					file_name=self.name,
+					print_format=self.print_format,
+				)
+			]
+			if self.print_format
+			else [],
+			"args": dict(
+				link= link,
+				site_url=get_url(),
+				first_name=user.first_name or user.last_name or _("user"),
+				last_name=user.last_name,
+				user=user.name,
+				created_by=self.owner,
+				user_is_new=is_new
+			),
+			"communication_type": "Automated Message",
+			"send_email": True
+		}
 
-			if custom_template_name := frappe.db.get_single_value("Booking Settings", "contract_notification_template"):
-				email_template = frappe.get_doc("Email Template", custom_template_name)
-				formatted_email = email_template.get_formatted_email(self.as_dict())
+		if custom_template_name := frappe.db.get_single_value("Booking Settings", "contract_notification_template"):
+			email_template = frappe.get_doc("Email Template", custom_template_name)
+			formatted_email = email_template.get_formatted_email({"doc": self.as_dict()})
 
-				email_args.update({
-					"subject": formatted_email.get("subject"),
-					"message": formatted_email.get("message"),
-				})
+			email_args.update({
+				"subject": formatted_email.get("subject"),
+				"content": formatted_email.get("message"),
+			})
 
-			else:
-				email_args.update({
-					"template": "booking_contract",
-				})
+		else:
+			message, text_content = get_email_from_template("booking_contract", email_args.get("args"))
+			email_args.update({
+				"content": message,
+			})
 
-			frappe.enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+
+		frappe.enqueue(method=make_communication, queue="short", timeout=300, is_async=True, **email_args)
 
 		self.db_set("status", "Pending Signature")
 
