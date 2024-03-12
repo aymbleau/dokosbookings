@@ -27,6 +27,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
+		contract.customer_address = self.customer_address
 		contract.contract_type = contract_type.name
 		contract.contract_start_date = frappe.get_doc("Recurrence Period", self.recurrence_period).get_start_date()
 		if contract_type_doc.fixed_duration:
