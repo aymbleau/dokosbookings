@@ -89,6 +89,9 @@ class BookingContract(WebsiteGenerator):
 		if not self.email:
 			frappe.throw(_("Please add a default email address in the contact associated with this contract"))
 
+	def on_submit(self):
+		self.link_customer_and_user(self.email)
+
 	def write_contract(self):
 		if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "contract_template")):
 			self.contract = frappe.render_template(template, {"doc": self})
@@ -198,6 +201,7 @@ class BookingContract(WebsiteGenerator):
 
 		redirect_url = get_url(f"/{webform_route}/{self.name}/edit")
 		user, is_new = self.create_or_get_user(redirect_url)
+		self.link_customer_and_user(user.name)
 
 		if is_new:
 			link = user.reset_password()
@@ -324,6 +328,15 @@ class BookingContract(WebsiteGenerator):
 		self.db_set("contract_end_date", termination_date)
 		self.set_status()
 
+	def link_customer_and_user(self, user):
+		if not frappe.db.exists("User", user):
+			return
+
+		customer = frappe.get_doc("Customer", self.customer)
+		if user not in [portal_user.user for portal_user in customer.portal_users]:
+			customer.append("portal_users", {"user": user})
+			customer.save(())
+
 
 @frappe.whitelist()
 def get_contract_pricing(doc):
@@ -391,9 +404,13 @@ def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20,
 			"customer": ("in", customers)
 		})
 
+	else:
+		query_filters.update({
+			"email": frappe.session.user
+		})
 
 	return frappe.get_all(
 		"Booking Contract",
 		filters=query_filters,
-		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer"],
+		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer", "contract_type"],
 	)

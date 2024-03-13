@@ -1,7 +1,7 @@
 <div class="web-list-item transaction-list-item">
 	<div class="row">
 		<div class="col-6">
-			<div class="bold">{{ doc.name }}</div>
+			<div class="bold">{{ doc.contract_type }}</div>
 			<div class="bold mt-1">
 				<span class="indicator-pill small {{ "grey" if doc.status=="Terminated" else ("yellow" if doc.status == "Pending Signature" else "green") }}">{{ _(doc.status) }}</span>
 			</div>
@@ -10,7 +10,9 @@
 		<div class="col-6">
 			<div class="text-muted text-right"
 				title="{{ frappe.utils.format_date(doc.start, "medium") }}">
-				{% if doc.contract_end_date %}
+				{% if doc.contract_end_date >= frappe.utils.getdate() %}
+				{{ _("Contract ends on") }} {{ frappe.utils.global_date_format(doc.contract_end_date) }}
+				{% elif doc.contract_end_date %}
 				{{ _("Contract ended on") }} {{ frappe.utils.global_date_format(doc.contract_end_date) }}
 				{% else %}
 				{{ _("Contract started on") }} {{ frappe.utils.global_date_format(doc.contract_start_date) }}
