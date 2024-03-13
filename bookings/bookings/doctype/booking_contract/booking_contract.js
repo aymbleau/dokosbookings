@@ -5,6 +5,7 @@ frappe.provide("bookings")
 
 frappe.ui.form.on("Booking Contract", {
 	onload(frm) {
+		frm.page.clear_actions_menu();
 		frm.set_query("print_format", function () {
 			return {
 				filters: {
@@ -24,6 +25,7 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	refresh(frm) {
+		frm.page.clear_actions_menu();
 		if (frm.doc.docstatus == 1) {
 
 			if (frm.doc.status == "Pending") {
