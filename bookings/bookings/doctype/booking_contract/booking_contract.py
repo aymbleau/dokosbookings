@@ -245,6 +245,7 @@ class BookingContract(WebsiteGenerator):
 		else:
 			message, text_content = get_email_from_template("booking_contract", email_args.get("args"))
 			email_args.update({
+				"subject": _("Your contract is ready to be signed"),
 				"content": message,
 			})
 
