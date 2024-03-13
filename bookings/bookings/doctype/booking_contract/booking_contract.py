@@ -191,14 +191,18 @@ class BookingContract(WebsiteGenerator):
 		if frappe.session.user == "Guest":
 			frappe.throw(_("This user is not allowed to send this contract"))
 
-		user, is_new = self.create_or_get_user()
 
 		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
 		if not webform_route:
 			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
 
-		redirect_to = urlencode({"redirect-to": frappe.request.url})
-		link = f"{user.reset_password()}?{redirect_to}" if is_new else get_url(f"/{webform_route}/{self.name}/edit")
+		redirect_url = get_url(f"/{webform_route}/{self.name}/edit")
+		user, is_new = self.create_or_get_user(redirect_url)
+
+		if is_new:
+			link = user.reset_password()
+		else:
+			link = redirect_url
 
 		email_args = {
 			"doctype": self.doctype,
@@ -262,7 +266,7 @@ class BookingContract(WebsiteGenerator):
 
 		self.db_set("status", "Active")
 
-	def create_or_get_user(self):
+	def create_or_get_user(self, redirect_url=None):
 		if not self.contact_person:
 			frappe.throw(_("Please add a contact person to your contract first"))
 		if contact_user := frappe.db.get_value("Contact", self.contact_person, "user"):
@@ -283,6 +287,7 @@ class BookingContract(WebsiteGenerator):
 						"email": contact.email_id,
 						"user_type": "Website User",
 						"send_welcome_email": 0,
+						"redirect_url": redirect_url
 					}
 				).insert(ignore_permissions=True)
 
