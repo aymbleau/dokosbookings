@@ -56,7 +56,7 @@ frappe.ui.form.on("Booking Contract", {
 						}
 					})
 				})
-			} else {
+			} else if (frm.doc.status == "Pending Signature") {
 				frm.page.add_action_item(__('Resend to customer'), () => {
 					frappe.call({
 						method: "send_to_customer",
