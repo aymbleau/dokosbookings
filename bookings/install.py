@@ -3,10 +3,13 @@ import click
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
+
 
 def after_install():
 	add_custom_fields()
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
+	convert_items_to_resources()
 
 
 def after_migrate():
@@ -140,3 +143,41 @@ def add_property_setters():
 			validate_fields_for_doctype=False,
 			is_system_generated=True
 		)
+
+def convert_items_to_resources():
+	if frappe.get_all("Booking Resource"):
+		return
+
+	webshop_settings = frappe.get_single("Webshop Settings")
+	webshop_settings.flags.ignore_mandatory = True
+	webshop_settings.save()
+
+	for item in frappe.get_all("Item", filters={"enable_item_booking": 1}, fields=["name", "item_name", "item_group", "description"]):
+		booking_resource = frappe.new_doc("Booking Resource")
+		booking_resource.item = item.name
+		booking_resource.item_group = item.item_group
+		booking_resource.description = item.description
+		booking_resource.label = item.item_name
+		booking_resource.simultaneous_bookings_allowed = item.simultaneous_bookings_allowed
+
+		if website_item_name := frappe.db.get_value("Website Item", dict(item_code=item.name)):
+			website_item = frappe.get_doc("Website Item", website_item_name)
+			booking_resource.website_item = website_item_name
+			booking_resource.published = website_item.published
+			booking_resource.image = website_item.website_image
+			booking_resource.slideshow = website_item.slideshow
+			booking_resource.label = website_item.web_item_name
+			booking_resource.hide_calendar_from_guests = website_item.hide_calendar_from_guests
+			booking_resource.html_description = website_item.web_long_description
+			booking_resource.route = website_item.route
+
+		booking_resource.grab_prices_from_price_list()
+
+		for price in booking_resource.prices:
+			calendar = get_item_calendar(item.name, price.uom)
+			if calendar.get("name"):
+				price.calendar = calendar.get("name")
+	
+		booking_resource.insert()
+
+

@@ -145,7 +145,7 @@ class BookingResource(Document):
 				"slideshow": self.slideshow,
 				"web_item_name": self.label,
 				"hide_calendar_from_guests": self.hide_calendar_from_guests,
-				# "web_long_description": self.html_description,
+				"web_long_description": self.html_description,
 			}
 		)
 		if self.route:
