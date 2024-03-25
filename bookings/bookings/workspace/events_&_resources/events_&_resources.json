@@ -239,7 +239,7 @@
    "type": "Link"
   }
  ],
- "modified": "2024-02-28 14:17:26.431905",
+ "modified": "2024-03-14 14:21:16.213760",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Events & Resources",
@@ -260,7 +260,7 @@
   }
  ],
  "roles": [],
- "sequence_id": 52.0,
+ "sequence_id": 28.0,
  "shortcuts": [
   {
    "color": "Gray",

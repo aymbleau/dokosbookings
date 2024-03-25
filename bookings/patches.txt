@@ -1,6 +1,8 @@
 [pre_model_sync]
 # Patches added in this section will be executed before doctypes are migrated
 # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 #bookings.bookings.doctype.booking_resource.patches.migrate_existing_bookable_item_to_a_booking_resource
+bookings.bookings.doctype.booking_contract.patches.use_signature_checkbox_as_default_signature_field

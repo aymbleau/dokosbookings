@@ -46,6 +46,7 @@
   "signatory",
   "column_break_htiw",
   "signature",
+  "signature_checkbox",
   "print_settings_tab",
   "print_format"
  ],
@@ -298,7 +299,7 @@
   },
   {
    "fieldname": "address_display",
-   "fieldtype": "Small Text",
+   "fieldtype": "Text Editor",
    "label": "Address",
    "read_only": 1
   },
@@ -319,6 +320,14 @@
    "hidden": 1,
    "label": "Services",
    "options": "Booking Contract Services"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "signature_checkbox",
+   "fieldtype": "Check",
+   "label": "Contract Signed",
+   "read_only": 1
   }
  ],
  "has_web_view": 1,
@@ -341,7 +350,7 @@
    "link_fieldname": "booking_contract"
   }
  ],
- "modified": "2024-03-06 09:26:27.925076",
+ "modified": "2024-03-25 13:28:42.277576",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

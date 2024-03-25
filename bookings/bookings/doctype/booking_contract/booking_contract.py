@@ -24,7 +24,7 @@ class BookingContract(WebsiteGenerator):
 		from bookings.bookings.doctype.booking_contract_services.booking_contract_services import BookingContractServices
 		from frappe.types import DF
 
-		address_display: DF.SmallText | None
+		address_display: DF.TextEditor | None
 		amended_from: DF.Link | None
 		company: DF.Link
 		contact_person: DF.Link | None
@@ -47,6 +47,7 @@ class BookingContract(WebsiteGenerator):
 		route: DF.Data | None
 		services: DF.Table[BookingContractServices]
 		signatory: DF.Link | None
+		signature_checkbox: DF.Check
 		signature_datetime: DF.Datetime | None
 		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Terminated"]
 	# end: auto-generated types
@@ -81,7 +82,7 @@ class BookingContract(WebsiteGenerator):
 			self.validate_from_to_dates("contract_start_date", "contract_end_date")
 
 	def get_email_address(self):
-		if self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
+		if not self.email and self.customer and (primary_contact := get_customer_primary_contact(self.customer)):
 			self.contact_person = primary_contact[0].name
 			self.email = primary_contact[0].email_id
 
@@ -172,6 +173,9 @@ class BookingContract(WebsiteGenerator):
 	def on_webform_save(self, webform):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 		if self.signature:
+			self.signature_checkbox = 1
+
+		if self.signature_checkbox:
 			self.validate_contract()
 
 		if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
@@ -261,8 +265,10 @@ class BookingContract(WebsiteGenerator):
 
 	@frappe.whitelist()
 	def validate_contract(self):
+		self.signature_checkbox = 1
 		self.signatory = frappe.session.user
 		self.signature_datetime = now_datetime()
+		self.db_set("signature_checkbox", self.signature_checkbox)
 		self.db_set("signatory", self.signatory)
 		self.db_set("signature_datetime", self.signature_datetime)
 

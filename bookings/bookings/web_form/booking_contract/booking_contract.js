@@ -12,12 +12,25 @@ frappe.init_client_script = () => {
 
 		const $termination = $(`<p>${__("This contract can be terminated on the")} {{ termination_date }}</p>`)
 		$termination.insertAfter(".web-form-footer .center-area");
+
+		$(".web-form-title").append(`<div class='text-left'><span class='indicator-pill green'>{{ _(contract_status) }}</span></div>`)
 	}
 	{% elif contract_status == "Pending Signature" %}
 		$(".web-form-actions .edit-button").text({{ _("Sign your contract") | json }});
 		$(".web-form-actions .edit-button").removeClass("btn-default");
 		$(".web-form-actions .edit-button").addClass("btn-primary");
+
+		$(".web-form-title").append(`<div class='text-left'><span class='indicator-pill yellow'>{{ _(contract_status) }}</span></div>`)
 	{% endif %}
+
+	frappe.web_form.validate = () => {
+		const values = frappe.web_form.get_values()
+
+		if (values.signature_checkbox == 0 && !values.signature) {
+			frappe.msgprint(__("Please check the validation checkbox in order to sign your contract"))
+			return false;
+		}
+	}
 }
 
 const terminate_contract = () => {
