@@ -10,7 +10,7 @@ required_apps = ["dokos/webshop"]
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/bookings/css/bookings.css"
+app_include_css = "bookings.bundle.css"
 # app_include_js = "/assets/bookings/js/bookings.js"
 
 # include js, css files in header of web template

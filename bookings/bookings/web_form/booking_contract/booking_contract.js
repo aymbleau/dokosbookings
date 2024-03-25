@@ -14,7 +14,9 @@ frappe.init_client_script = () => {
 		$termination.insertAfter(".web-form-footer .center-area");
 	}
 	{% elif contract_status == "Pending Signature" %}
-		$(".web-form-actions .edit-button").text({{ _("Sign your contract") | json }})
+		$(".web-form-actions .edit-button").text({{ _("Sign your contract") | json }});
+		$(".web-form-actions .edit-button").removeClass("btn-default");
+		$(".web-form-actions .edit-button").addClass("btn-primary");
 	{% endif %}
 }
 
