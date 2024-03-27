@@ -152,7 +152,7 @@ def convert_items_to_resources():
 	webshop_settings.flags.ignore_mandatory = True
 	webshop_settings.save()
 
-	for item in frappe.get_all("Item", filters={"enable_item_booking": 1}, fields=["name", "item_name", "item_group", "description"]):
+	for item in frappe.get_all("Item", filters={"enable_item_booking": 1}, fields=["name", "item_name", "item_group", "description", "stock_uom"]):
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
@@ -174,7 +174,7 @@ def convert_items_to_resources():
 		booking_resource.grab_prices_from_price_list()
 		for price in booking_resource.prices:
 			if not price.uom:
-				price.uom = website_item.stock_uom
+				price.uom = website_item.stock_uom if website_item_name else item.stock_uom
 
 		for price in booking_resource.prices:
 			calendar = get_item_calendar(item.name, price.uom)
