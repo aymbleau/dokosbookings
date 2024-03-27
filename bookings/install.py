@@ -172,12 +172,15 @@ def convert_items_to_resources():
 			booking_resource.route = website_item.route
 
 		booking_resource.grab_prices_from_price_list()
+		for price in booking_resource.prices:
+			if not price.uom:
+				price.uom = website_item.stock_uom
 
 		for price in booking_resource.prices:
 			calendar = get_item_calendar(item.name, price.uom)
 			if calendar.get("name"):
 				price.calendar = calendar.get("name")
-	
+
 		booking_resource.insert()
 
 

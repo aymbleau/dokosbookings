@@ -178,7 +178,7 @@ class BookingResource(Document):
 			return frappe.new_doc("Website Item")  # type: ignore
 
 	def bookings_get_uoms_multiselect(self):
-		return [{"uom": uom_name} for uom_name in self.bookings_get_uoms()]
+		return [{"uom": uom_name} for uom_name in self.bookings_get_uoms() if uom_name]
 
 	def bookings_get_uoms(self) -> list[str]:
 		new_prices = self.prices
