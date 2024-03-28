@@ -122,7 +122,8 @@ class BookingResource(Document):
 
 		item_doc.uoms = []
 		for uom in uoms:
-			item_doc.append("uoms", {"uom": uom, "conversion_factor": 1})
+			if uom not in [x.uom for x in item_doc.uoms]:
+				item_doc.append("uoms", {"uom": uom, "conversion_factor": 1})
 
 		if taxes := self.bookings_get_item_taxes():
 			item_doc.taxes = taxes

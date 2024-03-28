@@ -181,6 +181,10 @@ def convert_items_to_resources():
 			if calendar.get("name"):
 				price.calendar = calendar.get("name")
 
-		booking_resource.insert()
+		try:
+			booking_resource.insert()
+		except Exception:
+			print(f"Item: {item.name}")
+			print(frappe.get_traceback())
 
 
