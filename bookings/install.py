@@ -18,7 +18,7 @@ def after_migrate():
 
 
 def add_custom_fields():
-	click.secho("* Adding Bookings Custom Fields")
+	click.secho("* Adding Bookings custom fields")
 	custom_fields = get_custom_fields()
 	create_custom_fields(custom_fields)
 

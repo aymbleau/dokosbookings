@@ -76,7 +76,7 @@ after_migrate = "bookings.install.after_migrate"
 # Uninstallation
 # ------------
 
-# before_uninstall = "bookings.uninstall.before_uninstall"
+before_uninstall = "bookings.uninstall.before_uninstall"
 # after_uninstall = "bookings.uninstall.after_uninstall"
 
 # Integration Setup
