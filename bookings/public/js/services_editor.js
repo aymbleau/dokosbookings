@@ -46,6 +46,7 @@ bookings.ServicesEditor = class {
 				}
 				e.preventDefault();
 			});
+			this.set_enable_disable();
 		};
 
 		const $create_service_btn = $(`<button class="btn btn-xs btn-default">`);
@@ -63,7 +64,8 @@ bookings.ServicesEditor = class {
 			.attr("disabled", this.disable ? true : false);
 	}
 
-	show() {
+	show(disable) {
+		this.disable = disable;
 		this.refresh();
 		this.set_enable_disable();
 	}

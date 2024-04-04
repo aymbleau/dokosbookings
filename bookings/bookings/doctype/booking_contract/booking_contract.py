@@ -122,7 +122,7 @@ class BookingContract(WebsiteGenerator):
 	def set_status(self):
 		if self.docstatus == 2:
 			self.db_set("status", "Cancelled")
-		elif self.contract_end_date and self.contract_end_date <= getdate(nowdate()):
+		elif self.contract_end_date and getdate(self.contract_end_date) <= getdate(nowdate()):
 			self.db_set("status", "Terminated")
 
 	def create_sales_order(self):
@@ -311,11 +311,12 @@ class BookingContract(WebsiteGenerator):
 
 		return False
 
+	@frappe.whitelist()
 	def get_termination_date(self):
 		if self.contract_end_date:
 			return self.contract_end_date
 
-		minimum_termination_date = max(add_months(self.contract_start_date, self.minimum_duration), getdate(nowdate()))
+		minimum_termination_date = max(add_months(getdate(self.contract_start_date), self.minimum_duration), getdate(nowdate()))
 		if self.prior_notice:
 			if minimum_termination_date >= add_months(getdate(nowdate()), self.prior_notice):
 				return minimum_termination_date
@@ -323,7 +324,11 @@ class BookingContract(WebsiteGenerator):
 
 		return minimum_termination_date
 
+	@frappe.whitelist()
 	def terminate_contract(self, termination_date):
+		if not termination_date:
+			return
+
 		for subscription in frappe.get_all("Subscription", filters={"booking_contract": self.name, "cancellation_date": ("is", "not set")}):
 			subscription_doc = frappe.get_doc("Subscription", subscription.name)
 			subscription_doc.cancel_subscription(**{

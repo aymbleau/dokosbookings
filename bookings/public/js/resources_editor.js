@@ -46,6 +46,7 @@ bookings.ResourcesEditor = class {
 				}
 				e.preventDefault();
 			});
+			this.set_enable_disable();
 		};
 
 		const $create_resource_btn = $(`<button class="btn btn-xs btn-default">`);
@@ -63,7 +64,8 @@ bookings.ResourcesEditor = class {
 			.attr("disabled", this.disable ? true : false);
 	}
 
-	show() {
+	show(disable) {
+		this.disable = disable;
 		this.refresh();
 		this.set_enable_disable();
 	}
@@ -72,7 +74,6 @@ bookings.ResourcesEditor = class {
 		let resource_resources = (this.frm.doc.resources || []).map((a) => a.booking_resource);
 		this.multicheck.selected_options = resource_resources;
 		this.multicheck.refresh_input();
-		// this.multicheck.refresh();
 	}
 
 	set_resources_in_table() {

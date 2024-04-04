@@ -27,64 +27,19 @@ frappe.ui.form.on("Booking Contract", {
 	refresh(frm) {
 		frm.page.clear_actions_menu();
 		if (frm.doc.docstatus == 1) {
-
-			if (frm.doc.status == "Pending") {
-				frm.page.add_action_item(__('Send to customer'), () => {
-					frappe.call({
-						method: "send_to_customer",
-						doc: frm.doc
-					}).then(r => {
-						if (!r.exc) {
-							frappe.show_alert({
-								message: __("Contract sent to customer"),
-								indicator: "green"
-							})
-							frm.reload_doc()
-						}
-					})
-				});
-
-				frm.page.add_action_item(__('Validate contract'), () => {
-					frappe.call({
-						method: "validate_contract",
-						doc: frm.doc
-					}).then(r => {
-						if (!r.exc) {
-							frappe.show_alert({
-								message: __("Contract validated"),
-								indicator: "green"
-							})
-							frm.reload_doc()
-						}
-					})
-				})
-			} else if (frm.doc.status == "Pending Signature") {
-				frm.page.add_action_item(__('Resend to customer'), () => {
-					frappe.call({
-						method: "send_to_customer",
-						doc: frm.doc
-					}).then(r => {
-						if (!r.exc) {
-							frappe.show_alert({
-								message: __("Contract sent to customer"),
-								indicator: "green"
-							})
-							frm.reload_doc()
-						}
-					})
-				});
-			}
-
+			frm.trigger("setup_buttons_after_validation");
 		}
 
 		if (frm.doc.contract_type) {
-			frm.trigger("set_one_time_fees")
+			frm.trigger("set_one_time_fees");
 		}
 
 		frappe.require('bookings.bundle.js', function() {
 			frm.trigger("load_resources_editor");
 			frm.trigger("load_services_editor");
 		})
+
+		frm.trigger("setup_headline");
 	},
 
 	customer(frm) {
@@ -131,12 +86,12 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	load_resources_editor(frm) {
+		const has_write_permission = frm.doc.docstatus == 0 && frappe.model.can_write(frm.doctype, frm.doc.name);
 		if (!frm.resources_editor) {
 			const resources_area = $(frm.fields_dict.resources_html.wrapper);
-			const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
 			frm.resources_editor = new bookings.ResourcesEditor(resources_area, frm, !has_write_permission);
 		}
-		frm.resources_editor.show();
+		frm.resources_editor.show(!has_write_permission);
 	},
 
 	set_resources(frm, doc) {
@@ -154,12 +109,12 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	load_services_editor(frm) {
+		const has_write_permission = frm.doc.docstatus == 0 && frappe.model.can_write(frm.doctype, frm.doc.name);
 		if (!frm.services_editor) {
 			const services_area = $(frm.fields_dict.services_html.wrapper);
-			const has_write_permission = frappe.model.can_write(frm.doctype, frm.doc.name);
 			frm.services_editor = new bookings.ServicesEditor(services_area, frm, !has_write_permission);
 		}
-		frm.services_editor.show();
+		frm.services_editor.show(!has_write_permission);
 	},
 
 	set_services(frm) {
@@ -209,5 +164,100 @@ frappe.ui.form.on("Booking Contract", {
 
 	resource_removed(frm) {
 		frm.trigger("set_services");
+	},
+
+	terminate_contract(frm) {
+		frappe.call({
+			method: "get_termination_date",
+			doc: frm.doc
+		}).then(res => {
+			console.log(res)
+			frappe.prompt([
+				{
+					fieldname: 'termination_date',
+					label: __('Termination Date'),
+					fieldtype: 'Date',
+					reqd: 1,
+					default: res.message
+				}
+			],
+			function(data) {
+				frappe.call({
+					method: "terminate_contract",
+					doc: frm.doc,
+					args: {
+						termination_date: data.termination_date
+					}
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract terminated"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			}, __('Terminate this contract'), __('Validate'));
+		})
+	},
+
+	setup_buttons_after_validation(frm) {
+		if (frm.doc.status == "Pending") {
+			frm.page.add_action_item(__('Send to customer'), () => {
+				frappe.call({
+					method: "send_to_customer",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract sent to customer"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			});
+
+			frm.page.add_action_item(__('Validate contract'), () => {
+				frappe.call({
+					method: "validate_contract",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract validated"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			})
+		} else if (frm.doc.status == "Pending Signature") {
+			frm.page.add_action_item(__('Resend to customer'), () => {
+				frappe.call({
+					method: "send_to_customer",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract sent to customer"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			});
+		} else if (frm.doc.status == "Active") {
+			frm.page.add_action_item(__('Terminate contract'), () => {
+				frm.trigger("terminate_contract")
+			})
+		}
+	},
+
+	setup_headline(frm) {
+		if (frm.doc.contract_end_date) {
+			frm.dashboard.clear_headline();
+			frm.dashboard.set_headline_alert(__("This contract is set to be terminated on {0}", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]));
+		}
 	}
 });
