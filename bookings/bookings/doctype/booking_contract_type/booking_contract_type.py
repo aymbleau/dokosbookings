@@ -19,6 +19,8 @@ class BookingContractType(Document):
 		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from frappe.types import DF
 
+		amendment_template: DF.TextEditor | None
+		amendment_template_selector: DF.Link | None
 		billing_recurrence: DF.Link
 		contract_duration: DF.Int
 		contract_template: DF.TextEditor | None
@@ -29,6 +31,7 @@ class BookingContractType(Document):
 		fixed_duration: DF.Check
 		minimum_duration: DF.Int
 		one_time_billing_item: DF.Link | None
+		print_format: DF.Link | None
 		prior_notice: DF.Int
 		recurring_billing_item: DF.Link
 		resources: DF.Table[BookingContractResources]

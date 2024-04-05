@@ -6,6 +6,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "contract_tab",
   "template_section",
   "disabled",
   "contract_type",
@@ -25,7 +26,12 @@
   "billing_recurrence",
   "column_break_azoq",
   "one_time_billing_item",
-  "deposit"
+  "deposit",
+  "print_settings_tab",
+  "print_format",
+  "amendments_tab",
+  "amendment_template_selector",
+  "amendment_template"
  ],
  "fields": [
   {
@@ -145,6 +151,40 @@
    "fieldname": "fixed_duration",
    "fieldtype": "Check",
    "label": "Fixed Contract"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "print_settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Print Settings"
+  },
+  {
+   "fieldname": "print_format",
+   "fieldtype": "Link",
+   "label": "Print Format",
+   "options": "Print Format"
+  },
+  {
+   "fieldname": "contract_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contract"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "amendments_tab",
+   "fieldtype": "Tab Break",
+   "label": "Amendments"
+  },
+  {
+   "fieldname": "amendment_template_selector",
+   "fieldtype": "Link",
+   "label": "Amendment Template Selector",
+   "options": "Contract Template"
+  },
+  {
+   "fieldname": "amendment_template",
+   "fieldtype": "Text Editor",
+   "label": "Amendment Template"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -155,7 +195,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-02-22 16:28:25.249164",
+ "modified": "2024-04-05 17:44:42.697653",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
