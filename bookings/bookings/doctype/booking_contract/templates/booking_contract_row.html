@@ -1,11 +1,11 @@
 <div class="web-list-item transaction-list-item">
 	<div class="row">
 		<div class="col-6">
-			<div class="bold">{{ doc.contract_type }}</div>
+			<div class="bold">{{ doc.contract_type }} {% if doc.amended_contract %} - {{ _("Amendment") }}{% endif %}</div>
 			<div class="bold mt-1">
-				<span class="indicator-pill small {{ "grey" if doc.status=="Terminated" else ("yellow" if doc.status == "Pending Signature" else "green") }}">{{ _(doc.status) }}</span>
+				<span class="indicator-pill small {{ doc.indicator_color }}">{{ _(doc.status) }}</span>
 			</div>
-			<div class="text-muted small mt-1">{{ frappe.utils.format_date(doc.contract_start_date) }}{% if doc.contract_end_date %}-{{ frappe.utils.format_date(doc.contract_end_date) }}{% endif %}</div>
+			<div class="text-muted small mt-1">{{ frappe.utils.format_date(doc.amendment_start_date or doc.contract_start_date) }}{% if doc.contract_end_date %}-{{ frappe.utils.format_date(doc.contract_end_date) }}{% endif %}</div>
 		</div>
 		<div class="col-6">
 			<div class="text-muted text-right"
@@ -18,6 +18,11 @@
 				{{ _("Contract started on") }} {{ frappe.utils.global_date_format(doc.contract_start_date) }}
 				{% endif %}
 			</div>
+			{% if doc.amended_contract %}
+				<div class="d-flex">
+					<div class="badge badge-info ml-auto">{{ doc.amended_contract }}</div>
+				</div>
+			{% endif %}
 		</div>
 	</div>
 	<a class="transaction-item-link" href="/{{ doc.route | e }}/">{{ _("Link") }}</a>

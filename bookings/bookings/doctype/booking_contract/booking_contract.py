@@ -442,7 +442,7 @@ def get_list_context(context=None):
 
 def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
 	query_filters = {
-		"status": ("in", ["Pending Signature", "Active", "Terminated"])
+		"status": ("in", ["Pending Signature", "Active", "Terminated", "Amended"])
 	}
 
 	customers, _ = get_customers_suppliers("Customer", frappe.session.user)
@@ -456,8 +456,15 @@ def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20,
 			"email": frappe.session.user
 		})
 
-	return frappe.get_all(
+	meta = frappe.get_meta("Booking Contract")
+	colors = {state.title: state.color for state in meta.states}
+	contracts = frappe.get_all(
 		"Booking Contract",
 		filters=query_filters,
-		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer", "contract_type"],
+		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer", "contract_type", "amended_contract", "amendment_start_date"],
 	)
+
+	for contract in contracts:
+		contract["indicator_color"] = colors.get(contract.status).lower()
+
+	return contracts
