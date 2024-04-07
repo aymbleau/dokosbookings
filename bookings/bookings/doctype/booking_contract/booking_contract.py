@@ -1,11 +1,12 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-from urllib.parse import urlencode, quote
+from urllib.parse import quote
 
 import frappe
 from frappe import _
 from frappe.utils import now_datetime, month_diff, add_months, format_date, nowdate, getdate, add_days
+from frappe.model.naming import append_number_if_name_exists
 from frappe.website.website_generator import WebsiteGenerator
 from frappe.model.docstatus import DocStatus
 
@@ -25,7 +26,9 @@ class BookingContract(WebsiteGenerator):
 		from frappe.types import DF
 
 		address_display: DF.TextEditor | None
+		amended_contract: DF.Link | None
 		amended_from: DF.Link | None
+		amendment_start_date: DF.Date | None
 		company: DF.Link
 		contact_person: DF.Link | None
 		contract: DF.TextEditor | None
@@ -49,7 +52,7 @@ class BookingContract(WebsiteGenerator):
 		signatory: DF.Link | None
 		signature_checkbox: DF.Check
 		signature_datetime: DF.Datetime | None
-		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Terminated"]
+		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Amended", "Terminated"]
 	# end: auto-generated types
 
 	website = frappe._dict(
@@ -63,7 +66,8 @@ class BookingContract(WebsiteGenerator):
 		self.write_contract()
 
 	def autoname(self):
-		pass
+		if self.amended_contract:
+			self.name = append_number_if_name_exists("Booking Contract", self.amended_contract)
 
 	def make_route(self):
 		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
@@ -94,8 +98,13 @@ class BookingContract(WebsiteGenerator):
 		self.link_customer_and_user(self.email)
 
 	def write_contract(self):
-		if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "contract_template")):
-			self.contract = frappe.render_template(template, {"doc": self})
+		if self.amended_contract:
+			if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "amendment_template")):
+				self.contract = frappe.render_template(template, {"doc": self})
+
+		if not self.amended_contract or not self.contract:
+			if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "contract_template")):
+				self.contract = frappe.render_template(template, {"doc": self})
 
 	def has_webform_permission(self):
 		if frappe.session.user != self.email.lower():
@@ -130,10 +139,10 @@ class BookingContract(WebsiteGenerator):
 
 		sales_order = frappe.new_doc("Sales Order")
 		sales_order.customer = self.customer
-		sales_order.delivery_date = self.contract_start_date
+		sales_order.delivery_date = self.amendment_start_date or self.contract_start_date
 		sales_order.recurrence_period = contract_type.billing_recurrence
 		sales_order.skip_delivery_note = True
-		sales_order.booking_contract = self.name
+		sales_order.booking_contract = self.amended_contract or self.name
 		sales_order.append("items", {
 			"qty": 1,
 			"item_code": contract_type.recurring_billing_item,
@@ -272,7 +281,12 @@ class BookingContract(WebsiteGenerator):
 		self.db_set("signatory", self.signatory)
 		self.db_set("signature_datetime", self.signature_datetime)
 
-		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+		if self.amended_contract:
+			self.terminate_previous_subscriptions()
+			self.terminate_previous_amendments()
+			self.set_amended_contract_status()
+
+		if frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.amended_contract or self.name)):
 			self.create_sales_order()
 
 		self.db_set("status", "Active")
@@ -338,6 +352,7 @@ class BookingContract(WebsiteGenerator):
 
 		self.db_set("contract_end_date", termination_date)
 		self.set_status()
+		self.terminate_amendments()
 
 	def link_customer_and_user(self, user):
 		if not frappe.db.exists("User", user):
@@ -347,6 +362,26 @@ class BookingContract(WebsiteGenerator):
 		if user not in [portal_user.user for portal_user in customer.portal_users]:
 			customer.append("portal_users", {"user": user})
 			customer.save(())
+
+	def terminate_previous_subscriptions(self):
+		for subscription in frappe.get_all("Subscription", filters={"booking_contract": self.amended_contract, "cancellation_date": (">", self.amendment_start_date)}):
+			subscription_doc = frappe.get_doc("Subscription", subscription.name)
+			subscription_doc.flags.booking_contract_amendment = True
+			subscription_doc.cancel_subscription(**{
+				"cancellation_date": add_days(self.amendment_start_date, -1),
+				"ignore_permissions": True
+			})
+
+	def set_amended_contract_status(self):
+		frappe.db.set_value("Booking Contract", self.amended_contract, "status", "Amended")
+
+	def terminate_amendments(self):
+		for amendment in frappe.get_all("Booking Contract", filters={"amended_contract": self.name}):
+			frappe.db.set_value("Booking Contract", amendment.name, "status", "Terminated")
+
+	def terminate_previous_amendments(self):
+		for amendment in frappe.get_all("Booking Contract", filters={"amended_contract": self.amended_contract, "name": ("!=", self.name)}):
+			frappe.db.set_value("Booking Contract", amendment.name, "status", "Terminated")
 
 
 @frappe.whitelist()
@@ -374,10 +409,11 @@ def get_customer_primary_contact(customer):
 
 
 def on_subscription_validation(doc, method):
-	if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
-		end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
-		doc.cancellation_date = end_date
-
+	print(doc.name, doc.flags.booking_contract_amendment)
+	if not doc.flags.booking_contract_amendment:
+		if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
+			end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
+			doc.cancellation_date = end_date
 	else:
 		validate_subscription_cancellation(doc)
 
@@ -386,7 +422,7 @@ def validate_subscription_cancellation(doc):
 	if not doc.cancellation_date:
 		return
 
-	if minimum_duration := frappe.db.get_value("Booking Contract", doc.booking_contract, "minimum_duration"):
+	if not doc.flags.booking_contract_amendment and (minimum_duration := frappe.db.get_value("Booking Contract", doc.booking_contract, "minimum_duration")):
 		if month_diff(doc.cancellation_date, doc.start) < minimum_duration:
 			frappe.throw(_("This subscription cannot be cancelled before the {0}").format(
 				format_date(add_months(doc.start, minimum_duration))
@@ -406,7 +442,7 @@ def get_list_context(context=None):
 
 def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20, order_by="starts_on"):
 	query_filters = {
-		"status": ("in", ["Pending Signature", "Active", "Terminated"])
+		"status": ("in", ["Pending Signature", "Active", "Terminated", "Amended"])
 	}
 
 	customers, _ = get_customers_suppliers("Customer", frappe.session.user)
@@ -420,8 +456,15 @@ def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20,
 			"email": frappe.session.user
 		})
 
-	return frappe.get_all(
+	meta = frappe.get_meta("Booking Contract")
+	colors = {state.title: state.color for state in meta.states}
+	contracts = frappe.get_all(
 		"Booking Contract",
 		filters=query_filters,
-		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer", "contract_type"],
+		fields=["name", "route", "status", "contract_start_date", "contract_end_date", "customer", "contract_type", "amended_contract", "amendment_start_date"],
 	)
+
+	for contract in contracts:
+		contract["indicator_color"] = colors.get(contract.status).lower()
+
+	return contracts

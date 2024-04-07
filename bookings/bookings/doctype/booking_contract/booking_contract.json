@@ -8,6 +8,7 @@
  "field_order": [
   "company",
   "column_break_liyj",
+  "amended_contract",
   "customer_section",
   "naming_series",
   "customer",
@@ -30,6 +31,8 @@
   "contract_end_date",
   "minimum_duration",
   "prior_notice",
+  "amendment_duration_section",
+  "amendment_start_date",
   "resources_section",
   "resources_html",
   "resources",
@@ -57,6 +60,7 @@
    "in_list_view": 1,
    "label": "Customer",
    "options": "Customer",
+   "read_only_depends_on": "eval:doc.amended_contract",
    "reqd": 1
   },
   {
@@ -80,6 +84,7 @@
    "in_list_view": 1,
    "label": "Contract Type",
    "options": "Booking Contract Type",
+   "read_only_depends_on": "eval:doc.amended_contract",
    "reqd": 1
   },
   {
@@ -104,12 +109,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:!doc.amended_contract",
    "fieldname": "one_time_fees",
    "fieldtype": "Currency",
    "label": "One-time Fees"
   },
   {
-   "depends_on": "eval:doc.customer",
+   "depends_on": "eval:doc.customer && !doc.amended_contract",
    "fieldname": "contract_duration_section",
    "fieldtype": "Section Break",
    "label": "Contract Duration"
@@ -155,7 +161,7 @@
    "in_list_view": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "Draft\nPending\nPending Signature\nActive\nTerminated"
+   "options": "Draft\nPending\nPending Signature\nActive\nAmended\nTerminated"
   },
   {
    "fieldname": "amended_from",
@@ -261,6 +267,7 @@
    "options": "Booking Contract Resources"
   },
   {
+   "depends_on": "eval:!doc.amended_contract",
    "fieldname": "deposit",
    "fieldtype": "Currency",
    "label": "Deposit"
@@ -301,7 +308,8 @@
    "fieldname": "address_display",
    "fieldtype": "Text Editor",
    "label": "Address",
-   "read_only": 1
+   "read_only": 1,
+   "read_only_depends_on": "eval:doc.amended_contract"
   },
   {
    "depends_on": "eval:doc.customer",
@@ -324,10 +332,34 @@
   {
    "allow_on_submit": 1,
    "default": "0",
+   "depends_on": "eval:doc.signature_checkbox",
    "fieldname": "signature_checkbox",
    "fieldtype": "Check",
    "label": "Contract Signed",
+   "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.amended_contract",
+   "fieldname": "amended_contract",
+   "fieldtype": "Link",
+   "label": "Amended Contract",
+   "no_copy": 1,
+   "options": "Booking Contract",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.amended_contract",
+   "fieldname": "amendment_duration_section",
+   "fieldtype": "Section Break",
+   "label": "Amendment Duration"
+  },
+  {
+   "fieldname": "amendment_start_date",
+   "fieldtype": "Date",
+   "label": "Amendment Start Date",
+   "mandatory_depends_on": "eval:doc.amended_contract",
+   "no_copy": 1
   }
  ],
  "has_web_view": 1,
@@ -348,9 +380,14 @@
    "group": "Subscriptions",
    "link_doctype": "Subscription",
    "link_fieldname": "booking_contract"
+  },
+  {
+   "group": "Amendments",
+   "link_doctype": "Booking Contract",
+   "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2024-03-25 13:28:42.277576",
+ "modified": "2024-04-05 18:19:34.336025",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -413,6 +450,10 @@
   {
    "color": "Gray",
    "title": "Terminated"
+  },
+  {
+   "color": "Blue",
+   "title": "Amended"
   }
  ],
  "title_field": "customer"

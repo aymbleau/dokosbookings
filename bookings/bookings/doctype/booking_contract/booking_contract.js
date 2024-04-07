@@ -201,6 +201,21 @@ frappe.ui.form.on("Booking Contract", {
 		})
 	},
 
+	amend_contract(frm) {
+		const onload = (doc) => {
+			doc.amended_contract = frm.doc.name;
+			doc.amendment_start_date = frappe.datetime.now_date()
+			doc.signature_datetime = null;
+			doc.signatory = null;
+			doc.signature = null;
+			doc.signature_checkbox = 0;
+			doc.contract = 0;
+			doc.status = "Draft";
+			doc.route = null;
+		}
+		frm.copy_doc(onload, 1);
+	},
+
 	setup_buttons_after_validation(frm) {
 		if (frm.doc.status == "Pending") {
 			frm.page.add_action_item(__('Send to customer'), () => {
@@ -218,7 +233,7 @@ frappe.ui.form.on("Booking Contract", {
 				})
 			});
 
-			frm.page.add_action_item(__('Validate contract'), () => {
+			frm.page.add_action_item(frm.doc.amended_contract ? __('Validate amendment') : __('Validate contract'), () => {
 				frappe.call({
 					method: "validate_contract",
 					doc: frm.doc
@@ -247,7 +262,11 @@ frappe.ui.form.on("Booking Contract", {
 					}
 				})
 			});
-		} else if (frm.doc.status == "Active") {
+		} else if (["Active", "Amended"].includes(frm.doc.status) && !frm.doc.amended_contract) {
+			frm.page.add_action_item(__('Amend contract'), () => {
+				frm.trigger("amend_contract")
+			})
+
 			frm.page.add_action_item(__('Terminate contract'), () => {
 				frm.trigger("terminate_contract")
 			})
