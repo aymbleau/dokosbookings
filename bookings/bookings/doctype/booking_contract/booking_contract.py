@@ -286,7 +286,7 @@ class BookingContract(WebsiteGenerator):
 			self.terminate_previous_amendments()
 			self.set_amended_contract_status()
 
-		if frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.amended_contract or self.name)):
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=(self.amended_contract or self.name))):
 			self.create_sales_order()
 
 		self.db_set("status", "Active")
