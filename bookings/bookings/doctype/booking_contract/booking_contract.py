@@ -285,8 +285,9 @@ class BookingContract(WebsiteGenerator):
 			self.terminate_previous_subscriptions()
 			self.terminate_previous_amendments()
 			self.set_amended_contract_status()
+			self.create_sales_order()
 
-		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=(self.amended_contract or self.name))):
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
 			self.create_sales_order()
 
 		self.db_set("status", "Active")
@@ -409,7 +410,6 @@ def get_customer_primary_contact(customer):
 
 
 def on_subscription_validation(doc, method):
-	print(doc.name, doc.flags.booking_contract_amendment)
 	if not doc.flags.booking_contract_amendment:
 		if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
 			end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
