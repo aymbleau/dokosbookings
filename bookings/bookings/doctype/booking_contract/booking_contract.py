@@ -187,7 +187,7 @@ class BookingContract(WebsiteGenerator):
 		if self.signature_checkbox:
 			self.validate_contract()
 
-		if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+		if sales_order := frappe.db.get_value("Sales Order", dict(docstatus=1, booking_contract=self.amended_contract or self.name)):
 			sales_order_doc = frappe.get_doc("Sales Order", sales_order)
 			redirect_url = sales_order_doc.get_redirect_url(
 				get_shopping_cart_settings(),
@@ -287,7 +287,7 @@ class BookingContract(WebsiteGenerator):
 			self.set_amended_contract_status()
 			self.create_sales_order()
 
-		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=self.name)):
+		if not frappe.db.exists("Sales Order", dict(docstatus=1, booking_contract=(self.amended_contract or self.name))):
 			self.create_sales_order()
 
 		self.db_set("status", "Active")
