@@ -59,6 +59,15 @@ class BookingContract(WebsiteGenerator):
 		condition_field="status",
 	)
 
+	def before_insert(self):
+		self.route = None
+		self.signature_datetime = None
+		self.signatory = None
+		self.signature = None
+		self.signature_checkbox = 0
+		self.contract = ""
+		self.status = "Draft"
+
 	def validate(self):
 		super(BookingContract, self).validate()
 		self.validate_dates()

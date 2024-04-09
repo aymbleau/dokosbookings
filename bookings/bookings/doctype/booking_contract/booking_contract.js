@@ -209,7 +209,7 @@ frappe.ui.form.on("Booking Contract", {
 			doc.signatory = null;
 			doc.signature = null;
 			doc.signature_checkbox = 0;
-			doc.contract = 0;
+			doc.contract = "";
 			doc.status = "Draft";
 			doc.route = null;
 		}
