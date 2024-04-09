@@ -308,8 +308,7 @@
    "fieldname": "address_display",
    "fieldtype": "Text Editor",
    "label": "Address",
-   "read_only": 1,
-   "read_only_depends_on": "eval:doc.amended_contract"
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.customer",
@@ -387,7 +386,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2024-04-08 18:19:34.336025",
+ "modified": "2024-04-09 13:53:33.041962",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -452,9 +451,9 @@
    "title": "Terminated"
   },
   {
-    "color": "Gray",
-    "title": "Cancelled"
-   },
+   "color": "Gray",
+   "title": "Cancelled"
+  },
   {
    "color": "Blue",
    "title": "Amended"

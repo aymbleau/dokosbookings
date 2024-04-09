@@ -52,7 +52,7 @@ class BookingContract(WebsiteGenerator):
 		signatory: DF.Link | None
 		signature_checkbox: DF.Check
 		signature_datetime: DF.Datetime | None
-		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Amended", "Terminated"]
+		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Amended", "Terminated", "Cancelled"]
 	# end: auto-generated types
 
 	website = frappe._dict(
