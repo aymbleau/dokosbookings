@@ -161,7 +161,7 @@
    "in_list_view": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "Draft\nPending\nPending Signature\nActive\nAmended\nTerminated"
+   "options": "Draft\nPending\nPending Signature\nActive\nAmended\nTerminated\nCancelled"
   },
   {
    "fieldname": "amended_from",
@@ -387,7 +387,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2024-04-05 18:19:34.336025",
+ "modified": "2024-04-08 18:19:34.336025",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -451,6 +451,10 @@
    "color": "Gray",
    "title": "Terminated"
   },
+  {
+    "color": "Gray",
+    "title": "Cancelled"
+   },
   {
    "color": "Blue",
    "title": "Amended"
