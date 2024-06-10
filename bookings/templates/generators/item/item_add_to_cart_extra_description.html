@@ -8,18 +8,9 @@
 		image=booking_resource_badges[badge.badge_type]
 	) }}
 	{% endfor %}
-	{% if missing_badges %}
-	<div class="text-muted small my-4">
-	{{ "You need the following badges in order to book this resource" }}
-	<ul>
-		{% for missing_badge in missing_badges %}
-			<li>
-				{{ missing_badge }}
-			</li>
-		{% endfor %}
-	</ul>
-	</div>
-	{% endif %}
 </div>
 {% endif %}
 
+{% if missing_badges %}
+	{% include "bookings/templates/generators/item/booking_missing_badges_list.html" %}
+{% endif %}

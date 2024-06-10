@@ -43,6 +43,7 @@ class BookingWebsiteItem(WebsiteItem):
 				user_badges = get_user_badges(frappe.session.user)
 				if not set(necessary_badges).issubset(user_badges):
 					context.missing_badges = list(set(necessary_badges).difference(user_badges))
-					context.booking_enabled = False
+					# context.booking_enabled = False
+					context.hide_booking_calendar = True
 
 		return context
