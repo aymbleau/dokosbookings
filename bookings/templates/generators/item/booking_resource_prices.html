@@ -8,6 +8,18 @@ data-long-count="{{ price.conversion_factor | e }}"
 {% endif %}
 {%- endmacro -%}
 
+{% macro booking_price_rate(price) %}
+	{% set show_price = shopping_cart and shopping_cart.cart_settings and shopping_cart.cart_settings.show_price %}
+	{% if skip_cart %}
+		{{ _("Subscriber") }}
+	{% elif show_price and price.rate %}
+		{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
+		{{ show_price_display_suffix() }}
+	{% elif show_price %}
+		{{ _("Free") }}
+	{% endif %}
+{% endmacro %}
+
 {% macro booking_short_price(price) %}
 <button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" {{ booking_price_data_attributes(price) }}>
 	{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
@@ -26,14 +38,7 @@ data-long-count="{{ price.conversion_factor | e }}"
 	{% endif %}
 
 	<div class="ml-4 bookings__price-rate">
-		{% if skip_cart %}
-			{{ _("Subscriber") }}
-		{% elif show_price and price.rate %}
-			{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
-			{{ show_price_display_suffix() }}
-		{% elif show_price %}
-			{{ _("Free") }}
-		{% endif %}
+		{{ booking_price_rate(price) }}
 	</div>
 </button>
 {% endmacro %}
@@ -53,14 +58,7 @@ data-long-count="{{ price.conversion_factor | e }}"
 	{% endif %}
 
 	<div class="ml-4 bookings__price-rate">
-		{% if skip_cart %}
-			{{ _("Subscriber") }}
-		{% elif show_price and price.rate %}
-			{{ frappe.utils.fmt_money(price.rate, None, price.currency or frappe.db.get_default("currency")) }}
-			{{ show_price_display_suffix() }}
-		{% elif show_price %}
-			{{ _("Free") }}
-		{% endif %}
+		{{ booking_price_rate(price) }}
 	</div>
 </button>
 {% endmacro %}
@@ -100,7 +98,7 @@ data-long-count="{{ price.conversion_factor | e }}"
 		{{ '<div style="visibility:hidden;"></div>' * 4 }}
 	</div>
 
-	{% if hide_booking_calendar %}
+	{# {% if hide_booking_calendar %}
 	<p>
 		{% if hide_booking_calendar_because_guest %}
 		{{ _("Please log in to book this item.") }}
@@ -110,7 +108,7 @@ data-long-count="{{ price.conversion_factor | e }}"
 		<button class="btn btn-inquiry font-md" data-item-code="{{ item_code }}">{{ _('Contact Us') }}</button>
 		{% endif %}
 	</p>
-	{% endif %}
+	{% endif %} #}
 </section>
 
 {% if not hide_booking_calendar %}
