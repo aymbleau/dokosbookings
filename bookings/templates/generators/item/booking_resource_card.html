@@ -30,3 +30,9 @@
 	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
 	{% endif %}
 </div>
+
+{% if missing_badges %}
+<div class="product-container mt-8 w-100">
+	{% include "bookings/templates/generators/item/booking_missing_badges_list.html" %}
+</div>
+{% endif %}
