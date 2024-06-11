@@ -1,0 +1,12 @@
+{% if missing_badges %}
+<div class="alert alert-warning my-4">
+	{{ _("You need the following badges in order to book this resource:") }}
+	<ul class="m-0">
+		{% for missing_badge in missing_badges %}
+		<li>
+			{{ missing_badge }}
+		</li>
+		{% endfor %}
+	</ul>
+</div>
+{% endif %}
