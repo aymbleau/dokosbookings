@@ -15,3 +15,7 @@ dist/
 reacteur/public/dist
 reacteur/public/node_modules
 node_modules
+
+# Translations
+*.pot
+*.mo
