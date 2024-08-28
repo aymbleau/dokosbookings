@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 #bookings.bookings.doctype.booking_resource.patches.migrate_existing_bookable_item_to_a_booking_resource
 bookings.bookings.doctype.booking_contract.patches.use_signature_checkbox_as_default_signature_field
+bookings.patches.calendar_display_select
