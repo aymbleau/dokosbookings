@@ -27,21 +27,16 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
-			BookingResourceBadges,
-		)
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
-			BookingResourcePricing,
-		)
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
-
 		badges: DF.Table[BookingResourceBadges]
+		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check
-		hide_calendar_from_guests: DF.Check
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		item: DF.Link | None
@@ -145,7 +140,7 @@ class BookingResource(Document):
 				"published": self.published,
 				"slideshow": self.slideshow,
 				"web_item_name": self.label,
-				"hide_calendar_from_guests": self.hide_calendar_from_guests,
+				"calendar_display": self.calendar_display,
 				"web_long_description": self.html_description,
 			}
 		)

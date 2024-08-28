@@ -167,7 +167,7 @@ def convert_items_to_resources():
 			booking_resource.image = website_item.website_image
 			booking_resource.slideshow = website_item.slideshow
 			booking_resource.label = website_item.web_item_name
-			booking_resource.hide_calendar_from_guests = website_item.hide_calendar_from_guests
+			booking_resource.calendar_display = website_item.calendar_display
 			booking_resource.html_description = website_item.web_long_description
 			booking_resource.route = website_item.route
 
