@@ -15,7 +15,7 @@
   "bookings_section",
   "simultaneous_bookings_allowed",
   "default_calendar",
-  "hide_calendar_from_guests",
+  "calendar_display",
   "column_break_uewm",
   "section_break_vwcq",
   "prices",
@@ -192,12 +192,6 @@
    "label": "Published on Website"
   },
   {
-   "default": "0",
-   "fieldname": "hide_calendar_from_guests",
-   "fieldtype": "Check",
-   "label": "Only show calendar to logged in users"
-  },
-  {
    "description": "The first line of the table is used as the default UOM",
    "fieldname": "prices",
    "fieldtype": "Table",
@@ -268,12 +262,19 @@
    "hidden": 1,
    "label": "Badges",
    "options": "Booking Resource Badges"
+  },
+  {
+   "default": "Show calendar",
+   "fieldname": "calendar_display",
+   "fieldtype": "Select",
+   "label": "Calendar Display",
+   "options": "Show calendar\nOnly show calendar to logged in users\nDo not show calendar"
   }
  ],
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-29 11:07:07.682160",
+ "modified": "2024-08-28 13:48:07.227334",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

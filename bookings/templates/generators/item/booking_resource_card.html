@@ -26,7 +26,7 @@
 	<br>
 	{% endif %}
 
-	{% if booking_resource.prices %}
+	{% if booking_resource.prices and not hide_price %}
 	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
 	{% endif %}
 </div>
