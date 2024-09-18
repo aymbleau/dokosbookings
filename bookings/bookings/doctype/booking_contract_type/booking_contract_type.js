@@ -11,6 +11,8 @@ frappe.ui.form.on("Booking Contract Type", {
 			}
 			frm.resources_editor.show();
 		})
+
+		frm.trigger("show_deposit_alert");
 	},
 
 	contract_template_selector(frm) {
@@ -27,5 +29,26 @@ frappe.ui.form.on("Booking Contract Type", {
 				frm.set_value("amendment_template", r.contract_terms)
 			})
 		}
+	},
+
+	deposit(frm) {
+		frm.trigger("show_deposit_alert");
+	},
+
+	show_deposit_alert(frm) {
+		frm.dashboard.clear_headline()
+		if (!frm.doc.deposit || frm.doc.deposit === 0.0) {
+			return
+		}
+
+		frappe.db.get_value("Webshop Settings", "Webshop Settings", "company", (settings) => {
+			if (settings.company) {
+				frappe.db.get_value("Company", settings.company, "booking_deposit_account", (company) => {
+					if (!company.booking_deposit_account) {
+						frm.dashboard.set_headline(__("No booking deposit account is configured for company {0}", [settings.company]), "orange")
+					}
+				})
+			}
+		})
 	}
 });
