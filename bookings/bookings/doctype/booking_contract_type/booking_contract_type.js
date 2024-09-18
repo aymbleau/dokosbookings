@@ -36,6 +36,7 @@ frappe.ui.form.on("Booking Contract Type", {
 	},
 
 	show_deposit_alert(frm) {
+		frm.dashboard.clear_headline()
 		if (!frm.doc.deposit || frm.doc.deposit === 0.0) {
 			return
 		}
