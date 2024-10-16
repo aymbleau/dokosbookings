@@ -2,22 +2,17 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
-from frappe.test_runner import make_test_objects
-from frappe.utils import add_days, nowdate, add_months
-
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from frappe.test_runner import make_test_objects
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, add_months, nowdate
+
+test_dependencies = ["Item", "Customer"]
+
 
 class TestBookingContract(FrappeTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
-		item = frappe.get_doc("Item", "_Test Non Stock Item")
-		item.is_recurring_item = True
-
-		for period in ["Daily", "Monthly"]:
-			item.append("recurrence_periods", {"recurrence_period": period})
-		item.save()
-
+	def setUp(cls) -> None:
+		make_test_objects("Item", ITEM_RECORDS)
 		make_test_objects("Address", ADDRESS_RECORDS)
 		make_test_objects("Contact", CONTACT_RECORDS)
 
@@ -44,7 +39,6 @@ class TestBookingContract(FrappeTestCase):
 			}
 		).insert(ignore_if_duplicate=True)
 
-
 		contract_type = frappe.get_doc(
 			{
 				"doctype": "Booking Contract Type",
@@ -54,12 +48,14 @@ class TestBookingContract(FrappeTestCase):
 				"contract_duration": 12,
 				"minimum_duration": 6,
 				"prior_notice": 1,
-				"recurring_billing_item": item.name,
+				"recurring_billing_item": "_Test Booking Item",
 				"billing_recurrence": "Monthly",
 			}
 		)
 
 		contract_type.insert(ignore_if_duplicate=True)
+
+		super().setUp()
 
 	def test_contract_creation_from_sales_order(self):
 		sales_order = make_sales_order(do_not_save=True)
@@ -68,7 +64,7 @@ class TestBookingContract(FrappeTestCase):
 		sales_order.append(
 			"items",
 			{
-				"item_code": "_Test Non Stock Item",
+				"item_code": "_Test Booking Item",
 				"qty": 1,
 				"uom": "Unit",
 				"description": "Test Item",
@@ -85,7 +81,9 @@ class TestBookingContract(FrappeTestCase):
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
 		self.assertEqual(subscription.start, contract.contract_start_date)
 		self.assertEqual(subscription.start, sales_order.transaction_date)
-		self.assertEqual(subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1))
+		self.assertEqual(
+			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
+		)
 
 
 ADDRESS_RECORDS = [
@@ -107,16 +105,32 @@ CONTACT_RECORDS = [
 		"doctype": "Contact",
 		"first_name": "Jean",
 		"last_name": "Dupond",
-		"email_ids": [
-			{
-				"email_id": "jean@dupond.com",
-				"is_primary": 1,
-				"doctype": "Contact Email"
-			}
-		],
+		"email_ids": [{"email_id": "jean@dupond.com", "is_primary": 1, "doctype": "Contact Email"}],
 		"is_primary_contact": 1,
 		"links": [
 			{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
 		],
 	}
+]
+
+ITEM_RECORDS = [
+	{
+		"description": "_Test Booking Item",
+		"doctype": "Item",
+		"is_recurring_item": 1,
+		"has_batch_no": 0,
+		"has_serial_no": 0,
+		"inspection_required": 0,
+		"is_stock_item": 0,
+		"is_sub_contracted_item": 0,
+		"item_code": "_Test Booking Item",
+		"item_group": "All Item Groups",
+		"item_name": "_Test Booking Item",
+		"stock_uom": "Unit",
+		"item_defaults": [],
+		"recurrence_periods": [
+			{"recurrence_period": "Daily"},
+			{"recurrence_period": "Monthly"},
+		],
+	},
 ]
