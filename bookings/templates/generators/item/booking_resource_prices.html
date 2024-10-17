@@ -83,14 +83,14 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 	<h2 class="bookings__small-title" id="bookings_prices">{{ _("Prices") }}</h2>
 	<div class="bookings__chip-list bookings__chip-list--large">
 		{% set click_js = "document.getElementById('booking-container')?.scrollIntoView({behavior:'smooth'});" %}
-		{% for price in booking_resource.get_website_prices() %}
+		{% for price in booking_resource_doc.get_website_prices() %}
 			{% if price.selector == "long" %}
 				{{ booking_long_price(price) }}
 			{% else %}
 				{{ booking_short_price(price) }}
 			{% endif %}
 		{% endfor %}
-		{% for contract_type in booking_resource.grab_contract_types() %}
+		{% for contract_type in booking_resource_doc.grab_contract_types() %}
 			{{ booking_price_contract(contract_type) }}
 		{% endfor %}
 		{{ '<div style="visibility:hidden;"></div>' * 4 }}
@@ -100,7 +100,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 {% if not hide_booking_calendar %}
 <script>
 function bookings_showNextAvailability() {
-	const ITEM_CODE = {{ booking_resource.get("item") | json }};
+	const ITEM_CODE = {{ booking_resource_doc.get("item") | json }};
 	refreshAll();
 
 	function format_ymd(date) {
