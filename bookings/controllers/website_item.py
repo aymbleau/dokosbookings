@@ -33,7 +33,8 @@ class BookingWebsiteItem(WebsiteItem):
 
 		if self.booking_resource:
 			resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", self.booking_resource)  # type: ignore
-			context.booking_resource = resource
+			context.booking_resource = resource  # TODO: Remove, this is deprecated
+			context.booking_resource_doc = resource
 
 			if necessary_badges := [badge.badge_type for badge in resource.badges]:
 				context.booking_resource_badges = {

@@ -2,17 +2,17 @@
 {% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
 
 <div class="product-container mt-8 w-100">
-	{% if booking_resource.html_description and booking_resource.html_description | striptags %}
+	{% if booking_resource_doc.html_description and booking_resource_doc.html_description | striptags %}
 	<section>
 		<h2 class="bookings__small-title">{{ _("About") }}</h2>
 		<div class="bookings__description">
-			{{ (booking_resource.html_description | safe) }}
+			{{ (booking_resource_doc.html_description | safe) }}
 		</div>
 	</section>
 	<br>
 	{% endif %}
 
-	{% set services = booking_resource.render_services() %}
+	{% set services = booking_resource_doc.render_services and booking_resource_doc.render_services() %}
 	{% if services %}
 	<section>
 		<h2 class="bookings__small-title">{{ _("Services") }}</h2>
@@ -26,7 +26,7 @@
 	<br>
 	{% endif %}
 
-	{% if booking_resource.prices and not hide_price %}
+	{% if booking_resource_doc.prices and not hide_price %}
 	{% include "bookings/templates/generators/item/booking_resource_prices.html" %}
 	{% endif %}
 </div>
