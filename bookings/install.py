@@ -1,9 +1,7 @@
 import click
-
 import frappe
-from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-
 from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def after_install():
@@ -126,6 +124,17 @@ def get_custom_fields():
 				"insert_after": "asset_received_but_not_billed",
 			}
 		],
+		"Item Booking": [
+			{
+				"fieldname": "booking_resource",
+				"fieldtype": "Link",
+				"options": "Booking Resource",
+				"label": "Booking Resource",
+				"insert_after": "item",
+				"read_only": 1,
+				"print_hide": 1,
+			}
+		],
 	}
 
 
@@ -141,8 +150,9 @@ def add_property_setters():
 				property_type="Check",
 			),
 			validate_fields_for_doctype=False,
-			is_system_generated=True
+			is_system_generated=True,
 		)
+
 
 def convert_items_to_resources():
 	if frappe.get_all("Booking Resource"):
@@ -152,7 +162,11 @@ def convert_items_to_resources():
 	webshop_settings.flags.ignore_mandatory = True
 	webshop_settings.save()
 
-	for item in frappe.get_all("Item", filters={"enable_item_booking": 1}, fields=["name", "item_name", "item_group", "description", "stock_uom"]):
+	for item in frappe.get_all(
+		"Item",
+		filters={"enable_item_booking": 1},
+		fields=["name", "item_name", "item_group", "description", "stock_uom"],
+	):
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
@@ -186,5 +200,3 @@ def convert_items_to_resources():
 		except Exception:
 			print(f"Item: {item.name}")
 			print(frappe.get_traceback())
-
-

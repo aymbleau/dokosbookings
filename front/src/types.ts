@@ -1,0 +1,101 @@
+import { Component } from "vue";
+
+export interface website_item_t {
+  web_item_name: string | null
+  name: string
+  item_name: string | null
+  item_code: string
+  website_image: string | null
+  variant_of: string | null
+  has_variants: 0 | 1
+  item_group: string
+  web_long_description: string | null
+  short_description: string | null
+  route: string
+  website_warehouse: string | null
+  ranking: number
+  on_backorder: 0 | 1
+  enable_item_booking: 0 | 1
+  no_add_to_cart: 0 | 1
+  is_recurring_item: 0 | 1
+  in_stock: 0 | 1
+  in_cart: 0 | 1
+  wished: 0 | 1
+  formatted_resource_price?: string
+  formatted_number_of_seats?: string
+}
+export interface booking_resource_t {
+  name: string
+  item_code: string
+  item_group: string
+  can_write: boolean
+  route: string
+  website_item: string
+  html_description: string
+  services: any[]
+  schedule: any[]
+  prices: {
+    from_uom: string
+    to_uom: string
+    target_type: "Minute" | "Day" | "Week" | "Month"
+    conversion_factor: number
+    selector: "short" | "long"
+    formatted_rate: string
+    price_doc: {
+      rate: number
+      uom: string
+      calendar: null
+    }
+  }[]
+  website_item_data: {
+    name: string
+    route: string
+    website_image: string
+    web_item_name: string
+    description: string
+    web_long_description: string
+  }
+}
+export interface booking_resource_slot_t {
+  "start": string
+  "end": string
+  "id": string
+  "status": "available" | "selected" | "confirmed"
+  "number": number
+  "total_available": number
+}
+export interface book_resource_param_t {
+  start: string | Date
+  end: string | Date
+  web_item: string
+  uom: string
+  quantity: number
+  skip_cart: boolean
+  with_credits: boolean
+}
+export interface booking_resource_price_t {
+	from_uom: string
+	to_uom: string
+	target_type: "Minute" | "Day" | "Week" | "Month" | "Year"
+	conversion_factor: number
+	selector: "short" | "long" | null
+	formatted_rate: string | null
+	price_doc: unknown
+}
+
+export interface Resource<A = unknown> {
+  auto: boolean;
+  loading: boolean;
+  fetched: boolean;
+  data: A;
+  pageLength: number;
+  totalCount: number;
+  hasNextPage: boolean;
+  list: {
+    loading: boolean;
+  };
+  next: () => void;
+  reload: () => void;
+  update: (r: unknown) => void;
+  fetch(r: unknown): Promise<unknown>;
+}

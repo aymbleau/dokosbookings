@@ -1,0 +1,42 @@
+<script setup>
+import { setSelectedCustomer, useAvailableCustomers, useSelectedCustomer } from "@/composables/useCustomer";
+import { Dropdown as FDropdown, FeatherIcon } from "frappe-ui";
+import { computed, h } from "vue";
+
+const usersIcon = () => h(FeatherIcon, { name: "users" });
+const allCustomers = useAvailableCustomers()
+const currentCustomer = useSelectedCustomer()
+
+const options = computed(() => {
+  return [
+    {
+      group: "Mes organisations",
+      items: allCustomers.value.map((customer) => {
+        return {
+          label: customer,
+          icon: usersIcon,
+          onClick: () => setSelectedCustomer(customer),
+        }
+      }),
+    },
+  ];
+});
+</script>
+
+<template>
+  <FDropdown class="!px-0" :options="options">
+    <template #default="{ open }">
+      <FButton class="flex">
+        <div class="leading-[1] font-semibold text-gray-800">
+          {{ currentCustomer }}
+        </div>
+        <template #prefix>
+          <FeatherIcon name="users" class="size-4" />
+        </template>
+        <template #suffix>
+          <FeatherIcon class="size-4 transition" :class="open && '-rotate-180'" name="chevron-down" />
+        </template>
+      </FButton>
+    </template>
+  </FDropdown>
+</template>

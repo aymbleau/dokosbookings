@@ -1,0 +1,55 @@
+<script setup lang="ts">
+import { booking_resource_t } from "@/types";
+import { watchImmediate } from "@vueuse/core";
+import { computed, Ref } from "vue";
+
+const resource = defineModel<booking_resource_t>("resource");
+const uom = defineModel<string>("uom");
+const dateRangeStart = defineModel<Date>("dateRangeStart");
+const bookingStart = defineModel<Date>("bookingStart");
+const bookingEnd = defineModel<Date>("bookingEnd");
+
+const price = computed(() => {
+  if (!resource.value) return;
+  for (const p of resource.value.prices) {
+    if (p.from_uom == uom.value) {
+      return p;
+    }
+  }
+});
+
+const ensureSetToDate = (reff: Ref<Date>) => () => {
+  if (!reff.value) {
+    reff.value = new Date()
+  }
+}
+
+watchImmediate(dateRangeStart, ensureSetToDate(dateRangeStart))
+</script>
+
+<template>
+  <template v-if="!price">
+    <!-- no UOM selected -->
+  </template>
+  <template v-else-if="price.target_type == 'Minute'">
+    <BHeader2 class="mb-1"> Sélectionnez vos créneaux </BHeader2>
+    <p class="mb-4 text-sm">
+        Cliquez sur un créneau pour l'ajouter à votre panier.
+    </p>
+    <BResourceBookingPickerMinute
+      v-model:dateRangeStart="dateRangeStart"
+      v-model:uom="uom"
+      :resource="resource"
+    />
+  </template>
+  <template v-else>
+    <BHeader2 class="mb-1"> Sélectionnez votre créneau </BHeader2>
+    <!-- <p class="mb-4 text-sm"></p> -->
+    <BResourceBookingPickerDay
+      v-model:bookingStart="bookingStart"
+      v-model:bookingEnd="bookingEnd"
+      v-model:uom="uom"
+      :resource="resource"
+    />
+  </template>
+</template>

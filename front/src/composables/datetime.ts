@@ -1,0 +1,172 @@
+import { getLocale } from "./getLocale"
+
+export function ymdhms(date: Date | string | null) {
+  if (!date) {
+    return "";
+  } else if (typeof date == "string") {
+    return ymdhms(new Date(date));
+  }
+  return date.toISOString();
+}
+
+
+export function ymd(date: Date | string | null) {
+  if (!date) {
+    return "";
+  } else if (typeof date == "string") {
+    return date.split("T")[0];
+  }
+  return ymd(date.toISOString());
+}
+
+export function formatDate(date: Date, overrides = {}) {
+  const format = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+    ...overrides,
+  }
+
+  const today = new Date()
+  if (date.getFullYear() === today.getFullYear()) {
+    delete format.year
+
+    // if (date.getMonth() == today.getMonth()) {
+    // 	if (dateRange.value?.match(/this month/i)) {
+    // 		delete format.month
+    // 	}
+    // }
+  }
+
+  try {
+    const formatter = new Intl.DateTimeFormat(getLocale(), format)
+    return formatter.format(date)
+  } catch (error) {
+    console.error(error)
+    return String(date)
+  }
+}
+
+export function formatDateTime(date: Date, refDate?: Date) {
+  const format = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }
+
+  refDate ??= new Date()
+  if (date.getFullYear() === refDate.getFullYear()) {
+    delete format.year
+
+    if (date.getMonth() == refDate.getMonth() && date.getDate() == refDate.getDate()) {
+      delete format.month
+      delete format.day
+      delete format.weekday
+    }
+  }
+
+  try {
+    const formatter = new Intl.DateTimeFormat(getLocale(), format)
+    return formatter.format(date)
+  } catch (error) {
+    console.error(error)
+    return String(date)
+  }
+}
+
+
+export function formatTime(date: Date, refDate?: Date) {
+  const format = {
+    hour: "2-digit",
+    minute: "2-digit",
+  }
+
+  if (refDate && ymd(date) != ymd(refDate)) {
+    return formatDateTime(date)
+  }
+
+  try {
+    const formatter = new Intl.DateTimeFormat(getLocale(), format)
+    return formatter.format(date)
+  } catch (error) {
+    console.error(error)
+    return String(date)
+  }
+}
+
+export function formatDateTimeRange(date1?: Date, date2?: Date, _refDate?: Date | "no"): string {
+  const refDate = (_refDate == "no") ? null : (_refDate ?? new Date())
+
+  const format = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+  }
+
+  const y1 = date1?.getFullYear()
+  const y2 = date2?.getFullYear()
+  const y3 = refDate?.getFullYear() ?? '-'
+
+  if (y1 === y2 && y1 === y3) {
+    const ymd1 = date1?.toISOString().split("T")[0]
+    const ymd2 = date2?.toISOString().split("T")[0]
+    const ymd3 = refDate?.toISOString().split("T")[0] ?? '-'
+
+    delete format.year
+    if (ymd1 === ymd2 && ymd1 === ymd3) {
+      delete format.month
+      delete format.day
+    }
+  }
+
+  try {
+    const formatter = new Intl.DateTimeFormat(getLocale(), format)
+    if (date1 && date2) return formatter.formatRange(date1, date2)
+    if (date1) return formatter.format(date1) + "–"
+    if (date2) return "–" + formatter.format(date2)
+    return "?"
+  } catch (error) {
+    console.error(error)
+    return `${date1} - ${date2}`
+  }
+}
+
+export function addDays(date: Date | string, nDays: number) {
+  if (!date) {
+    return
+  }
+  if (typeof date == "string") {
+    date = new Date(date)
+  }
+  const d = new Date(date)
+  d.setDate(d.getDate() + nDays)
+  return d
+}
+
+export function midnight(date: Date | string) {
+  if (!date) {
+    return null;
+  }
+  const d = new Date(date)
+  d.setHours(0, 0, 0)
+  return d
+}
+
+export function formatRangeInDays(start?: Date, end?: Date): string {
+  if (!start || !end) {
+    return ""
+  }
+  const nDays = Math.round(((+end) - (+start)) / (24 * 3.6e6))
+
+  if (nDays >= 2) {
+    return `${nDays} jours`
+  } else {
+    return `${nDays} jour`
+  }
+}

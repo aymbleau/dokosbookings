@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { addDays, midnight, ymdhms } from "@/composables/datetime";
+import { refreshCart, useCart } from "@/composables/useCart";
+import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
+import { createResource } from "frappe-ui";
+import { computed, watch } from "vue";
+import BRoughNotation from "./BRoughNotation.vue";
+
+const props = defineProps<{ resource: booking_resource_t }>();
+const uom = defineModel<string>("uom");
+const quantity = defineModel<number>("quantity", { default: 1 });
+const dateRangeStart = defineModel<Date>("dateRangeStart", {
+  default: () => new Date(),
+  required: false,
+});
+const dateRangeEnd = computed(() => dateRangeStart.value);
+
+const slotsRes: Resource<booking_resource_slot_t[]> = createResource({
+  url: "webshop.templates.pages.cart.get_availabilities_for_cart",
+});
+const slots = computed(() => {
+  const slots = slotsRes.data ?? [];
+  slots.sort((a, b) => a.start.localeCompare(b.start));
+  return slots;
+});
+
+const params = computed(() => {
+  if (!dateRangeStart.value) {
+    return false;
+  }
+  return {
+    start: ymdhms(midnight(dateRangeStart.value)),
+    end: ymdhms(addDays(midnight(dateRangeEnd.value), 1)),
+    item: props.resource.item_code,
+    uom: uom.value,
+  };
+});
+
+watch(
+  params,
+  (params) => {
+    if (params) {
+      slotsRes.fetch(params);
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+// const uoms = computed(() => props.resource.prices?.map((x) => x.from_uom))
+// watch(
+//   [uom, uoms],
+//   () => {
+//     if (!uom.value && uoms.value?.length) {
+//       uom.value = uoms.value[0];
+//     }
+//   },
+//   { immediate: true },
+// );
+
+const loading = computed(() => {
+  if (!uom.value) {
+    return true;
+  }
+  return false;
+});
+
+const done = () => {
+  refreshCart();
+};
+
+watch(useCart(), () => {
+  if (slotsRes.fetched) {
+    slotsRes.reload();
+  }
+});
+</script>
+
+<template>
+  <div class="flex flex-wrap gap-4">
+    <div class="basis-[200px] grow md:grow-0 flex flex-col gap-4">
+      <!-- <FInput class="hidden" v-model="uom" type="select" label="Tarif choisi" :options="uoms" /> -->
+      <!-- <FInput class="hidden" v-model="quantity" type="number" label="Nombre de personnes" min="1" /> -->
+      <BDatePicker :min-date="midnight(new Date())" v-model="dateRangeStart" />
+    </div>
+    <div class="basis-[400px] grow p-6 border rounded space-y-4">
+      <div class="text-xl font-bold">
+        Créneaux disponibles <BFormattedDate :date="dateRangeStart" />
+      </div>
+      <div v-if="slots?.length == 0">
+        Malheureusement il n'y a plus de créneaux disponibles
+        <BRoughNotation animate :iterations="3" type="underline" color="hsla(0,100%,50%,0.25)">
+          <BFormattedDate :date="dateRangeStart" />
+        </BRoughNotation>.
+      </div>
+      <BLayoutBasicGrid v-if="!loading" childSize="160px">
+        <BResourceSlot
+          v-for="slot in slots"
+          @done="done"
+          :start="slot.start"
+          :end="slot.end"
+          :uom="uom"
+          :item="resource.item_code"
+          :web_item="resource.website_item"
+          :quantity="quantity"
+          :available="slot.total_available - slot.number"
+          :isConfirmed="slot.status == 'confirmed'"
+          :isInCart="slot.status == 'selected'"
+          :bookingId="slot.id"
+        />
+      </BLayoutBasicGrid>
+    </div>
+  </div>
+</template>

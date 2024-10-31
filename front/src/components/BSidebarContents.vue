@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import { useWebsiteSettings } from "@/composables/useTheming";
+
+const ws = useWebsiteSettings();
+</script>
+
+<template>
+  <BSidebarLink to="/" icon="calendar" label="Accueil" />
+  <BSidebarLink to="/category" icon="calendar" label="Réservation" />
+  <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
+
+  <div class="flex-1 grow" />
+  <hr />
+
+  <BButton v-for="it in ws?.footer_items" size="xs" variant="text" :href="it.url">
+    {{ it.label }}
+  </BButton>
+  <div class="text-xs" v-if="ws?.copyright">
+    {{ ws?.copyright }}
+  </div>
+  <!-- <div class="text-2xs" v-if="ws?.address" v-html="ws?.address" /> -->
+  <!-- <hr class="sticky bottom-0" /> -->
+</template>

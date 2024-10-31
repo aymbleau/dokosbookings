@@ -1,0 +1,87 @@
+import { createToast } from "@/utils";
+import {
+  Badge,
+  Button,
+  Dialog,
+  ErrorMessage,
+  FeatherIcon,
+  FormControl,
+  frappeRequest,
+  Input,
+  resourcesPlugin,
+  setConfig,
+  TextInput,
+  Tooltip,
+} from "frappe-ui";
+import { createPinia } from "pinia";
+import { createApp } from "vue";
+import App from "./App.vue";
+import "./index.css";
+import { router } from "./router";
+import { socket } from "./socket";
+
+import { useSelectedCustomer } from "@/composables/useCustomer"
+
+const GLOBAL_COMPONENTS = {
+  FBadge: Badge,
+  FButton: Button,
+  FDialog: Dialog,
+  FErrorMessage: ErrorMessage,
+  FeatherIcon: FeatherIcon,
+  FFormControl: FormControl,
+  FInput: Input,
+  FTooltip: Tooltip,
+  FTextInput: TextInput,
+};
+
+
+let frappeRequestWithHeader = options => {
+  let newOptions = options || {};
+  newOptions.headers = options.headers || {};
+
+  const customer = useSelectedCustomer().value;
+  if (customer) {
+    newOptions.headers["X-Bookings-Customer"] = customer;
+  }
+
+  return frappeRequest(newOptions);
+};
+
+setConfig("resourceFetcher", frappeRequestWithHeader);
+setConfig("fallbackErrorHandler", (error) => {
+  createToast({
+    title: error.exc_type || "Error",
+    text: (error.messages || []).join(", "),
+    icon: "alert-triangle",
+    iconClasses: "text-red-500",
+  });
+});
+
+const pinia = createPinia();
+const app = createApp(App);
+
+app.use(resourcesPlugin);
+app.use(pinia);
+app.use(router);
+
+for (const c in GLOBAL_COMPONENTS) {
+  app.component(c, GLOBAL_COMPONENTS[c]);
+}
+
+app.provide("$socket", socket)
+
+app.config.globalProperties.$socket = socket;
+app.config.globalProperties.$toast = createToast;
+
+if (import.meta.env.DEV) {
+  frappeRequest({
+    url: "/api/method/hrms.www.hrms.get_context_for_dev",
+  }).then((values) => {
+    for (let key in values) {
+      window[key] = values[key];
+    }
+    app.mount("#app");
+  });
+} else {
+  app.mount("#app");
+}

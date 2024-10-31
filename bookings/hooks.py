@@ -137,6 +137,9 @@ doc_events = {
 	"Quotation": {
 		"validate": "bookings.controllers.quotation.on_transaction_validation",
 	},
+	"Item Booking": {
+		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+	},
 }
 
 # Scheduled Tasks
@@ -231,3 +234,8 @@ export_python_type_annotations = True
 get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
 
 before_tests = "erpnext.setup.utils.before_tests"
+
+website_route_rules = [
+	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
+	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
+]
