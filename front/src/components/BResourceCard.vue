@@ -33,7 +33,7 @@ function getTitleText(itm?: website_item_t) {
       </BRichCardBadge>
     </template>
 
-    <div class="p-2 pt-0 text-sm">
+    <div class="m-2 mt-0 text-sm max-h-16 overflow-hidden overflow-ellipsis line-clamp-4">
       {{ strip(itm.web_long_description || "") }}
     </div>
   </BRichCard>
