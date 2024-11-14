@@ -32,6 +32,12 @@ const emits = defineEmits<{
   done: [];
 }>();
 
+const onSuccess = () => {
+  queued.value = false;
+  emits("done");
+};
+const onFailure = onSuccess;
+
 const resBook = createResource({
   url: "webshop.webshop.shopping_cart.booking.book_new_slot",
 });
@@ -65,30 +71,26 @@ async function book() {
     // quantity: (+props.quantity) || 1, // TODO
     skip_cart: false, // TODO
     with_credits: false, // TODO
-    customer: useSelectedCustomer().value,
   });
-  emits("done");
 }
 
 async function cancel() {
   await resCancel.fetch({ id: props.bookingId });
-  emits("done");
 }
 
 async function removeFromCart() {
   await resRemoveFromCart.fetch({ name: props.bookingId });
-  emits("done");
 }
 
 async function _doAction(action?: action_t) {
   if (action == "@choose") {
     showPopup.value = true;
   } else if (action == "uncart") {
-    await enqueue(removeFromCart);
+    return enqueue(removeFromCart);
   } else if (action == "cancel") {
-    await enqueue(cancel);
+    return enqueue(cancel);
   } else if (action == "book") {
-    await enqueue(book);
+    return enqueue(book);
   }
 }
 
@@ -108,11 +110,9 @@ async function act(action?: action_t) {
   queued.value = true;
   try {
     await _doAction(_validateAction(action));
-  } catch (e) {
-    queued.value = false;
-    throw e;
-  } finally {
-    queued.value = false;
+    onSuccess();
+  } catch(e) {
+    onFailure();
   }
 }
 
