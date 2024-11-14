@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 def ui_get_party(customer: str | None = None) -> "Customer":
-	selected_customer_name = customer or frappe.get_request_header("X-Bookings-Customer", "")
+	selected_customer_name = customer or frappe.get_request_header("X-Webshop-Customer", "")
 
 	if selected_customer_name:
 		has_portal_access = frappe.db.exists(

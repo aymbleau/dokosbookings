@@ -33,6 +33,7 @@ const params = computed(() => {
     end: ymdhms(addDays(midnight(dateRangeEnd.value), 1)),
     item: props.resource.item_code,
     uom: uom.value,
+    // party: ["Customer", useSelectedCustomer().value], // TODO: Make it work correctly
   };
 });
 

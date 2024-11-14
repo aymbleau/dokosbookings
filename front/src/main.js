@@ -41,7 +41,7 @@ let frappeRequestWithHeader = options => {
 
   const customer = useSelectedCustomer().value;
   if (customer) {
-    newOptions.headers["X-Bookings-Customer"] = customer;
+    newOptions.headers["X-Webshop-Customer"] = customer;
   }
 
   return frappeRequest(newOptions);
