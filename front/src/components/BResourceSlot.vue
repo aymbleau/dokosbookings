@@ -7,9 +7,10 @@ import {
   ymd,
 } from "@/composables/datetime";
 import { enqueue } from "@/composables/requestQueue";
+import { useCredits } from "@/composables/useCredits";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { createResource, Dialog as FDialog } from "frappe-ui";
-import { computed, ref } from "vue";
+import { computed, ref, toRef } from "vue";
 
 const props = defineProps<{
   refDate?: Date;
@@ -50,8 +51,10 @@ const resRemoveFromCart = createResource({
   url: "bookings.ui.remove_booked_slot",
 });
 
+const credits = useCredits(toRef(props, "item"), toRef(props, "uom"))
+
 const availableActions = computed<action_t[]>(() => {
-  const out = [];
+  const out: action_t[] = [];
   out.push("book");
   if (props.isInCart) {
     out.push("uncart");
@@ -59,18 +62,21 @@ const availableActions = computed<action_t[]>(() => {
   if (props.isConfirmed) {
     out.push("cancel");
   }
+  if (credits.value) {
+    out.push("credits");
+  }
   return out;
 });
 
-async function book() {
+async function book({ with_credits = false } = {}) {
   await resBook.fetch({
     start: props.start,
     end: props.end,
     web_item: props.web_item,
     uom: props.uom,
     // quantity: (+props.quantity) || 1, // TODO
-    skip_cart: false, // TODO
-    with_credits: false, // TODO
+    skip_cart: false, // In the new flow, skipping the cart is not supported
+    with_credits,
   });
 }
 
@@ -91,6 +97,10 @@ async function _doAction(action?: action_t) {
     return enqueue(cancel);
   } else if (action == "book") {
     return enqueue(book);
+  } else if (action == "credits") {
+    return enqueue(() => book({ with_credits: true }));
+  } else {
+    assertUnreachable(action);
   }
 }
 
@@ -128,7 +138,11 @@ const loading = computed(() => {
   );
 });
 
-type action_t = "@choose" | "book" | "uncart" | "cancel";
+type action_t = "@choose" | "book" | "uncart" | "cancel" | "credits";
+
+function assertUnreachable(x: never): never {
+  throw new Error("Not implemented");
+}
 </script>
 
 <template>
@@ -204,10 +218,28 @@ type action_t = "@choose" | "book" | "uncart" | "cancel";
         </div>
         <hr>
         <BButton
+          v-if="availableActions.includes('credits')"
+          @click="act('book')"
+          theme="green"
+          leading-icon="plus-circle"
+          size="lg"
+        >
+          Réserver en utilisant des crédits
+        </BButton>
+        <BButton
+          v-if="availableActions.includes('book') && !(isConfirmed || isInCart)"
+          @click="act('book')"
+          theme="blue"
+          leading-icon="shopping-bag"
+          size="lg"
+        >
+          Réserver ce créneau
+        </BButton>
+        <BButton
           v-if="availableActions.includes('uncart')"
           @click="act('uncart')"
           theme="orange"
-          trailing-icon="minus-square"
+          leading-icon="minus-square"
           size="lg"
         >
           Retirer de mon panier
@@ -216,16 +248,16 @@ type action_t = "@choose" | "book" | "uncart" | "cancel";
           v-if="availableActions.includes('cancel')"
           @click="act('cancel')"
           theme="red"
-          trailing-icon="x-octagon"
+          leading-icon="x-octagon"
           size="lg"
         >
           Annuler ma réservation
         </BButton>
         <BButton
-          v-if="availableActions.includes('book')"
+          v-if="availableActions.includes('book') && (isConfirmed || isInCart)"
           @click="act('book')"
           theme="blue"
-          trailing-icon="shopping-bag"
+          leading-icon="shopping-bag"
           size="lg"
         >
           Réserver ce créneau à nouveau

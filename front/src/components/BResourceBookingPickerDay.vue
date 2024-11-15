@@ -110,7 +110,7 @@ watch(vRange, () => {
             <!-- {{ formatDateTimeRange(bookingStart, bookingEnd) }} -->
           </div>
           <div class="font-semibold text-sm">
-            Soit {{ formatRangeInDays(bookingStart, bookingEnd) }}
+            Soit {{ formatRangeInDays(bookingStart, bookingEnd, true) }}
           </div>
         </div>
       </BIconCard>

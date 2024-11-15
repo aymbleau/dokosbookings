@@ -56,8 +56,8 @@ const routes = [
     beforeEnter() {
       const url = new URL(window.location.origin);
       url.pathname = "/cart";
-      url.searchParams.set("customer", useSelectedCustomer().value);
-      window.location.href = url.toString();
+      url.searchParams.set("webshop_customer", useSelectedCustomer().value);
+      window.location.replace(url.toString());
     }
   },
 ] as Readonly<RouteRecordRaw[]>;

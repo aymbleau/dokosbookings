@@ -5,6 +5,7 @@ import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
 import { createResource } from "frappe-ui";
 import { computed, watch } from "vue";
 import BRoughNotation from "./BRoughNotation.vue";
+import { useCredits } from "@/composables/useCredits";
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -36,6 +37,8 @@ const params = computed(() => {
     // party: ["Customer", useSelectedCustomer().value], // TODO: Make it work correctly
   };
 });
+
+const credits = useCredits(computed(() => props.resource.item_code), uom)
 
 watch(
   params,
@@ -84,6 +87,10 @@ watch(useCart(), () => {
       <!-- <FInput class="hidden" v-model="uom" type="select" label="Tarif choisi" :options="uoms" /> -->
       <!-- <FInput class="hidden" v-model="quantity" type="number" label="Nombre de personnes" min="1" /> -->
       <BDatePicker :min-date="midnight(new Date())" v-model="dateRangeStart" />
+
+      <div v-if="credits" class="border border-gray-300 rounded text-sm p-3">
+        Vous avez <b>{{ credits }} crédits</b> disponibles.
+      </div>
     </div>
     <div class="basis-[400px] grow p-6 border rounded space-y-4">
       <div class="text-xl font-bold">

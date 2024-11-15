@@ -158,15 +158,23 @@ export function midnight(date: Date | string) {
   return d
 }
 
-export function formatRangeInDays(start?: Date, end?: Date): string {
+export function formatRangeInDays(start?: Date, end?: Date, night: boolean = false): string {
   if (!start || !end) {
     return ""
   }
   const nDays = Math.round(((+end) - (+start)) / (24 * 3.6e6))
 
-  if (nDays >= 2) {
-    return `${nDays} jours`
-  } else {
-    return `${nDays} jour`
+  if (night) {
+    if (nDays >= 2) {
+      return `${nDays} nuits`
+    } else {
+      return `${nDays} nuit`
+    }
   }
+
+  return new Intl.NumberFormat(getLocale(), {
+    style: "unit",
+    unit: "day",
+    unitDisplay: "long",
+  }).format(nDays)
 }
