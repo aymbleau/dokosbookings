@@ -27,13 +27,20 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
+			BookingResourceBadges,
+		)
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
+			BookingResourcePricing,
+		)
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
+
 		badges: DF.Table[BookingResourceBadges]
-		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
+		calendar_display: DF.Literal[
+			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
+		]
 		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check
@@ -106,7 +113,6 @@ class BookingResource(Document):
 				"enable_item_booking": 1,
 				"image": self.image,
 				"is_sales_item": 1,
-				"is_stock_item": 0,
 				"item_name": self.label,
 				"item_group": self.item_group or item_doc.item_group,
 				"sales_uom": sales_uom,
@@ -165,6 +171,7 @@ class BookingResource(Document):
 			item_doc.item_code = f"{self.label} ({frappe._('Bookings')})"
 			# TODO: Automatically set a hierarchy based on resource groups?
 			item_doc.item_group = self.item_group
+			item_doc.is_stock_item = False
 			return item_doc
 
 	def get_website_item_doc(self) -> "WebsiteItem":
