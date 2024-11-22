@@ -25,7 +25,7 @@ const routes = [
   {
     path: "",
     name: "Home",
-    component: () => import("@/pages/BRoot.vue"),
+    component: () => import("@/pages/home.vue"),
   },
   {
     path: "/category",
