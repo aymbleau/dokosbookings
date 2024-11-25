@@ -8,7 +8,7 @@ const childSize = toRef(props, "childSize");
 </script>
 
 <template>
-  <div class="gap-2 BLayoutBasicGrid">
+  <div class="gap-4 BLayoutBasicGrid">
     <slot></slot>
   </div>
 </template>

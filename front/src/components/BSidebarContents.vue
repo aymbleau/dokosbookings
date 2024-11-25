@@ -7,6 +7,8 @@ const ws = useWebsiteSettings();
 <template>
   <BSidebarLink to="/" icon="calendar" label="Accueil" />
   <BSidebarLink to="/category" icon="calendar" label="Réservation" />
+  <BSidebarLink to="/events" icon="calendar" label="Évènements" />
+  <!-- <BSidebarLink to="/account" icon="user" label="Mon compte" /> -->
   <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
 
   <div class="flex-1 grow" />

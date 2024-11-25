@@ -13,7 +13,6 @@ const { asRef: showSidebar } = useBSidebarToggle();
       </nav>
     </BLayoutPanel>
 
-    <div class="BLayout__spacer"></div>
     <BLayoutPanel class="BLayout__main md:p-2 overflow-auto !pb-[30vh]">
       <slot />
     </BLayoutPanel>
@@ -23,8 +22,8 @@ const { asRef: showSidebar } = useBSidebarToggle();
 <style>
 .BLayout {
   display: grid;
-  grid-template-areas: "top top top" "side spacer main";
-  grid-template-columns: clamp(180px, 25vw, 250px) 16px 1fr;
+  grid-template-areas: "top top" "side main";
+  grid-template-columns: clamp(180px, 25vw, 250px) 1fr;
   grid-template-rows: 50px 1fr;
 }
 .BLayout__top {
@@ -35,6 +34,7 @@ const { asRef: showSidebar } = useBSidebarToggle();
 }
 .BLayout__main {
   grid-area: main;
+  scrollbar-gutter: stable;
 }
 
 @media (max-width: 768px) {

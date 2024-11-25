@@ -62,7 +62,7 @@ function activate() {
 
 <style>
 .BRichCard {
-  @apply rounded transition shadow-lg translate-y-0 hover:shadow-2xl hover:-translate-y-1;
+  @apply rounded transition shadow-lg translate-y-0 hover:shadow-2xl hover:-translate-y-1 will-change-transform border border-gray-500/25;
 }
 
 .BRichCard__image {

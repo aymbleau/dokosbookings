@@ -60,6 +60,27 @@ const routes = [
       window.location.replace(url.toString());
     }
   },
+  {
+    path: "/events",
+    name: "Events",
+    component: () => import("@/pages/events/upcoming.vue"),
+  },
+  {
+    path: "/events/upcoming",
+    name: "EventsUpcoming",
+    component: () => import("@/pages/events/upcoming.vue"),
+  },
+  {
+    path: "/events/all",
+    name: "EventsAll",
+    component: () => import("@/pages/events/all.vue"),
+  },
+  {
+    path: "/event/:id",
+    name: "Event",
+    props: (route) => ({ id: route.params.id }),
+    component: () => import("@/pages/events/event.vue"),
+  },
 ] as Readonly<RouteRecordRaw[]>;
 
 export const router = createRouter({

@@ -46,4 +46,20 @@ withCustomTheme();
 .b-outline {
   @apply focus-within:outline outline-2 outline-blue-500 outline-offset-2;
 }
+.text-primary {
+  color: var(--theme-primary, blue);
+}
+.text-primary-dark {
+  color: var(--theme-primary-dark, blue);
+}
+
+.ql-editor h1 {
+  @apply text-3xl font-extrabold leading-normal;
+}
+.ql-editor h2 {
+  @apply text-2xl font-extrabold leading-normal;
+}
+.ql-editor h3 {
+  @apply text-xl font-extrabold leading-normal;
+}
 </style>

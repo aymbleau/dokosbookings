@@ -1,6 +1,8 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 import frappe
+from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
 from webshop.webshop.shopping_cart.cart import _get_cart_quotation, get_party
 
 if TYPE_CHECKING:
@@ -28,3 +30,26 @@ def ui_get_party(customer: str | None = None) -> "Customer":
 def ui_get_cart(customer: str | None = None):
 	cart = _get_cart_quotation(party=ui_get_party(customer))
 	return cart
+
+
+def normalize_utc_to_system(s: datetime | str | None) -> datetime | None:
+	if not s:
+		return None
+	if isinstance(s, datetime):
+		s = s.isoformat()
+	if s.endswith("Z"):
+		d = get_datetime(s.rstrip("Z"))
+		assert d
+		d = convert_utc_to_system_timezone(d)
+		d = d.replace(tzinfo=None)
+		return d
+	return get_datetime(s)
+
+
+def convert_system_time_to_utc(dt: datetime):
+	from pytz import timezone
+
+	if not dt.tzinfo:
+		tzinfo = timezone(get_system_timezone())
+		dt = tzinfo.localize(dt)
+	return dt.astimezone(timezone("UTC"))

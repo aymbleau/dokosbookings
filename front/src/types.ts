@@ -74,13 +74,21 @@ export interface book_resource_param_t {
   with_credits: boolean
 }
 export interface booking_resource_price_t {
-	from_uom: string
-	to_uom: string
-	target_type: "Minute" | "Day" | "Week" | "Month" | "Year"
-	conversion_factor: number
-	selector: "short" | "long" | null
-	formatted_rate: string | null
-	price_doc: unknown
+  from_uom: string
+  to_uom: string
+  target_type: "Minute" | "Day" | "Week" | "Month" | "Year"
+  conversion_factor: number
+  selector: "short" | "long" | null
+  formatted_rate: string | null
+  price_doc: unknown
+}
+export interface booking_event_t {
+  id: string;
+  subject: string;
+  description: string;
+  starts_on: string;
+  ends_on: string;
+  image: string;
 }
 
 export interface Resource<A = unknown> {

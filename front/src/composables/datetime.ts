@@ -128,7 +128,7 @@ export function formatDateTimeRange(date1?: Date, date2?: Date, _refDate?: Date 
   try {
     const formatter = new Intl.DateTimeFormat(getLocale(), format)
     if (date1 && date2) return formatter.formatRange(date1, date2)
-    if (date1) return formatter.format(date1) + "–"
+    if (date1) return formatter.format(date1)
     if (date2) return "–" + formatter.format(date2)
     return "?"
   } catch (error) {

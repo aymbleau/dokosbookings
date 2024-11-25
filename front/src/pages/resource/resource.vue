@@ -55,21 +55,21 @@ useTitle(title)
         <img class="object-cover md:hidden max-h-[30vh] w-full" :src="image">
       </template>
 
-      <header class="flex flex-wrap justify-between gap-2 items-center">
+      <BHeader>
         <BHeader1 class="grow basis-[500px]">
           <BBackButton mobile="show" class="mr-2" />
           <!-- <span>Réserver</span><BDecoDot /> -->
           <span>{{ title }}</span>
         </BHeader1>
-        <div class="shrink-0 flex items-center gap-2">
+        <BHeaderActions>
           <BButton :to="{name: 'Book', query: { r: resourceId }}" theme="blue" variant="soft" leading-icon="calendar">Réserver</BButton>
           <BSaveButton v-model="saved" />
           <BShareButton />
           <BButton v-if="editable" :href="`/app/booking-resource/${editable?.doc?.name}`" target="_blank" theme="yellow" variant="soft" leading-icon="edit">
             Modifier
           </BButton>
-        </div>
-      </header>
+        </BHeaderActions>
+      </BHeader>
 
       <section v-if="image" class="max-md:hidden">
         <img class="rounded object-cover max-h-[50vh] w-full" :src="image">
