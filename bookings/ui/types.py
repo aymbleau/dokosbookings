@@ -1,4 +1,4 @@
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 
 class event_t(TypedDict):
@@ -8,3 +8,22 @@ class event_t(TypedDict):
 	starts_on: str
 	ends_on: str
 	image: str
+
+
+class credit_conversion_t(TypedDict):
+	item: str
+	uom: str
+	credits: str
+
+
+class credit_type_t(TypedDict):
+	id: str
+	conversion_table: list[credit_conversion_t]
+	credits: int
+	item: str
+	label: str
+	uom: str
+	validity: int | None
+	website_item: str
+	route: str
+	formatted_price: str

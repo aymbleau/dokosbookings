@@ -178,3 +178,42 @@ export function formatRangeInDays(start?: Date, end?: Date, night: boolean = fal
     unitDisplay: "long",
   }).format(nDays)
 }
+
+const __ = (k) => {
+  return {
+    year: "année",
+    month: "mois",
+    day: "j.",
+    hour: "hr.",
+    minute: "min.",
+    second: "sec.",
+  }[k]
+}
+export function formatDuration(milliseconds: number): string {
+  let seconds = milliseconds / 1000
+
+  if (seconds === 0) {
+    return "0 sec.";
+  }
+
+  const intervals = {
+    year: 31536000,
+    month: 2592000,
+    day: 86400,
+    hour: 3600,
+    minute: 60,
+    second: 1,
+  };
+
+  let result = [];
+
+  for (const [key, value] of Object.entries(intervals)) {
+    const intervalCount = Math.floor(seconds / value);
+    if (intervalCount > 0) {
+      result.push(`${intervalCount} ${__(key)}`);
+      seconds -= intervalCount * value;
+    }
+  }
+
+  return result.join(", ").replace(/,([^,]*)$/, " et$1");
+}

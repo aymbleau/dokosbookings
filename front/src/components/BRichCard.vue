@@ -23,7 +23,7 @@ function activate() {
   <div class="BRichCard relative select-none">
     <div class="BRichCard__top">
       <img v-if="image" class="BRichCard__image aspect-[3] md:aspect-[2]" :src="image" alt="" />
-      <div v-else class="BRichCard__image aspect-[3] md:aspect-[2] bg-green-200" />
+      <div v-else class="BRichCard__image aspect-[3] md:aspect-[2] bg-[var(--theme-primary-light)]" />
 
       <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">
         <slot name="chips">
@@ -62,7 +62,7 @@ function activate() {
 
 <style>
 .BRichCard {
-  @apply rounded transition shadow-lg translate-y-0 hover:shadow-2xl hover:-translate-y-1 will-change-transform border border-gray-500/25;
+  @apply rounded transition shadow-lg translate-y-0 hover:shadow-2xl hover:-translate-y-1 will-change-transform;
 }
 
 .BRichCard__image {

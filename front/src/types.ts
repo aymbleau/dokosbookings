@@ -90,6 +90,23 @@ export interface booking_event_t {
   ends_on: string;
   image: string;
 }
+export interface credit_conversion_t {
+  item: string
+  uom: string
+  credits: string
+}
+export interface credit_type_t {
+  id: string
+  conversion_table: credit_conversion_t[]
+  credits: number
+  item: string
+  label: string
+  uom: string
+  validity: number | null
+  website_item: string
+  route: string
+  formatted_price: string
+}
 
 export interface Resource<A = unknown> {
   auto: boolean;
