@@ -4,6 +4,7 @@ import { Dropdown as FDropdown, FeatherIcon } from "frappe-ui";
 import { computed, h } from "vue";
 
 const usersIcon = () => h(FeatherIcon, { name: "users" });
+const selectedIcon = () => h(FeatherIcon, { name: "check" });
 const allCustomers = useAvailableCustomers()
 const currentCustomer = useSelectedCustomer()
 
@@ -14,7 +15,7 @@ const options = computed(() => {
       items: allCustomers.value.map((customer) => {
         return {
           label: customer,
-          icon: usersIcon,
+          icon: customer == currentCustomer.value ? selectedIcon : usersIcon,
           onClick: () => setSelectedCustomer(customer),
         }
       }),
@@ -27,7 +28,7 @@ const options = computed(() => {
   <FDropdown class="!px-0" :options="options">
     <template #default="{ open }">
       <FButton class="flex">
-        <div class="leading-[1] font-semibold text-gray-800">
+        <div class="max-md:hidden leading-[1] font-semibold text-gray-800">
           {{ currentCustomer }}
         </div>
         <template #prefix>
