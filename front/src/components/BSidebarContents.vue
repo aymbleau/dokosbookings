@@ -6,7 +6,7 @@ const ws = useWebsiteSettings();
 
 <template>
   <BSidebarLink to="/" icon="calendar" label="Accueil" />
-  <BSidebarLink to="/category" icon="calendar" label="Réservation" />
+  <BSidebarLink to="/categories" icon="calendar" label="Réservations" />
   <BSidebarLink to="/events" icon="calendar" label="Évènements" />
   <BSidebarLink to="/credits" icon="plus-circle" label="Crédits" />
   <!-- <BSidebarLink to="/account" icon="user" label="Mon compte" /> -->

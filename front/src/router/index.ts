@@ -28,7 +28,8 @@ const routes = [
     component: () => import("@/pages/home.vue"),
   },
   {
-    path: "/category",
+    path: "/categories",
+    alias: "/category",
     name: "Categories",
     component: () => import("@/pages/resource/categories.vue"),
   },
@@ -62,6 +63,7 @@ const routes = [
   },
   {
     path: "/events",
+    alias: "/event",
     name: "Events",
     component: () => import("@/pages/events/upcoming.vue"),
   },
