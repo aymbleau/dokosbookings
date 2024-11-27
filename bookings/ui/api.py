@@ -1,3 +1,6 @@
+from bookings.ui.controllers.account import get_contact_details, set_contact_details
 from bookings.ui.controllers.credit import get_credit_balance, get_credit_types
+from bookings.ui.controllers.customer import get_customer_details, set_customer_details
 from bookings.ui.controllers.event import download_ical, get_event, list_events
 from bookings.ui.controllers.event_registration import list_event_registrations
+from bookings.ui.controllers.orgs import get_my_customers

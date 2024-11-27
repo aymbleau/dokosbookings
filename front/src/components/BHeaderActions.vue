@@ -1,5 +1,5 @@
 <template>
-  <div class="shrink-0 flex items-center gap-2">
+  <div class="flex items-center flex-wrap gap-2">
     <slot></slot>
   </div>
 </template>

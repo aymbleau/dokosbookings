@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import BCreditTypesGrid from "@/components/BCreditTypesGrid.vue";
 import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
 import BHeader2 from "@/components/BHeader2.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
@@ -10,11 +9,7 @@ import BLayoutPage from "@/components/BLayoutPage.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader>
-        <BHeader1>
-          <span>Crédits</span>
-        </BHeader1>
-      </BHeader>
+      <BHeader title="Crédits" />
 
       <main class="space-y-4">
         <section>

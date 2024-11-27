@@ -111,6 +111,7 @@ export interface credit_type_t {
 export interface Resource<A = unknown> {
   auto: boolean;
   loading: boolean;
+  error: string;
   fetched: boolean;
   data: A;
   pageLength: number;

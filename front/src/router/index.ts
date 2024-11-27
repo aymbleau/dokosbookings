@@ -89,15 +89,15 @@ const routes = [
     component: () => import("@/pages/credits/credits-home.vue"),
   },
   {
-    path: "/credits/balance",
-    name: "CreditsBalance",
-    component: () => import("@/pages/credits/credits-balance.vue"),
-  },
-  {
     path: "/credit-type/:id",
     name: "CreditType",
     props: (route) => ({ id: route.params.id }),
     component: () => import("@/pages/credits/credit-type.vue"),
+  },
+  {
+    path: "/account",
+    name: "Account",
+    component: () => import("@/pages/me/account.vue"),
   },
 ] as Readonly<RouteRecordRaw[]>;
 

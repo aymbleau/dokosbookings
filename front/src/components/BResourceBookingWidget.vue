@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { groupedByForDropdown } from "@/composables/groupedBy";
 import { mapModelForAutocomplete } from "@/composables/mapModel";
-import { Resource, booking_resource_t, website_item_t } from "@/types";
+import { booking_resource_t, Resource, website_item_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import { createResource, Autocomplete as FAutocomplete } from "frappe-ui";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, watch } from "vue";
+import BBackButton from "./BBackButton.vue";
+import BHeader from "./BHeader.vue";
 
 const vResourceId = defineModel("resource", { default: "" });
 const vSelectedUom = defineModel("uom", { default: "" });
@@ -93,16 +95,7 @@ useTitle(computed(() => "Réserver - " + title.value));
 </script>
 
 <template>
-  <header class="flex flex-wrap justify-between gap-2 items-center">
-    <BHeader1 class="grow basis-[500px]">
-      <BBackButton mobile="show" class="mr-2" />
-      <span>Réserver</span>
-      <!-- <template v-if="title">
-        <BDecoDot />
-        <span>{{ title }}</span>
-      </template> -->
-    </BHeader1>
-  </header>
+  <BHeader title="Réserver" />
 
   <section>
     <BHeader2 v-if="vAutocompleteValue" class="mb-1">

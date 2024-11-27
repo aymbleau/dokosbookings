@@ -27,3 +27,16 @@ class credit_type_t(TypedDict):
 	website_item: str
 	route: str
 	formatted_price: str
+
+
+class form_field_t(TypedDict, total=False):
+	fieldname: str
+	fieldtype: str
+	required: bool
+	label: str
+
+
+class form_t(TypedDict):
+	fields: list[form_field_t]
+	buttons: dict[str, str]
+	endpoints: dict[str, str]

@@ -5,7 +5,7 @@ const ROUNDED = "md:rounded"
 </script>
 
 <template>
-  <main
+  <div
     class="flex flex-col scroll-pt-[60px] bg-white md:shadow-lg mx-auto max-w-[1200px]"
     :class="[GAP, PADDING, ROUNDED]"
   >
@@ -13,7 +13,7 @@ const ROUNDED = "md:rounded"
       <slot name="intro"></slot>
     </div>
     <slot></slot>
-  </main>
+  </div>
 </template>
 
 <style>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useCreditBalanceRes, useCreditTypesRes } from "@/composables/credits";
+import { computed } from "vue";
 
 const res = useCreditBalanceRes();
 const creditTypesRes = useCreditTypesRes();
+const empty = computed(() => res.data && !res.loading && Object.keys(res.data).length === 0)
 </script>
 
 <template>
@@ -16,5 +18,11 @@ const creditTypesRes = useCreditTypesRes();
         {{ creditTypesRes.data[key]?.label ?? key }}
       </span>
     </div>
+  </div>
+  <div v-if="empty">
+    Votre solde de crédits est à zéro
+  </div>
+  <div v-else-if="res.loading">
+    Chargement…
   </div>
 </template>

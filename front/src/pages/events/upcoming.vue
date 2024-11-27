@@ -38,10 +38,7 @@ watchImmediate(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader>
-        <BHeader1>
-          <span>Évènements</span>
-        </BHeader1>
+      <BHeader title="Évènements">
         <BHeaderActions>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
         </BHeaderActions>

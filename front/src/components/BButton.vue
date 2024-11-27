@@ -181,7 +181,7 @@ function getIconProps(iconPropValue) {
         ]"
       >
         <BIcon
-          v-if="loading"
+          v-if="(!trailingIcon) && loading"
           name="loader"
           class="motion-safe:animate-spin"
           :size="iconSize"
@@ -191,12 +191,23 @@ function getIconProps(iconPropValue) {
           name="alert-triangle"
           :size="iconSize"
         />
-        <BIcon v-else-if="leadingIcon" v-bind="getIconProps(leadingIcon)" />
+        <BIcon v-else-if="leadingIcon && !error && !loading" v-bind="getIconProps(leadingIcon)" />
         <slot />
         <BIcon
           class="ml-auto"
-          v-if="trailingIcon"
+          v-if="trailingIcon && !loading && !error"
           v-bind="getIconProps(trailingIcon)"
+        />
+        <BIcon
+          v-else-if="trailingIcon && error"
+          name="alert-triangle"
+          :size="iconSize"
+        />
+        <BIcon
+          v-if="trailingIcon && loading"
+          name="loader"
+          class="motion-safe:animate-spin"
+          :size="iconSize"
         />
         <FBadge
           theme="red"
