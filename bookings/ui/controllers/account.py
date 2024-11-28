@@ -43,11 +43,13 @@ def _get_form() -> form_t:
 				"fieldtype": "Data",
 				"required": True,
 				"label": _("First Name"),
+				"autocomplete": "given-name",
 			},
 			{
 				"fieldname": "last_name",
 				"fieldtype": "Data",
 				"label": _("Last Name"),
+				"autocomplete": "family-name",
 			},
 			{
 				"fieldtype": "Section Break",
@@ -56,6 +58,7 @@ def _get_form() -> form_t:
 				"fieldname": "birth_date",
 				"fieldtype": "Date",
 				"label": _("Birth Date"),
+				"autocomplete": "bday",
 			},
 		],
 		"buttons": {

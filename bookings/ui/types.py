@@ -1,4 +1,4 @@
-from typing import TypedDict
+from typing import Any, TypedDict
 
 
 class event_t(TypedDict):
@@ -34,9 +34,17 @@ class form_field_t(TypedDict, total=False):
 	fieldtype: str
 	required: bool
 	label: str
+	default: Any
+	options: Any
+	autocomplete: str
 
 
 class form_t(TypedDict):
 	fields: list[form_field_t]
 	buttons: dict[str, str]
 	endpoints: dict[str, str]
+
+
+class option_t(TypedDict):
+	value: str
+	label: str

@@ -1,9 +1,12 @@
 from datetime import datetime
+from operator import itemgetter
 from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
 from webshop.webshop.shopping_cart.cart import _get_cart_quotation, get_party
+
+from bookings.ui.types import option_t
 
 if TYPE_CHECKING:
 	from erpnext.selling.doctype.customer.customer import Customer
@@ -53,3 +56,16 @@ def convert_system_time_to_utc(dt: datetime):
 		tzinfo = timezone(get_system_timezone())
 		dt = tzinfo.localize(dt)
 	return dt.astimezone(timezone("UTC"))
+
+
+def ui_translate_options(options: list[option_t], context: str | None = None) -> list[option_t]:
+	return sorted(
+		(
+			{
+				"label": frappe._(opt["label"], context=context),
+				"value": opt["value"],
+			}
+			for opt in options
+		),
+		key=itemgetter("label"),
+	)

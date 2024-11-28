@@ -2,7 +2,7 @@
 import { Resource } from "@/types";
 import { watchImmediate } from "@vueuse/core";
 import { createResource } from "frappe-ui";
-import { ref, toRaw } from "vue";
+import { computed, ref, toRaw } from "vue";
 import BHeaderActions from "./BHeaderActions.vue";
 
 const props = defineProps<{
@@ -12,7 +12,7 @@ const props = defineProps<{
 }>();
 const emits = defineEmits<{
   saved: [any];
-}>()
+}>();
 const state = ref({});
 const getter = ref<Resource<{ form: any; data: any }> | null>(null);
 const setter = ref<Resource<unknown> | null>(null);
@@ -53,7 +53,7 @@ watchImmediate(
           if (props.includeParams) {
             return {
               ...props.params,
-              "data": toRaw(state.value),
+              data: toRaw(state.value),
             };
           } else {
             return structuredClone(toRaw(state.value));
@@ -71,25 +71,40 @@ async function reset() {
 async function submit() {
   await setter.value?.fetch(undefined);
   getter.value?.reload();
-  emits("saved", state.value)
+  emits("saved", state.value);
 }
 
 const FIELD_TYPES_MAPPING = {
   Data: "text",
   Date: "date",
+  Select: "select",
 };
+
+const fields = computed(() => getter.value?.data?.form?.fields);
+const buttonLabels = computed(() => getter.value?.data?.form?.buttons);
+
+watchImmediate(() => state.value && fields.value, () => {
+  if (!state.value || !fields.value) return
+  for (const df of fields.value) {
+    if (df.default && df.fieldname && (state.value[df.fieldname] == null || state.value[df.fieldname] == "")) {
+      state.value[df.fieldname] = df.default
+    }
+  }
+})
 
 // https://tobiasahlin.com/blog/flexbox-break-to-new-row/
 </script>
 
 <template>
-  <form @submit.prevent="submit()" v-if="getter?.data?.form?.fields">
+  <form @submit.prevent="submit()" v-if="fields">
     <slot name="header"></slot>
 
     <div class="flex flex-wrap gap-x-8 gap-y-2">
-      <template v-for="df in getter?.data.form.fields">
-        <div class="grow-1 basis-full" v-if="df.fieldtype == 'Section Break'">
-          {{ df.label }}
+      <template v-for="df in fields">
+        <div class="grow-1 basis-full mt-2 first:mt-0" v-if="df.fieldtype == 'Section Break'">
+          <div class="font-bold" v-if="df.label">
+            {{ df.label }}
+          </div>
         </div>
         <BInput
           v-else
@@ -98,6 +113,8 @@ const FIELD_TYPES_MAPPING = {
           :label="df.label"
           :name="df.fieldname"
           :required="df.required"
+          :autocomplete="df.autocomplete"
+          :options="df.options"
           v-model="state[df.fieldname]"
         />
       </template>
@@ -106,7 +123,7 @@ const FIELD_TYPES_MAPPING = {
     <div class="flex gap-2 justify-between flex-row-reverse flex-wrap pt-4">
       <div class="flex justify-end gap-2 flex-wrap">
         <BButton type="reset" variant="soft" @click.prevent="reset">
-          {{ getter.data.form.buttons.reset }}
+          {{ buttonLabels.reset }}
         </BButton>
         <BButton
           v-if="setter"
@@ -116,7 +133,7 @@ const FIELD_TYPES_MAPPING = {
           theme="primary"
           trailing-icon="check"
         >
-          {{ getter.data.form.buttons.save }}
+          {{ buttonLabels.save }}
         </BButton>
       </div>
       <BHeaderActions class="justify-end" v-if="$slots.actions">

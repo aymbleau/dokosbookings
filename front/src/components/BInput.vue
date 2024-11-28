@@ -1,25 +1,46 @@
 <script setup lang="ts">
+import BAutocomplete from "@/components/BAutocomplete.vue";
+
 defineProps<{
   label?: string;
   placeholder?: string;
-  type?: "text" | "date";
+  type?: "text" | "date" | "textarea" | "select";
+  options?: unknown;
 }>();
-const vModel = defineModel();
+const vModel = defineModel<string>();
 const id = "input-" + Math.random().toString(36).slice(2, 10);
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-1">
     <label :for="id" class="font-semibold text-sm">
       <span v-if="label">{{ label }}</span>
       <span v-else class="sr-only">{{ placeholder }}</span>
     </label>
-    <input
+    <textarea
+      v-if="type == 'textarea'"
       class="!border-0 shadow-input leading-normal rounded-sm px-2 py-1 font-medium"
       :id="id"
+      :placeholder="placeholder"
+      v-bind="$attrs"
       v-model="vModel"
+    />
+    <BAutocomplete
+      v-else-if="type == 'select'"
+      class="!border-0 shadow-input leading-normal rounded-sm px-2 py-1 font-medium"
+      :id="id"
+      :placeholder="placeholder"
+      :options="options as any[]"
+      v-model="vModel"
+    />
+    <input
+      v-else
+      class="!border-0 shadow-input leading-normal rounded-sm px-2 py-1 font-medium"
+      :id="id"
       :placeholder="placeholder"
       :type="type ?? 'text'"
+      v-model="vModel"
+      v-bind="$attrs"
     />
   </div>
 </template>
