@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any, TypedDict
 
 
@@ -48,3 +49,11 @@ class form_t(TypedDict):
 class option_t(TypedDict):
 	value: str
 	label: str
+
+
+class doctype_list_config_t(TypedDict, total=False):
+	filters: dict
+	fields: list[str]
+	only_for: list[str]
+	order_by: str
+	postprocess: Callable[[str, list[dict]], None]

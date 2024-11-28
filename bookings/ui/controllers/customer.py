@@ -40,16 +40,23 @@ def set_customer_details(**data):
 		customer_primary_address = frappe.get_doc("Address", customer.customer_primary_address)  # type: ignore
 	else:
 		customer_primary_address = frappe.new_doc("Address")  # type: ignore
+		customer_primary_address.append(
+			"links",
+			{
+				"link_doctype": customer.doctype,
+				"link_name": customer.name,
+			},
+		)
 	if not customer_primary_address.address_title:
 		address_updates["address_title"] = customer.name
 	customer_primary_address.update(address_updates)
-	customer_primary_address.save()
+	customer_primary_address.save(ignore_permissions=True)
 
 	customer_updates["customer_primary_address"] = customer_primary_address.name
 
 	customer.reload()
 	customer.update(customer_updates)
-	customer.save()
+	customer.save(ignore_permissions=True)
 
 
 def _get_value(doc: Document, key: str) -> str | int | float | None:

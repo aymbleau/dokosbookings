@@ -19,7 +19,9 @@ export function ymd(date: Date | string | null) {
   return ymd(date.toISOString());
 }
 
-export function formatDate(date: Date, overrides = {}) {
+export function formatDate(date?: Date, overrides = {}) {
+  if (!date) return "";
+
   const format = {
     year: "numeric",
     month: "short",
@@ -48,7 +50,9 @@ export function formatDate(date: Date, overrides = {}) {
   }
 }
 
-export function formatDateTime(date: Date, refDate?: Date) {
+export function formatDateTime(date?: Date, refDate?: Date) {
+  if (!date) return "";
+
   const format = {
     year: "numeric",
     month: "short",

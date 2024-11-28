@@ -9,7 +9,13 @@ const ws = useWebsiteSettings();
   <BSidebarLink to="/categories" icon="calendar" label="Réservations" />
   <BSidebarLink to="/events" icon="calendar" label="Évènements" />
   <BSidebarLink to="/credits" icon="plus-circle" label="Crédits" />
+
+  <hr>
+  <BSidebarLink to="/orders" icon="box" label="Commandes" />
+  <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
   <BSidebarLink to="/account" icon="user" label="Mon compte" />
+
+  <hr>
   <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
 
   <div class="flex-1 grow" />

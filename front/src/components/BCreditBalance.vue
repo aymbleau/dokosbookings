@@ -4,7 +4,7 @@ import { computed } from "vue";
 
 const res = useCreditBalanceRes();
 const creditTypesRes = useCreditTypesRes();
-const empty = computed(() => res.data && !res.loading && Object.keys(res.data).length === 0)
+const empty = computed(() => res.data && Object.keys(res.data).length === 0)
 </script>
 
 <template>
@@ -19,10 +19,10 @@ const empty = computed(() => res.data && !res.loading && Object.keys(res.data).l
       </span>
     </div>
   </div>
-  <div v-if="empty">
-    Votre solde de crédits est à zéro
-  </div>
-  <div v-else-if="res.loading">
+  <div v-if="empty && res.loading">
     Chargement…
+  </div>
+  <div v-else-if="empty">
+    Votre solde de crédits est à zéro
   </div>
 </template>

@@ -1,0 +1,154 @@
+import frappe
+from frappe.desk.reportview import validate_args
+
+from bookings.ui.types import doctype_list_config_t
+from bookings.ui.utils import ui_get_party
+
+
+@frappe.whitelist()
+def get_list(
+	doctype,
+	fields=None,
+	filters=None,
+	# group_by=None,
+	# order_by=None,
+	limit_start=None,
+	limit_page_length=20,
+	parent=None,
+	debug: bool = False,
+	as_dict: bool = True,
+	# or_filters=None,
+	**extras,
+):
+	"""Return a list of records by filters, fields, ordering and limit.
+
+	:param doctype: DocType of the data to be queried
+	:param fields: fields to be returned. Default is `name`
+	:param filters: filter list by this dict
+	:param order_by: Order by this fieldname
+	:param limit_start: Start at this index
+	:param limit_page_length: Number of records to be returned (default 20)"""
+
+	if frappe.session.user == "Guest":
+		config = None
+	else:
+		config = _get_user_list_config(doctype)
+
+	if frappe.is_table(doctype) or not config:
+		return []
+
+	if only_for := config.get("only_for"):
+		frappe.only_for(only_for)
+
+	order_by = config.get("order_by") or None
+	fields = config.get("fields") or ["name"]
+	filters = {**(filters or {}), **(config.get("filters") or {})}
+
+	args = frappe._dict(
+		doctype=doctype,
+		parent_doctype=parent,
+		fields=fields,
+		filters=filters,
+		# or_filters=or_filters,
+		# group_by=group_by,
+		order_by=order_by,
+		limit_start=limit_start,
+		limit_page_length=limit_page_length,
+		debug=debug,
+		as_list=not as_dict,
+	)
+
+	validate_args(args)
+
+	out = frappe.get_all(**args)
+
+	if postprocess := config.get("postprocess"):
+		postprocess(doctype, out)
+
+	return out
+
+
+def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
+	customer_name = ui_get_party().name
+
+	if doctype == "Sales Invoice":
+		return {
+			"fields": [
+				"currency",
+				"grand_total",
+				"name",
+				"net_total",
+				"posting_date",
+				"status",
+				"total_taxes_and_charges",
+			],
+			"filters": {
+				"customer": customer_name,
+				"docstatus": 1,
+			},
+			"only_for": ["Customer"],
+			"order_by": "name desc",
+			"postprocess": _postprocess_add_print_url,
+		}
+	elif doctype == "Sales Order":
+		return {
+			"fields": [
+				"currency",
+				"grand_total",
+				"name",
+				"net_total",
+				"status",
+				"total_taxes_and_charges",
+				"transaction_date",
+			],
+			"filters": {
+				"customer": customer_name,
+				"docstatus": 1,
+			},
+			"only_for": ["Customer"],
+			"order_by": "name desc",
+			"postprocess": _postprocess_add_print_url,
+		}
+	elif doctype == "Quotation":
+		return {
+			"fields": [
+				"currency",
+				"grand_total",
+				"name",
+				"net_total",
+				"status",
+				"total_taxes_and_charges",
+				"transaction_date",
+				"valid_till",
+			],
+			"filters": {
+				"quotation_to": "Customer",
+				"party_name": customer_name,
+				"docstatus": 1,
+				"status": ("in", ("Open", "Partially Ordered", "Ordered")),
+			},
+			"only_for": ["Customer"],
+			"order_by": "name desc",
+			"postprocess": _postprocess_add_print_url,
+		}
+
+
+def _postprocess_add_print_url(doctype: str, docs: list[dict]):
+	for doc in docs:
+		doc["doctype"] = doctype
+		doc["print_url"] = _get_print_url(doctype, doc)
+
+
+def _get_print_url(doctype: str, doc: dict):
+	"""Requires standard permission: frappe.www.printview.validate_print_permission"""
+	from urllib.parse import urlencode
+
+	format = frappe.get_meta(doctype).get("default_print_format")
+	lang = frappe.local.lang
+	params = {
+		"doctype": doctype,
+		"name": doc["name"],
+		"format": format,
+		"lang": lang,
+	}
+	return f"/api/method/frappe.utils.print_format.download_pdf?{urlencode(params)}"

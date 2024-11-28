@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BCreditBalance from "@/components/BCreditBalance.vue";
 import BCreditTypesGrid from "@/components/BCreditTypesGrid.vue";
 import BHeader from "@/components/BHeader.vue";
 import BHeader2 from "@/components/BHeader2.vue";

@@ -99,6 +99,21 @@ const routes = [
     name: "Account",
     component: () => import("@/pages/me/account.vue"),
   },
+  {
+    path: "/invoices",
+    name: "Invoices",
+    component: () => import("@/pages/me/invoices.vue"),
+  },
+  {
+    path: "/orders",
+    name: "Orders",
+    component: () => import("@/pages/me/orders.vue"),
+  },
+  {
+    path: "/quotations",
+    name: "Quotations",
+    component: () => import("@/pages/me/quotations.vue"),
+  },
 ] as Readonly<RouteRecordRaw[]>;
 
 export const router = createRouter({
