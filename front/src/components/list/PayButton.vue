@@ -23,8 +23,8 @@ const res = createResource({
     size="sm"
     theme="gray"
     variant="solid"
-    icon-left="shopping-cart"
+    leading-icon="shopping-cart"
   >
-    Pay
+    Payer
   </BButton>
 </template>
