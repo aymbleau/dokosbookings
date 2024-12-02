@@ -4,9 +4,10 @@ from urllib.parse import urlencode
 import frappe
 
 from bookings.ui.controllers.list import get_list
+from bookings.ui.utils import ui_get_party
 
 
-@frappe.whitelist(allow_guest=False, methods=["POST"])
+@frappe.whitelist()
 def get_payment_url(doctype: Literal["Sales Invoice", "Sales Order", "Quotation"], name: str):
 	docs = get_list(doctype, filters={"name": name})
 	if len(docs) != 1 or docs[0]["name"] != name:
@@ -26,20 +27,20 @@ def get_payment_url(doctype: Literal["Sales Invoice", "Sales Order", "Quotation"
 	}
 	return f"/api/method/erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request?{urlencode(params)}"
 
-	# from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
-	# from frappe.utils.data import flt
-	# from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
-	# if (
-	# 	shopping_cart_settings.authorized_modes_of_payment
-	# 	and not shopping_cart_settings.no_payment_gateway
-	# 	and (flt(doc.rounded_total or doc.grand_total) - flt(doc.get("advance_paid", 0))) > 0.0
-	# ):
-	# 	pr = make_payment_request(
-	# 		dn=doc.name,
-	# 		dt=doc.doctype,
-	# 		submit_doc=1,
-	# 		order_type="Shopping Cart",
-	# 		return_doc=1,
-	# 	)
-	# 	return pr.payment_url
-	# frappe.throw("Invalid document")
+
+@frappe.whitelist()
+def list_payment_methods():
+	out = []
+	for ref in ui_get_party().payment_gateways_references:
+		out.append({"payment_method": ref.payment_method, "id": ref.name})
+	return out
+
+
+@frappe.whitelist()
+def delete_payment_method(id: str):
+	customer = ui_get_party()
+	for ref in customer.payment_gateways_references:
+		if ref.name == id:
+			customer.remove(ref)
+			break
+	customer.save(ignore_permissions=True)

@@ -107,6 +107,10 @@ export interface credit_type_t {
   route: string
   formatted_price: string
 }
+export interface payment_method_t {
+  id: string
+  payment_method: string
+}
 
 export interface Resource<A = unknown> {
   auto: boolean;

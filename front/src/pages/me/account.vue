@@ -6,6 +6,7 @@ import BHeader1 from "@/components/BHeader1.vue";
 import BHeaderActions from "@/components/BHeaderActions.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
+import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
 </script>
 
@@ -37,6 +38,12 @@ import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
         <br />
         <br />
         <BCustomerDetailsForm />
+        <br />
+        <br />
+        <BHeader2>
+          Moyens de paiement
+        </BHeader2>
+        <BPaymentMethods />
       </main>
     </BLayoutPage>
   </BLayout>

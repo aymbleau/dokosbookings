@@ -5,4 +5,4 @@ from bookings.ui.controllers.event import download_ical, get_event, list_events
 from bookings.ui.controllers.event_registration import list_event_registrations
 from bookings.ui.controllers.list import get_list
 from bookings.ui.controllers.orgs import get_my_customers
-from bookings.ui.controllers.payment import get_payment_url
+from bookings.ui.controllers.payment import delete_payment_method, get_payment_url, list_payment_methods

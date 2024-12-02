@@ -32,6 +32,18 @@ const STATUSES = {
     variant: "solid",
     icon: "file-text",
   },
+  "To Pay": {
+    label: "À payer",
+    theme: "red",
+    variant: "solid",
+    icon: "shopping-cart",
+  },
+  "To Deliver": {
+    label: "En attente de livraison",
+    theme: "blue",
+    variant: "solid",
+    icon: "box",
+  },
   Paid: {
     label: "Payé",
     theme: "green",

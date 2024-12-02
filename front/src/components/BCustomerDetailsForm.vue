@@ -8,8 +8,6 @@ import BTeamSwitcher from "./BTeamSwitcher.vue";
 <template>
   <BHeader2>
     Informations de facturation
-    <span class="sr-only"> pour le client : </span>
-    <BTeamSwitcher />
   </BHeader2>
   <BGenericForm
     url="bookings.ui.api.get_customer_details"
