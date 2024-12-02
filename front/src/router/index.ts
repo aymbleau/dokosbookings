@@ -60,17 +60,17 @@ const routes = [
     path: "/events",
     alias: "/event",
     name: "Events",
-    component: () => import("@/pages/events/upcoming.vue"),
+    component: () => import("@/pages/events/events-upcoming.vue"),
   },
   {
     path: "/events/upcoming",
     name: "EventsUpcoming",
-    component: () => import("@/pages/events/upcoming.vue"),
+    component: () => import("@/pages/events/events-upcoming.vue"),
   },
   {
     path: "/events/all",
     name: "EventsAll",
-    component: () => import("@/pages/events/all.vue"),
+    component: () => import("@/pages/events/events-all.vue"),
   },
   {
     path: "/event/:id",
