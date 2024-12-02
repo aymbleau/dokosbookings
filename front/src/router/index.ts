@@ -1,10 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import { useUserStore } from "@/stores/user";
 import { useSelectedCustomer } from "@/composables/useCustomer";
-
-// import { useScreenSize } from "@/composables/screen";
-// const { isMobileView } = useScreenSize();
 
 export const REDIRECT_PAGE = "/login?redirect-to=/bookings-ui";
 
@@ -120,17 +115,3 @@ export const router = createRouter({
   history: createWebHistory("/bookings-ui/"),
   routes,
 });
-
-// router.beforeEach(async (to, _, next) => {
-//   const authStore = useAuthStore();
-
-//   if (authStore.isLoggedIn) {
-//     await authStore.init();
-//   }
-
-//   if (!authStore.isLoggedIn) {
-//     window.location.href = REDIRECT_PAGE;
-//   } else {
-//     next();
-//   }
-// });
