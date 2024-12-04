@@ -132,10 +132,25 @@ doc_events = {
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
 	},
 	"Sales Order": {
-		"validate": "bookings.controllers.sales_order.on_transaction_validation",
+		"validate": [
+			"bookings.controllers.sales_order.on_transaction_validation",
+		],
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
 	},
 	"Quotation": {
-		"validate": "bookings.controllers.quotation.on_transaction_validation",
+		"validate": [
+			"bookings.controllers.quotation.on_transaction_validation",
+		],
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
+	},
+	"Sales Invoice": {
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
 	},
 	"Item Booking": {
 		"validate": "bookings.controllers.item_booking.set_link_to_resource",

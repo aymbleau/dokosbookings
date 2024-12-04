@@ -7,13 +7,11 @@ from frappe.desk.doctype.event.event import get_events as frappe_get_events
 from frappe.utils.data import get_datetime
 
 from bookings.ui.types import event_t
-from bookings.ui.utils import normalize_utc_to_system
+from bookings.ui.utils import normalize_utc_to_system, ui_get_event
 
 
 @frappe.whitelist(allow_guest=True)
-def list_events(
-	q: str = "", after_dt: str | None = None, before_dt: str | None = None
-) -> list[event_t]:
+def list_events(q: str = "", after_dt: str | None = None, before_dt: str | None = None) -> list[event_t]:
 	start = normalize_utc_to_system(after_dt) or datetime.now()
 	end = normalize_utc_to_system(before_dt) or datetime.max
 
@@ -43,9 +41,7 @@ def list_events(
 
 @frappe.whitelist(allow_guest=True)
 def get_event(id: str) -> event_t:
-	doc: "Event" = frappe.get_cached_doc("Event", id)  # type: ignore
-	doc.has_website_permission("read", frappe.session.user)
-
+	doc = ui_get_event(id)
 	out = doc.as_dict(no_private_properties=True, no_default_fields=True)
 	out["id"] = out["name"] = doc.name
 
@@ -59,9 +55,8 @@ def get_event(id: str) -> event_t:
 
 @frappe.whitelist(allow_guest=True)
 def download_ical(id: str):
-	from icalendar import Calendar
+	from icalendar import Calendar, vCalAddress, vText
 	from icalendar import Event as vCalEvent
-	from icalendar import vCalAddress, vText
 
 	from bookings.ui.utils import convert_system_time_to_utc
 

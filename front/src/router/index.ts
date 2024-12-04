@@ -79,6 +79,12 @@ const routes = [
     component: () => import("@/pages/events/event.vue"),
   },
   {
+    path: "/event-register/:eventId",
+    name: "EventRegister",
+    props: true,
+    component: () => import("@/pages/events/event-register.vue"),
+  },
+  {
     path: "/credits",
     name: "CreditsHome",
     component: () => import("@/pages/credits/credits-home.vue"),

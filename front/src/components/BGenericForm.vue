@@ -4,6 +4,7 @@ import { watchImmediate } from "@vueuse/core";
 import { createResource } from "frappe-ui";
 import { computed, ref, toRaw } from "vue";
 import BHeaderActions from "./BHeaderActions.vue";
+import BInput from "./BInput.vue";
 
 const props = defineProps<{
   url: string;
@@ -26,6 +27,9 @@ watchImmediate(
       url: url,
       makeParams() {
         return params;
+      },
+      onError(err) {
+        /* prevent default error handling (createToast) */
       },
     });
   },
@@ -78,19 +82,28 @@ const FIELD_TYPES_MAPPING = {
   Data: "text",
   Date: "date",
   Select: "select",
-};
+  Hidden: "hidden",
+  Email: "email",
+} as const;
 
 const fields = computed(() => getter.value?.data?.form?.fields);
 const buttonLabels = computed(() => getter.value?.data?.form?.buttons);
 
-watchImmediate(() => state.value && fields.value, () => {
-  if (!state.value || !fields.value) return
-  for (const df of fields.value) {
-    if (df.default && df.fieldname && (state.value[df.fieldname] == null || state.value[df.fieldname] == "")) {
-      state.value[df.fieldname] = df.default
+watchImmediate(
+  () => state.value && fields.value,
+  () => {
+    if (!state.value || !fields.value) return;
+    for (const df of fields.value) {
+      if (
+        df.default &&
+        df.fieldname &&
+        (state.value[df.fieldname] == null || state.value[df.fieldname] == "")
+      ) {
+        state.value[df.fieldname] = df.default;
+      }
     }
-  }
-})
+  },
+);
 
 // https://tobiasahlin.com/blog/flexbox-break-to-new-row/
 </script>
@@ -101,7 +114,10 @@ watchImmediate(() => state.value && fields.value, () => {
 
     <div class="flex flex-wrap gap-x-8 gap-y-2">
       <template v-for="df in fields">
-        <div class="grow-1 basis-full mt-2 first:mt-0" v-if="df.fieldtype == 'Section Break'">
+        <div
+          class="grow-1 basis-full mt-2 first:mt-0"
+          v-if="df.fieldtype == 'Section Break'"
+        >
           <div class="font-bold" v-if="df.label">
             {{ df.label }}
           </div>
@@ -112,7 +128,7 @@ watchImmediate(() => state.value && fields.value, () => {
           :type="FIELD_TYPES_MAPPING[df.fieldtype] ?? 'text'"
           :label="df.label"
           :name="df.fieldname"
-          :required="df.required"
+          :required="Boolean(df.required)"
           :autocomplete="df.autocomplete"
           :options="df.options"
           v-model="state[df.fieldname]"
@@ -122,7 +138,12 @@ watchImmediate(() => state.value && fields.value, () => {
 
     <div class="flex gap-2 justify-between flex-row-reverse flex-wrap pt-4">
       <div class="flex justify-end gap-2 flex-wrap">
-        <BButton type="reset" variant="soft" @click.prevent="reset">
+        <BButton
+          v-if="buttonLabels.reset"
+          type="reset"
+          variant="soft"
+          @click.prevent="reset"
+        >
           {{ buttonLabels.reset }}
         </BButton>
         <BButton
@@ -143,4 +164,5 @@ watchImmediate(() => state.value && fields.value, () => {
 
     <slot name="footer"></slot>
   </form>
+  <slot name="after" :res="getter"></slot>
 </template>

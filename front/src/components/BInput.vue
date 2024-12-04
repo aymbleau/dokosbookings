@@ -4,18 +4,22 @@ import BAutocomplete from "@/components/BAutocomplete.vue";
 defineProps<{
   label?: string;
   placeholder?: string;
-  type?: "text" | "date" | "textarea" | "select";
+  type?: "text" | "date" | "textarea" | "select" | "email" | "hidden";
   options?: unknown;
+  required?: boolean;
 }>();
 const vModel = defineModel<string>();
 const id = "input-" + Math.random().toString(36).slice(2, 10);
 </script>
 
 <template>
-  <div class="flex flex-col gap-1">
+  <div class="flex flex-col gap-1" v-show="type != 'hidden'">
     <label :for="id" class="font-semibold text-sm">
       <span v-if="label">{{ label }}</span>
       <span v-else class="sr-only">{{ placeholder }}</span>
+      <span v-if="required" aria-label="(Requis)" class="text-red-600 select-none">
+        &lowast;
+      </span>
     </label>
     <textarea
       v-if="type == 'textarea'"

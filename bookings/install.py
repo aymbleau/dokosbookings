@@ -21,6 +21,35 @@ def add_custom_fields():
 	create_custom_fields(custom_fields)
 
 
+# Insert property setters
+PROPERTY_SETTERS = [
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "payment_section",
+		"property": "hidden",
+		"value": "1",
+	},
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "qty",
+		"property": "hidden",
+		"value": "1",
+	},
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "customer",
+		"property": "hidden",
+		"value": "1",
+	},
+]
+
+
 def get_custom_fields():
 	return {
 		"Quotation": [
@@ -135,6 +164,20 @@ def get_custom_fields():
 				"print_hide": 1,
 			}
 		],
+		**{
+			dt: [
+				{
+					"fieldname": "event_registration",
+					"fieldtype": "Link",
+					"options": "Event Registration",
+					"label": "Event Registration",
+					"insert_after": "item_booking",
+					"print_hide": 0,
+				},
+			]
+			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
+			if not frappe.db.field_exists(dt, "event_registration")
+		},
 	}
 
 
@@ -152,6 +195,16 @@ def add_property_setters():
 			validate_fields_for_doctype=False,
 			is_system_generated=True,
 		)
+
+	for ps in PROPERTY_SETTERS:
+		assert ps["name"], "Property Setter name is required"
+		frappe.delete_doc_if_exists("Property Setter", ps["name"])
+
+		doc = frappe.new_doc("Property Setter")
+		doc.is_system_generated = True
+		doc.module = "Bookings"
+		doc.update(ps)
+		doc.insert()
 
 
 def convert_items_to_resources():

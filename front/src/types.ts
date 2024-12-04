@@ -115,7 +115,7 @@ export interface payment_method_t {
 export interface Resource<A = unknown> {
   auto: boolean;
   loading: boolean;
-  error: string;
+  error: string & { exc_type: string; exc: string; response: {}; messages: string[] };
   fetched: boolean;
   data: A;
   pageLength: number;

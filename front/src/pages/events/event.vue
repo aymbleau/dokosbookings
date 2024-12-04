@@ -1,32 +1,19 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
 import BEventHeader from "@/components/BEventHeader.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
-import BInput from "@/components/BInput.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
 import BMapIframe from "@/components/BMapIframe.vue";
-import BRichCard from "@/components/BRichCard.vue";
-import { booking_event_t, Resource } from "@/types";
-import { watchImmediate } from "@vueuse/core";
-import { createResource } from "frappe-ui";
+import { useResource } from "@/composables/resource";
+import { booking_event_t } from "@/types";
 import { computed } from "vue";
 
 const props = defineProps<{
   id: string;
 }>();
 
-const res: Resource<booking_event_t> = createResource({
-  url: "bookings.ui.api.get_event",
-});
-
-const event = computed(() => res.data);
-
-watchImmediate(
-  () => props.id,
-  (id) => res.fetch({ id }),
+const { res, data: event } = useResource<booking_event_t>(
+  "bookings.ui.api.get_event",
+  computed(() => ({ id: props.id })),
 );
 </script>
 

@@ -10,6 +10,7 @@ from bookings.ui.types import option_t
 
 if TYPE_CHECKING:
 	from erpnext.selling.doctype.customer.customer import Customer
+	from frappe.desk.doctype.event.event import Event
 
 
 def ui_get_party(customer: str | None = None) -> "Customer":
@@ -69,3 +70,11 @@ def ui_translate_options(options: list[option_t], context: str | None = None) ->
 		),
 		key=itemgetter("label"),
 	)
+
+
+def ui_get_event(id: str) -> "Event":
+	doc: "Event" = frappe.get_cached_doc("Event", id)  # type: ignore
+	if not doc.has_permission("read"):
+		# If user is Admin
+		doc.has_website_permission("read", frappe.session.user)
+	return doc

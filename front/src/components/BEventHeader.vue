@@ -86,9 +86,10 @@ const icalUrl = computed(() => {
           theme="blue"
           variant="soft"
           leading-icon="check-square"
+          :to="{ name: 'EventRegister', params: { eventId: event.id } }"
           v-if="event.allow_registrations"
         >
-          M'inscrire à l'événement
+          M'inscrire à l'évènement
         </BButton>
         <BButton
           size="lg"

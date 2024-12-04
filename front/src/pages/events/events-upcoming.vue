@@ -45,7 +45,7 @@ watchImmediate(
       </BHeader>
 
       <template v-if="res.loading"> Chargement… </template>
-      <template v-else-if="!res.data?.length"> Aucun événement </template>
+      <template v-else-if="!res.data?.length"> Aucun évènement </template>
 
       <template v-for="group in groupEvents(res.data)">
         <BHeader2>
