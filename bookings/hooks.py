@@ -155,6 +155,9 @@ doc_events = {
 	"Item Booking": {
 		"validate": "bookings.controllers.item_booking.set_link_to_resource",
 	},
+	"Event": {
+		"on_update": "bookings.controllers.event.on_event_update",
+	},
 }
 
 # Scheduled Tasks

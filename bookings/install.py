@@ -178,6 +178,16 @@ def get_custom_fields():
 			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
 			if not frappe.db.field_exists(dt, "event_registration")
 		},
+		"Event": [
+			{
+				"fieldname": "registration_item_code",
+				"fieldtype": "Link",
+				"options": "Item",
+				"label": "Registration Item",
+				"insert_after": "registration_form",
+				"print_hide": 1,
+			}
+		],
 	}
 
 
