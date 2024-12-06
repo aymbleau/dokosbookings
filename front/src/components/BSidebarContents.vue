@@ -13,6 +13,7 @@ const ws = useWebsiteSettings();
   <hr>
   <BSidebarLink to="/orders" icon="box" label="Commandes" />
   <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
+  <BSidebarLink to="/contracts" icon="file-text" label="Contrats" />
   <BSidebarLink to="/account" icon="user" label="Mon compte" />
 
   <hr>

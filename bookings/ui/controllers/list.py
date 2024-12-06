@@ -1,5 +1,6 @@
 import frappe
 from frappe.desk.reportview import validate_args
+from frappe.utils import get_url
 
 from bookings.ui.types import doctype_list_config_t
 from bookings.ui.utils import ui_get_party
@@ -134,6 +135,27 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"order_by": "name desc",
 			"postprocess": _postprocess_add_print_url,
 		}
+	elif doctype == "Booking Contract":
+		return {
+			"fields": [
+				"contract_end_date",
+				"contract_start_date",
+				"customer",
+				"name",
+				"print_format",
+				"signatory",
+				"signature_datetime",
+				"status",
+			],
+			"filters": {
+				"customer": customer_name,
+				"docstatus": 1,
+				"status": ("in", ("Pending", "Pending Signature", "Active", "Amended", "Terminated")),
+			},
+			"only_for": ["Customer"],
+			"order_by": "name desc",
+			"postprocess": [_postprocess_add_print_url, _postprocess_add_sign_url],
+		}
 
 
 def _postprocess_add_print_url(doctype: str, docs: list[dict]):
@@ -146,7 +168,7 @@ def _get_print_url(doctype: str, doc: dict):
 	"""Requires standard permission: frappe.www.printview.validate_print_permission"""
 	from urllib.parse import urlencode
 
-	format = frappe.get_meta(doctype).get("default_print_format")
+	format = doc.get("print_format") or frappe.get_meta(doctype).get("default_print_format")
 	lang = frappe.local.lang
 	params = {
 		"doctype": doctype,
@@ -155,3 +177,16 @@ def _get_print_url(doctype: str, doc: dict):
 		"lang": lang,
 	}
 	return f"/api/method/frappe.utils.print_format.download_pdf?{urlencode(params)}"
+
+
+def _postprocess_add_sign_url(doctype: str, docs: list[dict]):
+	for doc in docs:
+		if doc["status"] not in ("Pending", "Pending Signature"):
+			continue
+
+		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=doctype), "route")
+		if not webform_route:
+			continue
+
+		redirect_url = get_url(f"/{webform_route}/{doc['name']}/edit")
+		doc["sign_url"] = redirect_url
