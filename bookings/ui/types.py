@@ -51,9 +51,12 @@ class option_t(TypedDict):
 	label: str
 
 
+_Postprocess = Callable[[str, list[dict]], None]
+
+
 class doctype_list_config_t(TypedDict, total=False):
 	filters: dict
 	fields: list[str]
 	only_for: list[str]
 	order_by: str
-	postprocess: Callable[[str, list[dict]], None]
+	postprocess: _Postprocess | list[_Postprocess]

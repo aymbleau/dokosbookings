@@ -63,7 +63,10 @@ def get_list(
 	out = frappe.get_all(**args)
 
 	if postprocess := config.get("postprocess"):
-		postprocess(doctype, out)
+		if not isinstance(postprocess, list):
+			postprocess = [postprocess]
+		for p in postprocess:
+			p(doctype, out)
 
 	return out
 
