@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
-from erpnext.venue.doctype.item_booking.item_booking import remove_booked_slot  # noqa
+from erpnext.venue.doctype.item_booking.item_booking import remove_booked_slot
 from frappe.query_builder.functions import Coalesce, Count
 from frappe.utils.data import get_weekdays
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
@@ -37,17 +37,23 @@ def list_resource_groups():
 
 @frappe.whitelist(allow_guest=True)
 def get_resource_group(route: str):
-	values = frappe.db.get_value(
-		"Item Group",
-		{"route": route, "show_in_website": 1},
-		["name", "route", "image", "website_title", "description"],
-		as_dict=True,
-	)
+	fields = ["name", "route", "image", "website_title", "description"]
+	filters = {"route": route, "show_in_website": 1}
+	perms = None
+
+	if frappe.has_permission("Item Group", "write"):
+		fields.append("show_in_website")
+		filters.pop("show_in_website", None)
+		perms = {"write": True}
+
+	values = frappe.db.get_value("Item Group", filters, fields, as_dict=True)
 	if not values:
 		frappe.throw("404")
 	values.resources = [
 		x for x in _get_resources({"item_groups": [values.name]})["items"] if x.get("resource")
 	]
+	values.doctype = "Item Group"
+	values._perms = perms
 	return values
 
 
@@ -64,6 +70,10 @@ def get_resource(route: str):
 	if not can_write and not resource.published:
 		raise frappe.DoesNotExistError
 
+	perms = None
+	if can_write:
+		perms = {"write": True}
+
 	website_item_data = frappe.db.get_value(
 		"Website Item",
 		resource.website_item,
@@ -75,12 +85,15 @@ def get_resource(route: str):
 		"item_code": resource.item,
 		"item_group": resource.item_group,
 		"route": resource.route,
+		"html_description": resource.html_description,
 		"website_item": resource.website_item,
 		"website_item_data": website_item_data,
 		"can_write": can_write,
 		"services": resource.render_services(),
 		"prices": [x.__dict__ for x in resource.get_website_prices()],
+		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
+		"_perms": perms,
 	}
 
 

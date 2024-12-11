@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BEditBoundary from "@/components/BEditBoundary.vue";
+import { makeHandleFromProps, provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
 import { Resource, booking_resource_t } from "@/types";
 import { useTitle } from "@vueuse/core";
@@ -41,11 +43,11 @@ async function setValue(values) {
   res.reload();
 }
 
-const saved = ref(false)
-
 const image = computed(() => res.data?.website_item_data?.website_image)
 const title = computed(() => res.data?.website_item_data?.web_item_name || res.data?.name)
 useTitle(title)
+
+const handle = provideEditHandle(makeHandleFromProps({ res, doctype: "Booking Resource" }));
 </script>
 
 <template>
@@ -57,14 +59,22 @@ useTitle(title)
 
       <BHeader>
         <BHeader1 class="grow basis-[500px]">
-          <BBackButton mobile="show" class="mr-2" />
-          <!-- <span>Réserver</span><BDecoDot /> -->
-          <span>{{ title }}</span>
+          <BBackButton :to="{ name: 'Categories' }" class="-ml-2 mr-1" mobile="show" />
+          <BEditGroup
+            :initial-value="title"
+            fieldname="label"
+            label="Titre de la ressource"
+          />
         </BHeader1>
         <BHeaderActions>
-          <BButton :to="{name: 'Book', query: { r: resourceId }}" theme="blue" variant="soft" leading-icon="calendar">Réserver</BButton>
-          <BSaveButton v-model="saved" />
-          <BShareButton />
+          <BButton v-if="res?.data?._perms?.write" :href="`/app/booking-resource/${res.data.name}`" theme="gray" variant="soft" leading-icon="edit">
+            Modifier
+          </BButton>
+          <BButton :to="{name: 'Book', query: { r: resourceId }}" theme="blue" variant="soft" leading-icon="calendar">
+            Réserver
+          </BButton>
+          <!-- <BSaveButton v-model="saved" /> -->
+          <!-- <BShareButton /> -->
           <BButton v-if="editable" :href="`/app/booking-resource/${editable?.doc?.name}`" target="_blank" theme="yellow" variant="soft" leading-icon="edit">
             Modifier
           </BButton>
@@ -96,24 +106,28 @@ useTitle(title)
       <section v-if="res.data?.website_item_data?.web_long_description">
         <BHeader2 class="mb-1">
           Description
-
-          <div class="inline-flex items-center gap-1 -translate-y-1">
-            <BButton v-if="!inEditMode.has('description')" size="sm" theme="blue" variant="soft" trailing-icon="edit" @click="inEditMode.add('description')">
-              Modifier
-            </BButton>
-            <template v-else>
-              <BButton size="sm" theme="red" variant="soft" trailing-icon="x" @click="inEditMode.delete('description')">
-                Annuler
-              </BButton>
-              <BButton size="sm" theme="green" variant="soft" trailing-icon="check" @click="setValue({ html_description: editable.doc.html_description })">
-                Enregistrer
-              </BButton>
-            </template>
-          </div>
         </BHeader2>
 
-        <BTextEditor class="p-2 border-2 rounded b-outline" autofocus v-if="inEditMode.has('description') && editable.doc" v-model="editable.doc.html_description" />
-        <div class="p-2 border-2 rounded" v-else v-html="res.data?.website_item_data?.web_long_description" />
+        <!-- <BEditBoundary doctype="Website Item" :name="res.data?.website_item_data?.name" :res="res"> -->
+        <BEditGroup
+          :initial-value="res.data?.html_description"
+          fieldname="html_description"
+          label="Description"
+          title="Modifier la description"
+          direction="block"
+        >
+          <template #value="{ value }">
+            <p v-if="value" class="p-2 border-2 rounded BTextEditor" v-html="value" />
+          </template>
+          <template #input="{ value, onChange }">
+            <BTextEditor
+              :model-value="value"
+              @update:model-value="onChange"
+              class="p-2 border-2 rounded b-outline"
+            />
+          </template>
+        </BEditGroup>
+        <!-- </BEditBoundary> -->
       </section>
 
       <section v-if="res.data?.services?.length">
@@ -129,6 +143,7 @@ useTitle(title)
         </BHeader2>
         <BLayoutBasicGrid>
           <BResourcePrice :to="{name: 'Book', query: { r: resourceId, u: price.from_uom }}" v-for="price in res.data?.prices" :price="price" />
+          <BResourceContractPrice :contractType="contractType" v-for="contractType in res.data?.contracts" />
         </BLayoutBasicGrid>
       </section>
 

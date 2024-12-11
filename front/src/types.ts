@@ -1,5 +1,3 @@
-import { Component } from "vue";
-
 export interface website_item_t {
   web_item_name: string | null
   name: string
@@ -34,19 +32,8 @@ export interface booking_resource_t {
   html_description: string
   services: any[]
   schedule: any[]
-  prices: {
-    from_uom: string
-    to_uom: string
-    target_type: "Minute" | "Day" | "Week" | "Month"
-    conversion_factor: number
-    selector: "short" | "long"
-    formatted_rate: string
-    price_doc: {
-      rate: number
-      uom: string
-      calendar: null
-    }
-  }[]
+  prices: booking_resource_price_t[]
+  contracts: booking_resource_contract_t[]
   website_item_data: {
     name: string
     route: string
@@ -55,6 +42,7 @@ export interface booking_resource_t {
     description: string
     web_long_description: string
   }
+  _perms?: permissions_t;
 }
 export interface booking_resource_slot_t {
   "start": string
@@ -80,7 +68,17 @@ export interface booking_resource_price_t {
   conversion_factor: number
   selector: "short" | "long" | null
   formatted_rate: string | null
-  price_doc: unknown
+  price_doc: {
+    rate: number
+    uom: string
+    calendar: null
+  }
+}
+export interface booking_resource_contract_t {
+  label: string
+  website_item_route: string
+  contract_type: string
+  uom: string
 }
 export interface booking_event_t {
   id: string;
@@ -128,4 +126,8 @@ export interface Resource<A = unknown> {
   reload: () => void;
   update: (r: unknown) => void;
   fetch(r: unknown): Promise<unknown>;
+}
+
+export interface permissions_t {
+  write: boolean;
 }

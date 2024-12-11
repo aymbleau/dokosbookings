@@ -14,7 +14,7 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
 
 <template>
   <div class="flex flex-col gap-1" v-show="type != 'hidden'">
-    <label :for="id" class="font-semibold text-sm">
+    <label :for="id" class="font-semibold text-sm" :class="!label && 'sr-only'">
       <span v-if="label">{{ label }}</span>
       <span v-else class="sr-only">{{ placeholder }}</span>
       <span v-if="required" aria-label="(Requis)" class="text-red-600 select-none">

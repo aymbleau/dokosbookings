@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { booking_event_t, Resource } from "@/types";
-import { computed } from "vue";
-import BIcon from "./BIcon.vue";
 import { formatDateTimeRange } from "@/composables/datetime";
 import { strip } from "@/composables/strip";
-import BEventHeaderMeta from "./BEventHeaderMeta.vue";
+import { booking_event_t, Resource } from "@/types";
+import { computed } from "vue";
 import BButton from "./BButton.vue";
+import BEventHeaderMeta from "./BEventHeaderMeta.vue";
 import BHeader1 from "./BHeader1.vue";
 
 const props = defineProps<{

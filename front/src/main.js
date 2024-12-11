@@ -49,6 +49,10 @@ let frappeRequestWithHeader = options => {
 
 setConfig("resourceFetcher", frappeRequestWithHeader);
 setConfig("fallbackErrorHandler", (error) => {
+  if (error.exc_type == "PermissionError") {
+    router.push("/login")
+  }
+  console.log(JSON.parse(JSON.stringify(error)))
   createToast({
     title: error.exc_type || "Error",
     text: (error.messages || []).join(", "),

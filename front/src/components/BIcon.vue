@@ -7,21 +7,26 @@ const props = defineProps<{
   size: number | string;
 }>();
 
-const attributes = computed(() => {
-  const sizeClass = typeof props.size == "number" ? `size-${props.size ?? 4}` : props.size;
+const ATTRS = ["fill", "shade", "thick"];
 
-  if (props.name?.endsWith(":fill")) {
-    return {
-      name: props.name.slice(0, -5),
-      class: [sizeClass, "BIcon--filled"],
-    }
-  } else {
-    return {
-      name: props.name,
-      class: sizeClass,
+const attributes = computed(() => {
+  let iconName = props.name;
+  const classes = [
+    typeof props.size == "number" ? `size-${props.size ?? 4}` : props.size,
+  ];
+
+  for (const attr of ATTRS) {
+    if (props.name?.includes(":" + attr)) {
+      iconName = iconName.replaceAll(":" + attr, "");
+      classes.push("BIcon--" + attr);
     }
   }
-})
+
+  return {
+    name: iconName,
+    class: classes,
+  };
+});
 </script>
 
 <template>
@@ -29,8 +34,20 @@ const attributes = computed(() => {
 </template>
 
 <style>
-.BIcon--filled {
+.BIcon {
+  fill: transparent;
+  stroke: currentColor;
+}
+.BIcon--fill {
   fill: currentColor;
-  stroke: transparent;
+  stroke: currentColor;
+}
+.BIcon--shade {
+  fill: currentColor;
+  fill-opacity: 0.4;
+  stroke: currentColor;
+}
+.BIcon--thick {
+  stroke-width: 3;
 }
 </style>

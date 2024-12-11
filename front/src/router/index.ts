@@ -57,6 +57,17 @@ const routes = [
     }
   },
   {
+    path: "/login",
+    name: "Login",
+    beforeEnter() {
+      const url = new URL(REDIRECT_PAGE, window.location.origin);
+      if (url.port == "8080") {
+        url.port = "8000"
+      }
+      window.location.replace(url.toString());
+    }
+  },
+  {
     path: "/events",
     alias: "/event",
     name: "Events",

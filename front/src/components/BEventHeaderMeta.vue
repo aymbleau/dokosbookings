@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Badge as FBadge } from "frappe-ui";
 import BButton from "./BButton.vue";
+import BHoverBadge from "./BHoverBadge.vue";
 
 defineProps<{
   label: string;
@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="relative group">
+  <BHoverBadge :label="label">
     <BButton
       variant="ghost"
       size="lg"
@@ -22,11 +22,5 @@ defineProps<{
         <slot />
       </span>
     </BButton>
-    <div
-      aria-hidden="true"
-      class="absolute flex items-center justify-start -top-1 h-0 -left-1 w-0 transition-opacity opacity-0 group-hover:opacity-100 pointer-events-none max-lg:hidden"
-    >
-      <FBadge variant="solid" class="shadow-lg">{{ label }}</FBadge>
-    </div>
-  </div>
+  </BHoverBadge>
 </template>
