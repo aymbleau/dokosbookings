@@ -1,6 +1,7 @@
 import { Resource } from "@/types";
-import { computed, DefineProps, inject, provide, Ref, ref } from "vue";
+import { computed, DefineProps, inject, provide, reactive, Ref, ref, toRaw, watch } from "vue";
 import { createResource } from "frappe-ui";
+import { watchImmediate } from "@vueuse/core";
 
 const INJECTION_KEY_EDIT_BOUNDARY = Symbol("INJECTION_KEY_EDIT_BOUNDARY");
 
@@ -42,7 +43,47 @@ export function useSetValueResource<T extends Record<string, any> = {}>(args: { 
 }
 
 export function makeHandleFromProps(props: PropsT) {
-  return {
+  const inEditMode = ref(false);
+  const setValRes: Resource = createResource({
+    url: "frappe.client.set_value",
+    async onSuccess() {
+      await handle.resource.reload();
+      handle.reset();
+    },
+  });
+  const handle = {
+    updates: reactive({} as Record<string, any>),
+    save() {
+      handle.setValues(toRaw(handle.updates));
+    },
+    reset() {
+      handle._reset();
+      handle.setEditMode(false);
+    },
+    setEditMode(editMode: boolean) {
+      inEditMode.value = editMode;
+    },
+    setValues(values: {}) {
+      return setValRes.fetch({
+        doctype: handle.doctype,
+        name: handle.docname,
+        fieldname: values,
+      });
+    },
+    _reset() {
+      for (const key of Object.keys(handle.updates)) {
+        delete handle.updates[key]
+      }
+      if (props.initialValues) {
+        Object.assign(handle.updates, props.initialValues)
+      }
+    },
+    get loading() {
+      return props.res?.loading || setValRes.loading;
+    },
+    get inEditMode() {
+      return inEditMode.value;
+    },
     get editable() {
       return props.res.data?._perms?.write
     },
@@ -55,11 +96,14 @@ export function makeHandleFromProps(props: PropsT) {
     get resource() {
       return props.res;
     },
-  }
+  };
+  watchImmediate(() => props.res?.data, () => handle.reset());
+  return handle;
 }
 
 type PropsT = DefineProps<{
   doctype?: string;
+  initialValues?: {};
   name?: string;
   res: Resource;
 }, never>

@@ -6,7 +6,7 @@
       <BButton v-bind="buttons.Basic('underline')" />
       <BButton v-bind="buttons.Basic('list')" />
     </div>
-    <hr class="mt-2" />
+    <hr class="mt-2 mb-1" />
     <EditorContent class="whitespace-pre" :editor="editor" />
   </div>
 </template>

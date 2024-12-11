@@ -1,5 +1,10 @@
 <script setup lang="ts">
+import BButton from "@/components/BButton.vue";
 import BEditBoundary from "@/components/BEditBoundary.vue";
+import BXCancelButton from "@/components/edit/BXCancelButton.vue";
+import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
+import BXEditButton from "@/components/edit/BXEditButton.vue";
+import BXSaveButton from "@/components/edit/BXSaveButton.vue";
 import { makeHandleFromProps, provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
 import { Resource, booking_resource_t } from "@/types";
@@ -103,31 +108,26 @@ const handle = provideEditHandle(makeHandleFromProps({ res, doctype: "Booking Re
         </div>
       </section> -->
 
-      <section v-if="res.data?.website_item_data?.web_long_description">
-        <BHeader2 class="mb-1">
-          Description
-        </BHeader2>
+      <section v-if="res.data?.html_description">
+        <BXEditBoundary :res="res" doctype="Booking Resource" :initialValues="{ html_description: res.data?.html_description }">
+          <template #default="{ handle }">
+            <div class="flex items-center gap-2 mb-3">
+              <BHeader2 class="!p-0">
+                Description
+              </BHeader2>
+              <BXEditButton />
+              <BXCancelButton />
+              <BXSaveButton />
+            </div>
 
-        <!-- <BEditBoundary doctype="Website Item" :name="res.data?.website_item_data?.name" :res="res"> -->
-        <BEditGroup
-          :initial-value="res.data?.html_description"
-          fieldname="html_description"
-          label="Description"
-          title="Modifier la description"
-          direction="block"
-        >
-          <template #value="{ value }">
-            <p v-if="value" class="p-2 border-2 rounded BTextEditor" v-html="value" />
-          </template>
-          <template #input="{ value, onChange }">
             <BTextEditor
-              :model-value="value"
-              @update:model-value="onChange"
+              v-if="handle.inEditMode"
+              v-model="handle.updates.html_description"
               class="p-2 border-2 rounded b-outline"
             />
+            <p v-else-if="res.data?.html_description" class="p-2 border-2 rounded BTextEditor" v-html="res.data?.html_description" />
           </template>
-        </BEditGroup>
-        <!-- </BEditBoundary> -->
+        </BXEditBoundary>
       </section>
 
       <section v-if="res.data?.services?.length">
