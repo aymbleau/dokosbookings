@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BButton from "@/components/BButton.vue";
 import BEditBoundary from "@/components/BEditBoundary.vue";
+import BOpenInDeskButton from "@/components/edit/BOpenInDeskButton.vue";
 import BXCancelButton from "@/components/edit/BXCancelButton.vue";
 import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
@@ -52,7 +53,7 @@ const image = computed(() => res.data?.website_item_data?.website_image)
 const title = computed(() => res.data?.website_item_data?.web_item_name || res.data?.name)
 useTitle(title)
 
-const handle = provideEditHandle(makeHandleFromProps({ res, doctype: "Booking Resource" }));
+const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 </script>
 
 <template>
@@ -72,17 +73,12 @@ const handle = provideEditHandle(makeHandleFromProps({ res, doctype: "Booking Re
           />
         </BHeader1>
         <BHeaderActions>
-          <BButton v-if="res?.data?._perms?.write" :href="`/app/booking-resource/${res.data.name}`" theme="gray" variant="soft" leading-icon="edit">
-            Modifier
-          </BButton>
+          <BOpenInDeskButton :doc="res.data" />
           <BButton :to="{name: 'Book', query: { r: resourceId }}" theme="blue" variant="soft" leading-icon="calendar">
             Réserver
           </BButton>
           <!-- <BSaveButton v-model="saved" /> -->
           <!-- <BShareButton /> -->
-          <BButton v-if="editable" :href="`/app/booking-resource/${editable?.doc?.name}`" target="_blank" theme="yellow" variant="soft" leading-icon="edit">
-            Modifier
-          </BButton>
         </BHeaderActions>
       </BHeader>
 

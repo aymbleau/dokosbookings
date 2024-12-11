@@ -2,10 +2,21 @@
 import { formatDateTimeRange } from "@/composables/datetime";
 import { strip } from "@/composables/strip";
 import { booking_event_t, Resource } from "@/types";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import BButton from "./BButton.vue";
 import BEventHeaderMeta from "./BEventHeaderMeta.vue";
 import BHeader1 from "./BHeader1.vue";
+import BLayoutBasicGrid from "./BLayoutBasicGrid.vue";
+import { getIcsUrl } from "@/composables/events";
+import BHeader from "./BHeader.vue";
+import BHeaderActions from "./BHeaderActions.vue";
+import BSaveButton from "./BSaveButton.vue";
+import BInput from "./BInput.vue";
+import BEditGroup from "./BEditGroup.vue";
+import BXEditBoundary from "./edit/BXEditBoundary.vue";
+import BXButtons from "./edit/BXButtons.vue";
+import BXEditButton from "./edit/BXEditButton.vue";
+import BXEditModal from "./edit/BXEditModal.vue";
 
 const props = defineProps<{
   res: Resource<booking_event_t>;
@@ -25,25 +36,58 @@ const addressLink = computed(() => {
   url.searchParams.set("query", shortAddress.value);
   return url.href;
 });
-
-const icalUrl = computed(() => {
-  if (!event.value) return;
-  const url = new URL(
-    "/api/method/bookings.ui.api.download_ical",
-    window.location.origin,
-  );
-  url.searchParams.append("id", event.value?.id);
-  return url.href;
-});
 </script>
 
 <template>
-  <header v-if="event" class="grid grid-cols-12 gap-5">
-    <div class="col-span-6 max-md:col-span-12 text-balance">
-      <BHeader1 class="mb-1">
-        {{ event.subject }}
-      </BHeader1>
+  <BHeader class="mb-1" :title="event.subject">
+    <template #title>
+      <BXEditBoundary
+        :res="res"
+        doctype="Event"
+        :initialValues="{ title: event.subject }"
+      >
+        <template #default="{ handle }">
+          <div class="flex-col max-w-3xl">
+            <BHeader1 class="text-balance">
+              {{ event.subject }}
+            </BHeader1>
+            <BXEditModal
+              :res="res"
+              fieldname="subject"
+              :value="event.subject"
+              title="Modifier le titre de l'évènement"
+              label="Titre"
+            />
+          </div>
+        </template>
+      </BXEditBoundary>
+    </template>
+    <BHeaderActions>
+      <BOpenInDeskButton :doc="res.data" />
+      <BButton
+        theme="blue"
+        variant="soft"
+        leading-icon="check-square"
+        :to="{ name: 'EventRegister', params: { eventId: event.id } }"
+        v-if="event?.allow_registrations"
+      >
+        M'inscrire
+      </BButton>
+      <BButton
+        theme="orange"
+        variant="soft"
+        leading-icon="calendar"
+        v-if="event?.id"
+        :href="getIcsUrl(event?.id)"
+      >
+        <!-- Ajouter à mon calendrier -->
+      </BButton>
+      <BSaveButton no-title />
+    </BHeaderActions>
+  </BHeader>
 
+  <div v-if="event" class="grid grid-cols-8 gap-5">
+    <div class="col-span-5 text-balance">
       <div class="mb-6 font-semibold">
         <span class="pb-1 border-b-2">
           <span class="opacity-75">Organisé par</span>
@@ -54,7 +98,11 @@ const icalUrl = computed(() => {
       </div>
 
       <div class="flex flex-col items-start gap-2">
-        <BEventHeaderMeta icon="calendar" label="Date" as="div">
+        <BEventHeaderMeta
+          icon="calendar"
+          label="Date"
+          :href="getIcsUrl(event?.id)"
+        >
           {{
             formatDateTimeRange(
               new Date(event.starts_on),
@@ -78,37 +126,11 @@ const icalUrl = computed(() => {
           {{ shortAddress }}
         </BEventHeaderMeta>
       </div>
-
-      <div class="flex flex-col items-start gap-2 -ml-0.5 mt-6">
-        <BButton
-          size="lg"
-          theme="blue"
-          variant="soft"
-          leading-icon="check-square"
-          :to="{ name: 'EventRegister', params: { eventId: event.id } }"
-          v-if="event.allow_registrations"
-        >
-          M'inscrire à l'évènement
-        </BButton>
-        <BButton
-          size="lg"
-          theme="orange"
-          variant="soft"
-          leading-icon="calendar"
-          v-if="icalUrl"
-          :href="icalUrl"
-        >
-          Ajouter à mon calendrier
-        </BButton>
-        <BButton size="lg" theme="pink" variant="soft" leading-icon="heart">
-          Enregistrer pour plus tard
-        </BButton>
-      </div>
     </div>
 
     <div
       v-if="event.image"
-      class="flex justify-center items-center flex-1 col-span-6 max-md:hidden"
+      class="flex flex-col justify-center items-center flex-1 col-span-3 max-md:hidden"
       style="
         height: 0;
         min-height: 100%; /* remove intrinsic height to stretch based on height of sibling */
@@ -121,5 +143,5 @@ const icalUrl = computed(() => {
         />
       </div>
     </div>
-  </header>
+  </div>
 </template>

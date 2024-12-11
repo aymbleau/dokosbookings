@@ -58,7 +58,7 @@ const unpublish = () => _publish.set({ show_in_website: false });
     <BLayoutPage v-if="res.data">
       <BHeader :title="title">
         <template #title>
-          <BHeader1 v-if="title">
+          <BHeader1>
             <BBackButton :to="{ name: 'Categories' }" class="-ml-2 mr-1" />
             <BEditGroup
               :initial-value="title"

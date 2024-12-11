@@ -5,6 +5,7 @@ import { createResource } from "frappe-ui";
 import { computed, ref, toRaw } from "vue";
 import BHeaderActions from "./BHeaderActions.vue";
 import BInput from "./BInput.vue";
+import BLayoutBasicGrid from "./BLayoutBasicGrid.vue";
 
 const props = defineProps<{
   url: string;
@@ -80,6 +81,7 @@ async function submit() {
 
 const FIELD_TYPES_MAPPING = {
   Data: "text",
+  Text: "textarea",
   Date: "date",
   Select: "select",
   Hidden: "hidden",
@@ -105,6 +107,27 @@ watchImmediate(
   },
 );
 
+const sections = computed(() => {
+  const sections: { df: any; fields: any[] }[] = [];
+  const push = () => {
+    const o = { df: null, fields: [] };
+    sections.push(o);
+    return o;
+  };
+  const last = () => {
+    return sections[sections.length - 1] ?? push();
+  };
+  for (const df of fields.value) {
+    if (df.fieldtype == "Section Break") {
+      push();
+      last().df = df;
+    } else {
+      last().fields.push(df);
+    }
+  }
+  return sections;
+});
+
 // https://tobiasahlin.com/blog/flexbox-break-to-new-row/
 </script>
 
@@ -112,28 +135,27 @@ watchImmediate(
   <form @submit.prevent="submit()" v-if="fields">
     <slot name="header"></slot>
 
-    <div class="flex flex-wrap gap-x-8 gap-y-2">
-      <template v-for="df in fields">
-        <div
-          class="grow-1 basis-full mt-2 first:mt-0"
-          v-if="df.fieldtype == 'Section Break'"
-        >
-          <div class="font-bold" v-if="df.label">
-            {{ df.label }}
+    <div class="space-y-4">
+      <div class="space-y-2" v-for="section in sections">
+        <div v-if="section.df">
+          <div class="font-bold" v-if="section.df.label">
+            {{ section.df.label }}
           </div>
         </div>
-        <BInput
-          v-else
-          class="flex-1"
-          :type="FIELD_TYPES_MAPPING[df.fieldtype] ?? 'text'"
-          :label="df.label"
-          :name="df.fieldname"
-          :required="Boolean(df.required)"
-          :autocomplete="df.autocomplete"
-          :options="df.options"
-          v-model="state[df.fieldname]"
-        />
-      </template>
+        <BLayoutBasicGrid class="gap-x-8 gap-y-4 items-start">
+          <BInput
+            v-for="df in section.fields"
+            class="flex-1"
+            :type="FIELD_TYPES_MAPPING[df.fieldtype] ?? 'text'"
+            :label="df.label"
+            :name="df.fieldname"
+            :required="Boolean(df.required)"
+            :autocomplete="df.autocomplete"
+            :options="df.options"
+            v-model="state[df.fieldname]"
+          />
+        </BLayoutBasicGrid>
+      </div>
     </div>
 
     <div class="flex gap-2 justify-between flex-row-reverse flex-wrap pt-4">

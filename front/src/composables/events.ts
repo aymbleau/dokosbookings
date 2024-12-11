@@ -69,3 +69,13 @@ export function* groupEvents(events: Array<booking_event_t>) {
     yield* grp();
   }
 }
+
+export function getIcsUrl(eventId: string) {
+  if (!eventId) {
+    return "";
+  }
+
+  const url = new URL("/api/method/bookings.ui.api.download_ical", window.location.origin);
+  url.searchParams.append("id", eventId);
+  return url.href;
+}

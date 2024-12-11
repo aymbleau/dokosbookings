@@ -9,7 +9,10 @@ export function injectEditHandle(): HandleT {
   return inject(INJECTION_KEY_EDIT_BOUNDARY);
 }
 
-export function provideEditHandle(handle: HandleT) {
+export function provideEditHandle(handle: HandleT | PropsT) {
+  if (!isHandle(handle)) {
+    handle = makeHandleFromProps(handle);
+  }
   provide(INJECTION_KEY_EDIT_BOUNDARY, handle);
   return handle;
 }
@@ -58,7 +61,7 @@ export function makeHandleFromProps(props: PropsT) {
     },
     reset() {
       handle._reset();
-      handle.setEditMode(false);
+      inEditMode.value = false;
     },
     setEditMode(editMode: boolean) {
       inEditMode.value = editMode;
@@ -84,6 +87,9 @@ export function makeHandleFromProps(props: PropsT) {
     get inEditMode() {
       return inEditMode.value;
     },
+    set inEditMode(v: boolean) {
+      handle.setEditMode(v);
+    },
     get editable() {
       return props.res.data?._perms?.write
     },
@@ -96,9 +102,18 @@ export function makeHandleFromProps(props: PropsT) {
     get resource() {
       return props.res;
     },
+    _isHandle: true,
   };
   watchImmediate(() => props.res?.data, () => handle.reset());
   return handle;
+}
+
+function isHandle(obj: HandleT | any): obj is HandleT {
+  if (obj?._isHandle) {
+    return true;
+  } else {
+    return false;
+  }
 }
 
 type PropsT = DefineProps<{

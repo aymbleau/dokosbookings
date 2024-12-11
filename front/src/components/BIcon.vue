@@ -7,19 +7,31 @@ const props = defineProps<{
   size: number | string;
 }>();
 
-const ATTRS = ["fill", "shade", "thick"];
+const filtSlice = (x: string[], c: string) =>
+  x.filter((x) => x.startsWith(c)).map((x) => x.slice(1));
+
+function extract(name: string) {
+  if (typeof name != "string") {
+    name = String(name || "");
+  }
+  const splits = name.match(/(?:^|\.|:)[^\.\:]+/g);
+  const base = splits.shift();
+  const attrs = filtSlice(splits, ":");
+  const classes = filtSlice(splits, ".");
+  return { base, attrs, classes };
+}
 
 const attributes = computed(() => {
-  let iconName = props.name;
-  const classes = [
-    typeof props.size == "number" ? `size-${props.size ?? 4}` : props.size,
-  ];
+  const { base: iconName, attrs, classes } = extract(props.name);
 
-  for (const attr of ATTRS) {
-    if (props.name?.includes(":" + attr)) {
-      iconName = iconName.replaceAll(":" + attr, "");
-      classes.push("BIcon--" + attr);
-    }
+  if (typeof props.size == "number") {
+    classes.push(`size-${props.size ?? 4}`);
+  } else {
+    classes.push(props.size);
+  }
+
+  for (const attr of attrs) {
+    classes.push("BIcon--" + attr);
   }
 
   return {
@@ -44,7 +56,7 @@ const attributes = computed(() => {
 }
 .BIcon--shade {
   fill: currentColor;
-  fill-opacity: 0.4;
+  fill-opacity: 0.3;
   stroke: currentColor;
 }
 .BIcon--thick {

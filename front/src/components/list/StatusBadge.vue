@@ -42,7 +42,7 @@ const STATUSES = {
     label: "En attente de livraison",
     theme: "blue",
     variant: "solid",
-    icon: "box",
+    icon: "package",
   },
   Paid: {
     label: "Payé",

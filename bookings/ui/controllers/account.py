@@ -52,13 +52,43 @@ def _get_form() -> form_t:
 				"autocomplete": "family-name",
 			},
 			{
-				"fieldtype": "Section Break",
-			},
-			{
 				"fieldname": "birth_date",
 				"fieldtype": "Date",
 				"label": _("Birth Date"),
 				"autocomplete": "bday",
+			},
+			{
+				"fieldtype": "Section Break",
+				"label": _("Contact"),
+			},
+			{
+				"fieldname": "website",
+				"fieldtype": "Data",
+				"label": _("Website"),
+			},
+			{
+				"fieldname": "phone",
+				"fieldtype": "Data",
+				"label": _("Phone"),
+			},
+			{
+				"fieldname": "mobile_no",
+				"fieldtype": "Data",
+				"label": _("Mobile No"),
+			},
+			{
+				"fieldtype": "Section Break",
+				"label": _("About"),
+			},
+			{
+				"fieldname": "interest",
+				"fieldtype": "Text",
+				"label": _("Interests"),
+			},
+			{
+				"fieldname": "bio",
+				"fieldtype": "Text",
+				"label": _("Bio"),
 			},
 		],
 		"buttons": {

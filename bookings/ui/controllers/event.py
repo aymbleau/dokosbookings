@@ -44,11 +44,15 @@ def get_event(id: str) -> event_t:
 	doc = ui_get_event(id)
 	out = doc.as_dict(no_private_properties=True, no_default_fields=True)
 	out["id"] = out["name"] = doc.name
+	out["doctype"] = "Event"
 
 	if doc.published_address:
 		addr = frappe.get_cached_doc("Address", doc.published_address)
 		addr_html = get_address_display(addr.as_dict())
 		out["published_address_html"] = addr_html
+
+	if doc.has_permission("write"):
+		out["_perms"] = {"write": True}
 
 	return out
 

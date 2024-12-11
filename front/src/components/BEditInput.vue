@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import {
-  injectEditHandle,
-  useSetValueResource,
+  useSetValueResource
 } from "@/composables/editBoundary";
-import { Resource } from "@/types";
 import { watchImmediate } from "@vueuse/core";
-import { createResource, Tooltip as FTooltip } from "frappe-ui";
-import { computed, toRef } from "vue";
+import { Tooltip as FTooltip } from "frappe-ui";
+import { toRef } from "vue";
 import BButton from "./BButton.vue";
 import InputAutosize from "./InputAutosize.vue";
 
@@ -31,7 +29,12 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
     @submit.prevent="set({ [fieldname]: vModel })"
   >
     <slot name="input" :value="vModel" @change="vModel = $event">
-      <InputAutosize v-model="vModel" :placeholder="placeholder" autofocus />
+      <InputAutosize
+        inputAs="textarea"
+        v-model="vModel"
+        :placeholder="placeholder"
+        autofocus
+      />
     </slot>
     <div class="inline-flex items-center gap-2">
       <FTooltip text="Annuler la modification" class="!gap-0">
