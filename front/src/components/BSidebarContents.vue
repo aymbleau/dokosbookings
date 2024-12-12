@@ -12,9 +12,10 @@ const ws = useWebsiteSettings();
 
   <hr>
 
-  <BSidebarLink to="/forum" icon="message-circle" label="Forum" />
-  <BSidebarLink to="/blog" icon="bell" label="Actualités" />
-  <BSidebarLink to="/members" icon="users" label="Trombinoscope" />
+  <BSidebarLink href="/forum" icon="message-circle" label="Forum" />
+  <BSidebarLink href="/blog" icon="bell" label="Actualités" />
+  <BSidebarLink href="/trombinoscope" icon="users" label="Trombinoscope" />
+  <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" />
 
   <hr>
   <BSidebarLink to="/account" icon="user" label="Mon compte" />
