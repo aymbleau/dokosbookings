@@ -6,6 +6,7 @@ import { strip } from "@/composables/strip";
 import { useRoute } from "vue-router";
 import { useTitle } from "@vueuse/core";
 import { computed } from "vue";
+import BHeader from "@/components/BHeader.vue";
 
 type resource_group_t = { name: string, route: string, image?: string, website_title?: string, n_resources?: number, description?: string }
 
@@ -23,10 +24,7 @@ useTitle(title)
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader1>
-        <BBackButton :to="{ name: 'Home' }" class="mr-2" />
-        <span>{{ title }}</span>
-      </BHeader1>
+      <BHeader :back-to="{ name: 'Home' }" :title="title" />
 
       <BLayoutBasicGrid class="gap-4 items-stretch">
         <template v-for="itm in res.data">

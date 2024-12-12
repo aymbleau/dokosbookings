@@ -30,7 +30,6 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
   >
     <slot name="input" :value="vModel" @change="vModel = $event">
       <InputAutosize
-        inputAs="textarea"
         v-model="vModel"
         :placeholder="placeholder"
         autofocus

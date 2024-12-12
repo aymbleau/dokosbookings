@@ -2,15 +2,19 @@
 import BButton from "@/components/BButton.vue";
 import BButtonCard from "@/components/BButtonCard.vue";
 import BEventHeader from "@/components/BEventHeader.vue";
+import BEventMetaItems from "@/components/BEventMetaItems.vue";
+import BFormattedRate from "@/components/BFormattedRate.vue";
 import BHeader2 from "@/components/BHeader2.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
 import BMapIframe from "@/components/BMapIframe.vue";
+import BSaveButton from "@/components/BSaveButton.vue";
 import BXButtons from "@/components/edit/BXButtons.vue";
 import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { getIcsUrl } from "@/composables/events";
+import { formatCurrency } from "@/composables/format";
 import { useResource } from "@/composables/resource";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
@@ -40,36 +44,72 @@ const handle = provideEditHandle({ res, doctype: "Event" });
       <BEventHeader :res="res" />
 
       <main>
-        <BXEditBoundary
-          :res="res"
-          doctype="Event"
-          :initialValues="{ description: event.description }"
-        >
-          <template #default="{ handle }">
-            <div class="flex items-center gap-2">
-              <BHeader2 class="!p-0"> Description </BHeader2>
-              <BXButtons />
+        <div class="grid grid-cols-12 gap-5">
+          <div class="col-span-7">
+            <div class="flex flex-col items-start gap-2">
+              <BEventMetaItems :event="event" />
             </div>
 
-            <BTextEditor
-              v-if="handle.inEditMode"
-              v-model="handle.updates.description"
-            />
-            <p
-              v-else-if="event.description"
-              class="BTextEditor"
-              v-html="event.description"
-            />
-          </template>
-        </BXEditBoundary>
+            <br />
+
+            <BXEditBoundary
+              :res="res"
+              doctype="Event"
+              :initialValues="{ description: event.description }"
+            >
+              <template #default="{ handle }">
+                <div class="flex items-center gap-2">
+                  <BHeader2 class="!p-0"> Description </BHeader2>
+                  <BXButtons />
+                </div>
+
+                <BTextEditor
+                  v-if="handle.inEditMode"
+                  v-model="handle.updates.description"
+                />
+                <p
+                  v-else-if="event.description"
+                  class="BTextEditor"
+                  v-html="event.description"
+                />
+              </template>
+            </BXEditBoundary>
+          </div>
+          <div class="col-span-5 flex flex-col">
+            <img v-if="event.image" class="mb-16 rounded" :src="event.image" />
+
+            <BButtonCard
+              class="sticky top-0 mx-auto"
+              icon="check-square:shade.text-blue-700"
+              title="S'inscrire"
+              :to="{ name: 'EventRegister', params: { eventId: event.id } }"
+              v-if="event?.allow_registrations"
+            >
+              <div class="flex flex-col gap-2">
+                <!-- <div>
+                  <BFormattedRate :formattedRate="formatCurrency(42, 'EUR')" />
+                </div> -->
+                <BButton
+                  as="div"
+                  theme="blue"
+                  variant="soft"
+                  class="self-start mb-2"
+                >
+                  M'inscrire à cet évènement
+                </BButton>
+              </div>
+            </BButtonCard>
+          </div>
+        </div>
 
         <br />
 
         <BMapIframe
+          v-if="event.published_address_geolocation"
           inert
           class="aspect-[3]"
-          :lat="48.89142335374138"
-          :lon="2.3192954063415527"
+          :lat="event.published_address_geolocation.lat"
+          :lon="event.published_address_geolocation.lon"
         />
 
         <br />
@@ -98,15 +138,9 @@ const handle = provideEditHandle({ res, doctype: "Event" });
           >
             Ajouter à mon calendrier
           </BButton>
-          <BButton
-            class="flex-1"
-            size="xl"
-            theme="pink"
-            variant="soft"
-            leading-icon="heart"
-          >
+          <BSaveButton class="flex-1" size="xl" variant="soft">
             Enregistrer pour plus tard
-          </BButton>
+          </BSaveButton>
         </div>
       </main>
     </BLayoutPage>

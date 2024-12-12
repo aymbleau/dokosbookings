@@ -42,6 +42,11 @@ export interface booking_resource_t {
     description: string
     web_long_description: string
   }
+  venue?: {
+    id: string;
+    name: string;
+    label: string;
+  }
   _perms?: permissions_t;
 }
 export interface booking_resource_slot_t {
@@ -78,7 +83,8 @@ export interface booking_resource_contract_t {
   label: string
   website_item_route: string
   contract_type: string
-  uom: string
+  billing_recurrence: string
+  recurring_billing_item: string
 }
 export interface booking_event_t {
   id: string;
@@ -87,6 +93,11 @@ export interface booking_event_t {
   starts_on: string;
   ends_on: string;
   image: string;
+  venue?: {
+    id: string;
+    name: string;
+    label: string;
+  }
 }
 export interface credit_conversion_t {
   item: string

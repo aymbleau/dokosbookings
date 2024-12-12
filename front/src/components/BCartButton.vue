@@ -34,7 +34,7 @@ async function removeBookedSlot(item_booking_name: string) {
             <BButton :disabled="res.loading" @click="removeBookedSlot(it.item_booking)">x</BButton>
           </li>
         </ul>
-        <BButton href="/cart" theme="green" leading-icon="shopping-bag" trailing-icon="arrow-right">
+        <BButton :to="{ name: 'Cart' }" theme="green" leading-icon="shopping-bag" trailing-icon="arrow-right">
           Commander
         </BButton>
       </FCard>

@@ -186,7 +186,14 @@ def get_custom_fields():
 				"label": "Registration Item",
 				"insert_after": "registration_form",
 				"print_hide": 1,
-			}
+			},
+			{
+				"fieldname": "venue",
+				"fieldtype": "Link",
+				"options": "Booking Venue",
+				"label": "Venue",
+				"insert_after": "color",
+			},
 		],
 	}
 

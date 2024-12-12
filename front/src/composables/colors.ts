@@ -65,7 +65,9 @@ export function getColor(color: string, scale: number) {
     if (scale > 400) {
       return "var(--theme-primary)"
     } else {
-      return "white"
+      const f = (x) => x / 2
+      const p = Math.round(100 * f(scale / 900))
+      return `color-mix(in srgb, var(--theme-primary) ${p}%, #fff)`
     }
   }
   return colors?.[color]?.[scale] ?? "gray"

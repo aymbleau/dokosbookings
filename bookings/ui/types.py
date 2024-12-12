@@ -9,6 +9,7 @@ class event_t(TypedDict):
 	starts_on: str
 	ends_on: str
 	image: str
+	venue: Any
 
 
 class credit_conversion_t(TypedDict):

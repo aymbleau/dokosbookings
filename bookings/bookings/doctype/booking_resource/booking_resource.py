@@ -44,6 +44,7 @@ class BookingResource(Document):
 		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check
+		group: DF.Link | None
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		item: DF.Link | None
@@ -55,6 +56,7 @@ class BookingResource(Document):
 		services: DF.Table[BookingServices]
 		simultaneous_bookings_allowed: DF.Int
 		slideshow: DF.Link | None
+		venue: DF.Link | None
 		website_item: DF.Link | None
 	# end: auto-generated types
 
@@ -295,6 +297,8 @@ class BookingResource(Document):
 				website_item.route.as_("website_item_route"),
 				contract_type.name.as_("contract_type"),
 				recurrence_period.billing_interval.as_("uom"),
+				contract_type.recurring_billing_item,
+				contract_type.billing_recurrence,
 			)
 		)
 		res = query.run(as_dict=True)

@@ -5,16 +5,22 @@ const ws = useWebsiteSettings();
 </script>
 
 <template>
-  <BSidebarLink to="/" icon="calendar" label="Accueil" />
-  <BSidebarLink to="/categories" icon="calendar" label="Réservations" />
+  <BSidebarLink to="/" icon="home" label="Accueil" />
+  <BSidebarLink to="/categories" icon="clock" label="Réservations" />
   <BSidebarLink to="/events" icon="calendar" label="Évènements" />
   <BSidebarLink to="/credits" icon="plus-circle" label="Crédits" />
 
   <hr>
+
+  <BSidebarLink to="/forum" icon="message-circle" label="Forum" />
+  <BSidebarLink to="/blog" icon="bell" label="Actualités" />
+  <BSidebarLink to="/members" icon="users" label="Trombinoscope" />
+
+  <hr>
+  <BSidebarLink to="/account" icon="user" label="Mon compte" />
   <BSidebarLink to="/orders" icon="package" label="Commandes" />
   <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
   <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
-  <BSidebarLink to="/account" icon="user" label="Mon compte" />
 
   <hr>
   <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />

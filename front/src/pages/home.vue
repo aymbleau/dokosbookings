@@ -18,7 +18,7 @@ import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
           <BButtonCard
             :to="{ name: 'Categories' }"
             theme="white"
-            icon="box:shade.text-primary"
+            icon="clock:shade.text-primary"
             title="Réservations"
           >
             Réserver des salles, du matériel
@@ -37,7 +37,7 @@ import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
             icon="pen-tool:shade.text-primary"
             title="Contrats"
           >
-            Gérer vos contrats
+            Gérez vos contrats
           </BButtonCard>
         </BLayoutBasicGrid>
       </section>

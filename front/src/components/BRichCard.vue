@@ -5,6 +5,7 @@ withDefaults(
     image?: string;
     to?: any;
     href?: string;
+    static?: boolean;
   }>(),
   {
     image: "",
@@ -20,10 +21,18 @@ function activate() {
 </script>
 
 <template>
-  <div class="BRichCard relative select-none">
+  <div class="BRichCard relative select-none" :class="static && 'BRichCard--static'">
     <div class="BRichCard__top">
-      <img v-if="image" class="BRichCard__image aspect-[3] md:aspect-[2]" :src="image" alt="" />
-      <div v-else class="BRichCard__image aspect-[3] md:aspect-[2] bg-[var(--theme-primary-light)]" />
+      <img
+        v-if="image"
+        class="BRichCard__image aspect-[3] md:aspect-[2]"
+        :src="image"
+        alt=""
+      />
+      <div
+        v-else
+        class="BRichCard__image aspect-[3] md:aspect-[2] bg-[var(--theme-primary-light)]"
+      />
 
       <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">
         <slot name="chips">
@@ -45,6 +54,7 @@ function activate() {
     </div>
 
     <div
+      v-if="!static"
       class="absolute inset-0 bg-red-200 rounded-[inherit] overflow-hidden opacity-0 grid"
     >
       <BButton @click="activate" :to="to" :href="href">
@@ -52,7 +62,7 @@ function activate() {
       </BButton>
     </div>
 
-    <div class="BRichCard__subtitle">
+    <div class="BRichCard__subtitle" v-if="$slots.subtitle">
       <slot name="subtitle"></slot>
     </div>
 
@@ -62,7 +72,10 @@ function activate() {
 
 <style>
 .BRichCard {
-  @apply rounded transition shadow-lg translate-y-0 hover:shadow-2xl hover:-translate-y-1 will-change-transform;
+  @apply rounded transition shadow-lg;
+}
+.BRichCard:not(.BRichCard--static) {
+  @apply will-change-transform translate-y-0 hover:shadow-2xl hover:-translate-y-1;
 }
 
 .BRichCard__image {

@@ -18,7 +18,7 @@ const props = defineProps<{
         <div style="grid-area: body" class="text-lg">
           <slot></slot>
         </div>
-        <div aria-hidden="true" style="grid-area: icon" class="-ml-2">
+        <div v-if="icon" aria-hidden="true" style="grid-area: icon" class="-ml-2">
           <BIcon :name="icon" :size="8" />
         </div>
       </div>

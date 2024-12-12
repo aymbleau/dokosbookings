@@ -1,13 +1,23 @@
+import re
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import frappe
+import geopy
+import geopy.geocoders
+import geopy.location
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
+from frappe.utils import strip_html_tags
+from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
 
 from bookings.ui.types import event_t
 from bookings.ui.utils import normalize_utc_to_system, ui_get_event
+
+if TYPE_CHECKING:
+	from frappe.contacts.doctype.address.address import Address
 
 
 @frappe.whitelist(allow_guest=True)
@@ -33,10 +43,17 @@ def list_events(q: str = "", after_dt: str | None = None, before_dt: str | None 
 				"starts_on": get_datetime(event.starts_on).isoformat() if event.starts_on else "",
 				"ends_on": get_datetime(event.ends_on).isoformat() if event.ends_on else "",
 				"image": str(event.image or ""),
+				"venue": None,
 			}
 		)
 
 	return out
+
+
+@redis_cache(shared=True, ttl=60 * 60 * 24)
+def _geocode(txt: str) -> geopy.location.Location:
+	geolocator = geopy.geocoders.Nominatim(user_agent="dev-b8738a5659")
+	return geolocator.geocode(txt)  # type: ignore
 
 
 @frappe.whitelist(allow_guest=True)
@@ -47,12 +64,26 @@ def get_event(id: str) -> event_t:
 	out["doctype"] = "Event"
 
 	if doc.published_address:
-		addr = frappe.get_cached_doc("Address", doc.published_address)
-		addr_html = get_address_display(addr.as_dict())
+		addr: "Address" = frappe.get_cached_doc("Address", doc.published_address)  # type: ignore
+		addr_html: str = get_address_display(addr.as_dict())  # type: ignore
 		out["published_address_html"] = addr_html
+
+		clean_addr_text = strip_html_tags(re.sub(r"<br[\s/]*>", "\n", addr_html).replace("\n", " "))
+		if location := _geocode(clean_addr_text):
+			out["published_address_geolocation"] = {
+				"lat": location.latitude,
+				"lon": location.longitude,
+			}
 
 	if doc.has_permission("write"):
 		out["_perms"] = {"write": True}
+
+	if v := doc.get("venue"):
+		out["venue"] = {
+			"id": v,
+			"name": v,
+			"label": frappe.get_cached_value("Booking Venue", v, "label"),
+		}
 
 	return out
 

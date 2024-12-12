@@ -24,3 +24,22 @@ def on_transaction_submit(doc: "Quotation | SalesOrder | SalesInvoice", *args, *
 			er = frappe.get_doc("Event Registration", name)
 			er.flags.ignore_permissions = True
 			er.submit()
+
+
+def on_cart_item_update(quotation, quotation_items, request_args):
+	er_name = request_args.get("event_registration")
+	if not er_name:
+		return
+
+	item_code = request_args.get("item_code")
+
+	last_registration_item_row = None
+	for item in quotation.get("items"):
+		if item.get("event_registration") == er_name:
+			return  # Nothing to do
+		elif not item.get("event_registration") and item.get("item_code") == item_code:
+			last_registration_item_row = item
+
+	if last_registration_item_row:
+		# The event registration was not registered in the cart item row, do it now
+		last_registration_item_row.event_registration = er_name

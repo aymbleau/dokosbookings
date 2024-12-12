@@ -158,18 +158,11 @@ const sections = computed(() => {
       </div>
     </div>
 
-    <div class="flex gap-2 justify-between flex-row-reverse flex-wrap pt-4">
-      <div class="flex justify-end gap-2 flex-wrap">
-        <BButton
-          v-if="buttonLabels.reset"
-          type="reset"
-          variant="soft"
-          @click.prevent="reset"
-        >
-          {{ buttonLabels.reset }}
-        </BButton>
+    <div class="flex gap-2 justify-between items-start flex-row flex-wrap pt-4">
+      <div class="flex justify-end items-center gap-2 flex-wrap">
         <BButton
           v-if="setter"
+          size="lg"
           type="submit"
           :error="setter.error"
           :loading="setter.loading"
@@ -177,6 +170,14 @@ const sections = computed(() => {
           trailing-icon="check"
         >
           {{ buttonLabels.save }}
+        </BButton>
+        <BButton
+          v-if="buttonLabels.reset"
+          type="reset"
+          variant="soft"
+          @click.prevent="reset"
+        >
+          {{ buttonLabels.reset }}
         </BButton>
       </div>
       <BHeaderActions class="justify-end" v-if="$slots.actions">

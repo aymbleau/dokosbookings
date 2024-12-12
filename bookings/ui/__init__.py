@@ -80,6 +80,15 @@ def get_resource(route: str):
 		["name", "route", "website_image", "web_item_name", "description", "web_long_description"],
 		as_dict=True,
 	)
+
+	venue = None
+	if v := resource.get("venue"):
+		venue = {
+			"id": v,
+			"name": v,
+			"label": frappe.get_cached_value("Booking Venue", v, "label"),
+		}
+
 	return {
 		"name": resource.name,
 		"item_code": resource.item,
@@ -93,6 +102,7 @@ def get_resource(route: str):
 		"prices": [x.__dict__ for x in resource.get_website_prices()],
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
+		"venue": venue,
 		"_perms": perms,
 	}
 

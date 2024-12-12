@@ -56,16 +56,13 @@ const unpublish = () => _publish.set({ show_in_website: false });
 <template>
   <BLayout>
     <BLayoutPage v-if="res.data">
-      <BHeader :title="title">
-        <template #title>
-          <BHeader1>
-            <BBackButton :to="{ name: 'Categories' }" class="-ml-2 mr-1" />
-            <BEditGroup
-              :initial-value="title"
-              fieldname="website_title"
-              label="Titre du groupe de ressources"
-            />
-          </BHeader1>
+      <BHeader :title="title" :back-to="{ name: 'Categories' }">
+        <template #title-text>
+          <BEditGroup
+            :initial-value="title"
+            fieldname="website_title"
+            label="Titre du groupe de ressources"
+          />
         </template>
         <BHeaderActions>
           <template v-if="res.data._perms">
@@ -110,10 +107,7 @@ const unpublish = () => _publish.set({ show_in_website: false });
           <p v-if="value" v-html="value" class="BTextEditor" />
         </template>
         <template #input="{ value, onChange }">
-          <BTextEditor
-            :model-value="value"
-            @update:model-value="onChange"
-          />
+          <BTextEditor :model-value="value" @update:model-value="onChange" />
         </template>
       </BEditGroup>
 

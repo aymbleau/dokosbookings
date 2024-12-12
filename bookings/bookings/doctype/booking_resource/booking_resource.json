@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:label",
+ "autoname": "format:{label}",
  "creation": "2024-01-15 09:12:47.635982",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -12,6 +12,8 @@
   "disabled",
   "published",
   "column_break_irag",
+  "venue",
+  "group",
   "bookings_section",
   "simultaneous_bookings_allowed",
   "default_calendar",
@@ -267,8 +269,21 @@
    "fieldtype": "Select",
    "label": "Calendar Display",
    "options": "Show calendar\nOnly show calendar to logged in users\nDo not show calendar"
+  },
+  {
+   "fieldname": "group",
+   "fieldtype": "Link",
+   "label": "Group",
+   "options": "Booking Resource Group"
+  },
+  {
+   "fieldname": "venue",
+   "fieldtype": "Link",
+   "label": "Venue",
+   "options": "Booking Venue"
   }
  ],
+ "icon": "uil uil-building",
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [
@@ -277,11 +292,11 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-01-20 15:59:24.903932",
+ "modified": "2025-01-20 15:59:39.173221",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -311,6 +326,7 @@
    "write": 1
   }
  ],
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

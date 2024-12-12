@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { booking_resource_contract_t } from "@/types";
+import { Dialog as FDialog } from "frappe-ui";
+import BButton from "./BButton.vue";
+import { makeUpdateCartRes } from "@/composables/useCart";
+import { ref } from "vue";
 
 const props = defineProps<{
   contractType: booking_resource_contract_t;
 }>();
+const updateCart = makeUpdateCartRes();
+const show = ref(false);
 </script>
 
 <template>
@@ -11,7 +17,7 @@ const props = defineProps<{
     theme="white"
     variant="outline"
     class="relative h-10"
-    :href="'/' + contractType.website_item_route"
+    @click="show = true"
   >
     <template #body>
       <div class="h-full gap-2 flex items-center truncate">
@@ -23,4 +29,26 @@ const props = defineProps<{
       </div>
     </template>
   </BButton>
+  <FDialog
+    v-model="show"
+    :options="{ title: 'Ajouter cet abonnement au panier' }"
+  >
+    <template #body-content>
+      <BButton
+        :loading="updateCart.loading"
+        @click="
+          async () => {
+            await updateCart.fetch({
+              item_code: contractType.recurring_billing_item,
+              recurrence_period: contractType.billing_recurrence,
+              qty: 1,
+            });
+            show = false;
+          }
+        "
+      >
+        Ajouter au panier
+      </BButton>
+    </template>
+  </FDialog>
 </template>

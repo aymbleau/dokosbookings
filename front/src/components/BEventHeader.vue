@@ -23,19 +23,6 @@ const props = defineProps<{
 }>();
 
 const event = computed(() => props.res.data);
-
-const shortAddress = computed(() =>
-  strip(event.value?.published_address_html || "")
-    .trim()
-    .replace(/(\n+)/g, ", "),
-);
-
-const addressLink = computed(() => {
-  if (!shortAddress.value) return;
-  const url = new URL("https://www.openstreetmap.org/search");
-  url.searchParams.set("query", shortAddress.value);
-  return url.href;
-});
 </script>
 
 <template>
@@ -85,63 +72,4 @@ const addressLink = computed(() => {
       <BSaveButton no-title />
     </BHeaderActions>
   </BHeader>
-
-  <div v-if="event" class="grid grid-cols-8 gap-5">
-    <div class="col-span-5 text-balance">
-      <div class="mb-6 font-semibold">
-        <span class="pb-1 border-b-2">
-          <span class="opacity-75">Organisé par</span>
-          <RouterLink :to="{ name: 'Events', params: { category: 'test' } }">
-            mon superbe lieu
-          </RouterLink>
-        </span>
-      </div>
-
-      <div class="flex flex-col items-start gap-2">
-        <BEventHeaderMeta
-          icon="calendar"
-          label="Date"
-          :href="getIcsUrl(event?.id)"
-        >
-          {{
-            formatDateTimeRange(
-              new Date(event.starts_on),
-              event.ends_on && new Date(event.ends_on),
-            )
-          }}
-        </BEventHeaderMeta>
-        <BEventHeaderMeta
-          icon="folder"
-          label="Catégorie"
-          :to="{ name: 'Events', params: { category: 'test' } }"
-        >
-          Concerts
-        </BEventHeaderMeta>
-        <BEventHeaderMeta
-          v-if="shortAddress"
-          icon="map-pin"
-          label="Adresse"
-          :href="addressLink"
-        >
-          {{ shortAddress }}
-        </BEventHeaderMeta>
-      </div>
-    </div>
-
-    <div
-      v-if="event.image"
-      class="flex flex-col justify-center items-center flex-1 col-span-3 max-md:hidden"
-      style="
-        height: 0;
-        min-height: 100%; /* remove intrinsic height to stretch based on height of sibling */
-      "
-    >
-      <div class="h-full w-full flex justify-center items-start flex-1">
-        <img
-          :src="event.image"
-          class="shadow-xl rounded-sm object-contain min-h-[200px] min-w-[200px] max-h-full max-w-full"
-        />
-      </div>
-    </div>
-  </div>
 </template>

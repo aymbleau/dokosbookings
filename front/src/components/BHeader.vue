@@ -1,18 +1,19 @@
 <script setup lang="ts">
+import BBackButton from "./BBackButton.vue";
 import BHeader1 from "./BHeader1.vue";
 
-defineProps<{ title?: string }>();
+defineProps<{ title?: string; backTo?: any }>();
 </script>
 
 <template>
   <header class="flex flex-wrap justify-between gap-2 items-center">
-    <div
-      class="flex items-center relative"
-      v-if="$slots.title || title"
-    >
+    <div class="flex items-center relative" v-if="$slots.title || title">
       <slot name="title">
         <BHeader1 v-if="title">
-          {{ title }}
+          <BBackButton class="-ml-[0.125em] mr-[0.125em]" :to="backTo" />
+          <slot name="title-text">
+            {{ title }}
+          </slot>
         </BHeader1>
       </slot>
       <div
