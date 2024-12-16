@@ -48,7 +48,7 @@ const resCancel = createResource({
 });
 
 const resRemoveFromCart = createResource({
-  url: "bookings.ui.remove_booked_slot",
+  url: "bookings.ui.api.remove_booked_slot",
 });
 
 const credits = useCredits(toRef(props, "item"), toRef(props, "uom"))

@@ -13,7 +13,7 @@ type resource_group_t = { name: string, route: string, image?: string, website_t
 const res: Resource<resource_group_t[]> = createResource({
   auto: true,
   cache: useRoute().fullPath,
-  url: "bookings.ui.list_resource_groups",
+  url: "bookings.ui.api.list_resource_groups",
 });
 useAutoReload(res);
 

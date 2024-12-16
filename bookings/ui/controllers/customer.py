@@ -8,6 +8,21 @@ from bookings.ui.types import form_t, option_t
 from bookings.ui.utils import ui_get_party, ui_translate_options
 
 
+@frappe.whitelist(allow_guest=True)
+def get_customers():
+	if frappe.session.user == "Guest":
+		return []
+	return frappe.get_all(
+		"Portal User",
+		{
+			"parenttype": "Customer",
+			"parentfield": "portal_users",
+			"user": frappe.session.user,
+		},
+		pluck="parent",
+	)
+
+
 @frappe.whitelist()
 def get_customer_details():
 	customer = ui_get_party()

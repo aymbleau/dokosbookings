@@ -19,7 +19,7 @@ const props = defineProps(["resourceId"])
 const res: Resource<booking_resource_t> = createResource({
   auto: true,
   cache: useRoute().fullPath,
-  url: "bookings.ui.get_resource",
+  url: "bookings.ui.api.get_resource",
   params: {
     route: props.resourceId,
   },

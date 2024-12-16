@@ -38,7 +38,7 @@ const res: Resource<{
 }> = createResource({
   auto: true,
   cache: useRoute().fullPath,
-  url: "bookings.ui.get_resource_group",
+  url: "bookings.ui.api.get_resource_group",
   params: {
     route: props.categoryId,
   },

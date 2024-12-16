@@ -18,7 +18,7 @@ const res = reactive({
   resources: createResource({
     auto: true,
     cache: `booking:resources`,
-    url: "bookings.ui.get_resources",
+    url: "bookings.ui.api.get_resources",
   }) as Resource<(website_item_t & { resource: booking_resource_t })[]>,
   resource: null as Resource<booking_resource_t> | null,
 });
@@ -62,7 +62,7 @@ watch(
     res.resource = createResource({
       auto: true,
       cache: `booking:resource:${id}`,
-      url: "bookings.ui.get_resource",
+      url: "bookings.ui.api.get_resource",
       params: {
         route: id,
       },

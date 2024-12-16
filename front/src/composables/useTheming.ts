@@ -2,8 +2,8 @@ import { createResource } from "frappe-ui"
 import { computed } from "vue"
 
 const res = createResource({
-  url: "bookings.ui.get_website_theme",
-  cache: "bookings.ui.get_website_theme",
+  url: "bookings.ui.api.get_website_theme",
+  cache: "bookings.ui.api.get_website_theme",
 })
 
 export function useTheming() {
@@ -15,8 +15,8 @@ export function useTheming() {
 
 
 const resWebSettings = createResource({
-  url: "bookings.ui.get_website_settings",
-  cache: "bookings.ui.get_website_settings",
+  url: "bookings.ui.api.get_website_settings",
+  cache: "bookings.ui.api.get_website_settings",
 })
 
 export function useWebsiteSettings() {

@@ -5,7 +5,7 @@ import { useAutoReload } from "./useAutoReload"
 import { Resource } from "@/types"
 
 const res = createResource({
-  url: "bookings.ui.get_cart",
+  url: "bookings.ui.api.get_cart",
 })
 
 export async function refreshCart() {

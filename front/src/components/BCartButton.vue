@@ -5,7 +5,7 @@ import { Card as FCard, Popover as FPopover, createResource } from "frappe-ui";
 const cart = useCart();
 
 const res = createResource({
-  url: "bookings.ui.remove_booked_slot",
+  url: "bookings.ui.api.remove_booked_slot",
 })
 async function removeBookedSlot(item_booking_name: string) {
   await res.fetch({ name: item_booking_name });

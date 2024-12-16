@@ -3,7 +3,7 @@ import { computed } from "vue"
 import { useAutoReload } from "./useAutoReload"
 
 const res = createResource({
-  url: "bookings.ui.get_cart_settings",
+  url: "bookings.ui.api.get_cart_settings",
 })
 
 export function useCartSettings() {
