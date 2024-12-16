@@ -4,7 +4,13 @@ import { computed } from 'vue';
 
 const STATUSES = {
   Completed: {
-    label: "Completée",
+    label: "Terminé",
+    theme: "green",
+    variant: "solid",
+    icon: "check",
+  },
+  Closed: {
+    label: "Terminé",
     theme: "green",
     variant: "solid",
     icon: "check",
@@ -43,6 +49,18 @@ const STATUSES = {
     theme: "blue",
     variant: "solid",
     icon: "package",
+  },
+  "To Deliver and Bill": {
+    label: "En attente de livraison/facturation",
+    theme: "blue",
+    variant: "solid",
+    icon: "package",
+  },
+  "To Bill": {
+    label: "En attente de facturation",
+    theme: "blue",
+    variant: "solid",
+    icon: "file-text",
   },
   Paid: {
     label: "Payé",
