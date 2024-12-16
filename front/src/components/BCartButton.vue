@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { refreshCart, useCart } from "@/composables/useCart";
+import { makeUpdateCartRes, refreshCart, useCart } from "@/composables/useCart";
 import { Card as FCard, Popover as FPopover, createResource } from "frappe-ui";
+import BButton from "./BButton.vue";
 
 const cart = useCart();
 
-const res = createResource({
-  url: "bookings.ui.api.remove_booked_slot",
-})
-async function removeBookedSlot(item_booking_name: string) {
-  await res.fetch({ name: item_booking_name });
-  refreshCart();
+const res = makeUpdateCartRes();
+async function removeItem(it: any) {
+  await res.fetch({
+    item_code: it.item_code,
+    qty: 0,
+    event_registration: it.event_registration,
+    item_booking: it.item_booking,
+    uom: it.uom,
+  });
 }
 </script>
 
@@ -28,10 +32,10 @@ async function removeBookedSlot(item_booking_name: string) {
     </template>
     <template #body>
       <FCard v-if="cart" title="Panier">
-        <ul>
-          <li v-for="it in cart.items">
+        <ul class="mb-2">
+          <li class="flex" v-for="it in cart.items">
             {{ it.item_name }}
-            <BButton :disabled="res.loading" @click="removeBookedSlot(it.item_booking)">x</BButton>
+            <BButton size="sm" class="ml-auto" theme="red" variant="soft" :disabled="res.loading" @click="removeItem(it)" leading-icon="x" />
           </li>
         </ul>
         <BButton :to="{ name: 'Cart' }" theme="green" leading-icon="shopping-bag" trailing-icon="arrow-right">
