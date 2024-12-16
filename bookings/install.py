@@ -192,7 +192,14 @@ def get_custom_fields():
 				"fieldtype": "Link",
 				"options": "Booking Venue",
 				"label": "Venue",
-				"insert_after": "color",
+				"insert_after": "description",
+			},
+			{
+				"fieldname": "category",
+				"fieldtype": "Link",
+				"options": "Booking Event Category",
+				"label": "Category",
+				"insert_after": "venue",
 			},
 		],
 	}
