@@ -16,6 +16,7 @@ const ws = useWebsiteSettings();
   <BSidebarLink href="/blog" icon="bell" label="Actualités" />
   <BSidebarLink href="/trombinoscope" icon="users" label="Trombinoscope" />
   <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" />
+  <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" />
 
   <hr>
   <BSidebarLink to="/account" icon="user" label="Mon compte" />
