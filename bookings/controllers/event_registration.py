@@ -43,3 +43,13 @@ def on_cart_item_update(quotation, quotation_items, request_args):
 	if last_registration_item_row:
 		# The event registration was not registered in the cart item row, do it now
 		last_registration_item_row.event_registration = er_name
+
+
+def on_cart_item_removal(quotation, quotation_items, request_args):
+	kept = set(it.name for it in quotation_items)
+	prev = quotation.get("items", {"event_registration": ("!=", None)})
+	for it in prev:
+		if it.name not in kept:
+			frappe.delete_doc(
+				"Event Registration", it.event_registration, ignore_permissions=True, force=True
+			)
