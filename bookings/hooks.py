@@ -31,6 +31,7 @@ web_include_css = "/assets/bookings/css/bookings.css"
 doctype_js = {
 	"Company": "public/js/company.js",
 	"Item": "public/js/item.js",
+	"Event": "public/js/event.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

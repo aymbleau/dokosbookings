@@ -18,6 +18,7 @@ class BookingVenue(Document):
 		description: DF.TextEditor | None
 		image: DF.AttachImage | None
 		label: DF.Data
+		published_address: DF.Link | None
 	# end: auto-generated types
 
 	pass

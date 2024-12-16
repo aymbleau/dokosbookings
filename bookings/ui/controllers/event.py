@@ -85,6 +85,13 @@ def get_event(id: str) -> event_t:
 			"label": frappe.get_cached_value("Booking Venue", v, "label"),
 		}
 
+	if v := doc.get("category"):
+		out["category"] = {
+			"id": v,
+			"name": v,
+			"label": frappe.get_cached_value("Booking Event Category", v, "label"),
+		}
+
 	return out
 
 
