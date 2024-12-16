@@ -4,6 +4,7 @@ import BHeader from "@/components/BHeader.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
 import { useResource } from "@/composables/resource";
+import { strip } from "@/composables/strip";
 import { refreshCart } from "@/composables/useCart";
 import { useAuthStore } from "@/stores/auth";
 import { booking_event_t } from "@/types";
@@ -24,7 +25,7 @@ const { res, data: event } = useResource<booking_event_t>(
 <template>
   <BLayout>
     <BLayoutPage v-if="event">
-      <BHeader title="S'inscrire" />
+      <BHeader :back-to="{name: 'Event', params: { id: eventId }}" title="S'inscrire" />
 
       <section>
         <BHeader2 class="mb-1"> Évènement </BHeader2>
@@ -33,6 +34,7 @@ const { res, data: event } = useResource<booking_event_t>(
           <div class="font-semibold">{{ event.subject }}</div>
           <div class="mt-2 p-2 rounded bg-gray-100">
             <div
+              v-if="strip(event.description)"
               class="max-h-32 overflow-hidden text-sm line-clamp-4 ForceSmallText"
               v-html="event.description"
             />
