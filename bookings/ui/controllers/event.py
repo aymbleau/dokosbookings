@@ -69,11 +69,14 @@ def get_event(id: str) -> event_t:
 		out["published_address_html"] = addr_html
 
 		clean_addr_text = strip_html_tags(re.sub(r"<br[\s/]*>", "\n", addr_html).replace("\n", " "))
-		if location := _geocode(clean_addr_text):
-			out["published_address_geolocation"] = {
-				"lat": location.latitude,
-				"lon": location.longitude,
-			}
+		try:
+			if location := _geocode(clean_addr_text):
+				out["published_address_geolocation"] = {
+					"lat": location.latitude,
+					"lon": location.longitude,
+				}
+		except Exception:
+			frappe.log_error()
 
 	if doc.has_permission("write"):
 		out["_perms"] = {"write": True}
