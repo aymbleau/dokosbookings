@@ -27,6 +27,12 @@ const STATUSES = {
     variant: "solid",
     icon: "x",
   },
+  Terminated: {
+    label: "Clôturé",
+    theme: "gray",
+    variant: "solid",
+    icon: "x",
+  },
   Return: {
     label: "Retour / Note de crédit",
     theme: "blue",
