@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ListView, createListResource } from "frappe-ui";
-import { h } from "vue";
+import { h, watch } from "vue";
 import StatusBadge from "./StatusBadge.vue";
 import DownloadLink from "./DownloadLink.vue";
 import ListLoadMore from "./ListLoadMore.vue";
@@ -9,6 +9,7 @@ import BButton from "@/components/BButton.vue";
 import { formatDate } from "@/composables/datetime";
 import { formatCurrency } from "@/composables/format";
 import CancelContractButton from "./CancelContractButton.vue";
+import { useSelectedCustomer } from "@/composables/useCustomer";
 
 const nowDate = new Date().toISOString().slice(0, 10);
 
@@ -89,6 +90,8 @@ const resource = createListResource({
   fields: "*",
   pageLength: 20,
 });
+
+watch(useSelectedCustomer(), () => resource.reload());
 </script>
 
 <template>

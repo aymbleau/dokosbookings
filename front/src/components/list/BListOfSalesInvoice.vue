@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ListView, createListResource } from "frappe-ui";
-import { h } from "vue";
+import { h, watch } from "vue";
 import StatusBadge from "./StatusBadge.vue";
 import DownloadLink from "./DownloadLink.vue";
 import ListFilters from "./ListFilters.vue";
@@ -9,6 +9,7 @@ import ListLoading from "./ListLoading.vue";
 import PayButton from "./PayButton.vue";
 import { formatDate } from "@/composables/datetime";
 import { formatCurrency } from "@/composables/format";
+import { useSelectedCustomer } from "@/composables/useCustomer";
 
 const unpaidStatuses = ["Unpaid", "Overdue"];
 
@@ -77,6 +78,8 @@ const resource = createListResource({
   fields: "*",
   pageLength: 10,
 });
+
+watch(useSelectedCustomer(), () => resource.reload());
 </script>
 
 <template>
