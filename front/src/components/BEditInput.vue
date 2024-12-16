@@ -24,7 +24,7 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
 
 <template>
   <form
-    class="inline-flex items-center gap-2"
+    class="inline-flex items-center gap-2 max-md:flex-col max-md:items-start"
     :class="direction == 'block' && 'flex-col !items-start'"
     @submit.prevent="set({ [fieldname]: vModel })"
   >

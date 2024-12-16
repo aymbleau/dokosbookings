@@ -44,7 +44,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
       <BEventHeader :res="res" />
 
       <main>
-        <div class="grid grid-cols-12 gap-5">
+        <div class="grid grid-cols-12 max-md:flex flex-col gap-5">
           <div class="col-span-7">
             <div class="flex flex-col items-start gap-2">
               <BEventMetaItems :event="event" />

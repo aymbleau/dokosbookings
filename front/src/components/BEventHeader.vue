@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { formatDateTimeRange } from "@/composables/datetime";
-import { strip } from "@/composables/strip";
-import { booking_event_t, Resource } from "@/types";
-import { computed, ref } from "vue";
-import BButton from "./BButton.vue";
-import BEventHeaderMeta from "./BEventHeaderMeta.vue";
-import BHeader1 from "./BHeader1.vue";
-import BLayoutBasicGrid from "./BLayoutBasicGrid.vue";
 import { getIcsUrl } from "@/composables/events";
+import { booking_event_t, Resource } from "@/types";
+import { computed } from "vue";
+import BButton from "./BButton.vue";
 import BHeader from "./BHeader.vue";
+import BHeader1 from "./BHeader1.vue";
 import BHeaderActions from "./BHeaderActions.vue";
 import BSaveButton from "./BSaveButton.vue";
-import BInput from "./BInput.vue";
-import BEditGroup from "./BEditGroup.vue";
+import BOpenInDeskButton from "./edit/BOpenInDeskButton.vue";
 import BXEditBoundary from "./edit/BXEditBoundary.vue";
-import BXButtons from "./edit/BXButtons.vue";
-import BXEditButton from "./edit/BXEditButton.vue";
 import BXEditModal from "./edit/BXEditModal.vue";
 
 const props = defineProps<{
@@ -33,20 +26,18 @@ const event = computed(() => props.res.data);
         doctype="Event"
         :initialValues="{ title: event.subject }"
       >
-        <template #default="{ handle }">
-          <div class="flex-col max-w-3xl">
-            <BHeader1 class="text-balance">
-              {{ event.subject }}
-            </BHeader1>
-            <BXEditModal
-              :res="res"
-              fieldname="subject"
-              :value="event.subject"
-              title="Modifier le titre de l'évènement"
-              label="Titre"
-            />
-          </div>
-        </template>
+        <div class="flex-col max-w-3xl">
+          <BHeader1 class="text-balance">
+            {{ event.subject }}
+          </BHeader1>
+          <BXEditModal
+            :res="res"
+            fieldname="subject"
+            :value="event.subject"
+            title="Modifier le titre de l'évènement"
+            label="Titre"
+          />
+        </div>
       </BXEditBoundary>
     </template>
     <BHeaderActions>

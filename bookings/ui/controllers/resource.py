@@ -46,6 +46,7 @@ def get_resource(route: str):
 	return {
 		"doctype": "Booking Resource",
 		"name": resource.name,
+		"label": resource.label,
 		"item_code": resource.item,
 		"item_group": resource.item_group,
 		"route": resource.route,

@@ -26,7 +26,7 @@ useTitle(title)
     <BLayoutPage>
       <BHeader :back-to="{ name: 'Home' }" :title="title" />
 
-      <BLayoutBasicGrid class="gap-4 items-stretch">
+      <BLayoutBasicGrid>
         <template v-for="itm in res.data">
           <BRichCard
             class="aspect-[2] md:aspect-[1.2]"

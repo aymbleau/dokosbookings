@@ -4,6 +4,7 @@ import { getIcsUrl } from "@/composables/events";
 import { strip } from "@/composables/strip";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
+import BEventHeaderMeta from "./BEventHeaderMeta.vue";
 
 const props = defineProps<{
   event?: booking_event_t;
@@ -42,11 +43,12 @@ const addressLink = computed(() => {
       }}
     </BEventHeaderMeta>
     <BEventHeaderMeta
+      v-if="event.category"
       icon="folder"
       label="Catégorie"
-      :to="{ name: 'Events', params: { category: 'test' } }"
+      :to="{ name: 'Events', params: { category: event.category.id } }"
     >
-      Concerts
+      {{ event.category.label }}
     </BEventHeaderMeta>
     <BEventHeaderMeta
       v-if="shortAddress"

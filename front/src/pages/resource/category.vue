@@ -111,7 +111,7 @@ const unpublish = () => _publish.set({ show_in_website: false });
         </template>
       </BEditGroup>
 
-      <BLayoutBasicGrid class="gap-4 items-stretch">
+      <BLayoutBasicGrid>
         <BResourceCard v-for="itm in res.data?.resources" :itm="itm" />
       </BLayoutBasicGrid>
     </BLayoutPage>

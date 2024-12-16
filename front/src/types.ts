@@ -24,6 +24,7 @@ export interface website_item_t {
 }
 export interface booking_resource_t {
   name: string
+  label: string
   item_code: string
   item_group: string
   can_write: boolean
@@ -97,7 +98,12 @@ export interface booking_event_t {
     id: string;
     name: string;
     label: string;
-  }
+  };
+  category?: {
+    id: string;
+    name: string;
+    label: string;
+  };
 }
 export interface credit_conversion_t {
   item: string

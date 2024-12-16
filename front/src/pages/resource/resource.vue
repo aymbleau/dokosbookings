@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import BButton from "@/components/BButton.vue";
 import BEditBoundary from "@/components/BEditBoundary.vue";
+import BEditGroup from "@/components/BEditGroup.vue";
+import BEditInput from "@/components/BEditInput.vue";
+import BHeader from "@/components/BHeader.vue";
+import BHeader1 from "@/components/BHeader1.vue";
+import BHeaderActions from "@/components/BHeaderActions.vue";
 import BOpenInDeskButton from "@/components/edit/BOpenInDeskButton.vue";
 import BXCancelButton from "@/components/edit/BXCancelButton.vue";
 import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
+import BXEditInput from "@/components/edit/BXEditInput.vue";
+import BXEditModal from "@/components/edit/BXEditModal.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
 import { makeHandleFromProps, provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
@@ -50,7 +57,7 @@ async function setValue(values) {
 }
 
 const image = computed(() => res.data?.website_item_data?.website_image)
-const title = computed(() => res.data?.website_item_data?.web_item_name || res.data?.name)
+const title = computed(() => res.data?.label || res.data?.website_item_data?.web_item_name || res.data?.name)
 useTitle(title)
 
 const handle = provideEditHandle({ res, doctype: "Booking Resource" });
@@ -63,15 +70,14 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         <img class="object-cover md:hidden max-h-[30vh] w-full" :src="image">
       </template>
 
-      <BHeader>
-        <BHeader1 class="grow basis-[500px]">
-          <BBackButton :to="{ name: 'Categories' }" class="-ml-2 mr-1" mobile="show" />
-          <BEditGroup
-            :initial-value="title"
+      <BHeader :back-to="true" :title="title">
+        <template #title-text>
+          <BXEditInput
             fieldname="label"
-            label="Titre de la ressource"
+            :value="title"
+            placeholder="Titre"
           />
-        </BHeader1>
+        </template>
         <BHeaderActions>
           <BOpenInDeskButton :doc="res.data" />
           <BButton :to="{name: 'Book', query: { r: resourceId }}" theme="blue" variant="soft" leading-icon="calendar">

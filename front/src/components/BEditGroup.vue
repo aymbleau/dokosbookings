@@ -32,7 +32,7 @@ const handle = injectEditHandle()
   </template>
   <template v-else>
     <div
-      class="inline-flex items-center gap-2"
+      class="inline-flex items-start gap-2 max-md:flex-col"
       :class="direction == 'block' && 'flex-col !items-start'"
     >
       <slot name="value" :value="initialValue" f>
