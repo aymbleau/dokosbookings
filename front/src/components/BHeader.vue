@@ -10,7 +10,7 @@ defineProps<{ title?: string; backTo?: any }>();
     <div class="flex items-center relative" v-if="$slots.title || title">
       <slot name="title">
         <BHeader1 v-if="title">
-          <BBackButton class="-ml-[0.125em] mr-[0.125em]" :to="backTo" />
+          <BBackButton v-if="backTo" class="-ml-[0.125em] mr-[0.125em]" :to="backTo" />
           <slot name="title-text">
             {{ title }}
           </slot>
