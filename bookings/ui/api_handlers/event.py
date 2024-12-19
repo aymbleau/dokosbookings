@@ -59,7 +59,6 @@ def list_events(
 
 	out: list[event_t] = []
 
-	# name subject image status description color starts_on ends_on owner all_day event_type repeat_this_event rrule repeat_till
 	events = frappe_get_events(
 		start=start.date(),
 		end=end.date(),
@@ -68,6 +67,8 @@ def list_events(
 		},
 		field_map={
 			"registration_item_code": "registration_item_code",
+			"visible_for": "visible_for",
+			"role": "role",
 		},
 		limit_page_length=limit,
 	)
@@ -75,7 +76,12 @@ def list_events(
 	item_codes = {str(e.registration_item_code) for e in events if e.registration_item_code}
 	item_infos = {item_code: ui_get_item_details(item_code) for item_code in item_codes}
 
+	my_roles = frappe.get_roles()
+
 	for event in events:
+		if event.visible_for != "All" and event.role not in my_roles:
+			continue
+
 		out.append(
 			{
 				"id": str(event.name),
