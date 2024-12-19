@@ -8,10 +8,10 @@ from bookings.ui.utils import ui_get_cart
 
 
 @frappe.whitelist(allow_guest=True)
-def get_cart(customer: str | None = None):
-	return ui_get_cart(customer)
+def get_cart():
+	return ui_get_cart()
 
 
 @frappe.whitelist(allow_guest=True)
-def get_cart_settings(customer: str | None = None):
+def get_cart_settings():
 	return _get_shopping_cart_settings()

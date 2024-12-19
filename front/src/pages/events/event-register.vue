@@ -3,7 +3,7 @@ import BGenericForm from "@/components/BGenericForm.vue";
 import BHeader from "@/components/BHeader.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
-import { useResource } from "@/composables/resource";
+import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
 import { refreshCart } from "@/composables/useCart";
 import { useAuthStore } from "@/stores/auth";
@@ -16,7 +16,7 @@ const props = defineProps<{
   eventId?: string;
 }>();
 
-const { res, data: event } = useResource<booking_event_t>(
+const { res, data: event } = useCachedResource<booking_event_t>(
   "bookings.ui.api.get_event",
   computed(() => ({ id: props.eventId })),
 );

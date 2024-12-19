@@ -6,6 +6,7 @@ import { createResource } from "frappe-ui";
 import { computed, watch } from "vue";
 import BRoughNotation from "./BRoughNotation.vue";
 import { useCredits } from "@/composables/useCredits";
+import BSpinner from "./BSpinner.vue";
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -94,15 +95,20 @@ watch(useCart(), () => {
     </div>
     <div class="basis-[400px] grow p-6 border rounded space-y-4">
       <div class="text-xl font-bold">
-        Créneaux disponibles <BFormattedDate :date="dateRangeStart" />
+        <span>
+          Créneaux disponibles <BFormattedDate :date="dateRangeStart" />
+          <BSpinner class="inline ms-1" v-if="slotsRes.loading" />
+        </span>
       </div>
-      <div v-if="slots?.length == 0">
+      <div v-if="slotsRes.loading || loading">
+      </div>
+      <div v-else-if="slots?.length == 0">
         Malheureusement il n'y a plus de créneaux disponibles
         <BRoughNotation animate :iterations="3" type="underline" color="hsla(0,100%,50%,0.25)">
           <BFormattedDate :date="dateRangeStart" />
         </BRoughNotation>.
       </div>
-      <BLayoutBasicGrid v-if="!loading" childSize="160px">
+      <BLayoutBasicGrid v-else childSize="160px">
         <BResourceSlot
           v-for="slot in slots"
           @done="done"

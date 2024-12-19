@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { website_item_t } from "../types";
 import { strip } from "@/composables/strip";
+import BRichCard from "./BRichCard.vue";
+import BRichCardBadge from "./BRichCardBadge.vue";
 
-defineProps<{ itm: website_item_t }>();
+defineProps<{
+  itm: website_item_t;
+  compact?: boolean;
+}>();
 
 function getPriceText(itm?: website_item_t) {
   return itm?.formatted_resource_price || "";
@@ -18,7 +23,12 @@ function getTitleText(itm?: website_item_t) {
 </script>
 
 <template>
-  <BRichCard :title="getTitleText(itm)" :image="itm.website_image" :to="{name:'Resource',params:{resourceId:itm.route}}">
+  <BRichCard
+    :compact="compact"
+    :title="getTitleText(itm)"
+    :image="itm.website_image"
+    :to="{ name: 'Resource', params: { resourceId: itm.route } }"
+  >
     <template #title>
       {{ getTitleText(itm) }}
     </template>
@@ -33,7 +43,19 @@ function getTitleText(itm?: website_item_t) {
       </BRichCardBadge>
     </template>
 
-    <div class="m-2 mt-0 text-sm max-h-16 overflow-hidden overflow-ellipsis line-clamp-4">
+    <template #chips>
+      <BRichCardBadge
+        class="invert opacity-90"
+        v-if="itm.resource?.group ?? itm.item_group"
+      >
+        {{ itm.resource?.group ?? itm.item_group }}
+      </BRichCardBadge>
+    </template>
+
+    <div
+      v-if="!compact"
+      class="m-2 mt-0 text-sm max-h-16 overflow-hidden overflow-ellipsis line-clamp-4"
+    >
       {{ strip(itm.web_long_description || "") }}
     </div>
   </BRichCard>

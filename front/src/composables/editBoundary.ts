@@ -1,5 +1,5 @@
 import { Resource } from "@/types";
-import { computed, DefineProps, inject, provide, reactive, Ref, ref, toRaw, watch } from "vue";
+import { computed, DefineProps, inject, MaybeRef, provide, reactive, Ref, ref, toRaw, unref, watch } from "vue";
 import { createResource } from "frappe-ui";
 import { watchImmediate } from "@vueuse/core";
 
@@ -82,7 +82,7 @@ export function makeHandleFromProps(props: PropsT) {
       }
     },
     get loading() {
-      return props.res?.loading || setValRes.loading;
+      return handle.resource?.loading || setValRes.loading;
     },
     get inEditMode() {
       return inEditMode.value;
@@ -91,20 +91,20 @@ export function makeHandleFromProps(props: PropsT) {
       handle.setEditMode(v);
     },
     get editable() {
-      return props.res.data?._perms?.write
+      return handle.resource.data?._perms?.write
     },
     get doctype() {
-      return props.doctype || props.res?.data?.doctype;
+      return props.doctype || handle.resource?.data?.doctype;
     },
     get docname() {
-      return props.name || props.res?.data?.name;
+      return props.name || handle.resource?.data?.name;
     },
     get resource() {
-      return props.res;
+      return unref(props.res);
     },
     _isHandle: true,
   };
-  watchImmediate(() => props.res?.data, () => handle.reset());
+  watchImmediate(() => handle.resource?.data, () => handle.reset());
   return handle;
 }
 
@@ -120,7 +120,7 @@ type PropsT = DefineProps<{
   doctype?: string;
   initialValues?: {};
   name?: string;
-  res: Resource;
+  res: MaybeRef<Resource>;
 }, never>
 
 type HandleT = ReturnType<typeof makeHandleFromProps>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
 import BHeaderActions from "@/components/BHeaderActions.vue";
 import BInput from "@/components/BInput.vue";
 import BLayout from "@/components/BLayout.vue";
@@ -9,29 +8,21 @@ import BLayoutPage from "@/components/BLayoutPage.vue";
 import BRichCard from "@/components/BRichCard.vue";
 import { formatDateTimeRange } from "@/composables/datetime";
 import { groupEvents } from "@/composables/events";
+import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
-import { booking_event_t, Resource } from "@/types";
-import { useUrlSearchParams, watchImmediate } from "@vueuse/core";
-import { createResource } from "frappe-ui";
+import { booking_event_t } from "@/types";
+import { useUrlSearchParams } from "@vueuse/core";
+import { computed } from "vue";
 
-const res: Resource<booking_event_t[]> = createResource({
-  url: "bookings.ui.api.list_events",
-  makeParams() {
-    return {
-      q: search.q,
-      start: null,
-      end: null,
-    };
-  },
-});
+const search = useUrlSearchParams<{ q: string }>();
 
-const search = useUrlSearchParams<{
-  q: string;
-}>();
-
-watchImmediate(
-  () => [search.q],
-  () => res.fetch(null),
+const { res, data } = useCachedResource<booking_event_t[]>(
+  "bookings.ui.api.list_events",
+  computed(() => ({
+    q: search.q,
+    start: null,
+    end: null,
+  })),
 );
 </script>
 
@@ -45,9 +36,9 @@ watchImmediate(
       </BHeader>
 
       <template v-if="res.loading"> Chargement… </template>
-      <template v-else-if="!res.data?.length"> Aucun évènement </template>
+      <template v-else-if="!data?.length"> Aucun évènement </template>
 
-      <template v-for="group in groupEvents(res.data)">
+      <template v-for="group in groupEvents(data)">
         <BHeader2>
           <template v-if="group.groupKey == 'today'"> Aujourd'hui </template>
           <template v-if="group.groupKey == 'thisWeek'">

@@ -4,6 +4,8 @@ const props = defineProps(["label", "icon"])
 
 <template>
   <BButton theme="black" variant="ghost" currentVariant="solid" class="!rounded-full" :leadingIcon="props.icon" size="lg">
-    {{ props.label }}
+    <slot>
+      {{ props.label }}
+    </slot>
   </BButton>
 </template>

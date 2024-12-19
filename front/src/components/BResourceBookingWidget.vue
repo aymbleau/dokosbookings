@@ -17,8 +17,8 @@ const vFilterStartDate = defineModel("filterStartDate", {
 const res = reactive({
   resources: createResource({
     auto: true,
-    cache: `booking:resources`,
-    url: "bookings.ui.api.get_resources",
+    cache: "bookings.ui.api.list_resources",
+    url: "bookings.ui.api.list_resources",
   }) as Resource<(website_item_t & { resource: booking_resource_t })[]>,
   resource: null as Resource<booking_resource_t> | null,
 });

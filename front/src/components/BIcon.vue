@@ -4,7 +4,7 @@ import { computed } from "vue";
 
 const props = defineProps<{
   name: string;
-  size: number | string;
+  size?: number | string;
 }>();
 
 const filtSlice = (x: string[], c: string) =>
@@ -26,7 +26,7 @@ const attributes = computed(() => {
 
   if (typeof props.size == "number") {
     classes.push(`size-${props.size ?? 4}`);
-  } else {
+  } else if (props.size) {
     classes.push(props.size);
   }
 
@@ -42,7 +42,7 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <FeatherIcon v-bind="attributes" />
+  <FeatherIcon class="inline-block" v-bind="attributes" />
 </template>
 
 <style>

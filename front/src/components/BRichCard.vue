@@ -1,13 +1,20 @@
 <script setup lang="ts">
-withDefaults(
+import { computed } from "vue";
+
+const props = withDefaults(
   defineProps<{
-    title: string;
+    title?: string;
+    subtitle?: string;
     image?: string;
     to?: any;
     href?: string;
     static?: boolean;
+    compact?: boolean;
+    hideTop?: boolean;
   }>(),
   {
+    title: "",
+    subtitle: "",
     image: "",
   },
 );
@@ -18,55 +25,66 @@ const emits = defineEmits<{
 function activate() {
   emits("activate");
 }
+
+const imageAspect = computed(() =>
+  props.compact ? "aspect-[6] md:aspect-[3]" : "aspect-[3] md:aspect-[2]",
+);
 </script>
 
 <template>
-  <div class="BRichCard relative select-none" :class="static && 'BRichCard--static'">
-    <div class="BRichCard__top">
-      <img
-        v-if="image"
-        class="BRichCard__image aspect-[3] md:aspect-[2]"
-        :src="image"
-        alt=""
-      />
+  <div
+    class="BRichCard relative select-none"
+    :class="[static && 'BRichCard--static']"
+  >
+    <slot name="content">
+      <div v-if="!hideTop" class="BRichCard__top">
+        <img
+          v-if="image"
+          class="BRichCard__image"
+          :class="imageAspect"
+          :src="image"
+          alt=""
+        />
+        <div
+          v-else
+          class="BRichCard__image bg-[var(--theme-primary-light)]"
+          :class="imageAspect"
+        />
+        <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">
+          <slot name="chips">
+            <!-- <BRichCardChip /> -->
+          </slot>
+        </div>
+        <div class="BRichCard__badge-wrapper flex gap-2 p-2 max-w-full">
+          <slot name="badges">
+            <!-- <BRichCardBadge /> -->
+          </slot>
+        </div>
+      </div>
+
+      <div class="BRichCard__title" v-if="title || $slots.title">
+        <slot name="title">
+          {{ title }}
+        </slot>
+      </div>
+
       <div
-        v-else
-        class="BRichCard__image aspect-[3] md:aspect-[2] bg-[var(--theme-primary-light)]"
-      />
+        v-if="!static"
+        class="absolute inset-0 bg-red-200 rounded-[inherit] overflow-hidden opacity-0 grid"
+      >
+        <BButton @click="activate" :to="to" :href="href">
+          {{ title }}
+        </BButton>
+      </div>
 
-      <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">
-        <slot name="chips">
-          <!-- <BRichCardChip /> -->
+      <div class="BRichCard__subtitle" v-if="subtitle || $slots.subtitle">
+        <slot name="subtitle">
+          {{ subtitle }}
         </slot>
       </div>
 
-      <div class="BRichCard__badge-wrapper flex gap-2 p-2 max-w-full">
-        <slot name="badges">
-          <!-- <BRichCardBadge /> -->
-        </slot>
-      </div>
-    </div>
-
-    <div class="BRichCard__title">
-      <slot name="title">
-        {{ title }}
-      </slot>
-    </div>
-
-    <div
-      v-if="!static"
-      class="absolute inset-0 bg-red-200 rounded-[inherit] overflow-hidden opacity-0 grid"
-    >
-      <BButton @click="activate" :to="to" :href="href">
-        {{ title }}
-      </BButton>
-    </div>
-
-    <div class="BRichCard__subtitle" v-if="$slots.subtitle">
-      <slot name="subtitle"></slot>
-    </div>
-
-    <slot></slot>
+      <slot></slot>
+    </slot>
   </div>
 </template>
 

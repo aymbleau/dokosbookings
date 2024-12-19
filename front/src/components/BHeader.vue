@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { useTitle } from "@vueuse/core";
 import BBackButton from "./BBackButton.vue";
 import BHeader1 from "./BHeader1.vue";
+import { toRef } from "vue";
 
-defineProps<{ title?: string; backTo?: any }>();
+const props = defineProps<{ title?: string; backTo?: any }>();
+
+useTitle(toRef(props, "title"));
 </script>
 
 <template>

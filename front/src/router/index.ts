@@ -23,6 +23,12 @@ const routes = [
     component: () => import("@/pages/home.vue"),
   },
   {
+    path: "/resources",
+    alias: "/resource",
+    name: "Resources",
+    component: () => import("@/pages/resource/resources-all.vue"),
+  },
+  {
     path: "/categories",
     alias: "/category",
     name: "Categories",
@@ -130,6 +136,11 @@ const routes = [
     path: "/contracts",
     name: "Contracts",
     component: () => import("@/pages/me/contracts.vue"),
+  },
+  {
+    path: "/social/public-profiles",
+    name: "Published Profiles",
+    component: () => import("@/pages/social/public-profiles.vue"),
   },
 ] as Readonly<RouteRecordRaw[]>;
 

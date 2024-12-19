@@ -94,6 +94,12 @@ export interface booking_event_t {
   starts_on: string;
   ends_on: string;
   image: string;
+  allow_registrations: string;
+  allow_cancellations: string;
+  published_address_geolocation?: {
+    lon: number;
+    lat: number;
+  };
   venue?: {
     id: string;
     name: string;
@@ -103,6 +109,11 @@ export interface booking_event_t {
     id: string;
     name: string;
     label: string;
+  };
+  registration_item?: {
+    item_code: string;
+    rate: number;
+    currency: string;
   };
 }
 export interface credit_conversion_t {

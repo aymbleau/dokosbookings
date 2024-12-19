@@ -6,35 +6,76 @@ import frappe
 import geopy
 import geopy.geocoders
 import geopy.location
+from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
 from frappe.utils import strip_html_tags
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 from bookings.ui.types import event_t
-from bookings.ui.utils import normalize_utc_to_system, ui_get_event
+from bookings.ui.utils import (
+	normalize_utc_to_system,
+	pick,
+	ui_get_company,
+	ui_get_event,
+	ui_get_item_details,
+	ui_get_party,
+)
 
 if TYPE_CHECKING:
 	from frappe.contacts.doctype.address.address import Address
 
 
+KEYS = {
+	"all_day",
+	"allow_cancellations",
+	"allow_registrations",
+	"category",
+	"color",
+	"description",
+	"ends_on",
+	"image",
+	"name",
+	"registration_form",
+	"registration_item_code",
+	"repeat_this_event",
+	"repeat_till",
+	"rrule",
+	"starts_on",
+	"subject",
+	"venue",
+}
+
+
 @frappe.whitelist(allow_guest=True)
-def list_events(q: str = "", after_dt: str | None = None, before_dt: str | None = None) -> list[event_t]:
+def list_events(
+	q: str = "", after_dt: str | None = None, before_dt: str | None = None, limit=0
+) -> list[event_t]:
 	start = normalize_utc_to_system(after_dt) or datetime.now()
 	end = normalize_utc_to_system(before_dt) or datetime.max
 
 	out: list[event_t] = []
 
 	# name subject image status description color starts_on ends_on owner all_day event_type repeat_this_event rrule repeat_till
-	for event in frappe_get_events(
+	events = frappe_get_events(
 		start=start.date(),
 		end=end.date(),
 		filters={
 			"subject": ("like", f"%{q}%"),
 		},
-	):
+		field_map={
+			"registration_item_code": "registration_item_code",
+		},
+		limit_page_length=limit,
+	)
+
+	item_codes = {str(e.registration_item_code) for e in events if e.registration_item_code}
+	item_infos = {item_code: ui_get_item_details(item_code) for item_code in item_codes}
+
+	for event in events:
 		out.append(
 			{
 				"id": str(event.name),
@@ -44,6 +85,7 @@ def list_events(q: str = "", after_dt: str | None = None, before_dt: str | None 
 				"ends_on": get_datetime(event.ends_on).isoformat() if event.ends_on else "",
 				"image": str(event.image or ""),
 				"venue": None,
+				"registration_item": item_infos.get(event.registration_item_code),
 			}
 		)
 
@@ -59,7 +101,7 @@ def _geocode(txt: str) -> geopy.location.Location:
 @frappe.whitelist(allow_guest=True)
 def get_event(id: str) -> event_t:
 	doc = ui_get_event(id)
-	out = doc.as_dict(no_private_properties=True, no_default_fields=True)
+	out = pick(doc, KEYS)
 	out["id"] = out["name"] = doc.name
 	out["doctype"] = "Event"
 
@@ -93,6 +135,28 @@ def get_event(id: str) -> event_t:
 			"id": v,
 			"name": v,
 			"label": frappe.get_cached_value("Booking Event Category", v, "label"),
+		}
+
+	if (party := ui_get_party()) and (item_code := doc.get("registration_item_code")):
+		price_list: str = get_shopping_cart_settings().price_list
+		args = frappe._dict(
+			{
+				"company": ui_get_company(),
+				"customer": party.name,
+				"item_code": item_code,
+				"price_list": price_list,
+				"selling_price_list": price_list,
+				"doctype": "Quotation",
+			}
+		)
+		pl_details = get_price_list_currency_and_exchange_rate(args)  # order matters
+		args.currency = pl_details.price_list_currency  # type: ignore
+		it_details = get_item_details(args)
+		it_details.update(pl_details)
+		out["registration_item"] = {
+			"item_code": item_code,
+			"rate": it_details.price_list_rate,
+			"currency": it_details.price_list_currency,
 		}
 
 	return out

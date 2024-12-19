@@ -12,7 +12,7 @@ from bookings.ui.controllers.event_registration import (
 from bookings.ui.controllers.list import get_list
 from bookings.ui.controllers.orgs import get_my_customers
 from bookings.ui.controllers.payment import delete_payment_method, get_payment_url, list_payment_methods
-from bookings.ui.controllers.resource import get_resource, get_resources, get_schedule
+from bookings.ui.controllers.resource import get_resource, get_schedule, list_resources
 from bookings.ui.controllers.resource_group import get_resource_group, list_resource_groups
 from bookings.ui.controllers.settings import get_website_settings, get_website_theme
 from bookings.ui.controllers.shopping_cart import get_cart, get_cart_settings

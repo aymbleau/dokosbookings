@@ -46,11 +46,25 @@ withCustomTheme();
 .b-outline {
   @apply focus-within:outline outline-2 outline-blue-500 outline-offset-2;
 }
+
 .text-primary {
-  color: var(--theme-primary, blue);
+  color: var(--theme-primary, #37f);
 }
 .text-primary-dark {
-  color: var(--theme-primary-dark, blue);
+  color: var(--theme-primary-dark, #23c);
+}
+.text-primary-light {
+  color: var(--theme-primary-light, #4bf);
+}
+
+.bg-primary {
+  background-color: var(--theme-primary, #37f);
+}
+.bg-primary-dark {
+  background-color: var(--theme-primary-dark, #23c);
+}
+.bg-primary-light {
+  background-color: var(--theme-primary-light, #4bf);
 }
 
 .ql-editor h1 {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BBadge from "@/components/BBadge.vue";
 import BButton from "@/components/BButton.vue";
 import BButtonCard from "@/components/BButtonCard.vue";
 import BEventHeader from "@/components/BEventHeader.vue";
@@ -15,7 +16,7 @@ import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { getIcsUrl } from "@/composables/events";
 import { formatCurrency } from "@/composables/format";
-import { useResource } from "@/composables/resource";
+import { useCachedResource, useResource } from "@/composables/resource";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
 
@@ -23,7 +24,7 @@ const props = defineProps<{
   id: string;
 }>();
 
-const { res, data: event } = useResource<booking_event_t>(
+const { res, data: event } = useCachedResource<booking_event_t>(
   "bookings.ui.api.get_event",
   computed(() => ({ id: props.id })),
 );
@@ -86,9 +87,17 @@ const handle = provideEditHandle({ res, doctype: "Event" });
               v-if="event?.allow_registrations"
             >
               <div class="flex flex-col gap-2">
-                <!-- <div>
-                  <BFormattedRate :formattedRate="formatCurrency(42, 'EUR')" />
-                </div> -->
+                <BBadge class="self-start font-semibold" v-if="event.registration_item">
+                  <BIcon name="tag" size="size-[1em] mr-1" />
+                  <BFormattedRate
+                    :formattedRate="
+                      formatCurrency(
+                        event.registration_item.rate,
+                        event.registration_item.currency,
+                      )
+                    "
+                  />
+                </BBadge>
                 <BButton
                   as="div"
                   theme="blue"

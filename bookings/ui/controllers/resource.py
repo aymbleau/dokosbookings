@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 
 @frappe.whitelist(allow_guest=True)
-def get_resources():
-	return [x for x in _get_resources()["items"] if x.get("resource")]
+def list_resources(limit=0):
+	return [x for x in _get_resources(limit=limit)["items"] if x.get("resource")]
 
 
 @frappe.whitelist(allow_guest=True)
@@ -102,7 +102,7 @@ def get_schedule(route: str):
 	# return out
 
 
-def _get_resources(filters=None):
+def _get_resources(filters=None, limit=0):
 	# from webshop.templates.pages.book_resources import get_items
 	filters = frappe.parse_json(filters) if filters else {}
 
@@ -117,7 +117,7 @@ def _get_resources(filters=None):
 
 	# Perform query to get items
 	engine = ProductQuery()
-	engine.page_length = 999999999
+	engine.page_length = limit or 999999999
 	engine.filters = query_filters
 	data = engine.query(fields={}, search_term=search_term, start=0, item_group=None)
 	data["settings"] = get_shopping_cart_settings()
@@ -126,8 +126,10 @@ def _get_resources(filters=None):
 
 	for item in data["items"]:
 		try:
-			doc = frappe.get_cached_doc("Booking Resource", {"website_item": item["name"], "published": 1})
-			item["resource"] = doc.as_dict(no_private_properties=True, no_default_fields=True)
+			doc = frappe.get_cached_doc("Booking Resource", {"website_item": item["name"]})
+			item["resource"] = doc.as_dict(
+				no_private_properties=True, no_default_fields=True
+			)  # TODO only keep specific fields
 			if p := (doc.prices and doc.prices[0]):
 				item["formatted_resource_price"] = frappe._("À partir de {0} {1} / {2}").format(
 					p.get_formatted("rate"),

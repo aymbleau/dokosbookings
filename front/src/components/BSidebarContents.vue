@@ -1,36 +1,67 @@
 <script setup lang="ts">
+import { useCart } from "@/composables/useCart";
 import { useWebsiteSettings } from "@/composables/useTheming";
+import BBadge from "./BBadge.vue";
+import BSidebarLink from "./BSidebarLink.vue";
 
 const ws = useWebsiteSettings();
+const cart = useCart();
 </script>
 
 <template>
-  <BSidebarLink to="/" icon="home" label="Accueil" />
-  <BSidebarLink to="/categories" icon="clock" label="Réservations" />
-  <BSidebarLink to="/events" icon="calendar" label="Évènements" />
-  <BSidebarLink to="/credits" icon="plus-circle" label="Crédits" />
+  <BSidebarLink :to="{ name: 'Home' }" icon="home" label="Accueil" />
+  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réservations" />
+  <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" />
+  <BSidebarLink
+    :to="{ name: 'CreditsHome' }"
+    icon="plus-circle"
+    label="Crédits"
+  />
 
-  <hr>
+  <hr />
 
   <BSidebarLink href="/forum" icon="message-circle" label="Forum" />
   <BSidebarLink href="/blog" icon="bell" label="Actualités" />
-  <BSidebarLink href="/trombinoscope" icon="users" label="Trombinoscope" />
+  <BSidebarLink
+    :to="{ name: 'Published Profiles' }"
+    icon="users"
+    label="Trombinoscope"
+  />
   <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" />
   <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" />
 
-  <hr>
+  <hr />
   <BSidebarLink to="/account" icon="user" label="Mon compte" />
+
+  <BSidebarLink
+    v-if="cart?.items?.length"
+    to="/cart"
+    icon="shopping-cart"
+    label="Panier"
+  >
+    <span class="relative">
+      <span> Panier </span>
+      <BBadge size="sm" theme="red" class="font-bold tabular-nums">
+        {{ cart.items.length }}
+      </BBadge>
+    </span>
+  </BSidebarLink>
   <BSidebarLink to="/orders" icon="package" label="Commandes" />
   <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
   <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
 
-  <hr>
+  <hr />
   <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
 
   <div class="flex-1 grow" />
   <hr />
 
-  <BButton v-for="it in ws?.footer_items" size="xs" variant="text" :href="it.url">
+  <BButton
+    v-for="it in ws?.footer_items"
+    size="xs"
+    variant="text"
+    :href="it.url"
+  >
     {{ it.label }}
   </BButton>
   <div class="text-xs" v-if="ws?.copyright">

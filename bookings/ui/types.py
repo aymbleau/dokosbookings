@@ -10,6 +10,7 @@ class event_t(TypedDict):
 	ends_on: str
 	image: str
 	venue: Any
+	registration_item: Any
 
 
 class credit_conversion_t(TypedDict):
@@ -50,6 +51,12 @@ class form_t(TypedDict):
 class option_t(TypedDict):
 	value: str
 	label: str
+
+
+class item_info_t(TypedDict):
+	item_code: str
+	minimum_price: tuple[float, str]
+	maximum_price: tuple[float, str]
 
 
 _Postprocess = Callable[[str, list[dict]], None]

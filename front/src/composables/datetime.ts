@@ -19,6 +19,15 @@ export function ymd(date: Date | string | null) {
   return ymd(date.toISOString());
 }
 
+export function formatDateShort(date?: Date) {
+  return formatDate(date, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: undefined,
+  })
+}
+
 export function formatDate(date?: Date, overrides = {}) {
   if (!date) return "";
 
