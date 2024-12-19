@@ -32,9 +32,8 @@ const { res, data: event } = useCachedResource<booking_event_t>(
 
         <div>
           <div class="font-semibold">{{ event.subject }}</div>
-          <div class="mt-2 p-2 rounded bg-gray-100">
+          <div class="mt-2 p-2 rounded bg-gray-100" v-if="strip(event.description)">
             <div
-              v-if="strip(event.description)"
               class="max-h-32 overflow-hidden text-sm line-clamp-4 ForceSmallText"
               v-html="event.description"
             />
