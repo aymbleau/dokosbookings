@@ -76,4 +76,7 @@ withCustomTheme();
 .ql-editor h3 {
   @apply text-xl font-extrabold leading-normal;
 }
+.ql-editor p {
+  @apply py-2;
+}
 </style>
