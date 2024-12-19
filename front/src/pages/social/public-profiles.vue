@@ -69,8 +69,12 @@ const { data: profiles } = useCachedResource(
               :value="formatDateShort(new Date(profile.birth_date))"
             />
 
-            <p v-if="profile.bio" class="whitespace-pre-wrap mt-2">{{ profile.bio }}</p>
-            <p v-if="profile.interest" class="whitespace-pre-wrap mt-2 text-sm">{{ profile.interest }}</p>
+            <p v-if="profile.bio" class="whitespace-pre-wrap mt-2">
+              {{ profile.bio }}
+            </p>
+            <p v-if="profile.interest" class="whitespace-pre-wrap mt-2 text-sm">
+              {{ profile.interest }}
+            </p>
           </div>
         </article>
       </BLayoutBasicGrid>

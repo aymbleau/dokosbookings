@@ -60,7 +60,11 @@ const { data: events } = useCachedResource<booking_event_t[]>(
       <section>
         <BHeader2> Réservations </BHeader2>
         <BLayoutBasicGrid v-if="resources?.length">
-          <BResourceCard compact v-for="itm in resources?.slice(0, 3)" :itm="itm" />
+          <BResourceCard
+            compact
+            v-for="itm in resources?.slice(0, 3)"
+            :itm="itm"
+          />
           <BSeeAllRichCard :to="{ name: 'Resources' }" />
         </BLayoutBasicGrid>
       </section>
@@ -68,7 +72,12 @@ const { data: events } = useCachedResource<booking_event_t[]>(
       <section>
         <BHeader2> Évènements </BHeader2>
         <BLayoutBasicGrid v-if="events?.length">
-          <BRichCard compact v-for="evt in events?.slice(0, 3)" :title="evt.subject" :image="evt.image">
+          <BRichCard
+            compact
+            v-for="evt in events?.slice(0, 3)"
+            :title="evt.subject"
+            :image="evt.image"
+          >
             <template #subtitle>
               <BFormattedDatetime :date="new Date(evt.starts_on)" />
             </template>

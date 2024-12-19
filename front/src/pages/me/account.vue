@@ -40,9 +40,7 @@ import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
         <BCustomerDetailsForm />
         <br />
         <br />
-        <BHeader2>
-          Moyens de paiement
-        </BHeader2>
+        <BHeader2> Moyens de paiement </BHeader2>
         <BPaymentMethods />
       </main>
     </BLayoutPage>

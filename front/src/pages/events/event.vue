@@ -87,7 +87,10 @@ const handle = provideEditHandle({ res, doctype: "Event" });
               v-if="event?.allow_registrations"
             >
               <div class="flex flex-col gap-2">
-                <BBadge class="self-start font-semibold" v-if="event.registration_item">
+                <BBadge
+                  class="self-start font-semibold"
+                  v-if="event.registration_item"
+                >
                   <BIcon name="tag" size="size-[1em] mr-1" />
                   <BFormattedRate
                     :formattedRate="

@@ -8,7 +8,14 @@ import { useTitle } from "@vueuse/core";
 import { computed } from "vue";
 import BHeader from "@/components/BHeader.vue";
 
-type resource_group_t = { name: string, route: string, image?: string, website_title?: string, n_resources?: number, description?: string }
+type resource_group_t = {
+  name: string;
+  route: string;
+  image?: string;
+  website_title?: string;
+  n_resources?: number;
+  description?: string;
+};
 
 const res: Resource<resource_group_t[]> = createResource({
   auto: true,
@@ -17,8 +24,8 @@ const res: Resource<resource_group_t[]> = createResource({
 });
 useAutoReload(res);
 
-const title = computed(() => "Réserver")
-useTitle(title)
+const title = computed(() => "Réserver");
+useTitle(title);
 </script>
 
 <template>
@@ -32,7 +39,7 @@ useTitle(title)
             class="aspect-[2] md:aspect-[1.2]"
             :title="itm.website_title || itm.name"
             :image="itm.image"
-            :to="{name:'Category',params:{categoryId:itm.route}}"
+            :to="{ name: 'Category', params: { categoryId: itm.route } }"
           >
             <template #title>
               {{ itm.website_title || itm.name }}
