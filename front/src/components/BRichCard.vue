@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import BCoverButton from "./BCoverButton.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -68,14 +69,9 @@ const imageAspect = computed(() =>
         </slot>
       </div>
 
-      <div
-        v-if="!static"
-        class="absolute inset-0 bg-red-200 rounded-[inherit] overflow-hidden opacity-0 grid"
-      >
-        <BButton @click="activate" :to="to" :href="href">
-          {{ title }}
-        </BButton>
-      </div>
+      <BCoverButton v-if="!static" @click="activate" :to="to" :href="href">
+        {{ title }}
+      </BCoverButton>
 
       <div class="BRichCard__subtitle" v-if="subtitle || $slots.subtitle">
         <slot name="subtitle">
