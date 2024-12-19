@@ -1,20 +1,9 @@
 <script setup lang="ts">
-import { makeUpdateCartRes, refreshCart, useCart } from "@/composables/useCart";
-import { Card as FCard, Popover as FPopover, createResource } from "frappe-ui";
-import BButton from "./BButton.vue";
+import { useCart } from "@/composables/useCart";
+import { Card as FCard, Popover as FPopover } from "frappe-ui";
+import BCartFullSummary from "./cart/BCartFullSummary.vue";
 
 const cart = useCart();
-
-const res = makeUpdateCartRes();
-async function removeItem(it: any) {
-  await res.fetch({
-    item_code: it.item_code,
-    qty: 0,
-    event_registration: it.event_registration,
-    item_booking: it.item_booking,
-    uom: it.uom,
-  });
-}
 </script>
 
 <template>
@@ -32,15 +21,7 @@ async function removeItem(it: any) {
     </template>
     <template #body>
       <FCard v-if="cart" title="Panier">
-        <ul class="mb-2">
-          <li class="flex" v-for="it in cart.items">
-            {{ it.item_name }}
-            <BButton size="sm" class="ml-auto" theme="red" variant="soft" :disabled="res.loading" @click="removeItem(it)" leading-icon="x" />
-          </li>
-        </ul>
-        <BButton :to="{ name: 'Cart' }" theme="green" leading-icon="shopping-bag" trailing-icon="arrow-right">
-          Commander
-        </BButton>
+        <BCartFullSummary />
       </FCard>
     </template>
   </FPopover>

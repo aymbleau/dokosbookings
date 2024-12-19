@@ -3,6 +3,7 @@ import { useCart } from "@/composables/useCart";
 import { useWebsiteSettings } from "@/composables/useTheming";
 import BBadge from "./BBadge.vue";
 import BSidebarLink from "./BSidebarLink.vue";
+import { formatCurrency } from "@/composables/format";
 
 const ws = useWebsiteSettings();
 const cart = useCart();
@@ -39,11 +40,15 @@ const cart = useCart();
     icon="shopping-cart"
     label="Panier"
   >
-    <span class="relative">
+    <div class="relative">
       <span> Panier </span>
       <BBadge size="sm" theme="red" class="font-bold tabular-nums">
         {{ cart.items.length }}
       </BBadge>
+    </div>
+    <span class="flex-1 text-right text-sm truncate">
+      {{ formatCurrency(cart.grand_total, cart.currency) }}
+      TTC
     </span>
   </BSidebarLink>
   <BSidebarLink to="/orders" icon="package" label="Commandes" />
