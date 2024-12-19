@@ -3,7 +3,7 @@ from operator import itemgetter
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
+from frappe.utils.caching import request_cache
 from webshop.webshop.shopping_cart.cart import _get_cart_quotation, get_party
 
 from bookings.ui.types import option_t
@@ -78,3 +78,7 @@ def ui_get_event(id: str) -> "Event":
 		# If user is Admin
 		doc.has_website_permission("read", frappe.session.user)
 	return doc
+
+@request_cache
+def ui_get_settings():
+	return frappe.get_cached_doc("Bookings Portal Settings")

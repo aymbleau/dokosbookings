@@ -16,3 +16,4 @@ from bookings.ui.controllers.resource import get_resource, get_resources, get_sc
 from bookings.ui.controllers.resource_group import get_resource_group, list_resource_groups
 from bookings.ui.controllers.settings import get_website_settings, get_website_theme
 from bookings.ui.controllers.shopping_cart import get_cart, get_cart_settings
+from bookings.ui.controllers.social import list_published_profiles

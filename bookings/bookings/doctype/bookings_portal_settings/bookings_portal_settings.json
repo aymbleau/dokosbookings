@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-12-19 14:48:03.223722",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "pubprofiles_section",
+  "pubprofiles_enabled",
+  "pubprofiles_role",
+  "column_break_vmon",
+  "pubprofiles_show_bio",
+  "pubprofiles_show_interest",
+  "pubprofiles_show_email",
+  "pubprofiles_show_phone",
+  "pubprofiles_show_birth_date",
+  "pubprofiles_show_website"
+ ],
+ "fields": [
+  {
+   "fieldname": "pubprofiles_section",
+   "fieldtype": "Section Break",
+   "label": "Trombinoscope"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "pubprofiles_role",
+   "fieldtype": "Link",
+   "label": "Role",
+   "mandatory_depends_on": "eval:doc.pubprofiles_enabled",
+   "options": "Role"
+  },
+  {
+   "fieldname": "column_break_vmon",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_bio",
+   "fieldtype": "Check",
+   "label": "Bio"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_interest",
+   "fieldtype": "Check",
+   "label": "Interest"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_email",
+   "fieldtype": "Check",
+   "label": "Email"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_phone",
+   "fieldtype": "Check",
+   "label": "Phone"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_birth_date",
+   "fieldtype": "Check",
+   "label": "Birth Date"
+  },
+  {
+   "default": "1",
+   "fieldname": "pubprofiles_show_website",
+   "fieldtype": "Check",
+   "label": "Website"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-12-19 15:38:15.887725",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Bookings Portal Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Venue Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
