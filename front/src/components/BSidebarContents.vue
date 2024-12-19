@@ -42,11 +42,11 @@ const cart = useCart();
   >
     <div class="relative">
       <span> Panier </span>
-      <BBadge size="sm" theme="red" class="font-bold tabular-nums">
-        {{ cart.items.length }}
+      <BBadge v-if="cart?.total_qty" size="sm" theme="red" class="font-bold tabular-nums">
+        {{ cart.total_qty }}
       </BBadge>
     </div>
-    <span class="flex-1 text-right text-sm truncate">
+    <span v-if="cart?.total_qty" class="flex-1 text-right text-sm truncate">
       {{ formatCurrency(cart.grand_total, cart.currency) }}
       TTC
     </span>

@@ -11,10 +11,9 @@ const cart = useCart();
     <template #target="{togglePopover}">
       <div class="relative">
         <FButton icon="shopping-cart" @click="togglePopover" />
-        <BMicroChipGroup v-if="cart?.items?.length" class="pointer-events-none">
+        <BMicroChipGroup v-if="cart?.total_qty" class="pointer-events-none">
           <BMicroChip class="bg-red-700 text-white font-extrabold rounded-full tabular-nums">
-            {{ cart.items.length }}
-            <!-- <span v-if="loading" class="block animate-spin">&#x21bb;</span> -->
+            {{ cart.total_qty }}
           </BMicroChip>
         </BMicroChipGroup>
       </div>
