@@ -4,7 +4,7 @@ import frappe
 import frappe.permissions
 from frappe.query_builder.functions import Coalesce, Count
 
-from bookings.ui.controllers.resource import _get_resources
+from bookings.ui.api_handlers.resource import _get_resources
 
 
 @frappe.whitelist(allow_guest=True)

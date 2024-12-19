@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 
 import frappe
 
-from bookings.ui.controllers.list import get_list
+from bookings.ui.api_handlers.list import get_list
 from bookings.ui.utils import ui_get_party
 
 
