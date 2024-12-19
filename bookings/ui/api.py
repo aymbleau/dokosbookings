@@ -1,6 +1,7 @@
 from erpnext.venue.doctype.item_booking.item_booking import remove_booked_slot
 
 from bookings.ui.api_handlers.account import get_contact_details, set_contact_details
+from bookings.ui.api_handlers.blog import get_blog_post, list_blog_posts
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types
 from bookings.ui.api_handlers.customer import get_customer_details, get_customers, set_customer_details
 from bookings.ui.api_handlers.event import download_ical, get_event, list_events

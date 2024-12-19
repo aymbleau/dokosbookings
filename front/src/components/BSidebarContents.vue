@@ -22,7 +22,7 @@ const cart = useCart();
   <hr />
 
   <BSidebarLink href="/forum" icon="message-circle" label="Forum" />
-  <BSidebarLink href="/blog" icon="bell" label="Actualités" />
+  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" />
   <BSidebarLink
     :to="{ name: 'Published Profiles' }"
     icon="users"

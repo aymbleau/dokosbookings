@@ -142,6 +142,17 @@ const routes = [
     name: "Published Profiles",
     component: () => import("@/pages/social/public-profiles.vue"),
   },
+  {
+    path: "/blog",
+    name: "Blog Posts",
+    component: () => import("@/pages/blog/blog-home.vue"),
+  },
+  {
+    path: "/blog/:postId",
+    name: "Blog Post",
+    props: true,
+    component: () => import("@/pages/blog/blog-post.vue"),
+  },
 ] as Readonly<RouteRecordRaw[]>;
 
 export const router = createRouter({
