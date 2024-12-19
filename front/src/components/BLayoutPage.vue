@@ -2,10 +2,12 @@
 const GAP = "gap-4 md:gap-4 lg:gap-6 xl:gap-8"
 const PADDING = "p-3 md:p-4 lg:p-6 xl:p-8"
 const ROUNDED = "md:rounded"
+defineProps<{ as?: string }>()
 </script>
 
 <template>
-  <div
+  <component
+    :is="as || 'div'"
     class="flex flex-col scroll-pt-[60px] bg-white md:shadow-lg mx-auto max-w-[1200px]"
     :class="[GAP, PADDING, ROUNDED]"
   >
@@ -13,7 +15,7 @@ const ROUNDED = "md:rounded"
       <slot name="intro"></slot>
     </div>
     <slot></slot>
-  </div>
+  </component>
 </template>
 
 <style>
