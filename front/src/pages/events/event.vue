@@ -84,7 +84,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
               icon="check-square:shade.text-blue-700"
               title="S'inscrire"
               :to="{ name: 'EventRegister', params: { eventId: event.id } }"
-              v-if="event?.allow_registrations"
+              v-if="event?.allow_registrations && !event.capacity_info?.is_full"
             >
               <div class="flex flex-col gap-2">
                 <BBadge
@@ -101,6 +101,15 @@ const handle = provideEditHandle({ res, doctype: "Event" });
                     "
                   />
                 </BBadge>
+
+                <BBadge class="self-start" size="sm" v-if="event.capacity_info?.has_limit">
+                  Il reste {{ event.capacity_info?.free }} places
+                </BBadge>
+
+                <BBadge class="self-start" size="sm" v-if="event.registrations?.length">
+                  Vous avez déjà réservé {{ event.registrations?.length }} places
+                </BBadge>
+
                 <BButton
                   as="div"
                   theme="blue"
