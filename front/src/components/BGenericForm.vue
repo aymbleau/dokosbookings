@@ -142,7 +142,7 @@ const sections = computed(() => {
             {{ section.df.label }}
           </div>
         </div>
-        <BLayoutBasicGrid class="gap-x-8 gap-y-4 items-start">
+        <BLayoutBasicGrid class="gap-x-8 gap-y-4 items-start" child-size="300px">
           <BInput
             v-for="df in section.fields"
             class="flex-1"
