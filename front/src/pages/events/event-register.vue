@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BBadge from "@/components/BBadge.vue";
 import BGenericForm from "@/components/BGenericForm.vue";
 import BHeader from "@/components/BHeader.vue";
 import BLayout from "@/components/BLayout.vue";
@@ -30,6 +31,16 @@ const { res, data: event } = useCachedResource<booking_event_t>(
         title="S'inscrire"
       />
 
+      <section class="flex flex-wrap gap-2">
+        <BBadge size="lg" theme="green" variant="solid" v-if="event.capacity_info?.has_limit">
+          Il reste {{ event.capacity_info?.free }} places
+        </BBadge>
+
+        <BBadge size="lg" theme="green" variant="soft" v-if="event.registrations?.length">
+          Vous avez déjà réservé {{ event.registrations?.length }} places
+        </BBadge>
+      </section>
+
       <section>
         <BHeader2 class="mb-1"> Évènement </BHeader2>
 
@@ -52,7 +63,7 @@ const { res, data: event } = useCachedResource<booking_event_t>(
         <BGenericForm
           url="bookings.ui.api.get_event_registration_form"
           :params="{ event: event.id }"
-          @saved="refreshCart()"
+          @saved="refreshCart(); res?.reload()"
         >
           <template #after="{ res }">
             <div v-if="res?.error?.exc_type">

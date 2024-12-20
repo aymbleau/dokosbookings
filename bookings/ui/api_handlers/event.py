@@ -7,6 +7,7 @@ import geopy
 import geopy.geocoders
 import geopy.location
 from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
+from erpnext.venue.doctype.event_registration.event.event import get_capacity_info
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
@@ -164,6 +165,14 @@ def get_event(id: str) -> event_t:
 			"rate": it_details.price_list_rate,
 			"currency": it_details.price_list_currency,
 		}
+
+	out["capacity_info"] = get_capacity_info(doc)  # type: ignore
+
+	out["registrations"] = frappe.get_all(
+		"Event Registration",
+		fields=["name", "docstatus", "amount", "first_name", "last_name", "payment_status"],
+		filters=dict(user=frappe.session.user, event=doc.name),
+	)
 
 	return out
 

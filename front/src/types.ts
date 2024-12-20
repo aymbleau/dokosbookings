@@ -115,6 +115,24 @@ export interface booking_event_t {
     rate: number;
     currency: string;
   };
+  registrations?: event_registration_t[];
+  capacity_info?: event_capacity_info_t;
+}
+export interface event_capacity_info_t {
+  "allow_registrations": boolean;
+  "current": number;
+  "free": number | "Infinity";
+  "overbooking": number;
+  "is_full": boolean;
+  "has_limit": boolean;
+  "limit": number | "Infinity";
+}
+export interface event_registration_t {
+  name: string;
+  docstatus: 0 | 1 |2;
+  first_name: string;
+  last_name: string;
+  payment_status: string;
 }
 export interface credit_conversion_t {
   item: string
