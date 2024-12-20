@@ -28,10 +28,16 @@ const SIZES = {
 
 <template>
   <span
-    class="rounded-full"
+    class="BBadge rounded-full"
     :class="SIZES[size]"
     :style="{ background: bgColor, color: fgColor }"
   >
     <slot></slot>
   </span>
 </template>
+
+<style>
+.BBadge {
+  box-shadow: inset 0px 0px 0.5em -0.4em currentColor;
+}
+</style>
