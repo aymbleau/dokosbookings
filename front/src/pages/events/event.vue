@@ -124,8 +124,8 @@ const handle = provideEditHandle({ res, doctype: "Event" });
           :lon="event.published_address_geolocation.lon"
         />
 
+        <!--
         <br />
-
         <BHeader2> Plus d'actions </BHeader2>
         <div class="flex flex-wrap gap-2">
           <BButton
@@ -154,6 +154,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
             Enregistrer pour plus tard
           </BSaveButton>
         </div>
+        -->
       </main>
     </BLayoutPage>
   </BLayout>
