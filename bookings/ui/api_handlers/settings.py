@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 import frappe
 import frappe.permissions
 
+from bookings.ui.utils import pick
+
 
 @frappe.whitelist(allow_guest=True)
 def get_website_theme():
@@ -34,4 +36,23 @@ def get_website_theme():
 
 @frappe.whitelist(allow_guest=True)
 def get_website_settings():
-	return frappe.get_single("Website Settings").as_dict()
+	ws = frappe.get_single("Website Settings")
+	return pick(ws.as_dict(), {"footer_items", "copyright", "brand_html" "banner_image", "app_name"})
+
+
+@frappe.whitelist(allow_guest=True)
+def get_cart_settings():
+	from webshop.webshop.doctype.webshop_settings.webshop_settings import (
+		get_shopping_cart_settings as _get_shopping_cart_settings,
+	)
+
+	return _get_shopping_cart_settings()
+
+
+@frappe.whitelist(allow_guest=True)
+def get_all_settings():
+	return {
+		"website_theme": get_website_theme(),
+		"website_settings": get_website_settings(),
+		"cart_settings": get_cart_settings(),
+	}

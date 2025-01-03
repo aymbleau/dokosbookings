@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from "vue";
 import { Toasts } from "frappe-ui";
 import { createToast } from "@/utils";
 import { withCustomTheme } from "./composables/withCustomTheme";
-import { useTheming } from "./composables/useTheming";
+import { useTheming } from "./composables/settings";
 import { watchImmediate } from "@vueuse/core";
 // import { useConfigStore } from "@/stores/config";
 

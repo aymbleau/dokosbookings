@@ -1,6 +1,6 @@
 import { watchImmediate } from "@vueuse/core";
 import { computed } from "vue";
-import { useTheming } from "./useTheming";
+import { useTheming } from "./settings";
 
 export function withCustomTheme() {
   const theme = useTheming()

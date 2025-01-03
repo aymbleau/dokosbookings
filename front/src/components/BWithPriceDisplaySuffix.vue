@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCartSettings } from '@/composables/useCartSettings';
+import { useCartSettings } from '@/composables/settings';
 
 const cartSettings = useCartSettings()
 

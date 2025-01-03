@@ -1,8 +1,5 @@
 import frappe
 import frappe.permissions
-from webshop.webshop.doctype.webshop_settings.webshop_settings import (
-	get_shopping_cart_settings as _get_shopping_cart_settings,
-)
 
 from bookings.ui.utils import ui_get_cart
 
@@ -10,8 +7,3 @@ from bookings.ui.utils import ui_get_cart
 @frappe.whitelist(allow_guest=True)
 def get_cart():
 	return ui_get_cart()
-
-
-@frappe.whitelist(allow_guest=True)
-def get_cart_settings():
-	return _get_shopping_cart_settings()

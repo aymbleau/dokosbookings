@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useCart } from "@/composables/useCart";
-import { useWebsiteSettings } from "@/composables/useTheming";
+import { useWebsiteSettings } from "@/composables/settings";
 import BBadge from "./BBadge.vue";
 import BSidebarLink from "./BSidebarLink.vue";
 import { formatCurrency } from "@/composables/format";

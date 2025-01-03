@@ -18,7 +18,7 @@ export async function refreshCart() {
 }
 
 export function useCart() {
-  if (!res.get?.fetched && !res.get?.loading) {
+  if (!res.get?.fetched && !res.loading) {
     refreshCart()
     useAutoReload(res)
   }
