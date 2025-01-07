@@ -4,14 +4,13 @@ import BGenericForm from "@/components/BGenericForm.vue";
 import BHeader from "@/components/BHeader.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
+import BShakeOnChange from "@/components/util/BShakeOnChange.vue";
 import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
-import { refreshCart } from "@/composables/useCart";
+import { refreshCart, useCart } from "@/composables/useCart";
 import { useAuthStore } from "@/stores/auth";
 import { booking_event_t } from "@/types";
-import { computed } from "vue";
-
-const user = useAuthStore();
+import { computed, watch } from "vue";
 
 const props = defineProps<{
   eventId?: string;
@@ -21,6 +20,13 @@ const { res, data: event } = useCachedResource<booking_event_t>(
   "bookings.ui.api.get_event",
   computed(() => ({ id: props.eventId })),
 );
+
+watch(useCart(), () => res.value?.reload());
+
+const registrationCount = computed(() => ({
+  inCart: event.value.registrations?.filter((x) => x.docstatus == 0).length,
+  confirmed: event.value.registrations?.filter((x) => x.docstatus == 1).length,
+}));
 </script>
 
 <template>
@@ -32,12 +38,31 @@ const { res, data: event } = useCachedResource<booking_event_t>(
       />
 
       <section class="flex flex-wrap gap-2">
-        <BBadge size="lg" theme="green" variant="solid" v-if="event.capacity_info?.has_limit">
+        <BBadge
+          size="lg"
+          theme="green"
+          variant="solid"
+          v-if="event.capacity_info?.has_limit"
+        >
           Il reste {{ event.capacity_info?.free }} places
         </BBadge>
 
-        <BBadge size="lg" theme="green" variant="soft" v-if="event.registrations?.length">
-          Vous avez déjà réservé {{ event.registrations?.length }} places
+        <BBadge
+          size="lg"
+          theme="green"
+          variant="soft"
+          v-if="registrationCount?.confirmed"
+        >
+          Vous avez déjà réservé {{ registrationCount?.confirmed }} places
+        </BBadge>
+
+        <BBadge
+          size="lg"
+          theme="orange"
+          variant="soft"
+          v-if="registrationCount?.inCart"
+        >
+          Vous avez {{ registrationCount?.inCart }} places dans votre panier
         </BBadge>
       </section>
 
@@ -63,7 +88,7 @@ const { res, data: event } = useCachedResource<booking_event_t>(
         <BGenericForm
           url="bookings.ui.api.get_event_registration_form"
           :params="{ event: event.id }"
-          @saved="refreshCart(); res?.reload()"
+          @saved="refreshCart(); res?.reload();"
         >
           <template #after="{ res }">
             <div v-if="res?.error?.exc_type">
@@ -73,6 +98,20 @@ const { res, data: event } = useCachedResource<booking_event_t>(
                 Impossible de s'inscrire à cet événement
               </div>
             </div>
+          </template>
+          <template #actions>
+            <BShakeOnChange v-if="registrationCount?.inCart">
+              <BBadge
+                class="text-base"
+                size="sm"
+                theme="orange"
+                variant="solid"
+                v-if="registrationCount?.inCart"
+              >
+                Vous avez {{ registrationCount?.inCart }} places dans votre
+                panier
+              </BBadge>
+            </BShakeOnChange>
           </template>
         </BGenericForm>
       </section>
