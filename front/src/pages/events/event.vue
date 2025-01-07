@@ -17,6 +17,7 @@ import { provideEditHandle } from "@/composables/editBoundary";
 import { getIcsUrl } from "@/composables/events";
 import { formatCurrency } from "@/composables/format";
 import { useCachedResource, useResource } from "@/composables/resource";
+import { strip } from "@/composables/strip";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
 
@@ -60,7 +61,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
             >
               <template #default="{ handle }">
                 <div class="flex items-center gap-2">
-                  <BHeader2 class="!p-0"> Description </BHeader2>
+                  <BHeader2 class="!p-0" v-if="strip(event.description) || handle.editable"> Description </BHeader2>
                   <BXButtons />
                 </div>
 
