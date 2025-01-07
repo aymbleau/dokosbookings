@@ -27,7 +27,7 @@ function blur() {
   <template v-if="!handle?.editable">
     {{ value }}
   </template>
-  <template v-if="open">
+  <template v-else-if="open">
     <InputAutosize
       v-model="vModel"
       :placeholder="placeholder"
