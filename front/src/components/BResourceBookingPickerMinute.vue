@@ -108,7 +108,8 @@ watch(useCart(), () => {
           <BFormattedDate :date="dateRangeStart" />
         </BRoughNotation>.
       </div>
-      <BLayoutBasicGrid v-else childSize="160px">
+
+      <BLayoutBasicGrid childSize="160px" :class="(slotsRes.loading || loading) && 'opacity-50'" :inert="loading">
         <BResourceSlot
           v-for="slot in slots"
           @done="done"
