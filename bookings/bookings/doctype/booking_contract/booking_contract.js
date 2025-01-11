@@ -171,7 +171,6 @@ frappe.ui.form.on("Booking Contract", {
 			method: "get_termination_date",
 			doc: frm.doc
 		}).then(res => {
-			console.log(res)
 			frappe.prompt([
 				{
 					fieldname: 'termination_date',
