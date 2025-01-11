@@ -5,7 +5,7 @@ import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.test_runner import make_test_objects
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, nowdate
+from frappe.utils import add_days, add_months, nowdate, getdate
 
 test_dependencies = ["Item", "Customer"]
 
@@ -84,6 +84,40 @@ class TestBookingContract(FrappeTestCase):
 		self.assertEqual(
 			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
 		)
+
+	def test_contract_termination(self):
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Booking Item",
+				"qty": 1,
+				"uom": "Unit",
+				"description": "Test Item",
+			},
+		)
+		sales_order.insert()
+		sales_order.submit()
+
+		sales_order.reload()
+		self.assertTrue(sales_order.subscription)
+		self.assertTrue(sales_order.booking_contract)
+
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertEqual(
+			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
+		)
+
+		contract.terminate_contract(add_days(nowdate(), 15))
+
+		subscription.reload()
+		self.assertEqual(
+			getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15))
+		)
+
 
 
 ADDRESS_RECORDS = [
