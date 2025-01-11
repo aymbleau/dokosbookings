@@ -108,7 +108,7 @@ class TestBookingContract(FrappeTestCase):
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
 		subscription = frappe.get_doc("Subscription", sales_order.subscription)
 		self.assertEqual(
-			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
+			getdate(subscription.cancellation_date), getdate(add_days(add_months(subscription.start, 12), -1))
 		)
 
 		contract.terminate_contract(add_days(nowdate(), 15))
