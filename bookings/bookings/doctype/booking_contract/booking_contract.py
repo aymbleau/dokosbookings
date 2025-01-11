@@ -74,6 +74,14 @@ class BookingContract(WebsiteGenerator):
 		self.get_email_address()
 		self.write_contract()
 
+		if self.amended_contract:
+			original_contract = frappe.db.get_value("Booking Contract", self.amended_contract, ["contract_end_date", "contract_start_date"], as_dict=True)
+			if original_contract.get("contract_end_date") and getdate(self.amendment_start_date) > getdate(original_contract.get("contract_end_date")):
+				frappe.throw(_("The amendment start date should be before the original contract end date"))
+
+			if original_contract.get("contract_start_date") and getdate(self.amendment_start_date) > getdate(original_contract.get("contract_start_date")):
+				frappe.throw(_("The amendment start date should be after the original contract start date"))
+
 	def autoname(self):
 		if self.amended_contract:
 			self.name = append_number_if_name_exists("Booking Contract", self.amended_contract)
@@ -103,9 +111,6 @@ class BookingContract(WebsiteGenerator):
 		if not self.email:
 			frappe.throw(_("Please add a default email address in the contact associated with this contract"))
 
-	def on_submit(self):
-		self.link_customer_and_user(self.email)
-
 	def write_contract(self):
 		if self.amended_contract:
 			if self.contract_type and (template := frappe.db.get_value("Booking Contract Type", self.contract_type, "amendment_template")):
@@ -125,6 +130,8 @@ class BookingContract(WebsiteGenerator):
 		return True
 
 	def on_submit(self):
+		self.link_customer_and_user(self.email)
+
 		if self.signatory:
 			self.db_set("status", "Active")
 		else:
@@ -477,3 +484,10 @@ def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20,
 		contract["indicator_color"] = colors.get(contract.status).lower()
 
 	return contracts
+
+
+def update_contracts_status():
+	for contract in frappe.get_all("Booking Contract", filters={"status": ("not in", ["Terminated", "Cancelled"]), "contract_end_date": ("<", nowdate())}):
+		frappe.db.set_value("Booking Contract", contract.name, "status", "Terminated")
+		for amemdment in frappe.get_all("Booking Contract", filters={"amended_contract": contract.name}):
+			frappe.db.set_value("Booking Contract", amemdment.name, "status", "Terminated")
