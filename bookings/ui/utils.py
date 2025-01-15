@@ -139,13 +139,16 @@ def ui_get_item_details(item_code: str, company: str | None = None, price_list: 
 	if not company:
 		company = ui_get_company()
 
+	if not (party := ui_get_party()):
+		return None
+
 	if not price_list:
 		price_list = str(_get_shopping_cart_settings().price_list)  # type: ignore
 
 	args = frappe._dict(
 		{
 			"company": company,
-			"customer": ui_get_party().name,
+			"customer": party.name,
 			"item_code": item_code,
 			"price_list": price_list,
 			"selling_price_list": price_list,
