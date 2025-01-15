@@ -19,6 +19,7 @@ import App from "./App.vue";
 import "./index.css";
 import { router } from "./router";
 import { socket } from "./socket";
+import { session } from "./composables/session";
 
 import { useSelectedCustomer } from "@/composables/useCustomer"
 
@@ -76,6 +77,7 @@ app.provide("$socket", socket)
 
 app.config.globalProperties.$socket = socket;
 app.config.globalProperties.$toast = createToast;
+app.config.globalProperties.$session = session;
 
 if (import.meta.env.DEV) {
   frappeRequest({
