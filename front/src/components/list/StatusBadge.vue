@@ -9,6 +9,12 @@ const STATUSES = {
     variant: "solid",
     icon: "check",
   },
+  Active: {
+    label: "Actif",
+    theme: "green",
+    variant: "solid",
+    icon: "check",
+  },
   Closed: {
     label: "Terminé",
     theme: "green",
