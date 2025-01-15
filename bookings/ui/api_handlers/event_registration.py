@@ -1,7 +1,7 @@
+from dataclasses import dataclass
 from operator import itemgetter
 
 import frappe
-from attr import dataclass
 from erpnext.venue.doctype.event_registration.event_registration import (
 	register_to_event as _register_to_event,
 )
