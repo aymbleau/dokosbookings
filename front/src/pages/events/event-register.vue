@@ -4,8 +4,10 @@ import BGenericForm from "@/components/BGenericForm.vue";
 import BHeader from "@/components/BHeader.vue";
 import BLayout from "@/components/BLayout.vue";
 import BLayoutPage from "@/components/BLayoutPage.vue";
+import BFeatureWall from "@/components/util/BFeatureWall.vue";
 import BShakeOnChange from "@/components/util/BShakeOnChange.vue";
 import { useCachedResource } from "@/composables/resource";
+import { isGuest } from "@/composables/session";
 import { strip } from "@/composables/strip";
 import { refreshCart, useCart } from "@/composables/useCart";
 import { useAuthStore } from "@/stores/auth";
@@ -83,7 +85,10 @@ const registrationCount = computed(() => ({
         </div>
       </section>
 
-      <section>
+      <BFeatureWall as="section" :enabled="isGuest() && (event.registration_item_code || event.registration_item)">
+        <template #warning>
+          <span><u>Connectez-vous</u> pour vous inscrire</span>
+        </template>
         <BHeader2 class="mb-1"> Mes coordonnées </BHeader2>
         <BGenericForm
           url="bookings.ui.api.get_event_registration_form"
@@ -114,7 +119,7 @@ const registrationCount = computed(() => ({
             </BShakeOnChange>
           </template>
         </BGenericForm>
-      </section>
+      </BFeatureWall>
     </BLayoutPage>
   </BLayout>
 </template>
