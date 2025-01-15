@@ -18,7 +18,11 @@ def get_credit_types() -> dict[str, credit_type_t]:
 def get_credit_balance() -> dict[str, int]:
 	from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
 
-	return get_balance(ui_get_party().name, ignore_permissions=True)
+	party = ui_get_party()
+	if not party:
+		return {}
+
+	return get_balance(party.name, ignore_permissions=True)
 
 
 def _get_credit_type(id: str) -> credit_type_t | None:
