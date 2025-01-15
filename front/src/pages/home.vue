@@ -77,6 +77,7 @@ const { data: events } = useCachedResource<booking_event_t[]>(
             v-for="evt in events?.slice(0, 3)"
             :title="evt.subject"
             :image="evt.image"
+            :to="{ name: 'Event', params: { id: evt.id }}"
           >
             <template #subtitle>
               <BFormattedDatetime :date="new Date(evt.starts_on)" />
