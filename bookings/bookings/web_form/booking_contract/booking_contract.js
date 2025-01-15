@@ -31,6 +31,27 @@ frappe.init_client_script = () => {
 			return false;
 		}
 	}
+
+	{% if print_url %}
+	const iframe = document.createElement("iframe");
+	const text = document.body.querySelector('[data-fieldname="contract"]');
+
+	iframe.src = {{ print_url | json }};
+	iframe.classList.add("hidden");
+	iframe.style.width = "100%";
+	iframe.style.height = "100vh";
+	iframe.addEventListener("load", () => {
+		iframe.classList.remove("hidden");
+		text.classList.add("hidden");
+	});
+
+	text.insertAdjacentElement("beforebegin", iframe);
+
+	const checkbox = document.body.querySelector('[data-fieldname="signature_checkbox"]');
+	checkbox.style.setProperty("--checkbox-size", "20px");
+	checkbox.style.setProperty("--text-sm", "20px");
+	checkbox.style.marginTop = "2rem";
+	{% endif %}
 }
 
 const terminate_contract = () => {
