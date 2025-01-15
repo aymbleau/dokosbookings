@@ -1,7 +1,8 @@
 import frappe
 from frappe import _
 from frappe.utils.telemetry import capture
-from helpdesk import __version__
+
+from bookings import __version__
 
 no_cache = 1
 
@@ -9,15 +10,10 @@ no_cache = 1
 def get_context(context):
 	context.csrf_token = frappe.sessions.get_csrf_token()
 	context.frappe_version = frappe.__version__
-	context.helpdesk_version = __version__
+	context.bookings_version = __version__
 	context.site_name = frappe.local.site
-	# website favicon
 	context.favicon = get_favicon()
 	frappe.db.commit()
-
-	# telemetry
-	if frappe.session.user != "Guest":
-		capture("active_site", "helpdesk")
 	return context
 
 
@@ -42,10 +38,8 @@ def get_boot():
 
 
 def get_default_route():
-	return "/helpdesk"
+	return "/bookings-ui"
 
 
 def get_favicon():
-	return (
-		frappe.db.get_single_value("Website Settings", "favicon") or "/assets/helpdesk/desk/favicon.svg"
-	)
+	return frappe.db.get_single_value("Website Settings", "favicon") or "/assets/frappe/images/favicon.png"

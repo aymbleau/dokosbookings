@@ -79,7 +79,7 @@ app.config.globalProperties.$toast = createToast;
 
 if (import.meta.env.DEV) {
   frappeRequest({
-    url: "/api/method/hrms.www.hrms.get_context_for_dev",
+    url: "/api/method/bookings.www.bookings_ui.index.get_context_for_dev",
   }).then((values) => {
     for (let key in values) {
       window[key] = values[key];
