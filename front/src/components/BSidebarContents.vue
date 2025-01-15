@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { useCart } from "@/composables/useCart";
-import { useWebsiteSettings } from "@/composables/settings";
-import BBadge from "./BBadge.vue";
-import BSidebarLink from "./BSidebarLink.vue";
 import { formatCurrency } from "@/composables/format";
+import { isGuest } from "@/composables/session";
+import { useWebsiteSettings } from "@/composables/settings";
+import { useCart } from "@/composables/useCart";
+import BBadge from "./BBadge.vue";
+import BButton from "./BButton.vue";
+import BSidebarLink from "./BSidebarLink.vue";
 
 const ws = useWebsiteSettings();
 const cart = useCart();
@@ -32,28 +34,31 @@ const cart = useCart();
   <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" />
 
   <hr />
-  <BSidebarLink to="/account" icon="user" label="Mon compte" />
 
-  <BSidebarLink
-    v-if="cart?.items?.length"
-    to="/cart"
-    icon="shopping-cart"
-    label="Panier"
-  >
-    <div class="relative">
-      <span> Panier </span>
-      <BBadge v-if="cart?.total_qty" size="sm" theme="red" class="font-bold tabular-nums">
-        {{ cart.total_qty }}
-      </BBadge>
-    </div>
-    <span v-if="cart?.total_qty" class="flex-1 text-right text-sm truncate">
-      {{ formatCurrency(cart.grand_total, cart.currency) }}
-      TTC
-    </span>
-  </BSidebarLink>
-  <BSidebarLink to="/orders" icon="package" label="Commandes" />
-  <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
-  <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
+  <BSidebarLink v-if="isGuest()" :to="{ name: 'Login' }" icon="user" label="Se connecter" />
+  <template v-else>
+    <BSidebarLink to="/account" icon="user" label="Mon compte" />
+    <BSidebarLink
+      v-if="cart?.items?.length"
+      to="/cart"
+      icon="shopping-cart"
+      label="Panier"
+    >
+      <div class="relative">
+        <span> Panier </span>
+        <BBadge v-if="cart?.total_qty" size="sm" theme="red" class="font-bold tabular-nums">
+          {{ cart.total_qty }}
+        </BBadge>
+      </div>
+      <span v-if="cart?.total_qty" class="flex-1 text-right text-sm truncate">
+        {{ formatCurrency(cart.grand_total, cart.currency) }}
+        TTC
+      </span>
+    </BSidebarLink>
+    <BSidebarLink to="/orders" icon="package" label="Commandes" />
+    <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
+    <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
+  </template>
 
   <hr />
   <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
