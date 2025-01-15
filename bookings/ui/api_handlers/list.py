@@ -3,7 +3,7 @@ from frappe.desk.reportview import validate_args
 from frappe.utils import get_url
 
 from bookings.ui.types import doctype_list_config_t
-from bookings.ui.utils import ui_get_party
+from bookings.ui.utils import get_print_url, ui_get_party
 
 
 @frappe.whitelist()
@@ -161,22 +161,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 def _postprocess_add_print_url(doctype: str, docs: list[dict]):
 	for doc in docs:
 		doc["doctype"] = doctype
-		doc["print_url"] = _get_print_url(doctype, doc)
-
-
-def _get_print_url(doctype: str, doc: dict):
-	"""Requires standard permission: frappe.www.printview.validate_print_permission"""
-	from urllib.parse import urlencode
-
-	format = doc.get("print_format") or frappe.get_meta(doctype).get("default_print_format")
-	lang = frappe.local.lang
-	params = {
-		"doctype": doctype,
-		"name": doc["name"],
-		"format": format,
-		"lang": lang,
-	}
-	return f"/api/method/frappe.utils.print_format.download_pdf?{urlencode(params)}"
+		doc["print_url"] = get_print_url(doctype, doc)
 
 
 def _postprocess_add_sign_url(doctype: str, docs: list[dict]):

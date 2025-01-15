@@ -172,3 +172,18 @@ def ui_get_item_details(item_code: str, company: str | None = None, price_list: 
 @request_cache
 def ui_get_settings():
 	return frappe.get_cached_doc("Bookings Portal Settings")
+
+
+def get_print_url(doctype: str, doc: dict):
+	"""Requires standard permission: frappe.www.printview.validate_print_permission"""
+	from urllib.parse import urlencode
+
+	format = doc.get("print_format") or frappe.get_meta(doctype).get("default_print_format")
+	lang = frappe.local.lang
+	params = {
+		"doctype": doctype,
+		"name": doc.get("name"),
+		"format": format,
+		"lang": lang,
+	}
+	return f"/api/method/frappe.utils.print_format.download_pdf?{urlencode(params)}"
