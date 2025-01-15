@@ -191,8 +191,9 @@ def download_ical(id: str):
 	doc.has_website_permission("read", frappe.session.user)
 
 	cal = Calendar()
-	cal.add("prodid", "-//Dokos//dokos.io//")
+	cal.add("prodid", "-//www.dokos.io//Dokos//")
 	cal.add("version", "2.0")
+	cal.add("calscale", "GREGORIAN")
 
 	event = vCalEvent()
 	event.add("summary", doc.subject)
