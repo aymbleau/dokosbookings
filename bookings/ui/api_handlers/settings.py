@@ -37,7 +37,7 @@ def get_website_theme():
 @frappe.whitelist(allow_guest=True)
 def get_website_settings():
 	ws = frappe.get_single("Website Settings")
-	return pick(ws.as_dict(), {"footer_items", "copyright", "brand_html" "banner_image", "app_name"})
+	return pick(ws.as_dict(), {"footer_items", "copyright", "brand_html", "banner_image", "app_name"})
 
 
 @frappe.whitelist(allow_guest=True)
