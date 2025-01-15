@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { addDays, midnight, ymdhms } from "@/composables/datetime";
+import { isGuest } from "@/composables/session";
 import { refreshCart, useCart } from "@/composables/useCart";
+import { useCredits } from "@/composables/useCredits";
 import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
 import { createResource } from "frappe-ui";
 import { computed, watch } from "vue";
 import BRoughNotation from "./BRoughNotation.vue";
-import { useCredits } from "@/composables/useCredits";
 import BSpinner from "./BSpinner.vue";
+import BFeatureWall from "./util/BFeatureWall.vue";
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -109,22 +111,27 @@ watch(useCart(), () => {
         </BRoughNotation>.
       </div>
 
-      <BLayoutBasicGrid childSize="160px" :class="(slotsRes.loading || loading) && 'opacity-50'" :inert="loading">
-        <BResourceSlot
-          v-for="slot in slots"
-          @done="done"
-          :start="slot.start"
-          :end="slot.end"
-          :uom="uom"
-          :item="resource.item_code"
-          :web_item="resource.website_item"
-          :quantity="quantity"
-          :available="slot.total_available - slot.number"
-          :isConfirmed="slot.status == 'confirmed'"
-          :isInCart="slot.status == 'selected'"
-          :bookingId="slot.id"
-        />
-      </BLayoutBasicGrid>
+      <BFeatureWall :enabled="isGuest()">
+        <template #warning>
+          <span><u>Connectez-vous</u> pour réserver un créneau</span>
+        </template>
+        <BLayoutBasicGrid childSize="160px" :class="(slotsRes.loading || loading) && 'opacity-50'" :inert="loading">
+          <BResourceSlot
+            v-for="slot in slots"
+            @done="done"
+            :start="slot.start"
+            :end="slot.end"
+            :uom="uom"
+            :item="resource.item_code"
+            :web_item="resource.website_item"
+            :quantity="quantity"
+            :available="slot.total_available - slot.number"
+            :isConfirmed="slot.status == 'confirmed'"
+            :isInCart="slot.status == 'selected'"
+            :bookingId="slot.id"
+          />
+        </BLayoutBasicGrid>
+      </BFeatureWall>
     </div>
   </div>
 </template>

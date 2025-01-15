@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import {
   formatDate,
-  formatDateTimeRange,
   formatRangeInDays,
   midnight,
-  ymdhms,
+  ymdhms
 } from "@/composables/datetime";
+import { isGuest } from "@/composables/session";
 import { refreshCart } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { booking_resource_t } from "@/types";
 import { createResource } from "frappe-ui";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import BFeatureWall from "./util/BFeatureWall.vue";
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -88,7 +89,10 @@ watch(vRange, () => {
         v-model="vRange"
       />
     </div>
-    <div class="basis-[400px] grow p-6 border rounded flex flex-col gap-4">
+    <BFeatureWall :enabled="isGuest()" class="basis-[400px] grow p-6 border rounded flex flex-col gap-4">
+      <template #warning>
+        <span><u>Connectez-vous</u> pour réserver ce créneau</span>
+      </template>
       <BIconCard v-if="!vRange" icon="help-circle">
         Cliquez sur le calendrier pour sélectionner une date de début puis une
         date de fin.
@@ -140,6 +144,6 @@ watch(vRange, () => {
       </BButton>
 
       <!-- <BResourceSlot v-if="vRange" @done="refreshCart" :start="bookingStart" :end="bookingEnd" :web_item="resource.website_item" :uom="uom" /> -->
-    </div>
+    </BFeatureWall>
   </div>
 </template>
