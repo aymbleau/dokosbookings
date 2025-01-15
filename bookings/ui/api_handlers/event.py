@@ -72,6 +72,7 @@ def list_events(
 			"role": "role",
 		},
 		limit_page_length=limit,
+		ignore_permissions=True,  # Ignore field-level read permission
 	)
 
 	item_codes = {str(e.registration_item_code) for e in events if e.registration_item_code}
