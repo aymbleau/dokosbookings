@@ -56,21 +56,18 @@ const routes = [
     path: "/cart",
     name: "Cart",
     beforeEnter() {
-      const url = new URL(window.location.origin);
-      url.pathname = "/cart";
+      const url = new URL("/cart", location.origin);
       url.searchParams.set("webshop_customer", useSelectedCustomer().value);
-      window.location.replace(url.toString());
+      location.replace(url.toString());
     }
   },
   {
     path: "/login",
     name: "Login",
     beforeEnter() {
-      const url = new URL(REDIRECT_PAGE, window.location.origin);
-      if (url.port == "8080") {
-        url.port = "8000"
-      }
-      window.location.replace(url.toString());
+      const url = new URL(REDIRECT_PAGE, location.origin);
+      url.searchParams.set("redirect-to", location.href.replace(location.origin, ""))
+      location.replace(url.toString());
     }
   },
   {
