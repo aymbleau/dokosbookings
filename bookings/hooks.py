@@ -264,3 +264,5 @@ website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
 	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
 ]
+
+update_website_context = "bookings.ui.context.update_website_context"
