@@ -115,7 +115,7 @@ watch(useCart(), () => {
         <template #warning>
           <span><u>Connectez-vous</u> pour réserver un créneau</span>
         </template>
-        <BLayoutBasicGrid childSize="160px" :class="(slotsRes.loading || loading) && 'opacity-50'" :inert="loading">
+        <BLayoutBasicGrid childSize="160px" class="transition-opacity" :class="(slotsRes.loading || loading) ? 'motion-safe:opacity-50 delay-200' : ''" :inert="loading">
           <BResourceSlot
             v-for="slot in slots"
             @done="done"
