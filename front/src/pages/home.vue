@@ -33,7 +33,7 @@ const { data: events } = useCachedResource<booking_event_t[]>(
           <BButtonCard
             :to="{ name: 'Resources' }"
             theme="white"
-            icon="clock:shade.text-primary"
+            icon="clock#shade.text-primary"
             title="Réservations"
           >
             Réserver des salles, du matériel
@@ -41,7 +41,7 @@ const { data: events } = useCachedResource<booking_event_t[]>(
           <BButtonCard
             :to="{ name: 'Events' }"
             theme="white"
-            icon="calendar:shade.text-primary"
+            icon="calendar#shade.text-primary"
             title="Évènements"
           >
             Participer à des évènements
@@ -49,7 +49,7 @@ const { data: events } = useCachedResource<booking_event_t[]>(
           <BButtonCard
             :to="{ name: 'Contracts' }"
             theme="white"
-            icon="pen-tool:shade.text-primary"
+            icon="pen-tool#shade.text-primary"
             title="Contrats"
           >
             Signer ou résilier des contrats

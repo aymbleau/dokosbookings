@@ -12,7 +12,7 @@ defineProps<{ noTitle?: boolean }>();
   <BButton
     @click="saved = !saved"
     variant="soft"
-    :leading-icon="saved ? 'heart:fill' : 'heart'"
+    :leading-icon="saved ? 'heart#fill' : 'heart'"
     theme="pink"
   >
     <span :class="noTitle && 'sr-only'">

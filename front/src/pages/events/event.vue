@@ -82,7 +82,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
 
             <BButtonCard
               class="sticky top-0 mx-auto"
-              icon="check-square:shade.text-blue-700"
+              icon="check-square#shade.text-blue-700"
               title="S'inscrire"
               :to="{ name: 'EventRegister', params: { eventId: event.id } }"
               v-if="event?.allow_registrations && !event.capacity_info?.is_full"

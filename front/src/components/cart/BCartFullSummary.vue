@@ -41,7 +41,7 @@ async function removeItem(it: any) {
         variant="ghost"
         :disabled="res.loading"
         @click="removeItem(it)"
-        leading-icon="x:thick"
+        leading-icon="x#thick"
       />
     </li>
   </ul>

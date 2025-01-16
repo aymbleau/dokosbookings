@@ -74,7 +74,7 @@ const buttons = {
       size: "sm",
       theme: active ? "blue" : "gray",
       variant: active ? "solid" : "soft",
-      leadingIcon: `${key}:thick`,
+      leadingIcon: `${key}#thick`,
       onClick,
     } as const;
   },
@@ -84,7 +84,7 @@ const buttons = {
       size: "sm",
       theme: active ? "blue" : "gray",
       variant: active ? "solid" : "soft",
-      leadingIcon: "bold:thick",
+      leadingIcon: "bold#thick",
       onClick: () => editor.value?.chain().focus().toggleBold().run(),
     } as const;
   },

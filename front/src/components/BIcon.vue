@@ -14,9 +14,9 @@ function extract(name: string) {
   if (typeof name != "string") {
     name = String(name || "");
   }
-  const splits = name.match(/(?:^|\.|:)[^\.\:]+/g);
+  const splits = name.match(/(?:^|\.|#)[^\.\#]+/g);
   const base = splits.shift();
-  const attrs = filtSlice(splits, ":");
+  const attrs = filtSlice(splits, "#");
   const classes = filtSlice(splits, ".");
   return { base, attrs, classes };
 }
