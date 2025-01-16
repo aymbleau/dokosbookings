@@ -34,7 +34,7 @@ const rowStatus = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Name",
+    label: "Nom",
     width: 3,
     prefix: ({ row }) => {
       return h("div", { class: "flex gap-2" }, [
@@ -57,7 +57,7 @@ const COLUMNS = [
     },
   },
   {
-    label: "Status",
+    label: "Statut",
     prefix({ row }) {
       return h(StatusBadge, { status: rowStatus(row) });
     },

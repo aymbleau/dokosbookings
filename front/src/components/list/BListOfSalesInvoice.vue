@@ -19,7 +19,7 @@ const isPayable = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Name",
+    label: "Nom",
     width: 3,
     prefix: ({ row }) => {
       return h("div", { class: "flex gap-2" }, [
@@ -30,7 +30,7 @@ const COLUMNS = [
     },
   },
   {
-    label: "Status",
+    label: "Statut",
     prefix({ row }) {
       return h(StatusBadge, { status: row.status });
     },
@@ -41,7 +41,7 @@ const COLUMNS = [
       row.posting_date && formatDate(new Date(row.posting_date)),
   },
   {
-    label: "Total (excl. VAT)",
+    label: "Total HT",
     getLabel: ({ row }) => formatCurrency(row.net_total, row.currency),
   },
   // {
