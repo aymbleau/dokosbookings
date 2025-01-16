@@ -59,7 +59,7 @@ export function formatDate(date?: Date, overrides = {}) {
   }
 }
 
-export function formatDateTime(date?: Date, refDate?: Date) {
+export function formatDateTime(date?: Date, refDate?: Date | 'no') {
   if (!date) return "";
 
   const format = {
@@ -69,6 +69,11 @@ export function formatDateTime(date?: Date, refDate?: Date) {
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
+  }
+
+  if (refDate == 'no') {
+    refDate = new Date()
+    refDate.setFullYear(1, 1, 1);
   }
 
   refDate ??= new Date()

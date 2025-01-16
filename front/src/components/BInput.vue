@@ -55,7 +55,11 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
     inset 0 0 36px -32px currentColor;
   box-shadow: var(--input-base-shadow) !important;
 }
-.shadow-input:focus-visible {
+.shadow-input:read-only {
+  cursor: not-allowed;
+  --input-base-shadow: inset 0 0 8px -6px currentColor;
+}
+.shadow-input:focus-visible:not(:read-only) {
   box-shadow:
     inset 0 0 0 1px var(--theme-primary, currentColor),
     0 0 0 1px var(--theme-primary, currentColor) !important;

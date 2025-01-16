@@ -135,6 +135,12 @@ const routes = [
     component: () => import("@/pages/me/contracts.vue"),
   },
   {
+    path: "/contract/:id",
+    name: "Contract",
+    props: true,
+    component: () => import("@/pages/me/contract.vue"),
+  },
+  {
     path: "/social/public-profiles",
     name: "Published Profiles",
     component: () => import("@/pages/social/public-profiles.vue"),
