@@ -5,6 +5,8 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "website_section",
+  "redirect_old_pages_to_new_portal",
   "pubprofiles_section",
   "pubprofiles_enabled",
   "pubprofiles_role",
@@ -74,12 +76,23 @@
    "fieldname": "pubprofiles_show_website",
    "fieldtype": "Check",
    "label": "Website"
+  },
+  {
+   "fieldname": "website_section",
+   "fieldtype": "Section Break",
+   "label": "Website"
+  },
+  {
+   "default": "0",
+   "fieldname": "redirect_old_pages_to_new_portal",
+   "fieldtype": "Check",
+   "label": "Redirect old pages to new portal"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-12-19 15:38:15.887725",
+ "modified": "2025-01-16 13:46:44.056810",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings Portal Settings",

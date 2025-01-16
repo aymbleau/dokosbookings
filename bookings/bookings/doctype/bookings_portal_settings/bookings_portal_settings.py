@@ -22,6 +22,7 @@ class BookingsPortalSettings(Document):
 		pubprofiles_show_interest: DF.Check
 		pubprofiles_show_phone: DF.Check
 		pubprofiles_show_website: DF.Check
+		redirect_old_pages_to_new_portal: DF.Check
 	# end: auto-generated types
 
 	pass
