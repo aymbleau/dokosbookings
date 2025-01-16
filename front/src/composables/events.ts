@@ -77,5 +77,9 @@ export function getIcsUrl(eventId: string) {
 
   const url = new URL("/api/method/bookings.ui.api.download_ical", window.location.origin);
   url.searchParams.append("id", eventId);
+  // TODO
+  // const url = new URL("/api/method/frappe.utils.icalendar.download_ical", window.location.origin);
+  // url.searchParams.append("doctype", "Event");
+  // url.searchParams.append("name", eventId);
   return url.href;
 }
