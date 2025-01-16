@@ -22,7 +22,10 @@ def get_credit_balance() -> dict[str, int]:
 	if not party:
 		return {}
 
-	return get_balance(party.name, ignore_permissions=True)
+	try:
+		return get_balance(party.name, ignore_permissions=True)
+	except TypeError:
+		return get_balance(party.name)
 
 
 def _get_credit_type(id: str) -> credit_type_t | None:
