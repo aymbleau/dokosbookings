@@ -47,24 +47,26 @@ async function removeItem(it: any) {
   </ul>
 
   <table class="w-full my-4 BCartTotalsTable">
-    <tr class="text-sm">
-      <th class="text-left">Total HT</th>
-      <td class="text-right">
-        {{ formatCurrency(cart.net_total, cart.currency) }}
-      </td>
-    </tr>
-    <tr class="text-sm">
-      <th class="text-left">Montant des taxes</th>
-      <td class="text-right">
-        {{ formatCurrency(cart.total_taxes_and_charges, cart.currency) }}
-      </td>
-    </tr>
-    <tr class="text-lg">
-      <th class="text-left">TOTAL TTC</th>
-      <td class="text-right pt-1 border-t border-">
-        {{ formatCurrency(cart.grand_total, cart.currency) }}
-      </td>
-    </tr>
+    <tbody>
+      <tr class="text-sm">
+        <th class="text-left">Total HT</th>
+        <td class="text-right">
+          {{ formatCurrency(cart.net_total, cart.currency) }}
+        </td>
+      </tr>
+      <tr class="text-sm">
+        <th class="text-left">Montant des taxes</th>
+        <td class="text-right">
+          {{ formatCurrency(cart.total_taxes_and_charges, cart.currency) }}
+        </td>
+      </tr>
+      <tr class="text-lg">
+        <th class="text-left">TOTAL TTC</th>
+        <td class="text-right pt-1 border-t border-">
+          {{ formatCurrency(cart.grand_total, cart.currency) }}
+        </td>
+      </tr>
+    </tbody>
   </table>
 
   <div class="flex">
