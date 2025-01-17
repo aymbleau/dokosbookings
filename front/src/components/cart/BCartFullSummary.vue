@@ -12,7 +12,7 @@ async function removeItem(it: any) {
     item_code: it.item_code,
     qty: 0,
     event_registration: it.event_registration,
-    item_booking: it.item_booking,
+    booking: it.item_booking, // NOTE: Parameter is called booking
     uom: it.uom,
   });
 }
