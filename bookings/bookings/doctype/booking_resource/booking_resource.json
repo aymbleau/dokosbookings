@@ -113,8 +113,6 @@
    "label": "Bookings"
   },
   {
-   "fetch_from": "item.simultaneous_bookings_allowed",
-   "fetch_if_empty": 1,
    "fieldname": "simultaneous_bookings_allowed",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -274,7 +272,7 @@
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-28 13:48:07.227334",
+ "modified": "2025-01-16 12:00:59.683597",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
