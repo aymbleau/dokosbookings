@@ -125,7 +125,7 @@ watch(useCart(), () => {
             :item="resource.item_code"
             :web_item="resource.website_item"
             :quantity="quantity"
-            :available="slot.total_available - slot.number"
+            :available="slot.remaining ?? (slot.total_available - slot.number)"
             :isConfirmed="slot.status == 'confirmed'"
             :isInCart="slot.status == 'selected'"
             :bookingId="slot.id"
