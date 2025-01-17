@@ -63,7 +63,7 @@ async function book() {
     web_item: props.resource.website_item,
     uom: uom.value,
     // quantity: (+props.quantity) || 1, // TODO
-    skip_cart: false, // TODO
+    skip_cart: true, // TODO
     with_credits: false, // TODO
     customer: useSelectedCustomer().value,
   });

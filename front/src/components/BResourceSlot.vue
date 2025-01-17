@@ -75,7 +75,7 @@ async function book({ with_credits = false } = {}) {
     web_item: props.web_item,
     uom: props.uom,
     // quantity: (+props.quantity) || 1, // TODO
-    skip_cart: false, // In the new flow, skipping the cart is not supported
+    skip_cart: true, // In the new flow, skipping the cart is not supported
     with_credits,
   });
 }
