@@ -117,13 +117,14 @@ const handle = provideEditHandle({ res, doctype: "Event" });
 
         <br />
 
-        <BMapIframe
-          v-if="event.published_address_geolocation"
-          inert
-          class="aspect-[3]"
-          :lat="event.published_address_geolocation.lat"
-          :lon="event.published_address_geolocation.lon"
-        />
+        <div v-if="event.published_address_geolocation" class="aspect-[3] relative">
+          <BMapIframe
+            class="absolute w-full h-full"
+            inert
+            :lat="event.published_address_geolocation.lat"
+            :lon="event.published_address_geolocation.lon"
+          />
+        </div>
 
         <!--
         <br />

@@ -15,11 +15,12 @@ const { data: posts } = useCachedResource<any[]>(
       <BHeader title="Blog" />
 
       <article v-if="posts?.[0]" class="grid grid-cols-12 gap-6 items-center group relative">
-        <img
-          v-if="posts[0].cover_image"
-          class="aspect-video rounded shadow-lg object-cover object-top col-span-5 transform transition-transform duration-200 group-hover:scale-105"
-          :src="posts[0].cover_image"
-        />
+        <div v-if="posts[0].cover_image" class="w-full h-full aspect-[2] col-span-5">
+          <img
+            class="w-full h-full rounded shadow-lg object-cover object-top transform transition-transform duration-200 group-hover:scale-105"
+            :src="posts[0].cover_image"
+          />
+        </div>
 
         <div class="flex flex-col px-4 py-1 col-span-7">
           <div class="font-semibold text-xl truncate mb-1">

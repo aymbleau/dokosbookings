@@ -39,18 +39,18 @@ const imageAspect = computed(() =>
   >
     <slot name="content">
       <div v-if="!hideTop" class="BRichCard__top">
-        <img
-          v-if="image"
-          class="BRichCard__image"
-          :class="imageAspect"
-          :src="image"
-          alt=""
-        />
-        <div
-          v-else
-          class="BRichCard__image bg-[var(--theme-primary-light,#5ca3e9)]"
-          :class="imageAspect"
-        />
+        <div class="w-full h-full relative" :class="imageAspect">
+          <img
+            v-if="image"
+            class="BRichCard__image absolute"
+            :src="image"
+            alt=""
+          />
+          <div
+            v-else
+            class="BRichCard__image bg-[var(--theme-primary-light,#5ca3e9)]"
+          />
+        </div>
         <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">
           <slot name="chips">
             <!-- <BRichCardChip /> -->
