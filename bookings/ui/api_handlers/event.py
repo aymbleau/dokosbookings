@@ -6,6 +6,7 @@ import frappe
 import geopy
 import geopy.geocoders
 import geopy.location
+from erpnext.accounts.party import get_default_price_list
 from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
 from erpnext.venue.doctype.event_registration.event.event import get_capacity_info
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
@@ -146,7 +147,7 @@ def get_event(id: str) -> event_t:
 		}
 
 	if (party := ui_get_party()) and (item_code := doc.get("registration_item_code")):
-		price_list: str = get_shopping_cart_settings().price_list
+		price_list: str = get_default_price_list(party) or get_shopping_cart_settings().price_list
 		args = frappe._dict(
 			{
 				"company": ui_get_company(),
