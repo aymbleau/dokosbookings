@@ -17,5 +17,10 @@ def update_website_context(context):
 				if name := doc.get("name"):
 					frappe.redirect(f"/bookings-ui/contract/{squoted(name)}")
 
+	if context.get("controller") == "frappe.desk.doctype.event.event":
+		if context.get("doctype") == "Event":
+			if name := context.get("name"):
+				frappe.redirect(f"/bookings-ui/event/{squoted(name)}")
+
 	# from bookings.ui.utils import pick
 	# print(pick(context, {"basepath", "basename", "name", "path", "route", "controller", "base_template_path", "template", "doctype"}))
