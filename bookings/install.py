@@ -1,9 +1,7 @@
 import click
-
 import frappe
-from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-
 from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def after_install():
@@ -21,6 +19,35 @@ def add_custom_fields():
 	click.secho("* Adding Bookings custom fields")
 	custom_fields = get_custom_fields()
 	create_custom_fields(custom_fields)
+
+
+# Insert property setters
+PROPERTY_SETTERS = [
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "payment_section",
+		"property": "hidden",
+		"value": "1",
+	},
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "qty",
+		"property": "hidden",
+		"value": "1",
+	},
+	{
+		"name": "Event Registration-payment_section-hidden",
+		"doc_type": "Event Registration",
+		"doctype_or_field": "DocField",
+		"field_name": "customer",
+		"property": "hidden",
+		"value": "1",
+	},
+]
 
 
 def get_custom_fields():
@@ -126,6 +153,55 @@ def get_custom_fields():
 				"insert_after": "asset_received_but_not_billed",
 			}
 		],
+		"Item Booking": [
+			{
+				"fieldname": "booking_resource",
+				"fieldtype": "Link",
+				"options": "Booking Resource",
+				"label": "Booking Resource",
+				"insert_after": "item",
+				"read_only": 1,
+				"print_hide": 1,
+			}
+		],
+		**{
+			dt: [
+				{
+					"fieldname": "event_registration",
+					"fieldtype": "Link",
+					"options": "Event Registration",
+					"label": "Event Registration",
+					"insert_after": "item_booking",
+					"print_hide": 0,
+				},
+			]
+			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
+			if not frappe.db.field_exists(dt, "event_registration")
+		},
+		"Event": [
+			{
+				"fieldname": "registration_item_code",
+				"fieldtype": "Link",
+				"options": "Item",
+				"label": "Registration Item",
+				"insert_after": "registration_form",
+				"print_hide": 1,
+			},
+			{
+				"fieldname": "venue",
+				"fieldtype": "Link",
+				"options": "Booking Venue",
+				"label": "Venue",
+				"insert_after": "description",
+			},
+			{
+				"fieldname": "category",
+				"fieldtype": "Link",
+				"options": "Booking Event Category",
+				"label": "Category",
+				"insert_after": "venue",
+			},
+		],
 	}
 
 
@@ -141,8 +217,19 @@ def add_property_setters():
 				property_type="Check",
 			),
 			validate_fields_for_doctype=False,
-			is_system_generated=True
+			is_system_generated=True,
 		)
+
+	for ps in PROPERTY_SETTERS:
+		assert ps["name"], "Property Setter name is required"
+		frappe.delete_doc_if_exists("Property Setter", ps["name"])
+
+		doc = frappe.new_doc("Property Setter")
+		doc.is_system_generated = True
+		doc.module = "Bookings"
+		doc.update(ps)
+		doc.insert()
+
 
 def convert_items_to_resources():
 	if frappe.get_all("Booking Resource"):
@@ -152,7 +239,11 @@ def convert_items_to_resources():
 	webshop_settings.flags.ignore_mandatory = True
 	webshop_settings.save()
 
-	for item in frappe.get_all("Item", filters={"enable_item_booking": 1}, fields=["name", "item_name", "item_group", "description", "stock_uom"]):
+	for item in frappe.get_all(
+		"Item",
+		filters={"enable_item_booking": 1},
+		fields=["name", "item_name", "item_group", "description", "stock_uom"],
+	):
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
@@ -186,5 +277,3 @@ def convert_items_to_resources():
 		except Exception:
 			print(f"Item: {item.name}")
 			print(frappe.get_traceback())
-
-

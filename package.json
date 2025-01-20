@@ -15,5 +15,10 @@
 		"svg-sprite": "^2.0.2"
 	},
 	"dependencies": {},
-	"scripts": {}
+	"scripts": {
+		"build-icons": "node bookings/www/images/bookings/build.js",
+		"postinstall": "cd front && yarn install",
+		"dev": "cd front && yarn dev",
+		"build": "cd front && yarn build"
+	}
 }

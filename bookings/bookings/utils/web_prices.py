@@ -32,6 +32,7 @@ class price_details_t:
 	conversion_factor: float = 1.0
 	selector: Literal["short", "long", None] = None
 	price_doc: "BookingResourcePricing | None" = None
+	formatted_rate: "str | None" = None
 
 	@property
 	def uom(self):
@@ -53,7 +54,11 @@ def get_website_prices(booking_resource: "BookingResource"):
 	for price in booking_resource.prices:
 		if price_filter(booking_resource, price):
 			if details := price_mapping.get(price.uom):
-				details.price_doc = price
+				details.formatted_rate = price.get_formatted("rate")
+				details.price_doc = price.as_dict(
+					no_default_fields=True,
+					no_child_table_fields=True,
+				)  # type: ignore
 				yield details
 
 
