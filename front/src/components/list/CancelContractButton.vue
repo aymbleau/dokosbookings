@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDate, formatDateShort } from "@/composables/datetime";
-import { useResource } from "@/composables/resource";
 import { BButton, BInput } from "@/dokos-ui";
+import { watchImmediate } from "@vueuse/core";
 import { Dialog as FDialog, createResource } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 
@@ -9,14 +9,27 @@ const props = defineProps<{ name: string }>();
 const emits = defineEmits(["done"]);
 const modal = ref(false);
 
-const { data: termDate } = useResource<string>(
-  "bookings.ui.api_handlers.contract.get_minimum_termination_date",
-  computed(() => {
+const termDateRes = createResource({
+  url: "bookings.ui.api_handlers.contract.get_minimum_termination_date",
+  makeParams() {
     return { name: props.name };
-  }),
-);
+  },
+});
 
-watch(termDate, (v) => { atDate.value = v });
+watchImmediate(
+  () => props.name,
+  (v) => {
+    if (v) {
+      termDateRes.fetch();
+    }
+  },
+);
+watch(
+  () => termDateRes.data,
+  (v) => {
+    atDate.value = v;
+  },
+);
 
 const atDateDate = ref(new Date());
 const atDate = computed<string>({
@@ -26,7 +39,7 @@ const atDate = computed<string>({
   set(v: string) {
     atDateDate.value = new Date(v);
   },
-})
+});
 
 const res = createResource({
   url: "bookings.bookings.web_form.booking_contract.booking_contract.terminate_contract",
@@ -47,15 +60,23 @@ async function terminate() {
   <FDialog v-model="modal" :options="{ title: 'Résilier le contrat ?' }">
     <template #body-content>
       <p class="mb-4">
-        Votre contrat peut-être résilié à partir du <em>{{ formatDate(new Date(termDate), { refDate: new Date("0001-01-01")}) }}</em>.
+        Votre contrat peut-être résilié à partir du
+        <em>{{
+          formatDate(new Date(termDate), { refDate: new Date("0001-01-01") })
+        }}</em
+        >.
       </p>
 
-      <p class="mb-4">
-        Identifiant du contrat: {{ name }}
-      </p>
+      <p class="mb-4">Identifiant du contrat: {{ name }}</p>
 
       <p class="mb-4">
-        <BInput label="Date de résiliation" v-model="atDate" type="date" :min="termDate" required />
+        <BInput
+          label="Date de résiliation"
+          v-model="atDate"
+          type="date"
+          :min="termDate"
+          required
+        />
       </p>
 
       <div class="flex justify-end gap-2">
