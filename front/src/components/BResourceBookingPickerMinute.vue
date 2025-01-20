@@ -78,6 +78,7 @@ const loading = computed(() => {
 
 const done = () => {
   refreshCart();
+  credits.refresh();
 };
 
 watch(useCart(), () => {

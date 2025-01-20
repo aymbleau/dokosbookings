@@ -1,10 +1,14 @@
-import { computed, MaybeRef, unref } from "vue";
+import { computed, MaybeRef, unref, watch } from "vue";
 import { useCachedResource } from "./resource";
 
 export function useCredits(item: MaybeRef<string>, uom: MaybeRef<string>) {
-	const { data } = useCachedResource<number>("erpnext.venue.doctype.booking_credit.booking_credit.get_booking_credits_by_item", computed(() => ({
+	const { res, data } = useCachedResource<number>("erpnext.venue.doctype.booking_credit.booking_credit.get_booking_credits_by_item", computed(() => ({
 		item: unref(item),
 		uom: unref(uom),
 	})))
+
+	data.refresh = () => {
+		res.value.reload()
+	}
 	return data
 }
