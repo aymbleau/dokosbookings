@@ -50,9 +50,16 @@ def get_cart_settings():
 
 
 @frappe.whitelist(allow_guest=True)
+def get_bookings_portal_settings():
+	bps = frappe.get_single("Bookings Portal Settings")
+	return pick(bps.as_dict(), {"pubprofiles_enabled"})
+
+
+@frappe.whitelist(allow_guest=True)
 def get_all_settings():
 	return {
 		"website_theme": get_website_theme(),
 		"website_settings": get_website_settings(),
 		"cart_settings": get_cart_settings(),
+		"bookings_portal_settings": get_bookings_portal_settings(),
 	}

@@ -21,6 +21,13 @@ export function useWebsiteSettings() {
   return computed(() => res.data?.website_settings || {})
 }
 
+export function usePortalSettings() {
+  if (!res.get?.fetched && !res.loading) {
+    res.reload()
+  }
+  return computed(() => res.data?.bookings_portal_settings || {})
+}
+
 // TODO: Reload based on active company?
 export function useCartSettings() {
   if (!res.get?.fetched && !res.loading) {

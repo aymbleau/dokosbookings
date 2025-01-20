@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { formatCurrency } from "@/composables/format";
 import { isGuest } from "@/composables/session";
-import { useWebsiteSettings } from "@/composables/settings";
+import { usePortalSettings, useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
 
 const ws = useWebsiteSettings();
+const bps = usePortalSettings()
 const cart = useCart();
 </script>
 
@@ -21,15 +22,16 @@ const cart = useCart();
 
   <hr />
 
-  <BSidebarLink href="/forum" icon="message-circle" label="Forum" />
+  <!-- <BSidebarLink href="/forum" icon="message-circle" label="Forum" /> -->
   <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" />
   <BSidebarLink
+    v-if="bps?.pubprofiles_enabled"
     :to="{ name: 'Published Profiles' }"
     icon="users"
     label="Trombinoscope"
   />
-  <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" />
-  <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" />
+  <!-- <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" /> -->
+  <!-- <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" /> -->
 
   <hr />
 
