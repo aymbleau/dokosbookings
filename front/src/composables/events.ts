@@ -42,31 +42,18 @@ export function* groupEvents(events: Array<booking_event_t>) {
   }
 
   const getGroupForEvent = makeGetGroupForEvent();
-
-  let lastGroupKey: ReturnType<typeof getGroupForEvent> | "" = "";
-  let lastGroupEvents: Array<booking_event_t> = [];
-
-  function* grp() {
-    if (lastGroupKey && lastGroupEvents.length) {
-      yield {
-        groupKey: lastGroupKey,
-        events: lastGroupEvents,
-      } as const;
-    }
-  }
+  const groups = new Map<ReturnType<typeof getGroupForEvent>, Array<booking_event_t>>();
 
   for (const event of events) {
-    const group = getGroupForEvent(event);
-    if (group == lastGroupKey) {
-      lastGroupEvents.push(event);
-    } else {
-      yield* grp();
-      lastGroupKey = group;
-      lastGroupEvents = [];
+    const groupKey = getGroupForEvent(event);
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, []);
     }
+    groups.get(groupKey).push(event);
   }
-  if (lastGroupKey) {
-    yield* grp();
+
+  for (const [groupKey, events] of groups) {
+    yield { groupKey, events };
   }
 }
 
