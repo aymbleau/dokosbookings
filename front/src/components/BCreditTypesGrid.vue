@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
+import { BButton, BLayoutGrid } from "@/dokos-ui";
 
 import { useCreditTypesRes } from "@/composables/credits";
 import { computed } from "vue";
-import BButton from "./BButton.vue";
 import BCreditTypeCard from "./BCreditTypeCard.vue";
 
 const props = defineProps<{
@@ -23,7 +22,7 @@ const creditTypesLimited = computed(() => {
 </script>
 
 <template>
-  <BLayoutBasicGrid>
+  <BLayoutGrid>
     <template v-for="creditType in creditTypesLimited">
       <BCreditTypeCard :credit-type="creditType" />
     </template>
@@ -36,5 +35,5 @@ const creditTypesLimited = computed(() => {
     >
       Voir tous les crédits
     </BButton>
-  </BLayoutBasicGrid>
+  </BLayoutGrid>
 </template>

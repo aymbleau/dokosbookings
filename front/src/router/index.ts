@@ -81,11 +81,11 @@ const routes = [
     name: "EventsUpcoming",
     component: () => import("@/pages/events/events-upcoming.vue"),
   },
-  {
-    path: "/events/all",
-    name: "EventsAll",
-    component: () => import("@/pages/events/events-all.vue"),
-  },
+  // {
+  //   path: "/events/all",
+  //   name: "EventsAll",
+  //   component: () => import("@/pages/events/events-all.vue"),
+  // },
   {
     path: "/event/:id",
     name: "Event",

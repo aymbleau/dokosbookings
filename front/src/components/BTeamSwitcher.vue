@@ -7,7 +7,7 @@ import {
 } from "@/composables/useCustomer";
 import { Dropdown as FDropdown, FeatherIcon } from "frappe-ui";
 import { computed, h } from "vue";
-import BButton from "./BButton.vue";
+import { BButton } from "@/dokos-ui";
 
 const usersIcon = () => h(FeatherIcon, { name: "users" });
 const selectedIcon = () => h(FeatherIcon, { name: "check" });

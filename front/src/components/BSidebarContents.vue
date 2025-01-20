@@ -3,9 +3,7 @@ import { formatCurrency } from "@/composables/format";
 import { isGuest } from "@/composables/session";
 import { useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
-import BBadge from "./BBadge.vue";
-import BButton from "./BButton.vue";
-import BSidebarLink from "./BSidebarLink.vue";
+import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
 
 const ws = useWebsiteSettings();
 const cart = useCart();

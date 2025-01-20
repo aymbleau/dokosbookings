@@ -1,12 +1,8 @@
 <script setup>
-import BHeader from "@/components/BHeader.vue";
-import BIcon from "@/components/BIcon.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
 import BProfileMeta from "@/components/widgets/BProfileMeta.vue";
 import { formatDateShort } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
+import { BIcon, BLayout, BLayoutGrid, BLayoutPage } from "@/dokos-ui";
 
 const { data: profiles } = useCachedResource(
   "bookings.ui.api.list_published_profiles",
@@ -18,7 +14,7 @@ const { data: profiles } = useCachedResource(
     <BLayoutPage>
       <BHeader title="Trombinoscope" />
 
-      <BLayoutBasicGrid child-size="400px">
+      <BLayoutGrid child-size="400px">
         <article
           v-for="profile in profiles"
           class="grid items-start"
@@ -77,7 +73,7 @@ const { data: profiles } = useCachedResource(
             </p>
           </div>
         </article>
-      </BLayoutBasicGrid>
+      </BLayoutGrid>
     </BLayoutPage>
   </BLayout>
 </template>

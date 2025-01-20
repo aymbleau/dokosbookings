@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { BHeader2 } from "@/dokos-ui";
 import { booking_resource_t } from "@/types";
 import { watchImmediate } from "@vueuse/core";
 import { computed, Ref } from "vue";
+import BResourceBookingPickerDay from "./BResourceBookingPickerDay.vue";
+import BResourceBookingPickerMinute from "./BResourceBookingPickerMinute.vue";
 
 const resource = defineModel<booking_resource_t>("resource");
 const uom = defineModel<string>("uom");

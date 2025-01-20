@@ -2,10 +2,7 @@
 import { getIcsUrl } from "@/composables/events";
 import { booking_event_t, Resource } from "@/types";
 import { computed } from "vue";
-import BButton from "./BButton.vue";
-import BHeader from "./BHeader.vue";
-import BHeader1 from "./BHeader1.vue";
-import BHeaderActions from "./BHeaderActions.vue";
+import { BButton, BHeader, BHeader1, BHeaderActions } from "@/dokos-ui";
 import BSaveButton from "./BSaveButton.vue";
 import BOpenInDeskButton from "./edit/BOpenInDeskButton.vue";
 import BXEditBoundary from "./edit/BXEditBoundary.vue";

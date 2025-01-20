@@ -1,11 +1,9 @@
 <script setup lang="ts">
+import { BButton, BHeaderActions, BInput, BLayoutGrid } from "@/dokos-ui";
 import { Resource } from "@/types";
 import { watchImmediate } from "@vueuse/core";
 import { createResource } from "frappe-ui";
 import { computed, ref, toRaw } from "vue";
-import BHeaderActions from "./BHeaderActions.vue";
-import BInput from "./BInput.vue";
-import BLayoutBasicGrid from "./BLayoutBasicGrid.vue";
 
 const props = defineProps<{
   url: string;
@@ -142,7 +140,7 @@ const sections = computed(() => {
             {{ section.df.label }}
           </div>
         </div>
-        <BLayoutBasicGrid class="gap-x-8 gap-y-4 items-start" child-size="300px">
+        <BLayoutGrid class="gap-x-8 gap-y-4 items-start" child-size="300px">
           <BInput
             v-for="df in section.fields"
             class="flex-1"
@@ -154,7 +152,7 @@ const sections = computed(() => {
             :options="df.options"
             v-model="state[df.fieldname]"
           />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </div>
     </div>
 

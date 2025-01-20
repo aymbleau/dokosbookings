@@ -2,8 +2,8 @@
 import { Badge as FBadge } from "frappe-ui";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
-import { getColor, getLightnessScale } from "@/composables/colors";
-import BIcon from "./BIcon.vue";
+import { getColor, getLightnessScale } from "@/dokos-ui/composables/colors";
+import BIcon from "@/dokos-ui/components/chips/BIcon.vue";
 
 type BButtonProps = {
   as?: any;

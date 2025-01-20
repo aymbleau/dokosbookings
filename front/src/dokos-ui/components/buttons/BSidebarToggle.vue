@@ -1,5 +1,6 @@
 <script setup>
-import { useBSidebarToggle } from "@/composables/useBSidebarToggle";
+import { Button as FButton } from "frappe-ui";
+import { useBSidebarToggle } from "@/dokos-ui/composables/useBSidebarToggle";
 const { asRef: visible, toggle } = useBSidebarToggle();
 </script>
 

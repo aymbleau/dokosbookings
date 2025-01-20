@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { useCart } from "@/composables/useCart";
 import { Card as FCard, Popover as FPopover } from "frappe-ui";
-import BButton from "./BButton.vue";
-import BMicroChip from "./BMicroChip.vue";
-import BMicroChipGroup from "./BMicroChipGroup.vue";
 import BCartFullSummary from "./cart/BCartFullSummary.vue";
+import { BMicroChipGroup, BMicroChip, BButton } from "@/dokos-ui";
 
 const cart = useCart();
 </script>

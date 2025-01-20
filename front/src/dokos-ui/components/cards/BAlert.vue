@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { getColor } from "@/composables/colors";
+import BIcon from "@/dokos-ui/components/chips/BIcon.vue";
+import { getColor } from "@/dokos-ui/composables/colors";
 import { computed } from "vue";
-import BIcon from "./BIcon.vue";
 
 const props = withDefaults(
   defineProps<{

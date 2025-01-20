@@ -5,7 +5,7 @@ import { Dialog as FDialog } from "frappe-ui";
 import BXSaveButton from "./BXSaveButton.vue";
 import BXCancelButton from "./BXCancelButton.vue";
 import BXEditBoundary from "./BXEditBoundary.vue";
-import BInput from "../BInput.vue";
+import { BInput } from "@/dokos-ui";
 
 defineProps<{
   fieldname: string;

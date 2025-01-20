@@ -1,21 +1,12 @@
 <script setup lang="ts">
-import BAlert from "@/components/BAlert.vue";
-import BBackButton from "@/components/BBackButton.vue";
-import BButton from "@/components/BButton.vue";
 import BEditGroup from "@/components/BEditGroup.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
 import BResourceCard from "@/components/BResourceCard.vue";
-import BTextEditor from "@/components/BTextEditor.vue";
 import {
   makeHandleFromProps,
   provideEditHandle,
   useSetValueResource,
 } from "@/composables/editBoundary";
+import { BAlert, BButton, BHeader, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
 import { permissions_t, Resource, website_item_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import {
@@ -111,9 +102,9 @@ const unpublish = () => _publish.set({ show_in_website: false });
         </template>
       </BEditGroup>
 
-      <BLayoutBasicGrid>
+      <BLayoutGrid>
         <BResourceCard v-for="itm in res.data?.resources" :itm="itm" />
-      </BLayoutBasicGrid>
+      </BLayoutGrid>
     </BLayoutPage>
   </BLayout>
 </template>

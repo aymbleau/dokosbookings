@@ -4,6 +4,7 @@ import { makeUpdateCartRes, useCart } from "@/composables/useCart";
 import { credit_type_t } from "@/types";
 import { Badge as FBadge } from "frappe-ui";
 import { computed } from "vue";
+import { BButton, BRichCard, BRichCardBadge } from "@/dokos-ui";
 
 const props = defineProps<{
   creditType: credit_type_t;

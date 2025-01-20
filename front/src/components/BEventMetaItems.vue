@@ -4,7 +4,7 @@ import { getIcsUrl } from "@/composables/events";
 import { strip } from "@/composables/strip";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
-import BEventHeaderMeta from "./BEventHeaderMeta.vue";
+import { BKeyValuePair } from "@/dokos-ui";
 
 const props = defineProps<{
   event?: booking_event_t;
@@ -34,29 +34,29 @@ const addressLink = computed(() => {
         </RouterLink>
       </span>
     </div>
-    <BEventHeaderMeta icon="calendar" label="Date" :href="getIcsUrl(event?.id)">
+    <BKeyValuePair icon="calendar" label="Date" :href="getIcsUrl(event?.id)">
       {{
         formatDateTimeRange(
           new Date(event.starts_on),
           event.ends_on && new Date(event.ends_on),
         )
       }}
-    </BEventHeaderMeta>
-    <BEventHeaderMeta
+    </BKeyValuePair>
+    <BKeyValuePair
       v-if="event.category"
       icon="folder"
       label="Catégorie"
       :to="{ name: 'Events', params: { category: event.category.id } }"
     >
       {{ event.category.label }}
-    </BEventHeaderMeta>
-    <BEventHeaderMeta
+    </BKeyValuePair>
+    <BKeyValuePair
       v-if="shortAddress"
       icon="map-pin"
       label="Adresse"
       :href="addressLink"
     >
       {{ shortAddress }}
-    </BEventHeaderMeta>
+    </BKeyValuePair>
   </template>
 </template>

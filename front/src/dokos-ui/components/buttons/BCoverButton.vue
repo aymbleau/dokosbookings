@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 const emits = defineEmits<{
   click: [MouseEvent];
 }>();

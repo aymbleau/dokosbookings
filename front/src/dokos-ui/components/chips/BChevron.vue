@@ -1,4 +1,5 @@
 <script setup>
+import { FeatherIcon } from "frappe-ui"
 defineProps(["title"])
 </script>
 

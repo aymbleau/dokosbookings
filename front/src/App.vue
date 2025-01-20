@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
-import { Toasts } from "frappe-ui";
+import { withCustomTheme } from "@/composables/withCustomTheme";
+import { provideNavContents, provideTopBarContents } from "@/dokos-ui";
 import { createToast } from "@/utils";
-import { withCustomTheme } from "./composables/withCustomTheme";
-import { useTheming } from "./composables/settings";
-import { watchImmediate } from "@vueuse/core";
-// import { useConfigStore } from "@/stores/config";
-
-// useConfigStore();
+import { Toasts } from "frappe-ui";
+import { onMounted } from "vue";
+import BSidebarContents from "./components/BSidebarContents.vue";
+import BTopBarContents from "./components/BTopBarContents.vue";
 
 onMounted(async () => {
   window.addEventListener("online", () => {
@@ -28,6 +26,9 @@ onMounted(async () => {
 });
 
 withCustomTheme();
+
+provideNavContents(BSidebarContents);
+provideTopBarContents(BTopBarContents);
 </script>
 
 <template>

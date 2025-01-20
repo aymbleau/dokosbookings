@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import BCreditBalance from "@/components/BCreditBalance.vue";
 import BCreditTypesGrid from "@/components/BCreditTypesGrid.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader2 from "@/components/BHeader2.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
+import { BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui"
 </script>
 
 <template>

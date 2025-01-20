@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BButton from "./BButton.vue";
-import BIcon from "./BIcon.vue";
+import BButton from "@/dokos-ui/components/buttons/BButton.vue";
+import BIcon from "@/dokos-ui/components/chips/BIcon.vue";
 
 const props = defineProps<{
   icon?: string;

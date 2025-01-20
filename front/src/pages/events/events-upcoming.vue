@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import BHeader from "@/components/BHeader.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
-import BInput from "@/components/BInput.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
-import BRichCard from "@/components/BRichCard.vue";
 import { formatDateTimeRange } from "@/composables/datetime";
 import { groupEvents } from "@/composables/events";
 import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
+import { BHeader, BHeader2, BHeaderActions, BInput, BLayout, BLayoutGrid, BLayoutPage, BRichCard } from "@/dokos-ui";
 import { booking_event_t } from "@/types";
 import { useUrlSearchParams } from "@vueuse/core";
 import { computed } from "vue";
@@ -51,7 +45,7 @@ const { res, data } = useCachedResource<booking_event_t[]>(
             <hr />
           </template>
         </BHeader2>
-        <BLayoutBasicGrid>
+        <BLayoutGrid>
           <BRichCard
             v-for="event in group.events"
             :title="event.subject"
@@ -72,7 +66,7 @@ const { res, data } = useCachedResource<booking_event_t[]>(
               {{ strip(event.description || "") }}
             </div>
           </BRichCard>
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </template>
     </BLayoutPage>
   </BLayout>

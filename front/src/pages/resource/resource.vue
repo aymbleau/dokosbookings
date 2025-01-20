@@ -1,23 +1,16 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
-import BEditBoundary from "@/components/BEditBoundary.vue";
-import BEditGroup from "@/components/BEditGroup.vue";
-import BEditInput from "@/components/BEditInput.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
+import BResourceContractPrice from "@/components/BResourceContractPrice.vue";
+import BResourcePrice from "@/components/BResourcePrice.vue";
+import BResourceService from "@/components/BResourceService.vue";
 import BOpenInDeskButton from "@/components/edit/BOpenInDeskButton.vue";
 import BXCancelButton from "@/components/edit/BXCancelButton.vue";
 import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
-import BXEditModal from "@/components/edit/BXEditModal.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
-import {
-  makeHandleFromProps,
-  provideEditHandle,
-} from "@/composables/editBoundary";
+import { provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
+import { BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
 import { Resource, booking_resource_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import { createDocumentResource, createResource } from "frappe-ui";
@@ -153,17 +146,17 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 
       <section v-if="res.data?.services?.length">
         <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
-        <BLayoutBasicGrid>
+        <BLayoutGrid>
           <BResourceService
             v-for="service in res.data?.services"
             v-bind="service"
           />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </section>
 
       <section v-if="res.data?.prices?.length">
         <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
-        <BLayoutBasicGrid>
+        <BLayoutGrid>
           <BResourcePrice
             :to="{ name: 'Book', query: { r: resourceId, u: price.from_uom } }"
             v-for="price in res.data?.prices"
@@ -173,16 +166,16 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             :contractType="contractType"
             v-for="contractType in res.data?.contracts"
           />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </section>
 
       <!-- <section v-if="res.data">
         <BHeader2 class="mb-1">
           Choisissez un tarif
         </BHeader2>
-        <BLayoutBasicGrid>
+        <BLayoutGrid>
           <BResourcePrice :selected="selectedUom == price.from_uom" @click="selectedUom = price.from_uom" v-for="price in res.data?.prices" :price="price" />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
         <br>
         <BResourceBookingPicker
           v-model:dateRangeStart="dateRangeStart"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
+import { BButton } from "@/dokos-ui";
 import { Dialog as FDialog, createResource } from "frappe-ui";
 import { ref } from "vue";
 

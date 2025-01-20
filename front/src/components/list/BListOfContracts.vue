@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
 import { formatDate } from "@/composables/datetime";
 import { useSelectedCustomer } from "@/composables/useCustomer";
+import { BButton, BLayoutGrid, BRichCard } from "@/dokos-ui";
 import { ListView, createListResource } from "frappe-ui";
 import { h, watch } from "vue";
-import BLayoutBasicGrid from "../BLayoutBasicGrid.vue";
-import BRichCard from "../BRichCard.vue";
 import CancelContractButton from "./CancelContractButton.vue";
 import DownloadLink from "./DownloadLink.vue";
 import ListLoadMore from "./ListLoadMore.vue";
@@ -104,7 +102,7 @@ watch(useSelectedCustomer(), () => resource.reload());
 </script>
 
 <template>
-  <BLayoutBasicGrid
+  <BLayoutGrid
     v-if="resource.data?.filter(isContractPendingSignature)"
     class="mb-8"
   >
@@ -124,7 +122,7 @@ watch(useSelectedCustomer(), () => resource.reload());
         </div>
       </BRichCard>
     </template>
-  </BLayoutBasicGrid>
+  </BLayoutGrid>
 
   <ListLoading :resource="resource" />
   <ListView

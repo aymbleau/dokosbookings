@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTitle } from "@vueuse/core";
-import BBackButton from "./BBackButton.vue";
-import BHeader1 from "./BHeader1.vue";
+import BBackButton from "@/dokos-ui/components/buttons/BBackButton.vue";
+import BHeader1 from "@/dokos-ui/components/layout/BHeader1.vue";
 import { toRef } from "vue";
 
 const props = defineProps<{ title?: string; backTo?: any }>();
@@ -25,7 +25,7 @@ useTitle(toRef(props, "title"));
         class="absolute w-0 h-0 flex justify-start self-start items-start pointer-events-none text-title-1"
       >
         <div
-          class="h-[1em] w-[0.4em] left-[-0.2em] BLayoutPage__negate-padding !mt-0 bg-[var(--theme-primary)] rounded-full absolute"
+          class="h-[1em] w-[0.4em] left-[-0.2em] BLayoutPage__negate-padding !mt-0 bg-[var(--theme-primary,#1976d2)] rounded-full absolute"
         />
       </div>
     </div>

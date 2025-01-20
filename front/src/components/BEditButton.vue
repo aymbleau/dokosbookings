@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BButton from "./BButton.vue";
+import { BButton } from "@/dokos-ui";
 
 defineProps<{ title?: string }>();
 const vModel = defineModel<boolean>();

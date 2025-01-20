@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BIcon from "./BIcon.vue";
+import { BIcon } from "@/dokos-ui";
 </script>
 
 <template>

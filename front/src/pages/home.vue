@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
-import BButtonCard from "@/components/BButtonCard.vue";
 import BFormattedDatetime from "@/components/BFormattedDatetime.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader2 from "@/components/BHeader2.vue";
-import BIcon from "@/components/BIcon.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
 import BResourceCard from "@/components/BResourceCard.vue";
-import BRichCard from "@/components/BRichCard.vue";
 import BSeeAllRichCard from "@/components/BSeeAllRichCard.vue";
 import { useCachedResource } from "@/composables/resource";
+import {
+  BButtonCard,
+  BHeader,
+  BHeader2,
+  BLayoutGrid,
+  BLayoutPage,
+  BRichCard
+} from "@/dokos-ui";
+import BLayout from "@/dokos-ui/components/layout/BLayout.vue";
 import { booking_event_t, website_item_t } from "@/types";
 
 const { data: resources } = useCachedResource<website_item_t[]>(
@@ -29,7 +31,7 @@ const { data: events } = useCachedResource<booking_event_t[]>(
 
       <section>
         <BHeader2> Liens rapides </BHeader2>
-        <BLayoutBasicGrid child-size="280px">
+        <BLayoutGrid child-size="280px">
           <BButtonCard
             :to="{ name: 'Resources' }"
             theme="white"
@@ -54,37 +56,37 @@ const { data: events } = useCachedResource<booking_event_t[]>(
           >
             Signer ou résilier des contrats
           </BButtonCard>
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </section>
 
       <section>
         <BHeader2> Réservations </BHeader2>
-        <BLayoutBasicGrid v-if="resources?.length">
+        <BLayoutGrid v-if="resources?.length">
           <BResourceCard
             compact
             v-for="itm in resources?.slice(0, 3)"
             :itm="itm"
           />
           <BSeeAllRichCard :to="{ name: 'Resources' }" />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </section>
 
       <section>
         <BHeader2> Évènements </BHeader2>
-        <BLayoutBasicGrid v-if="events?.length">
+        <BLayoutGrid v-if="events?.length">
           <BRichCard
             compact
             v-for="evt in events?.slice(0, 3)"
             :title="evt.subject"
             :image="evt.image"
-            :to="{ name: 'Event', params: { id: evt.id }}"
+            :to="{ name: 'Event', params: { id: evt.id } }"
           >
             <template #subtitle>
               <BFormattedDatetime :date="new Date(evt.starts_on)" />
             </template>
           </BRichCard>
           <BSeeAllRichCard :to="{ name: 'Events' }" />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </section>
     </BLayoutPage>
   </BLayout>

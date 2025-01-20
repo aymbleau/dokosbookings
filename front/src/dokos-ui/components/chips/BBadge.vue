@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getColor, getLightnessScale } from "@/composables/colors";
+import { getColor, getLightnessScale } from "@/dokos-ui/composables/colors";
 import { computed } from "vue";
 
 const props = withDefaults(

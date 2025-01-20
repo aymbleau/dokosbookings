@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BChevron } from "@/dokos-ui";
 import { booking_resource_price_t } from "@/types";
 
 defineProps<{

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BAutocomplete from "@/components/BAutocomplete.vue";
+import BAutocomplete from "@/dokos-ui/components/inputs/BAutocomplete.vue";
 
 defineProps<{
   label?: string;
@@ -55,7 +55,7 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
     inset 0 0 36px -32px currentColor;
   box-shadow: var(--input-base-shadow) !important;
 }
-.shadow-input:read-only {
+.shadow-input:is(input,button,select,textarea):read-only {
   cursor: not-allowed;
   --input-base-shadow: inset 0 0 8px -6px currentColor;
 }

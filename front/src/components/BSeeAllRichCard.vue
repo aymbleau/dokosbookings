@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIcon, BRichCard } from "@/dokos-ui";
 defineProps<{ to: any }>();
 </script>
 

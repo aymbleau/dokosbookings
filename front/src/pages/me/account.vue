@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
 import BCustomerDetailsForm from "@/components/BCustomerDetailsForm.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
 import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
+import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
 </script>
 
 <template>

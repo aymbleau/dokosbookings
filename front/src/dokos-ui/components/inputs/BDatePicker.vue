@@ -1,7 +1,10 @@
 <script setup>
 import VueDatePicker from "@vuepic/vue-datepicker";
 import "@vuepic/vue-datepicker/dist/main.css";
-import { getLocale } from "@/composables/getLocale";
+
+function getLocale() {
+  return navigator.language
+}
 
 const selection = defineModel();
 </script>

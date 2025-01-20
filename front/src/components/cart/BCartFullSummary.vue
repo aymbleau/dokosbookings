@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { makeUpdateCartRes, useCart } from "@/composables/useCart";
-import BButton from "../BButton.vue";
 import { formatCurrency } from "@/composables/format";
+import { makeUpdateCartRes, useCart } from "@/composables/useCart";
+import { BButton } from "@/dokos-ui";
 
 const cart = useCart();
 

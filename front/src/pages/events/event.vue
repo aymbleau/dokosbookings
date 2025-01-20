@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import BBadge from "@/components/BBadge.vue";
-import BButton from "@/components/BButton.vue";
-import BButtonCard from "@/components/BButtonCard.vue";
 import BEventHeader from "@/components/BEventHeader.vue";
 import BEventMetaItems from "@/components/BEventMetaItems.vue";
 import BFormattedRate from "@/components/BFormattedRate.vue";
-import BHeader2 from "@/components/BHeader2.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
-import BMapIframe from "@/components/BMapIframe.vue";
-import BSaveButton from "@/components/BSaveButton.vue";
 import BXButtons from "@/components/edit/BXButtons.vue";
 import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
-import { getIcsUrl } from "@/composables/events";
 import { formatCurrency } from "@/composables/format";
-import { useCachedResource, useResource } from "@/composables/resource";
+import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
+import { BBadge, BButton, BButtonCard, BHeader2, BIcon, BLayout, BLayoutPage, BMapIframe, BTextEditor } from "@/dokos-ui";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
 

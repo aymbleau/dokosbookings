@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { website_item_t } from "../types";
 import { strip } from "@/composables/strip";
-import BRichCard from "./BRichCard.vue";
-import BRichCardBadge from "./BRichCardBadge.vue";
+import { BRichCard, BRichCardBadge } from "@/dokos-ui";
 
 defineProps<{
   itm: website_item_t;

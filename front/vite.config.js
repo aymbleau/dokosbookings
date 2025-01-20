@@ -88,6 +88,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
+      "@dokos-ui": path.resolve(__dirname, "src", "dokos-ui"),
       "tailwind.config.js": path.resolve(__dirname, "tailwind.config.js"),
     },
   },

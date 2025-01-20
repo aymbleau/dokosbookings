@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BMicroChipGroup from '../BMicroChipGroup.vue';
+import { BMicroChipGroup } from "@/dokos-ui";
 </script>
 
 <template>

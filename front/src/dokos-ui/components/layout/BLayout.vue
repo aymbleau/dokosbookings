@@ -1,15 +1,22 @@
 <script setup>
-import { useBSidebarToggle } from "@/composables/useBSidebarToggle";
+import BLayoutPanel from "@/dokos-ui/components/layout/BLayoutPanel.vue";
+import { _navContentsComponent } from "@/dokos-ui/composables/provideNavContents";
+import { _topbarContentsComponent } from "@/dokos-ui/composables/provideTopBarContents";
+import { useBSidebarToggle } from "@/dokos-ui/composables/useBSidebarToggle";
 const { asRef: showSidebar } = useBSidebarToggle();
 </script>
 
 <template>
-  <div class="BLayout fixed inset-0 flex overflow-hidden md:bg-gray-50">
-    <BLayoutHeader class="BLayout__top" />
+  <div class="BLayout fixed inset-0 overflow-hidden md:bg-gray-50">
+    <header class="BLayout__top">
+      <nav class="flex gap-1 p-2 items-center border-b bg-white">
+        <component :is="_topbarContentsComponent" />
+      </nav>
+    </header>
 
     <BLayoutPanel class="BLayout__side flex flex-col p-2 overflow-auto" :class="showSidebar && 'BLayout__side--visible'">
       <nav class="grow flex flex-col gap-2">
-        <BSidebarContents />
+        <component :is="_navContentsComponent" />
       </nav>
     </BLayoutPanel>
 
@@ -53,12 +60,4 @@ const { asRef: showSidebar } = useBSidebarToggle();
     grid-column: 1 / -1;
   }
 }
-
-
-/* .BLayout {
-  --theme-background: v-bind("background_color");
-  --theme-foreground: v-bind("text_color");
-  --theme-primary: v-bind("primary_color");
-  { "background_color": "#f8f9fd", "light_color": "#77cba4", "primary_color": "#e99c2e", "sidebar_color": "#e3e3e3", "text_color": "#616060", "button_gradients": 0, "button_rounded_corners": 0, "button_shadows": 0, "dark_color": "Couleur foncée", "font_properties": "wght@400;500;600;700;800", "font_size": "", "google_font": "Mukta" }
-} */
 </style>

@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { formatDateTime } from "@/composables/datetime";
 import { session } from "@/composables/session";
+import { BAlert, BButton, BInput } from "@/dokos-ui";
 import { useNow } from "@vueuse/core";
 import { createResource } from "frappe-ui";
 import { ref } from "vue";
-import BAlert from "../BAlert.vue";
-import BButton from "../BButton.vue";
-import BInput from "../BInput.vue";
 import { useRouter } from "vue-router";
 
 const props = defineProps<{ doc: any }>();

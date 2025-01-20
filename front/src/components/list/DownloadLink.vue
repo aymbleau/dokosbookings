@@ -1,5 +1,5 @@
 <script setup>
-import BIcon from "@/components/BIcon.vue"
+import { BIcon } from "@/dokos-ui"
 
 defineProps(["href"])
 </script>

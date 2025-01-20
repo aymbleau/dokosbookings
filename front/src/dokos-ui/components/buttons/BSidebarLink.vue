@@ -1,4 +1,5 @@
 <script setup>
+import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 const props = defineProps(["label", "icon"])
 </script>
 

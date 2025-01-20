@@ -5,8 +5,7 @@ import {
 import { watchImmediate } from "@vueuse/core";
 import { Tooltip as FTooltip } from "frappe-ui";
 import { toRef } from "vue";
-import BButton from "./BButton.vue";
-import InputAutosize from "./InputAutosize.vue";
+import { BButton, BInputAutosize } from "@/dokos-ui";
 
 const props = defineProps<{
   fieldname: string;
@@ -29,7 +28,7 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
     @submit.prevent="set({ [fieldname]: vModel })"
   >
     <slot name="input" :value="vModel" @change="vModel = $event">
-      <InputAutosize
+      <BInputAutosize
         v-model="vModel"
         :placeholder="placeholder"
         autofocus

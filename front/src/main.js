@@ -21,6 +21,8 @@ import { router } from "./router";
 import { socket } from "./socket";
 import { session } from "./composables/session";
 
+import { registerDokosUiComponents } from "@/dokos-ui/register";
+
 import { useSelectedCustomer } from "@/composables/useCustomer"
 
 const GLOBAL_COMPONENTS = {
@@ -72,6 +74,8 @@ app.use(router);
 for (const c in GLOBAL_COMPONENTS) {
   app.component(c, GLOBAL_COMPONENTS[c]);
 }
+
+registerDokosUiComponents(app)
 
 app.provide("$socket", socket)
 

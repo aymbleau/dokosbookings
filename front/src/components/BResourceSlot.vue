@@ -8,9 +8,10 @@ import {
 } from "@/composables/datetime";
 import { enqueue } from "@/composables/requestQueue";
 import { useCredits } from "@/composables/useCredits";
-import { useSelectedCustomer } from "@/composables/useCustomer";
-import { createResource, Dialog as FDialog } from "frappe-ui";
+import { BButton, BMicroChip, BMicroChipGroup } from "@/dokos-ui";
+import { createResource, Dialog as FDialog, FeatherIcon } from "frappe-ui";
 import { computed, ref, toRef } from "vue";
+import BFormattedSeats from "./BFormattedSeats.vue";
 
 const props = defineProps<{
   refDate?: Date;

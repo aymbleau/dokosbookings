@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import BButton from "@/components/BButton.vue";
-import BHeader from "@/components/BHeader.vue";
-import BHeaderActions from "@/components/BHeaderActions.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
 import BSignContract from "@/components/widgets/BSignContract.vue";
 import { useResource } from "@/composables/resource";
+import { BAlert, BButton, BHeader, BHeaderActions, BLayout, BLayoutPage } from "@/dokos-ui";
 import { computed, ref } from "vue";
 
 const props = defineProps<{ id: string }>();

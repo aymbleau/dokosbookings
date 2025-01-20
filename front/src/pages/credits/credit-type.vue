@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import BHeader from "@/components/BHeader.vue";
-import BHeader1 from "@/components/BHeader1.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
+import { BHeader, BHeader1, BLayout, BLayoutPage } from "@/dokos-ui";
 
 const props = defineProps<{
   id: string;

@@ -4,11 +4,14 @@ import { isGuest } from "@/composables/session";
 import { refreshCart, useCart } from "@/composables/useCart";
 import { useCredits } from "@/composables/useCredits";
 import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
+import { BDatePicker, BLayoutGrid } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
 import { computed, watch } from "vue";
 import BRoughNotation from "./BRoughNotation.vue";
 import BSpinner from "./BSpinner.vue";
 import BFeatureWall from "./util/BFeatureWall.vue";
+import BResourceSlot from "./BResourceSlot.vue";
+import BFormattedDate from "./BFormattedDate.vue";
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -115,7 +118,7 @@ watch(useCart(), () => {
         <template #warning>
           <span><u>Connectez-vous</u> pour réserver un créneau</span>
         </template>
-        <BLayoutBasicGrid childSize="160px" class="transition-opacity" :class="(slotsRes.loading || loading) ? 'motion-safe:opacity-50 delay-200' : ''" :inert="loading">
+        <BLayoutGrid childSize="160px" class="transition-opacity" :class="(slotsRes.loading || loading) ? 'motion-safe:opacity-50 delay-200' : ''" :inert="loading">
           <BResourceSlot
             v-for="slot in slots"
             @done="done"
@@ -130,7 +133,7 @@ watch(useCart(), () => {
             :isInCart="slot.status == 'selected'"
             :bookingId="slot.id"
           />
-        </BLayoutBasicGrid>
+        </BLayoutGrid>
       </BFeatureWall>
     </div>
   </div>

@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import BHeader from "@/components/BHeader.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
+import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import BListOfSalesOrder from "@/components/list/BListOfSalesOrder.vue";
 </script>
 

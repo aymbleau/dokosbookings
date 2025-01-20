@@ -17,7 +17,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
 import { onMounted, watch } from "vue";
-import BButton from "./BButton.vue";
+import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 
 const props = defineProps<{ autofocus?: boolean | "select" }>();
 const model = defineModel<string>();

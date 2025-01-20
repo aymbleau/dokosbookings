@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BButton from "./BButton.vue";
-import BHoverBadge from "./BHoverBadge.vue";
+import BButton from "@/dokos-ui/components/buttons/BButton.vue";
+import BHoverBadge from "@/dokos-ui/components/chips/BHoverBadge.vue";
 
 defineProps<{
   label: string;

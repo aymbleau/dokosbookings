@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BIcon } from "@/dokos-ui";
 import { computed } from "vue";
 
 const props = defineProps<{

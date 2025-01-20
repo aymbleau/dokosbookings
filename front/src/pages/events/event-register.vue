@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import BBadge from "@/components/BBadge.vue";
 import BGenericForm from "@/components/BGenericForm.vue";
-import BHeader from "@/components/BHeader.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
+import { BBadge, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
 import BFeatureWall from "@/components/util/BFeatureWall.vue";
 import BShakeOnChange from "@/components/util/BShakeOnChange.vue";
 import { useCachedResource } from "@/composables/resource";
 import { isGuest } from "@/composables/session";
 import { strip } from "@/composables/strip";
 import { refreshCart, useCart } from "@/composables/useCart";
-import { useAuthStore } from "@/stores/auth";
 import { booking_event_t } from "@/types";
 import { computed, watch } from "vue";
 

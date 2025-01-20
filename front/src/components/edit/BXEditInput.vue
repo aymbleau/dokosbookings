@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import InputAutosize from "@/components/InputAutosize.vue";
 import { useSetValueResource } from "@/composables/editBoundary";
 import { watchImmediate } from "@vueuse/core";
 import { toRef } from "vue";
-import BIcon from "../BIcon.vue";
-import BButton from "../BButton.vue";
+import { BIcon, BButton, BInputAutosize } from "@/dokos-ui";
 
 const props = defineProps<{
   fieldname: string;
@@ -28,7 +26,7 @@ function blur() {
     {{ value }}
   </template>
   <template v-else-if="open">
-    <InputAutosize
+    <BInputAutosize
       v-model="vModel"
       :placeholder="placeholder"
       autofocus

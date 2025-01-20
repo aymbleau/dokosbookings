@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import BCoverButton from "./BCoverButton.vue";
+import BCoverButton from "@/dokos-ui/components/buttons/BCoverButton.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -48,7 +48,7 @@ const imageAspect = computed(() =>
         />
         <div
           v-else
-          class="BRichCard__image bg-[var(--theme-primary-light)]"
+          class="BRichCard__image bg-[var(--theme-primary-light,#5ca3e9)]"
           :class="imageAspect"
         />
         <div class="BRichCard__chip-wrapper flex gap-2 p-2 max-w-full">

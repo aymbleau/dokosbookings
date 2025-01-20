@@ -7,7 +7,7 @@ async function click() {
     await navigator.share({
       title: document.title,
       url: document.location.href,
-      text: "Lorem ipsum",
+      text: "",
     });
   } else {
     await navigator.clipboard?.writeText(document.location.href);

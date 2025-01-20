@@ -1,14 +1,8 @@
 <script setup lang="ts">
-import BCoverButton from "@/components/BCoverButton.vue";
-import BHeader from "@/components/BHeader.vue";
-import BLayout from "@/components/BLayout.vue";
-import BLayoutBasicGrid from "@/components/BLayoutBasicGrid.vue";
-import BLayoutPage from "@/components/BLayoutPage.vue";
-import BRichCard from "@/components/BRichCard.vue";
-import BRichCardBadge from "@/components/BRichCardBadge.vue";
 import BProfileMeta from "@/components/widgets/BProfileMeta.vue";
 import { formatDate } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
+import { BCoverButton, BHeader, BLayout, BLayoutGrid, BLayoutPage, BRichCard, BRichCardBadge } from "@/dokos-ui";
 
 const { data: posts } = useCachedResource<any[]>(
   "bookings.ui.api.list_blog_posts",
@@ -46,7 +40,7 @@ const { data: posts } = useCachedResource<any[]>(
         <BCoverButton :to="{ name: 'Blog Post', params: { postId: posts[0].route } }" />
       </article>
 
-      <BLayoutBasicGrid v-if="posts?.length > 1">
+      <BLayoutGrid v-if="posts?.length > 1">
         <BRichCard
           :title="post.title"
           :subtitle="post.full_name"
@@ -71,7 +65,7 @@ const { data: posts } = useCachedResource<any[]>(
             {{ post.content }}
           </p>
         </BRichCard>
-      </BLayoutBasicGrid>
+      </BLayoutGrid>
     </BLayoutPage>
   </BLayout>
 </template>

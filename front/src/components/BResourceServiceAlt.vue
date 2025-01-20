@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { strip } from "@/composables/strip";
 import { Dialog as FDialog } from "frappe-ui";
+import { BChevron } from "@/dokos-ui";
 import { computed, ref } from "vue";
 
 const props = defineProps<{

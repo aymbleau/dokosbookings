@@ -1,8 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, object>">
 import { ref, watch } from "vue"
 import AppLinkGroup from "./AppLinkGroup.vue"
-import BIcon from "../BIcon.vue";
-import BButton from "../BButton.vue";
+import { BIcon, BButton } from "@/dokos-ui";
 
 type filter_t = {
   key?: string

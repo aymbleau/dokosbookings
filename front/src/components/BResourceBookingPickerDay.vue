@@ -12,6 +12,7 @@ import { booking_resource_t } from "@/types";
 import { createResource } from "frappe-ui";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import BFeatureWall from "./util/BFeatureWall.vue";
+import { BButton, BDatePicker, BIconCard } from "@/dokos-ui"
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");

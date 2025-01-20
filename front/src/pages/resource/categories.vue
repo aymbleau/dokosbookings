@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useAutoReload } from "@/composables/useAutoReload";
-import { Resource } from "@/types";
-import { createResource } from "frappe-ui";
 import { strip } from "@/composables/strip";
-import { useRoute } from "vue-router";
+import { useAutoReload } from "@/composables/useAutoReload";
+import { BHeader, BLayout, BLayoutGrid, BLayoutPage, BRichCard, BRichCardBadge } from "@/dokos-ui";
+import { Resource } from "@/types";
 import { useTitle } from "@vueuse/core";
+import { createResource } from "frappe-ui";
 import { computed } from "vue";
-import BHeader from "@/components/BHeader.vue";
+import { useRoute } from "vue-router";
 
 type resource_group_t = {
   name: string;
@@ -33,7 +33,7 @@ useTitle(title);
     <BLayoutPage>
       <BHeader :back-to="{ name: 'Home' }" :title="title" />
 
-      <BLayoutBasicGrid>
+      <BLayoutGrid>
         <template v-for="itm in res.data">
           <BRichCard
             class="aspect-[2] md:aspect-[1.2]"
@@ -56,7 +56,7 @@ useTitle(title);
             </div>
           </BRichCard>
         </template>
-      </BLayoutBasicGrid>
+      </BLayoutGrid>
     </BLayoutPage>
   </BLayout>
 </template>

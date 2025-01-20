@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BIcon from "@/dokos-ui/components/chips/BIcon.vue";
 defineProps<{ icon: string }>();
 </script>
 

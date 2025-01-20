@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { payment_method_t, Resource } from "@/types";
 import { createResource, Dialog as FDialog } from "frappe-ui";
-import BButton from "./BButton.vue";
+import { BButton } from "@/dokos-ui";
 import { ref } from "vue";
 
 const emits = defineEmits(["change"]);

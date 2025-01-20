@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { BHeader2 } from "@/dokos-ui";
 import BGenericForm from "./BGenericForm.vue";
-import BHeader2 from "./BHeader2.vue";
 </script>
 
 <template>

@@ -8,13 +8,13 @@ const childSize = toRef(props, "childSize");
 </script>
 
 <template>
-  <div class="gap-4 BLayoutBasicGrid">
+  <div class="gap-4 BLayoutGrid">
     <slot></slot>
   </div>
 </template>
 
 <style>
-.BLayoutBasicGrid {
+.BLayoutGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(v-bind("childSize"), 1fr));
 }

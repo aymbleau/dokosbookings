@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { makeUpdateCartRes } from "@/composables/useCart";
+import { BButton, BChevron } from "@/dokos-ui";
 import { booking_resource_contract_t } from "@/types";
 import { Dialog as FDialog } from "frappe-ui";
-import BButton from "./BButton.vue";
-import { makeUpdateCartRes } from "@/composables/useCart";
 import { ref } from "vue";
 
 const props = defineProps<{

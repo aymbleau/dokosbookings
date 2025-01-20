@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { groupedByForDropdown } from "@/composables/groupedBy";
 import { mapModelForAutocomplete } from "@/composables/mapModel";
+import { BAvatar, BButton, BHeader, BHeader2, BLayoutGrid } from "@/dokos-ui";
 import { booking_resource_t, Resource, website_item_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import { createResource, Autocomplete as FAutocomplete } from "frappe-ui";
 import { computed, reactive, watch } from "vue";
-import BBackButton from "./BBackButton.vue";
-import BHeader from "./BHeader.vue";
+import BResourceBookingPicker from "./BResourceBookingPicker.vue";
+import BResourcePrice from "./BResourcePrice.vue";
+import BResourcePriceDisplay from "./BResourcePriceDisplay.vue";
 
 const vResourceId = defineModel("resource", { default: "" });
 const vSelectedUom = defineModel("uom", { default: "" });
@@ -154,14 +156,14 @@ useTitle(computed(() => "Réserver - " + title.value));
     </div>
     <div v-else class="flex flex-col gap-2">
       <BHeader2> Choisissez un tarif </BHeader2>
-      <BLayoutBasicGrid>
+      <BLayoutGrid>
         <BResourcePrice
           :selected="vSelectedUom == p.from_uom"
           @click="vSelectedUom = p.from_uom"
           v-for="p in resource.prices"
           :price="p"
         />
-      </BLayoutBasicGrid>
+      </BLayoutGrid>
     </div>
 
     <br />
