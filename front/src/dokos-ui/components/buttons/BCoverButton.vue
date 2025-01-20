@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import BButton from "@/dokos-ui/components/buttons/BButton.vue";
-const emits = defineEmits<{
-  click: [MouseEvent];
-}>();
+
+// https://vuejs.org/guide/components/attrs.html
+defineOptions({ inheritAttrs: false });
+
+const emits = defineEmits<{ click: [MouseEvent]; }>();
 </script>
 
 <template>
