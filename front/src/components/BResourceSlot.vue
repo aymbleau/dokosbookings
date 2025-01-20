@@ -220,7 +220,7 @@ function assertUnreachable(x: never): never {
         <hr>
         <BButton
           v-if="availableActions.includes('credits')"
-          @click="act('book')"
+          @click="act('credits')"
           theme="green"
           leading-icon="plus-circle"
           size="lg"
