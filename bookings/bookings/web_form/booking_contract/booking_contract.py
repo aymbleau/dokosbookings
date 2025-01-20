@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import global_date_format
+from frappe.utils import getdate, global_date_format
 
 from bookings.ui.utils import get_print_url
 
@@ -17,9 +17,17 @@ def get_context(context):
 
 
 @frappe.whitelist()
-def terminate_contract(contract):
+def terminate_contract(contract, at_date: str | None = None):
 	doc = frappe.get_doc("Booking Contract", contract)
-	termination_date = doc.get_termination_date()
+
+	min_termination_date = doc.get_minimum_termination_date()
+
+	termination_date = min_termination_date
+	if at_date:
+		at_date = getdate(at_date)
+		if at_date >= min_termination_date:
+			termination_date = at_date
+
 	doc.terminate_contract(termination_date)
 
 	return termination_date

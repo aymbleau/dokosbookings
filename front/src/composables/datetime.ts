@@ -39,7 +39,7 @@ export function formatDate(date?: Date, overrides = {}) {
     ...overrides,
   }
 
-  const today = new Date()
+  const today = overrides?.refDate ?? new Date()
   if (date.getFullYear() === today.getFullYear()) {
     delete format.year
 

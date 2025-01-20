@@ -1,16 +1,37 @@
 <script setup lang="ts">
-import { BButton } from "@/dokos-ui";
+import { formatDate, formatDateShort } from "@/composables/datetime";
+import { useResource } from "@/composables/resource";
+import { BButton, BInput } from "@/dokos-ui";
 import { Dialog as FDialog, createResource } from "frappe-ui";
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 const props = defineProps<{ name: string }>();
 const emits = defineEmits(["done"]);
 const modal = ref(false);
 
+const { data: termDate } = useResource<string>(
+  "bookings.ui.api_handlers.contract.get_minimum_termination_date",
+  computed(() => {
+    return { name: props.name };
+  }),
+);
+
+watch(termDate, (v) => { atDate.value = v });
+
+const atDateDate = ref(new Date());
+const atDate = computed<string>({
+  get() {
+    return atDateDate.value.toISOString().split("T")[0];
+  },
+  set(v: string) {
+    atDateDate.value = new Date(v);
+  },
+})
+
 const res = createResource({
   url: "bookings.bookings.web_form.booking_contract.booking_contract.terminate_contract",
   makeParams() {
-    return { contract: props.name };
+    return { contract: props.name, at_date: atDate.value };
   },
 });
 
@@ -25,7 +46,17 @@ async function terminate() {
   <BButton @click="modal = true">Résilier…</BButton>
   <FDialog v-model="modal" :options="{ title: 'Résilier le contrat ?' }">
     <template #body-content>
-      {{ name }}
+      <p class="mb-4">
+        Votre contrat peut-être résilié à partir du <em>{{ formatDate(new Date(termDate), { refDate: new Date("0001-01-01")}) }}</em>.
+      </p>
+
+      <p class="mb-4">
+        Identifiant du contrat: {{ name }}
+      </p>
+
+      <p class="mb-4">
+        <BInput label="Date de résiliation" v-model="atDate" type="date" :min="termDate" required />
+      </p>
 
       <div class="flex justify-end gap-2">
         <BButton :disabled="res.loading" variant="soft" @click="modal = false">
@@ -37,7 +68,7 @@ async function terminate() {
           theme="red"
           @click="terminate"
         >
-          Résilier
+          Résilier le {{ formatDateShort(atDateDate) }}
         </BButton>
       </div>
     </template>

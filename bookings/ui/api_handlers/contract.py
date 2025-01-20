@@ -32,3 +32,13 @@ def get_contract(name: str):
 		return res[0]
 
 	raise frappe.DoesNotExistError
+
+
+@frappe.whitelist(allow_guest=True)
+def get_minimum_termination_date(name: str):
+	res = get_list("Booking Contract", filters={"name": name})
+
+	if res:
+		return frappe.get_doc("Booking Contract", res[0]["name"]).get_minimum_termination_date()
+
+	raise frappe.DoesNotExistError
