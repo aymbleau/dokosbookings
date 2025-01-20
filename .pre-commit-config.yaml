@@ -1,33 +1,32 @@
 exclude: 'node_modules|.git'
-default_stages: [commit]
+default_stages: [pre-commit]
 fail_fast: false
+
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.0.1
+    rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-        files: "reacteur.*"
-        exclude: ".*json$|.*txt$|.*csv|.*md"
+        files: "bookings.*"
+        exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-yaml
-      # - id: no-commit-to-branch
-      # 	args: ['--branch', 'main']
       - id: check-merge-conflict
       - id: check-ast
+      - id: check-json
+      - id: check-toml
+      - id: pretty-format-json
+        args: ['--no-sort-keys', '--no-ensure-ascii', '--autofix', '--indent=1']
 
-  - repo: https://github.com/PyCQA/flake8
-    rev: 6.0.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.2.0
     hooks:
-      - id: flake8
-        additional_dependencies: ['flake8-bugbear','flake8-tuple']
+      - id: ruff
+        name: "Run ruff import sorter"
+        args: ["--select=I", "--fix"]
 
-  - repo: https://github.com/frappe/black
-    rev: 951ccf4d5bb0d692b457a5ebc4215d755618eb68
-    hooks:
-      - id: black
+      - id: ruff
+        name: "Run ruff linter"
 
-  - repo: https://github.com/PyCQA/isort
-    rev: 5.12.0
-    hooks:
-      - id: isort
-        exclude: ".*setup.py$"
+      - id: ruff-format
+        name: "Run ruff formatter"

@@ -1,0 +1,164 @@
+import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
+import { useSelectedCustomer } from "@/composables/useCustomer";
+
+export const REDIRECT_PAGE = "/login?redirect-to=/bookings-ui";
+
+
+// type the meta fields
+declare module "vue-router" {
+  interface RouteMeta {
+    auth?: boolean;
+    agent?: boolean;
+    admin?: boolean;
+    public?: boolean;
+    onSuccessRoute?: string;
+    parent?: string;
+  }
+}
+
+const routes = [
+  {
+    path: "",
+    name: "Home",
+    component: () => import("@/pages/home.vue"),
+  },
+  {
+    path: "/resources",
+    alias: "/resource",
+    name: "Resources",
+    component: () => import("@/pages/resource/resources-all.vue"),
+  },
+  {
+    path: "/categories",
+    alias: "/category",
+    name: "Categories",
+    component: () => import("@/pages/resource/categories.vue"),
+  },
+  {
+    path: "/category/:categoryId",
+    name: "Category",
+    props: true,
+    component: () => import("@/pages/resource/category.vue"),
+  },
+  {
+    path: "/resource/:resourceId",
+    name: "Resource",
+    props: true,
+    component: () => import("@/pages/resource/resource.vue"),
+  },
+  {
+    path: "/book",
+    name: "Book",
+    props: (route) => ({ u: route.query.u, r: route.query.r }),
+    component: () => import("@/pages/resource/book.vue"),
+  },
+  {
+    path: "/cart",
+    name: "Cart",
+    beforeEnter() {
+      const url = new URL("/cart", location.origin);
+      url.searchParams.set("webshop_customer", useSelectedCustomer().value);
+      location.replace(url.toString());
+    }
+  },
+  {
+    path: "/login",
+    name: "Login",
+    beforeEnter() {
+      const url = new URL(REDIRECT_PAGE, location.origin);
+      url.searchParams.set("redirect-to", location.href.replace(location.origin, ""))
+      location.replace(url.toString());
+    }
+  },
+  {
+    path: "/events",
+    alias: "/event",
+    name: "Events",
+    component: () => import("@/pages/events/events-upcoming.vue"),
+  },
+  {
+    path: "/events/upcoming",
+    name: "EventsUpcoming",
+    component: () => import("@/pages/events/events-upcoming.vue"),
+  },
+  // {
+  //   path: "/events/all",
+  //   name: "EventsAll",
+  //   component: () => import("@/pages/events/events-all.vue"),
+  // },
+  {
+    path: "/event/:id",
+    name: "Event",
+    props: (route) => ({ id: route.params.id }),
+    component: () => import("@/pages/events/event.vue"),
+  },
+  {
+    path: "/event-register/:eventId",
+    name: "EventRegister",
+    props: true,
+    component: () => import("@/pages/events/event-register.vue"),
+  },
+  {
+    path: "/credits",
+    name: "CreditsHome",
+    component: () => import("@/pages/credits/credits-home.vue"),
+  },
+  {
+    path: "/credit-type/:id",
+    name: "CreditType",
+    props: (route) => ({ id: route.params.id }),
+    component: () => import("@/pages/credits/credit-type.vue"),
+  },
+  {
+    path: "/account",
+    name: "Account",
+    component: () => import("@/pages/me/account.vue"),
+  },
+  {
+    path: "/invoices",
+    name: "Invoices",
+    component: () => import("@/pages/me/invoices.vue"),
+  },
+  {
+    path: "/orders",
+    name: "Orders",
+    component: () => import("@/pages/me/orders.vue"),
+  },
+  {
+    path: "/quotations",
+    name: "Quotations",
+    component: () => import("@/pages/me/quotations.vue"),
+  },
+  {
+    path: "/contracts",
+    name: "Contracts",
+    component: () => import("@/pages/me/contracts.vue"),
+  },
+  {
+    path: "/contract/:id",
+    name: "Contract",
+    props: true,
+    component: () => import("@/pages/me/contract.vue"),
+  },
+  {
+    path: "/social/public-profiles",
+    name: "Published Profiles",
+    component: () => import("@/pages/social/public-profiles.vue"),
+  },
+  {
+    path: "/blog",
+    name: "Blog Posts",
+    component: () => import("@/pages/blog/blog-home.vue"),
+  },
+  {
+    path: "/blog/:postId",
+    name: "Blog Post",
+    props: true,
+    component: () => import("@/pages/blog/blog-post.vue"),
+  },
+] as Readonly<RouteRecordRaw[]>;
+
+export const router = createRouter({
+  history: createWebHistory("/bookings-ui/"),
+  routes,
+});

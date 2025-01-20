@@ -1,0 +1,70 @@
+from collections.abc import Callable
+from typing import Any, TypedDict
+
+
+class event_t(TypedDict):
+	id: str
+	subject: str
+	description: str
+	starts_on: str
+	ends_on: str
+	image: str
+	venue: Any
+	registration_item: Any
+
+
+class credit_conversion_t(TypedDict):
+	item: str
+	uom: str
+	credits: str
+
+
+class credit_type_t(TypedDict):
+	id: str
+	conversion_table: list[credit_conversion_t]
+	credits: int
+	item: str
+	label: str
+	uom: str
+	validity: int | None
+	website_item: str
+	route: str
+	formatted_price: str
+
+
+class form_field_t(TypedDict, total=False):
+	fieldname: str
+	fieldtype: str
+	required: bool
+	label: str
+	default: Any
+	options: Any
+	autocomplete: str
+
+
+class form_t(TypedDict):
+	fields: list[form_field_t]
+	buttons: dict[str, str]
+	endpoints: dict[str, str]
+
+
+class option_t(TypedDict):
+	value: str
+	label: str
+
+
+class item_info_t(TypedDict):
+	item_code: str
+	minimum_price: tuple[float, str]
+	maximum_price: tuple[float, str]
+
+
+_Postprocess = Callable[[str, list[dict]], None]
+
+
+class doctype_list_config_t(TypedDict, total=False):
+	filters: dict
+	fields: list[str]
+	only_for: list[str]
+	order_by: str
+	postprocess: _Postprocess | list[_Postprocess]

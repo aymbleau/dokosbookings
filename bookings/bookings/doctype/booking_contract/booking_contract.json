@@ -70,6 +70,7 @@
    "hidden": 1,
    "label": "Naming Series",
    "options": "BOOK-CONTRACT-.YYYY.-",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -84,8 +85,10 @@
    "in_list_view": 1,
    "label": "Contract Type",
    "options": "Booking Contract Type",
+   "print_hide": 1,
    "read_only_depends_on": "eval:doc.amended_contract",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "customer_section",
@@ -217,7 +220,8 @@
    "fieldname": "print_format",
    "fieldtype": "Link",
    "label": "Print Format",
-   "options": "Print Format"
+   "options": "Print Format",
+   "print_hide": 1
   },
   {
    "fieldname": "company",
@@ -281,6 +285,7 @@
    "fieldtype": "Data",
    "label": "Route",
    "no_copy": 1,
+   "print_hide": 1,
    "read_only": 1
   },
   {
@@ -302,6 +307,7 @@
    "fieldtype": "Link",
    "label": "Customer Address",
    "options": "Address",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -344,7 +350,8 @@
    "label": "Amended Contract",
    "no_copy": 1,
    "options": "Booking Contract",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.amended_contract",
@@ -385,7 +392,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2024-04-09 14:08:10.955253",
+ "modified": "2025-01-15 13:44:34.541430",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",

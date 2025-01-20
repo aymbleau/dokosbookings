@@ -2,7 +2,7 @@ frappe.init_client_script = () => {
 	{%  if contract_status == "Active" %}
 	frappe.web_form.after_load = () => {
 		const $cancel_button = $(`<button class="btn btn-danger btn-terminate btn-sm ml-2" type="button">
-			${__("Terminate")}
+			{{ _("Terminate") |e }}
 		</button>`);
 		$cancel_button.insertAfter(".web-form-footer .right-area");
 
@@ -10,7 +10,7 @@ frappe.init_client_script = () => {
 			terminate_contract()
 		});
 
-		const $termination = $(`<p>${__("This contract can be terminated on the")} {{ termination_date }}</p>`)
+		const $termination = $(`<p>{{ _("This contract can be terminated on the") |e }} {{ termination_date }}</p>`)
 		$termination.insertAfter(".web-form-footer .center-area");
 
 		$(".web-form-title").append(`<div class='text-left'><span class='indicator-pill green'>{{ _(contract_status) }}</span></div>`)
@@ -31,6 +31,27 @@ frappe.init_client_script = () => {
 			return false;
 		}
 	}
+
+	{% if print_url %}
+	const iframe = document.createElement("iframe");
+	const text = document.body.querySelector('[data-fieldname="contract"]');
+
+	iframe.src = {{ print_url | json }};
+	iframe.classList.add("hidden");
+	iframe.style.width = "100%";
+	iframe.style.height = "100vh";
+	iframe.addEventListener("load", () => {
+		iframe.classList.remove("hidden");
+		text.classList.add("hidden");
+	});
+
+	text.insertAdjacentElement("beforebegin", iframe);
+
+	const checkbox = document.body.querySelector('[data-fieldname="signature_checkbox"]');
+	checkbox.style.setProperty("--checkbox-size", "20px");
+	checkbox.style.setProperty("--text-sm", "20px");
+	checkbox.style.marginTop = "2rem";
+	{% endif %}
 }
 
 const terminate_contract = () => {

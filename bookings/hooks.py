@@ -31,6 +31,7 @@ web_include_css = "/assets/bookings/css/bookings.css"
 doctype_js = {
 	"Company": "public/js/company.js",
 	"Item": "public/js/item.js",
+	"Event": "public/js/event.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -132,10 +133,31 @@ doc_events = {
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
 	},
 	"Sales Order": {
-		"validate": "bookings.controllers.sales_order.on_transaction_validation",
+		"validate": [
+			"bookings.controllers.sales_order.on_transaction_validation",
+		],
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
 	},
 	"Quotation": {
-		"validate": "bookings.controllers.quotation.on_transaction_validation",
+		"validate": [
+			"bookings.controllers.quotation.on_transaction_validation",
+		],
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
+	},
+	"Sales Invoice": {
+		"on_submit": [
+			"bookings.controllers.event_registration.on_transaction_submit",
+		],
+	},
+	"Item Booking": {
+		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+	},
+	"Event": {
+		"on_update": "bookings.controllers.event.on_event_update",
 	},
 }
 
@@ -169,8 +191,14 @@ override_doctype_dashboards = {"User": "bookings.controllers.user.get_dashboard_
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
 
-on_cart_item_removal = "bookings.controllers.quotation.on_cart_item_removal"
-on_cart_item_update = "bookings.controllers.quotation.on_cart_item_update"
+on_cart_item_removal = [
+	"bookings.controllers.quotation.on_cart_item_removal",
+	"bookings.controllers.event_registration.on_cart_item_removal",
+]
+on_cart_item_update = [
+	"bookings.controllers.quotation.on_cart_item_update",
+	"bookings.controllers.event_registration.on_cart_item_update",
+]
 
 # exempt linked doctypes from being automatically cancelled
 #
@@ -231,3 +259,10 @@ export_python_type_annotations = True
 get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
 
 before_tests = "erpnext.setup.utils.before_tests"
+
+website_route_rules = [
+	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
+	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
+]
+
+update_website_context = "bookings.ui.context.update_website_context"

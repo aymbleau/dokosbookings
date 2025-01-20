@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-11-04 13:16:24.090581",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "manager_notification_frequency",
+  "column_break_tjws",
+  "booking_lead_time",
+  "cancellation_delay",
+  "start_time_section",
+  "start_time_flexible",
+  "start_time_from",
+  "start_time_to"
+ ],
+ "fields": [
+  {
+   "fieldname": "manager_notification_frequency",
+   "fieldtype": "Select",
+   "label": "Me pr\u00e9venir des r\u00e9servations",
+   "options": "Non\n1 jour avant\n3 jours avant\n7 jours avant"
+  },
+  {
+   "fieldname": "booking_lead_time",
+   "fieldtype": "Duration",
+   "hide_seconds": 1,
+   "label": "booking_lead_time"
+  },
+  {
+   "fieldname": "cancellation_delay",
+   "fieldtype": "Duration",
+   "hide_seconds": 1,
+   "label": "cancellation_delay"
+  },
+  {
+   "fieldname": "start_time_section",
+   "fieldtype": "Section Break",
+   "label": "Heure d'arriv\u00e9e"
+  },
+  {
+   "default": "1",
+   "fieldname": "start_time_flexible",
+   "fieldtype": "Check",
+   "label": "Flexible"
+  },
+  {
+   "depends_on": "eval:!doc.start_time_flexible",
+   "fieldname": "start_time_from",
+   "fieldtype": "Time",
+   "label": "From Time"
+  },
+  {
+   "depends_on": "eval:!doc.start_time_flexible",
+   "fieldname": "start_time_to",
+   "fieldtype": "Time",
+   "label": "To Time"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title"
+  },
+  {
+   "fieldname": "column_break_tjws",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-11-04 13:42:40.500528",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Calendar Long",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
