@@ -354,6 +354,9 @@ class BookingContract(WebsiteGenerator):
 		if self.contract_end_date:
 			return self.contract_end_date
 
+		return self.get_minimum_termination_date()
+
+	def get_minimum_termination_date(self):
 		minimum_termination_date = max(add_months(getdate(self.contract_start_date), self.minimum_duration), getdate(nowdate()))
 		if self.prior_notice:
 			if minimum_termination_date >= add_months(getdate(nowdate()), self.prior_notice):

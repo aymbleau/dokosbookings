@@ -19,3 +19,5 @@ node_modules
 # Translations
 *.pot
 *.mo
+bookings/public/bookings-ui/**
+bookings/www/bookings_ui/index.html
