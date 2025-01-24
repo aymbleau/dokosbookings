@@ -101,7 +101,7 @@ def list_events(
 	return out
 
 
-@redis_cache(shared=True, ttl=60 * 60 * 24)
+@redis_cache(ttl=60 * 60 * 24)
 def _geocode(txt: str) -> geopy.location.Location:
 	geolocator = geopy.geocoders.Nominatim(user_agent="dev-b8738a5659")
 	return geolocator.geocode(txt)  # type: ignore
