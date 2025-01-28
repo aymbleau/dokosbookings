@@ -1,6 +1,7 @@
 import click
 import frappe
 from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -51,6 +52,18 @@ PROPERTY_SETTERS = [
 
 
 def get_custom_fields():
+	# For translations
+	__ = _("Booking Contract Accepted by User")
+	__ = _("Booking Contract Acceptance Date/Time")
+	__ = _("Booking Contract")
+	__ = _("Booking Deposit")
+	__ = _("Booking Resource")
+	__ = _("Booking Deposit Account")
+	__ = _("Event Registration")
+	__ = _("Registration Item")
+	__ = _("Venue")
+	__ = _("Category")
+
 	return {
 		"Quotation": [
 			{
