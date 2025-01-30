@@ -1,26 +1,26 @@
 export interface website_item_t {
-  web_item_name: string | null
-  name: string
-  item_name: string | null
-  item_code: string
-  website_image: string | null
-  variant_of: string | null
-  has_variants: 0 | 1
-  item_group: string
-  web_long_description: string | null
-  short_description: string | null
-  route: string
-  website_warehouse: string | null
-  ranking: number
-  on_backorder: 0 | 1
-  enable_item_booking: 0 | 1
-  no_add_to_cart: 0 | 1
-  is_recurring_item: 0 | 1
-  in_stock: 0 | 1
-  in_cart: 0 | 1
-  wished: 0 | 1
-  formatted_resource_price?: string
-  formatted_number_of_seats?: string
+  web_item_name: string | null;
+  name: string;
+  item_name: string | null;
+  item_code: string;
+  website_image: string | null;
+  variant_of: string | null;
+  has_variants: 0 | 1;
+  item_group: string;
+  web_long_description: string | null;
+  short_description: string | null;
+  route: string;
+  website_warehouse: string | null;
+  ranking: number;
+  on_backorder: 0 | 1;
+  enable_item_booking: 0 | 1;
+  no_add_to_cart: 0 | 1;
+  is_recurring_item: 0 | 1;
+  in_stock: 0 | 1;
+  in_cart: 0 | 1;
+  wished: 0 | 1;
+  formatted_resource_price?: string;
+  formatted_number_of_seats?: string;
 }
 export interface booking_resource_t {
   name: string
@@ -129,7 +129,7 @@ export interface event_capacity_info_t {
 }
 export interface event_registration_t {
   name: string;
-  docstatus: 0 | 1 |2;
+  docstatus: 0 | 1 | 2;
   first_name: string;
   last_name: string;
   payment_status: string;
