@@ -5,14 +5,14 @@ include:
   - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
-  - Test
+  - test
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-develop"
 
 unittests:
   image: $DOCLI_IMAGE
-  stage: Test
+  stage: test
 
   variables:
     BASE_BRANCH: "develop"
