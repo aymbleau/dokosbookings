@@ -231,21 +231,6 @@ frappe.ui.form.on("Booking Contract", {
 					}
 				})
 			});
-
-			frm.page.add_action_item(frm.doc.amended_contract ? __('Validate amendment') : __('Validate contract'), () => {
-				frappe.call({
-					method: "validate_contract",
-					doc: frm.doc
-				}).then(r => {
-					if (!r.exc) {
-						frappe.show_alert({
-							message: __("Contract validated"),
-							indicator: "green"
-						})
-						frm.reload_doc()
-					}
-				})
-			})
 		} else if (frm.doc.status == "Pending Signature") {
 			frm.page.add_action_item(__('Resend to customer'), () => {
 				frappe.call({
@@ -268,6 +253,23 @@ frappe.ui.form.on("Booking Contract", {
 
 			frm.page.add_action_item(__('Terminate contract'), () => {
 				frm.trigger("terminate_contract")
+			})
+		}
+
+		if (["Pending", "Pending Signature"].includes(frm.doc.status)){
+			frm.page.add_action_item(frm.doc.amended_contract ? __('Validate amendment') : __('Validate contract'), () => {
+				frappe.call({
+					method: "validate_contract",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Contract validated"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
 			})
 		}
 	},
