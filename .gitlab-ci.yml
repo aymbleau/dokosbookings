@@ -2,6 +2,7 @@ include:
   - project: "dokos/docli"
     ref: develop
     file: "/.gitlab-ci.base.yml"
+  - template: Jobs/SAST.gitlab-ci.yml
 
 stages:
   - Test
@@ -67,6 +68,3 @@ unittests:
   after_script:
     - bench generate-pot-file --app bookings
     - bench update-po-files --app bookings --locale fr
-
-sast:
-  stage: Test
