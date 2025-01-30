@@ -67,3 +67,6 @@ unittests:
   after_script:
     - bench generate-pot-file --app bookings
     - bench update-po-files --app bookings --locale fr
+
+sast:
+  stage: Test
