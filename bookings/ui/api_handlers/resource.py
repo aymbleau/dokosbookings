@@ -131,13 +131,13 @@ def _get_resources(filters=None, limit=0):
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
 			if p := (doc.prices and doc.prices[0]):
-				item["formatted_resource_price"] = frappe._("À partir de {0} {1} / {2}").format(
+				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
 					p.get_formatted("rate"),
 					suffix,
 					p.get_formatted("uom"),
 				)
 			if n_seats := doc.simultaneous_bookings_allowed:
-				item["formatted_number_of_seats"] = frappe._("{0} places").format(n_seats)
+				item["formatted_number_of_seats"] = frappe._("{0} seats").format(n_seats)
 		except frappe.DoesNotExistError:
 			frappe.clear_last_message()
 
