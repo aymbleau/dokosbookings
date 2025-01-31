@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-20 11:15+0009\n"
-"PO-Revision-Date: 2024-08-20 11:26+0200\n"
+"POT-Creation-Date: 2025-01-31 15:40+0009\n"
+"PO-Revision-Date: 2025-01-31 15:41+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -17,13 +17,32 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.0.1\n"
+"X-Generator: Poedit 3.4.2\n"
+
+#. Option for the 'Me prévenir des réservations' (Select) field in DocType
+#. 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "1 jour avant"
+msgstr ""
+
+#. Option for the 'Me prévenir des réservations' (Select) field in DocType
+#. 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "3 jours avant"
+msgstr ""
+
+#. Option for the 'Me prévenir des réservations' (Select) field in DocType
+#. 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "7 jours avant"
+msgstr ""
 
 #: templates/emails/booking_contract.html:8
 msgid "A new account has been created for you automatically."
 msgstr "Un nouveau compte a été créé pour vous automatiquement"
 
 #: templates/generators/item/booking_resource_card.html:7
+#: ui/api_handlers/account.py:81
 msgid "About"
 msgstr "À propos"
 
@@ -39,13 +58,27 @@ msgstr "Case à cocher d'acceptation"
 msgid "Active"
 msgstr "Actif"
 
+#: ui/api_handlers/event_registration.py:159
+msgid "Add to Cart"
+msgstr "Ajouter au panier"
+
 #. Label of the address_display (Text Editor) field in DocType 'Booking
 #. Contract'
+#. Label of the published_address (Link) field in DocType 'Booking Venue'
 #: bookings/doctype/booking_contract/booking_contract.json
+#: bookings/doctype/booking_venue/booking_venue.json
 msgid "Address"
 msgstr "Adresse"
 
-#: bookings/doctype/booking_contract/booking_contract.js:266
+#: ui/api_handlers/customer.py:127
+msgid "Address Line 1"
+msgstr "Adresse"
+
+#: ui/api_handlers/customer.py:137
+msgid "Address Line 2"
+msgstr "Complément d'adresse"
+
+#: bookings/doctype/booking_contract/booking_contract.js:250
 msgid "Amend contract"
 msgstr "Créer un avenant"
 
@@ -109,7 +142,7 @@ msgid "Amount"
 msgstr "Montant"
 
 #: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:142
+#: templates/generators/item/booking_resource_prices.html:130
 msgid "Available"
 msgstr "Disponible"
 
@@ -165,6 +198,20 @@ msgstr "Prix de facturation"
 msgid "Billing Recurrence"
 msgstr "Récurrence de facturation"
 
+#. Label of the pubprofiles_show_bio (Check) field in DocType 'Bookings Portal
+#. Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+#: ui/api_handlers/account.py:91
+msgid "Bio"
+msgstr "Biographie"
+
+#. Label of the pubprofiles_show_birth_date (Check) field in DocType 'Bookings
+#. Portal Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+#: ui/api_handlers/account.py:57
+msgid "Birth Date"
+msgstr "Date de naissance"
+
 #. Name of a DocType
 #: bookings/doctype/booking_badge/booking_badge.json
 msgid "Booking Badge"
@@ -176,13 +223,26 @@ msgid "Booking Badge Type"
 msgstr "Type de badge de réservation de ressources"
 
 #. Name of a DocType
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Booking Calendar Long"
+msgstr ""
+
+#. Name of a DocType
 #. Label of the booking_contract (Link) field in DocType 'Booking Deposit'
 #. Title of the booking-contract web form
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_deposit/booking_deposit.json
-#: bookings/web_form/booking_contract/booking_contract.json
+#: bookings/web_form/booking_contract/booking_contract.json install.py:58
 msgid "Booking Contract"
 msgstr "Contrat de réservation de ressources"
+
+#: install.py:57
+msgid "Booking Contract Acceptance Date/Time"
+msgstr "Date/Heure de signature du contrat de réservations"
+
+#: install.py:56
+msgid "Booking Contract Accepted by User"
+msgstr "Contrat de réservation signé par l'utilisateur"
 
 #. Name of a DocType
 #: bookings/doctype/booking_contract_resources/booking_contract_resources.json
@@ -250,9 +310,13 @@ msgstr "Solde de crédits de réservation"
 
 #. Name of a DocType
 #: bookings/doctype/booking_deposit/booking_deposit.json
-#: bookings/doctype/booking_deposit/booking_deposit.py:94
+#: bookings/doctype/booking_deposit/booking_deposit.py:94 install.py:59
 msgid "Booking Deposit"
 msgstr "Dépôt de garantie"
+
+#: install.py:61
+msgid "Booking Deposit Account"
+msgstr "Compte de dépôt de garantie"
 
 #. Label of a Link in the Contracts Workspace
 #. Label of a quick list in the Contracts Workspace
@@ -260,11 +324,16 @@ msgstr "Dépôt de garantie"
 msgid "Booking Deposits"
 msgstr "Dépôts de garantie"
 
+#. Name of a DocType
+#: bookings/doctype/booking_event_category/booking_event_category.json
+msgid "Booking Event Category"
+msgstr "Catégorie d'événements"
+
 #. Label of the booking_resource (Link) field in DocType 'Booking Contract
 #. Resources'
 #. Name of a DocType
 #: bookings/doctype/booking_contract_resources/booking_contract_resources.json
-#: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource/booking_resource.json install.py:60
 msgid "Booking Resource"
 msgstr "Ressource réservable"
 
@@ -272,6 +341,11 @@ msgstr "Ressource réservable"
 #: bookings/doctype/booking_resource_badges/booking_resource_badges.json
 msgid "Booking Resource Badges"
 msgstr "Badges associés aux ressources réservables"
+
+#. Name of a DocType
+#: bookings/doctype/booking_resource_group/booking_resource_group.json
+msgid "Booking Resource Group"
+msgstr "Groupe de ressources réservables"
 
 #. Name of a DocType
 #: bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
@@ -300,18 +374,38 @@ msgstr "Services liés à une ressource réservable"
 msgid "Booking Settings"
 msgstr "Paramètres de réservation de ressources"
 
+#. Name of a DocType
+#: bookings/doctype/booking_venue/booking_venue.json
+msgid "Booking Venue"
+msgstr ""
+
 #. Label of the bookings_section (Section Break) field in DocType 'Booking
 #. Resource'
 #. Name of a Workspace
 #: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource/booking_resource.py:173
 #: bookings/workspace/bookings/bookings.json
 msgid "Bookings"
 msgstr "Réservations"
+
+#. Name of a DocType
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Bookings Portal Settings"
+msgstr "Paramètres du portail client"
 
 #. Label of the calendar (Link) field in DocType 'Booking Resource Pricing'
 #: bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 msgid "Calendar"
 msgstr "Calendrier"
+
+#. Label of the calendar_display (Select) field in DocType 'Booking Resource'
+#: bookings/doctype/booking_resource/booking_resource.json
+msgid "Calendar Display"
+msgstr "Affichage du calendrier"
+
+#: ui/api_handlers/account.py:96 ui/api_handlers/customer.py:172
+msgid "Cancel"
+msgstr "Annuler"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Badge'
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
@@ -322,11 +416,19 @@ msgstr "Calendrier"
 msgid "Cancelled"
 msgstr "Annulé"
 
+#: install.py:65
+msgid "Category"
+msgstr "Catégorie"
+
 #. Description of the 'Necessary Badges' (Section Break) field in DocType
 #. 'Booking Resource'
 #: bookings/doctype/booking_resource/booking_resource.json
 msgid "Check the badges required to book this resource"
 msgstr "Vérifiez les badges requis pour réserver cette ressource"
+
+#: ui/api_handlers/customer.py:153
+msgid "City"
+msgstr "Ville"
 
 #: templates/generators/item/booking_macros.html:3
 #: templates/generators/item/booking_macros.html:20
@@ -355,8 +457,10 @@ msgstr "Communauté"
 
 #. Label of the company (Link) field in DocType 'Booking Contract'
 #. Label of the company (Link) field in DocType 'Booking Deposit'
+#. Label of the company (Link) field in DocType 'Booking Venue'
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/doctype/booking_venue/booking_venue.json
 msgid "Company"
 msgstr "Société"
 
@@ -364,19 +468,15 @@ msgstr "Société"
 msgid "Complete Registration"
 msgstr "Terminer l'inscription"
 
-#: bookings/web_form/booking_contract/booking_contract.js:37
+#: bookings/web_form/booking_contract/booking_contract.js:58
 msgid "Confirm the termination of your contract"
 msgstr "Confirmer la fin de votre contrat"
 
 #. Label of the contact_person (Link) field in DocType 'Booking Contract'
 #: bookings/doctype/booking_contract/booking_contract.json
+#: ui/api_handlers/account.py:62
 msgid "Contact"
 msgstr "Contact"
-
-#: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:106
-msgid "Contact Us"
-msgstr "Contactez-nous"
 
 #. Label of the contract (Text Editor) field in DocType 'Booking Contract'
 #. Label of the contract_tab (Tab Break) field in DocType 'Booking Contract'
@@ -447,8 +547,8 @@ msgstr "Contrat terminé le"
 msgid "Contract ends on"
 msgstr "Fin de contrat le"
 
-#: bookings/doctype/booking_contract/booking_contract.js:228
-#: bookings/doctype/booking_contract/booking_contract.js:258
+#: bookings/doctype/booking_contract/booking_contract.js:227
+#: bookings/doctype/booking_contract/booking_contract.js:242
 msgid "Contract sent to customer"
 msgstr "Contrat envoyé au client"
 
@@ -456,11 +556,11 @@ msgstr "Contrat envoyé au client"
 msgid "Contract started on"
 msgstr "Contrat démarré le"
 
-#: bookings/doctype/booking_contract/booking_contract.js:194
+#: bookings/doctype/booking_contract/booking_contract.js:193
 msgid "Contract terminated"
 msgstr "Contrat résilié"
 
-#: bookings/doctype/booking_contract/booking_contract.js:243
+#: bookings/doctype/booking_contract/booking_contract.js:267
 msgid "Contract validated"
 msgstr "Contrat validé"
 
@@ -469,6 +569,10 @@ msgstr "Contrat validé"
 #: bookings/workspace/contracts/contracts.json
 msgid "Contracts"
 msgstr "Contrats"
+
+#: ui/api_handlers/customer.py:163
+msgid "Country"
+msgstr "Pays"
 
 #: bookings/doctype/booking_resource/booking_resource.js:77
 msgid "Create"
@@ -493,7 +597,7 @@ msgstr "Événements en cours"
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Customer"
-msgstr ""
+msgstr "Client"
 
 #. Label of the customer_address (Link) field in DocType 'Booking Contract'
 #: bookings/doctype/booking_contract/booking_contract.json
@@ -520,13 +624,21 @@ msgstr "Montant du dépôt de garantie"
 msgid "Deposit Date"
 msgstr "Date de dépôt"
 
+#. Label of the description (Text Editor) field in DocType 'Booking Event
+#. Category'
 #. Label of the html_description (Text Editor) field in DocType 'Booking
 #. Resource'
 #. Label of the section_break_cuvc (Section Break) field in DocType 'Booking
 #. Label of the description (Text Editor) field in DocType 'Booking Resource'
+#. Label of the description (Text Editor) field in DocType 'Booking Resource
+#. Group'
 #. Label of the description (Text Editor) field in DocType 'Booking Service'
+#. Label of the description (Text Editor) field in DocType 'Booking Venue'
+#: bookings/doctype/booking_event_category/booking_event_category.json
 #: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource_group/booking_resource_group.json
 #: bookings/doctype/booking_service/booking_service.json
+#: bookings/doctype/booking_venue/booking_venue.json
 msgid "Description"
 msgstr "Description"
 
@@ -536,6 +648,12 @@ msgstr "Description"
 #: bookings/doctype/booking_resource/booking_resource.json
 msgid "Disabled"
 msgstr "Désactivé"
+
+#. Option for the 'Calendar Display' (Select) field in DocType 'Booking
+#. Resource'
+#: bookings/doctype/booking_resource/booking_resource.json
+msgid "Do not show calendar"
+msgstr "Ne pas afficher le calendrier"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Badge'
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
@@ -551,7 +669,10 @@ msgid "Duration"
 msgstr "Durée"
 
 #. Label of the email (Data) field in DocType 'Booking Contract'
+#. Label of the pubprofiles_show_email (Check) field in DocType 'Bookings
+#. Portal Settings'
 #: bookings/doctype/booking_contract/booking_contract.json
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
 msgid "Email"
 msgstr "Email"
 
@@ -565,13 +686,19 @@ msgstr "Campagne d'emailing"
 msgid "Email Campaigns"
 msgstr "Campagnes d'emailing"
 
+#. Label of the pubprofiles_enabled (Check) field in DocType 'Bookings Portal
+#. Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Enabled"
+msgstr "Activé"
+
 #. Label of a Link in the Bookings Workspace
 #: bookings/workspace/bookings/bookings.json
 msgid "Event"
 msgstr "Événement"
 
 #. Label of a Link in the Bookings Workspace
-#: bookings/workspace/bookings/bookings.json
+#: bookings/workspace/bookings/bookings.json install.py:62
 msgid "Event Registration"
 msgstr "Inscription à un événement"
 
@@ -623,6 +750,10 @@ msgstr "Date d'expiration"
 msgid "Expired"
 msgstr "Expiré"
 
+#: ui/api_handlers/account.py:45
+msgid "First Name"
+msgstr "Prénom"
+
 #. Label of the fixed_duration (Check) field in DocType 'Booking Contract Type'
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Fixed Contract"
@@ -633,16 +764,36 @@ msgstr "Contrat à durée déterminée"
 msgid "Fixed Duration"
 msgstr "Durée fixe"
 
+#. Label of the start_time_flexible (Check) field in DocType 'Booking Calendar
+#. Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Flexible"
+msgstr "Flexible"
+
 #: templates/generators/item/booking_resource_card.html:30
 #: templates/generators/item/booking_resource_prices.html:17
 msgid "Free"
 msgstr "Gratuit"
+
+#. Label of the start_time_from (Time) field in DocType 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "From Time"
+msgstr ""
+
+#: ui/api_handlers/resource.py:134
+msgid "From {0} {1} / {2}"
+msgstr "A partir de {0} {1} / {2}"
 
 #. Label of the enabed_resources_section (Section Break) field in DocType
 #. 'Booking Contract Type'
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Grant Access to the Following Resources"
 msgstr "Donne accès aux ressources suivantes"
+
+#. Label of the group (Link) field in DocType 'Booking Resource'
+#: bookings/doctype/booking_resource/booking_resource.json
+msgid "Group"
+msgstr "Groupe"
 
 #: templates/emails/booking_contract.html:2
 msgid "Hello"
@@ -669,6 +820,12 @@ msgstr "Catégories d'aide"
 msgid "Help Category"
 msgstr "Catégorie d'aide"
 
+#. Label of the start_time_section (Section Break) field in DocType 'Booking
+#. Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Heure d'arrivée"
+msgstr ""
+
 #. Label of a field in the booking-contract web form
 #: bookings/web_form/booking_contract/booking_contract.json
 msgid "I accept the terms and conditions associated with this contract"
@@ -679,10 +836,26 @@ msgstr "En cochant cette case j'accepte les termes et conditions du contrat"
 msgid "Icon"
 msgstr "Icône"
 
+#. Label of the image (Attach Image) field in DocType 'Booking Event Category'
 #. Label of the image (Attach Image) field in DocType 'Booking Resource'
+#. Label of the image (Attach Image) field in DocType 'Booking Resource Group'
+#. Label of the image (Attach Image) field in DocType 'Booking Venue'
+#: bookings/doctype/booking_event_category/booking_event_category.json
 #: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource_group/booking_resource_group.json
+#: bookings/doctype/booking_venue/booking_venue.json
 msgid "Image"
 msgstr "Image"
+
+#. Label of the pubprofiles_show_interest (Check) field in DocType 'Bookings
+#. Portal Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Interest"
+msgstr "Intérêts"
+
+#: ui/api_handlers/account.py:86
+msgid "Interests"
+msgstr "Intérêts"
 
 #. Label of the item (Link) field in DocType 'Booking Resource'
 #: bookings/doctype/booking_resource/booking_resource.json
@@ -728,13 +901,23 @@ msgstr "Groupe d'article"
 msgid "Item Link"
 msgstr "Lien vers l'article"
 
+#. Label of the label (Data) field in DocType 'Booking Event Category'
 #. Label of the label (Data) field in DocType 'Booking Resource'
+#. Label of the label (Data) field in DocType 'Booking Resource Group'
 #. Label of the label (Data) field in DocType 'Booking Service'
+#. Label of the label (Data) field in DocType 'Booking Venue'
+#: bookings/doctype/booking_event_category/booking_event_category.json
 #: bookings/doctype/booking_resource/booking_resource.js:63
 #: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource_group/booking_resource_group.json
 #: bookings/doctype/booking_service/booking_service.json
+#: bookings/doctype/booking_venue/booking_venue.json
 msgid "Label"
 msgstr "Libellé"
+
+#: ui/api_handlers/account.py:51
+msgid "Last Name"
+msgstr "Nom de famille"
 
 #. Description of the 'Item' (Link) field in DocType 'Booking Resource'
 #. Description of the 'Website Item' (Link) field in DocType 'Booking Resource'
@@ -752,16 +935,16 @@ msgstr "Lien"
 msgid "Links"
 msgstr "Liens"
 
-#: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:103
-msgctxt "Login Page"
-msgid "Login"
-msgstr "Se connecter"
-
 #: bookings/doctype/booking_resource/booking_resource.js:32
-#: bookings/doctype/booking_resource/booking_resource.py:81
+#: bookings/doctype/booking_resource/booking_resource.py:85
 msgid "Make sure to have at least one price for this resource, or disable it."
 msgstr "Vérifiez que vous avez au moins un prix pour cette ressource ou désactivez-là"
+
+#. Label of the manager_notification_frequency (Select) field in DocType
+#. 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Me prévenir des réservations"
+msgstr ""
 
 #. Label of the minimum_duration (Int) field in DocType 'Booking Contract'
 #. Label of the minimum_duration (Int) field in DocType 'Booking Contract Type'
@@ -769,6 +952,10 @@ msgstr "Vérifiez que vous avez au moins un prix pour cette ressource ou désact
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Minimum Duration (Months)"
 msgstr "Durée minimum (Mois)"
+
+#: ui/api_handlers/account.py:77
+msgid "Mobile No"
+msgstr "N° mobile"
 
 #: bookings/doctype/booking_deposit/booking_deposit.js:24
 msgid "Mode of Payment"
@@ -799,6 +986,20 @@ msgstr "Email groupé"
 msgid "Newsletters"
 msgstr "Emails groupés"
 
+#: bookings/doctype/booking_contract_type/booking_contract_type.js:48
+msgid "No booking deposit account is configured for company {0}"
+msgstr "Aucun compte de dépôt de garantie n'a été configuré pour la société {0}"
+
+#: ui/api_handlers/customer.py:110
+msgid "Nom complet"
+msgstr ""
+
+#. Option for the 'Me prévenir des réservations' (Select) field in DocType
+#. 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Non"
+msgstr ""
+
 #. Label of the one_time_billing_item (Link) field in DocType 'Booking Contract
 #. Type'
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
@@ -810,7 +1011,7 @@ msgstr "Article de facturation à la signature"
 msgid "One-time Fees"
 msgstr "Frais à la signature"
 
-#. Label of the hide_calendar_from_guests (Check) field in DocType 'Booking
+#. Option for the 'Calendar Display' (Select) field in DocType 'Booking
 #. Resource'
 #: bookings/doctype/booking_resource/booking_resource.json
 msgid "Only show calendar to logged in users"
@@ -841,8 +1042,19 @@ msgstr "Contrats en attente"
 msgid "Pending Signature"
 msgstr "Signature en attente"
 
+#. Label of the pubprofiles_show_phone (Check) field in DocType 'Bookings
+#. Portal Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+#: ui/api_handlers/account.py:72
+msgid "Phone"
+msgstr "Téléphone"
+
+#: ui/api_handlers/customer.py:146
+msgid "Pincode"
+msgstr "Code postal"
+
 #: bookings/doctype/booking_contract/booking_contract.py:84
-#: bookings/doctype/booking_contract/booking_contract.py:222
+#: bookings/doctype/booking_contract/booking_contract.py:235
 msgid "Please activate at least one web form associated with the Booking Contract doctype."
 msgstr "Veuillez activer au moins un formulaire web associé avec le type de document Contrat de réservation de ressources."
 
@@ -850,7 +1062,7 @@ msgstr "Veuillez activer au moins un formulaire web associé avec le type de doc
 msgid "Please add a booking deposit account in company {0}"
 msgstr "Veuillez configurer un compte de dépôt de garantie dans la société {0}"
 
-#: bookings/doctype/booking_contract/booking_contract.py:306
+#: bookings/doctype/booking_contract/booking_contract.py:320
 msgid "Please add a contact person to your contract first"
 msgstr "Veuillez d'abord ajouter une personne de contact dans votre contrat"
 
@@ -862,7 +1074,7 @@ msgstr "Veuillez configurer un compte client pour le client {0} et la société 
 msgid "Please add a default account for company {0} in mode of payment {1}"
 msgstr "Veuillez configurer un compte pour la société {0} dans le mode de paiement {1}"
 
-#: bookings/doctype/booking_contract/booking_contract.py:104
+#: bookings/doctype/booking_contract/booking_contract.py:115
 msgid "Please add a default email address in the contact associated with this contract"
 msgstr "Veuillez ajouter une adresse email par défaut dans le contact associé avec ce contrat"
 
@@ -870,16 +1082,11 @@ msgstr "Veuillez ajouter une adresse email par défaut dans le contact associé 
 msgid "Please check the validation checkbox in order to sign your contract"
 msgstr "Veuillez cocher la case de validation pour accepter les termes et conditions du contrat"
 
-#: bookings/doctype/booking_resource/booking_resource.py:86
+#: bookings/doctype/booking_resource/booking_resource.py:90
 msgid "Please enable simultaneous item bookings in Venue Settings."
 msgstr "Veuillez activer les réservations simultanées dans les paramètres du lieu."
 
-#: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:102
-msgid "Please log in to book this item."
-msgstr "Veuillez vous connecter pour réserver cet article."
-
-#: bookings/doctype/booking_contract/booking_contract.py:314
+#: bookings/doctype/booking_contract/booking_contract.py:328
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
@@ -941,6 +1148,12 @@ msgstr "Prix unitaire"
 msgid "Recurring Billing Item"
 msgstr "Article de facturation récurrente"
 
+#. Label of the redirect_old_pages_to_new_portal (Check) field in DocType
+#. 'Bookings Portal Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Redirect old pages to new portal"
+msgstr "Utiliser le nouveau portail client"
+
 #: bookings/doctype/booking_deposit/booking_deposit.js:7
 msgid "Refund"
 msgstr "Remboursement"
@@ -955,12 +1168,20 @@ msgstr "Ecriture de remboursement"
 msgid "Refunded"
 msgstr "Remboursé"
 
+#: ui/api_handlers/event_registration.py:159
+msgid "Register"
+msgstr "S'inscrire"
+
+#: install.py:63
+msgid "Registration Item"
+msgstr "Article de facturation"
+
 #. Option for the 'Status' (Select) field in DocType 'Booking Deposit'
 #: bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Requested"
 msgstr "Demandé"
 
-#: bookings/doctype/booking_contract/booking_contract.js:251
+#: bookings/doctype/booking_contract/booking_contract.js:235
 msgid "Resend to customer"
 msgstr "Renvoyer au client"
 
@@ -987,6 +1208,12 @@ msgstr "Ressources"
 msgid "Resources HTML"
 msgstr "HTML Ressources"
 
+#. Label of the pubprofiles_role (Link) field in DocType 'Bookings Portal
+#. Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Role"
+msgstr "Rôle"
+
 #. Label of the route (Data) field in DocType 'Booking Contract'
 #. Label of the route (Small Text) field in DocType 'Booking Resource'
 #: bookings/doctype/booking_contract/booking_contract.json
@@ -1006,7 +1233,11 @@ msgstr "Factures de vente"
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Sales Orders"
-msgstr ""
+msgstr "Commandes client"
+
+#: ui/api_handlers/account.py:95 ui/api_handlers/customer.py:171
+msgid "Save"
+msgstr "Enregistrer"
 
 #. Label of the contract_template_selector (Link) field in DocType 'Booking
 #. Contract Type'
@@ -1014,7 +1245,7 @@ msgstr ""
 msgid "Select a Contract Template"
 msgstr "Sélectionnez un modèle de contrat"
 
-#: bookings/doctype/booking_contract/booking_contract.js:221
+#: bookings/doctype/booking_contract/booking_contract.js:220
 msgid "Send to customer"
 msgstr "Envoyer au client"
 
@@ -1049,6 +1280,12 @@ msgstr "Marquer comme payé"
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "Settings"
 msgstr "Paramètres"
+
+#. Option for the 'Calendar Display' (Select) field in DocType 'Booking
+#. Resource'
+#: bookings/doctype/booking_resource/booking_resource.json
+msgid "Show calendar"
+msgstr "Afficher le calendrier"
 
 #. Description of the 'Description' (Text Editor) field in DocType 'Booking
 #. Resource'
@@ -1112,14 +1349,23 @@ msgstr "Abonnements"
 #. Name of a role
 #: bookings/doctype/booking_badge/booking_badge.json
 #: bookings/doctype/booking_badge_type/booking_badge_type.json
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
 #: bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/doctype/booking_event_category/booking_event_category.json
 #: bookings/doctype/booking_resource/booking_resource.json
+#: bookings/doctype/booking_resource_group/booking_resource_group.json
 #: bookings/doctype/booking_service/booking_service.json
 #: bookings/doctype/booking_settings/booking_settings.json
+#: bookings/doctype/booking_venue/booking_venue.json
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
 msgid "System Manager"
 msgstr "Responsable Système"
+
+#: ui/api_handlers/customer.py:117
+msgid "Tax ID"
+msgstr "N° de TVA"
 
 #. Label of the template_section (Section Break) field in DocType 'Booking
 #. Contract Type'
@@ -1127,15 +1373,11 @@ msgstr "Responsable Système"
 msgid "Template"
 msgstr "Modèle"
 
-#: bookings/web_form/booking_contract/booking_contract.js:4
-msgid "Terminate"
-msgstr "Clôturer"
-
-#: bookings/doctype/booking_contract/booking_contract.js:270
+#: bookings/doctype/booking_contract/booking_contract.js:254
 msgid "Terminate contract"
 msgstr "Résilier le contrat"
 
-#: bookings/doctype/booking_contract/booking_contract.js:200
+#: bookings/doctype/booking_contract/booking_contract.js:199
 msgid "Terminate this contract"
 msgstr "Résilier ce contrat"
 
@@ -1144,7 +1386,7 @@ msgstr "Résilier ce contrat"
 msgid "Terminated"
 msgstr "Terminé"
 
-#: bookings/doctype/booking_contract/booking_contract.js:178
+#: bookings/doctype/booking_contract/booking_contract.js:177
 msgid "Termination Date"
 msgstr "Date de résiliation"
 
@@ -1156,6 +1398,14 @@ msgstr "Texte"
 #: templates/emails/booking_contract.html:20
 msgid "Thanks"
 msgstr "Merci"
+
+#: bookings/doctype/booking_contract/booking_contract.py:103
+msgid "The amendment start date should be after the original contract start date"
+msgstr "La date de début de l'avenant doit être après la date de début du contrat original"
+
+#: bookings/doctype/booking_contract/booking_contract.py:100
+msgid "The amendment start date should be before the original contract end date"
+msgstr "La date de début de l'avenant doit être avant la date de fin du contrat original"
 
 #: bookings/doctype/booking_badge/booking_badge.js:8
 msgid "The expiration date is in the past"
@@ -1171,20 +1421,15 @@ msgstr "La première ligne du tableau est utilisée comme unité de mesure par d
 msgid "The image will be replaced by this slideshow."
 msgstr "Cette image sera remplacée par ce diaporama"
 
-#: bookings/web_form/booking_contract/booking_contract.js:13
-msgid "This contract can be terminated on the"
-msgstr "Le contrat peut être clôturé le"
-
-#: bookings/doctype/booking_contract/booking_contract.js:279
+#: bookings/doctype/booking_contract/booking_contract.js:280
 msgid "This contract is set to be terminated on {0}"
 msgstr "Ce contrat sera résilié le {0}"
 
-#: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:105
-msgid "This item cannot be booked on the website."
-msgstr "Cet article ne peut pas être réservé sur le site web."
+#: www/bookings_ui/index.py:23
+msgid "This method is only meant for developer mode"
+msgstr "Cette méthode est réservée au mode développeur"
 
-#: bookings/doctype/booking_contract/booking_contract.py:436
+#: bookings/doctype/booking_contract/booking_contract.py:456
 msgid "This subscription cannot be cancelled before the {0}"
 msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
 
@@ -1192,9 +1437,19 @@ msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
 msgid "This user is already linked to a valid version of this badge."
 msgstr "Cet utilisateur est déjà lié avec une version active de ce badge"
 
-#: bookings/doctype/booking_contract/booking_contract.py:217
+#: bookings/doctype/booking_contract/booking_contract.py:230
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
+
+#. Label of the title (Data) field in DocType 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "Title"
+msgstr "Titre"
+
+#. Label of the start_time_to (Time) field in DocType 'Booking Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "To Time"
+msgstr ""
 
 #. Label of a quick list in the Events & Resources Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
@@ -1206,13 +1461,19 @@ msgstr "Réservations du jour"
 msgid "Tools"
 msgstr "Outils"
 
+#. Label of the pubprofiles_section (Section Break) field in DocType 'Bookings
+#. Portal Settings'
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+msgid "Trombinoscope"
+msgstr "Trombinoscope"
+
 #. Label of the uom (Link) field in DocType 'Booking Resource Pricing'
 #: bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 msgid "UOM"
 msgstr "Unité de mesure"
 
 #: templates/generators/item/booking_resource_card.html:30
-#: templates/generators/item/booking_resource_prices.html:144
+#: templates/generators/item/booking_resource_prices.html:132
 msgid "Unavailable"
 msgstr "Indisponible"
 
@@ -1226,17 +1487,22 @@ msgstr "Utilisateur"
 msgid "User Badges"
 msgstr "Badges de l'utilisateur"
 
-#: bookings/doctype/booking_contract/booking_contract.js:200
+#: bookings/doctype/booking_contract/booking_contract.js:199
 msgid "Validate"
 msgstr "Valider"
 
-#: bookings/doctype/booking_contract/booking_contract.js:236
+#: bookings/doctype/booking_contract/booking_contract.js:260
 msgid "Validate amendment"
 msgstr "Valider l'avenant"
 
-#: bookings/doctype/booking_contract/booking_contract.js:236
+#: bookings/doctype/booking_contract/booking_contract.js:260
 msgid "Validate contract"
 msgstr "Valider le contrat"
+
+#. Label of the venue (Link) field in DocType 'Booking Resource'
+#: bookings/doctype/booking_resource/booking_resource.json install.py:64
+msgid "Venue"
+msgstr ""
 
 #. Name of a role
 #: bookings/doctype/booking_badge/booking_badge.json
@@ -1247,6 +1513,7 @@ msgstr "Valider le contrat"
 #: bookings/doctype/booking_resource/booking_resource.json
 #: bookings/doctype/booking_service/booking_service.json
 #: bookings/doctype/booking_settings/booking_settings.json
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
 msgid "Venue Manager"
 msgstr "Gestionnaire du lieu"
 
@@ -1266,6 +1533,14 @@ msgstr "Pages web"
 #: bookings/doctype/booking_resource/booking_resource.json
 msgid "Web Site"
 msgstr "Site Web"
+
+#. Label of the pubprofiles_show_website (Check) field in DocType 'Bookings
+#. Portal Settings'
+#. Label of the website_section (Section Break) field in DocType 'Bookings
+#: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
+#: ui/api_handlers/account.py:67
+msgid "Website"
+msgstr "Site web"
 
 #. Label of a Card Break in the Community Workspace
 #: bookings/workspace/community/community.json
@@ -1304,7 +1579,7 @@ msgstr "Vous pouvez éditer la description dans la ressource réservable associ�
 msgid "You need the following badges in order to book this resource:"
 msgstr "Pour réserver cette ressource vous devez avoir les badges suivants :"
 
-#: bookings/doctype/booking_contract/booking_contract.py:274
+#: bookings/doctype/booking_contract/booking_contract.py:287
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
 
@@ -1312,7 +1587,7 @@ msgstr "Votre contrat est prêt à être signé"
 msgid "Your contract is ready to be signed at {0}."
 msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 
-#: bookings/doctype/booking_contract/booking_contract.py:444
+#: bookings/doctype/booking_contract/booking_contract.py:464
 msgid "Your contracts"
 msgstr "Vos contrats"
 
@@ -1320,35 +1595,55 @@ msgstr "Vos contrats"
 msgid "Your login id is"
 msgstr "Votre id de connexion est"
 
+#. Label of the booking_lead_time (Duration) field in DocType 'Booking Calendar
+#. Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "booking_lead_time"
+msgstr ""
+
+#. Label of the cancellation_delay (Duration) field in DocType 'Booking
+#. Calendar Long'
+#: bookings/doctype/booking_calendar_long/booking_calendar_long.json
+msgid "cancellation_delay"
+msgstr ""
+
 #: bookings/doctype/booking_resource/booking_resource.js:64
 msgid "e.g. Hour, Half-Day, 1h30"
 msgstr "e.g Heure, Demi-journée, 1h30"
 
-#: bookings/doctype/booking_contract/booking_contract.py:252
+#: ui/utils.py:83
+msgid "label"
+msgstr "label"
+
+#: bookings/doctype/booking_contract/booking_contract.py:265
 msgid "user"
 msgstr "utilisateur"
 
-#. Workspace header for Community Workspace
+#: ui/api_handlers/resource.py:140
+msgid "{0} seats"
+msgstr "{0} places"
+
+#. Header text in the Community Workspace
 #: bookings/workspace/community/community.json
 msgid "🌍 Community"
 msgstr "🌍 Communauté"
 
-#. Workspace header for Bookings Workspace
+#. Header text in the Bookings Workspace
 #: bookings/workspace/bookings/bookings.json
 msgid "🏃 Your Shortcuts"
 msgstr "🏃 Vos raccourcis"
 
-#. Workspace header for Events & Resources Workspace
+#. Header text in the Events & Resources Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "🏃Your Shortcuts"
 msgstr "🏃 Vos raccourcis"
 
-#. Workspace header for Contracts Workspace
+#. Header text in the Contracts Workspace
 #: bookings/workspace/contracts/contracts.json
 msgid "📑 Contracts"
 msgstr "📑 Contrats"
 
-#. Workspace header for Events & Resources Workspace
+#. Header text in the Events & Resources Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "🗓️ Events &amp; Resource Bookings"
 msgstr "🗓️ Evénéments &amp; réservations de ressources"

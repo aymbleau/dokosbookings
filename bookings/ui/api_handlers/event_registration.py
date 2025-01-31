@@ -110,7 +110,7 @@ def _get_field_as_dict(df: DocField | WebFormField, extras: dict | None = None) 
 		"default": df.default,
 		"fieldname": df.fieldname,
 		"fieldtype": df.fieldtype,
-		"label": _(df.label or df.fieldname or "", context="Event Registration"),
+		"label": _(df.label or df.fieldname, context="Event Registration") or "",
 		"options": df.options,
 		"required": sbool(df.reqd),
 		**(extras or {}),
