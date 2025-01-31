@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2025-01-31 15:23+0009\n"
-"PO-Revision-Date: 2025-01-31 15:39+0100\n"
+"POT-Creation-Date: 2025-01-31 15:40+0009\n"
+"PO-Revision-Date: 2025-01-31 15:41+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -779,6 +779,10 @@ msgstr "Gratuit"
 #: bookings/doctype/booking_calendar_long/booking_calendar_long.json
 msgid "From Time"
 msgstr ""
+
+#: ui/api_handlers/resource.py:134
+msgid "From {0} {1} / {2}"
+msgstr "A partir de {0} {1} / {2}"
 
 #. Label of the enabed_resources_section (Section Break) field in DocType
 #. 'Booking Contract Type'
@@ -1616,12 +1620,8 @@ msgid "user"
 msgstr "utilisateur"
 
 #: ui/api_handlers/resource.py:140
-msgid "{0} places"
-msgstr ""
-
-#: ui/api_handlers/resource.py:134
-msgid "À partir de {0} {1} / {2}"
-msgstr ""
+msgid "{0} seats"
+msgstr "{0} places"
 
 #. Header text in the Community Workspace
 #: bookings/workspace/community/community.json
