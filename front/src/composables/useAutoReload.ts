@@ -31,7 +31,7 @@ export function useAutoReloadDocument<T extends Resource & { doctype: string, na
 
   let resource = null;
   const cb = () => {
-    if (resource?.get?.fetched) {
+    if (resource?.fetched) {
       resource.reload()
     }
   };
