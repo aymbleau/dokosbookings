@@ -34,13 +34,7 @@ export function useCartSettings() {
   return computed(() => res.data?.cart_settings || {})
 }
 
-// const resCartSettings = createResource({
-//   url: "bookings.ui.api.get_cart_settings",
-// })
-
-// export function useCartSettings() {
-//   if (!resCartSettings.get?.fetched && !resCartSettings.loading) {
-//     resCartSettings.reload()
-//   }
-//   return computed(() => resCartSettings.data)
-// }
+export function hasFeature(key: string) {
+  maybeReload()
+  return Boolean(res.data?.enabled_features?.[key] || false)
+}

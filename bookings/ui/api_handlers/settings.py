@@ -73,6 +73,7 @@ def get_all_settings():
 		"website_settings": get_website_settings(),
 		"cart_settings": get_cart_settings(),
 		"bookings_portal_settings": get_bookings_portal_settings(),
+		"enabled_features": get_enabled_features(),
 	}
 
 
@@ -82,3 +83,29 @@ def _can_read_doctype(doctype: str):
 	if not frappe.db.exists(doctype, {}):
 		return False
 	return True
+
+
+def get_enabled_features():
+	enabled: set[str] = set()
+
+	if frappe.db.exists("Blog Post", {"published": 1}):
+		enabled.add("blog")
+
+	if frappe.db.exists("Help Article", {"published": 1}):
+		enabled.add("knowledge-base")
+
+	if frappe.db.exists("Event", {"published": 1}):
+		enabled.add("events")
+
+	if frappe.db.exists("Booking Credit Type", {"disabled": 0}):
+		enabled.add("credits")
+
+	if frappe.db.exists("Booking Contract Type", {"disabled": 0}):
+		enabled.add("contracts")
+
+	if frappe.db.exists("Booking Resource", {"published": 1}):
+		enabled.add("bookings")
+	elif frappe.db.exists("Website Item", {"published": 1, "enable_item_booking": 1}):
+		enabled.add("bookings")
+
+	return {k: True for k in enabled}
