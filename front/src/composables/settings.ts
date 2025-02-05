@@ -7,32 +7,30 @@ const res: Resource<Record<string, any>> & { get: any } = createResource({
   cache: "bookings.ui.api.get_all_settings",
 })
 
-export function useTheming() {
-  if (!res.get?.fetched && !res.loading) {
+function maybeReload() {
+  if (!res.fetched && !res.loading) {
     res.reload()
   }
+}
+
+export function useTheming() {
+  maybeReload()
   return computed(() => res.data?.website_theme || {})
 }
 
 export function useWebsiteSettings() {
-  if (!res.get?.fetched && !res.loading) {
-    res.reload()
-  }
+  maybeReload()
   return computed(() => res.data?.website_settings || {})
 }
 
 export function usePortalSettings() {
-  if (!res.get?.fetched && !res.loading) {
-    res.reload()
-  }
+  maybeReload()
   return computed(() => res.data?.bookings_portal_settings || {})
 }
 
 // TODO: Reload based on active company?
 export function useCartSettings() {
-  if (!res.get?.fetched && !res.loading) {
-    res.reload()
-  }
+  maybeReload()
   return computed(() => res.data?.cart_settings || {})
 }
 
