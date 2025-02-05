@@ -167,7 +167,7 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
-		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status"
+		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 	],
 }
 
@@ -194,6 +194,7 @@ override_cart_quotation_context = "bookings.controllers.cart.override_cart_quota
 on_cart_item_removal = [
 	"bookings.controllers.quotation.on_cart_item_removal",
 	"bookings.controllers.event_registration.on_cart_item_removal",
+	"bookings.controllers.item_booking.on_cart_item_removal",
 ]
 on_cart_item_update = [
 	"bookings.controllers.quotation.on_cart_item_update",
