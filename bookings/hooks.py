@@ -15,7 +15,7 @@ app_include_css = "bookings.bundle.css"
 
 # include js, css files in header of web template
 web_include_css = "/assets/bookings/css/bookings.css"
-# web_include_js = "/assets/bookings/js/bookings.js"
+web_include_js = "portal.bundle.js"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "bookings/public/scss/website"
@@ -148,7 +148,9 @@ doc_events = {
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
+			"bookings.bookings.doctype.item_booking.item_booking.confirm_linked_item_bookings",
 		],
+		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.delete_linked_item_bookings",
 	},
 	"Sales Invoice": {
 		"on_submit": [
@@ -157,9 +159,25 @@ doc_events = {
 	},
 	"Item Booking": {
 		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+		"after_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_in_google_calendar",
+		"on_update": [
+			"bookings.bookings.doctype.item_booking.item_booking.update_event_in_google_calendar",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
+		],
+		"on_trash": [
+			"bookings.bookings.doctype.item_booking.item_booking.delete_event_in_google_calendar",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
+		],
 	},
 	"Event": {
-		"on_update": "bookings.controllers.event.on_event_update",
+		"on_update": [
+			"bookings.controllers.event.on_event_update",
+			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event"
+		]
+	},
+	"Google Calendar": {
+		"on_update": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
+		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
 	},
 }
 
@@ -267,6 +285,14 @@ export_python_type_annotations = True
 # }
 
 get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
+
+gcalendar_integrations = {
+	"Item Booking": {
+		"pull_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_to_calendar",
+		"pull_update": "bookings.bookings.doctype.item_booking.item_booking.update_event_in_calendar",
+		"pull_delete": "bookings.bookings.doctype.item_booking.item_booking.cancel_event_in_calendar",
+	}
+}
 
 before_tests = "erpnext.setup.utils.before_tests"
 
