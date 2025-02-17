@@ -2,6 +2,9 @@ import frappe
 
 
 def execute():
+	if not frappe.db.exists("Booking Credit Allocation Rules"):
+		return
+
 	frappe.reload_doc("Bookings", "Booking Credit Allocation Rule")
 
 	for rule in frappe.get_all("Booking Credit Allocation Rules", fields=["name", "parent"]):

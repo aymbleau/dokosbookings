@@ -1,8 +1,9 @@
 import click
 import frappe
-from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+from bookings.bookings.doctype.item_booking.item_booking import get_item_calendar
 
 
 def after_install():

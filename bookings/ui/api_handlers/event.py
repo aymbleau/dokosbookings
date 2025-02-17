@@ -8,7 +8,6 @@ import geopy.geocoders
 import geopy.location
 from erpnext.accounts.party import get_default_price_list
 from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
-from erpnext.venue.doctype.event_registration.event.event import get_capacity_info
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
@@ -17,6 +16,7 @@ from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
+from bookings.bookings.doctype.event_registration.event.event import get_capacity_info
 from bookings.ui.types import event_t
 from bookings.ui.utils import (
 	normalize_utc_to_system,

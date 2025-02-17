@@ -15,7 +15,7 @@ frappe.ui.form.on("Booking Credit Usage", {
 	user: function (frm) {
 		if (frm.doc.user) {
 			frappe
-				.xcall("erpnext.venue.utils.get_customer", {
+				.xcall("bookings.bookings.utils.customer.get_customer", {
 					user: frm.doc.user,
 				})
 				.then((r) => {

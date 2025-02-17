@@ -122,6 +122,7 @@ override_doctype_class = {
 	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
 	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
+	"Event": "bookings.bookings.doctype.event_registration.event.event.DokosEvent",
 }
 
 # Document Events
@@ -167,7 +168,7 @@ doc_events = {
 
 scheduler_events = {
 	"all": [
-		"erpnext.venue.doctype.item_booking.item_booking.clear_draft_bookings",
+		"bookings.bookings.doctype.item_booking.item_booking.clear_draft_bookings",
 	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
@@ -191,7 +192,10 @@ scheduler_events = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-override_doctype_dashboards = {"User": "bookings.controllers.user.get_dashboard_data"}
+override_doctype_dashboards = {
+	"User": "bookings.controllers.user.get_dashboard_data",
+	"Event": "erpnext.overrides.event.get_dashboard_data",
+}
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"

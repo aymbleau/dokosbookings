@@ -45,7 +45,7 @@ const resBook = createResource({
 });
 
 const resCancel = createResource({
-  url: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
+  url: "bookings.bookings.doctype.item_booking.item_booking.cancel_appointment",
 });
 
 const resRemoveFromCart = createResource({

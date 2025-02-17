@@ -371,7 +371,7 @@
 			e.preventDefault();
 			$(".cancel-btn").attr("disabled", true);
 			frappe.call({
-				method: "erpnext.venue.doctype.event_registration.event_registration.cancel_registration",
+				method: "bookings.bookings.doctype.event_registration.event_registration.cancel_registration",
 				args: {
 					event: THIS_EVENT
 				},
@@ -397,7 +397,7 @@
 			const name = $btn.closest("[data-name]").attr("data-name")
 			$btn.attr("disabled", true);
 			frappe.call({
-				method: "erpnext.venue.doctype.event_registration.event_registration.cancel_registration_by_name",
+				method: "bookings.bookings.doctype.event_registration.event_registration.cancel_registration_by_name",
 				args: { name },
 				freeze: true,
 			}).then(r => {
@@ -424,7 +424,7 @@
 		$(".registration-submit-btn").attr("disabled", true);
 
 		frappe.call({
-			method: "erpnext.venue.doctype.event_registration.event_registration.register_to_event",
+			method: "bookings.bookings.doctype.event_registration.event_registration.register_to_event",
 			args: {
 				event: THIS_EVENT,
 				data: values
@@ -496,7 +496,7 @@
 
 		if (frappe.session.user != "Guest") {
 			frappe.call({
-				method: "erpnext.venue.doctype.event_registration.event_registration.get_user_info",
+				method: "bookings.bookings.doctype.event_registration.event_registration.get_user_info",
 			}).then(r => {
 				if (r && r.message) {
 					form.set_values(r.message);

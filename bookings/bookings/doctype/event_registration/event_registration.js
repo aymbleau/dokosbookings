@@ -18,7 +18,7 @@ frappe.ui.form.on("Event Registration", {
 				const msg = __("Submit then create draft invoice", null, "Event Registration");
 				frm.page.set_primary_action(msg, () => {
 					frappe.model.open_mapped_doc({
-						method: "erpnext.venue.doctype.event_registration.event_registration.submit_then_make_invoice",
+						method: "bookings.bookings.doctype.event_registration.event_registration.submit_then_make_invoice",
 						frm: frm,
 					});
 				});
@@ -30,7 +30,7 @@ frappe.ui.form.on("Event Registration", {
 				frm.add_custom_button(msg, () => {
 					return frappe
 						.call(
-							"erpnext.venue.doctype.event_registration.event_registration.mark_as_refunded",
+							"bookings.bookings.doctype.event_registration.event_registration.mark_as_refunded",
 							{ name: frm.doc.name }
 						)
 						.then(() => {
@@ -44,7 +44,7 @@ frappe.ui.form.on("Event Registration", {
 	},
 	show_linked_invoices(frm) {
 		frappe
-			.call("erpnext.venue.doctype.event_registration.event_registration.get_linked_invoices", {
+			.call("bookings.bookings.doctype.event_registration.event_registration.get_linked_invoices", {
 				name: frm.doc.name,
 			})
 			.then((r) => {

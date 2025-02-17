@@ -2,9 +2,6 @@ from dataclasses import dataclass
 from operator import itemgetter
 
 import frappe
-from erpnext.venue.doctype.event_registration.event_registration import (
-	register_to_event as _register_to_event,
-)
 from frappe import _
 from frappe.core.doctype.docfield.docfield import DocField
 from frappe.desk.doctype.event.event import Event
@@ -15,6 +12,9 @@ from frappe.website.doctype.web_form.web_form import accept as _webform_accept
 from frappe.website.doctype.web_form_field.web_form_field import WebFormField
 from webshop.webshop.shopping_cart.cart import update_cart
 
+from bookings.bookings.doctype.event_registration.event_registration import (
+	register_to_event as _register_to_event,
+)
 from bookings.ui.types import form_field_t, form_t
 from bookings.ui.utils import ui_get_event
 
