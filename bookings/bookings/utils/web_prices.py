@@ -5,12 +5,11 @@ from typing import TYPE_CHECKING, Literal
 import frappe
 
 if TYPE_CHECKING:
-	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
-
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 	from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
 		BookingResourcePricing,
 	)
+	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
 
 
 class BookingsUnsupportedUOM(frappe.ValidationError):

@@ -123,7 +123,7 @@ const book_items = (frm, values) => {
 };
 
 const new_booking = (frm, value) => {
-	return frappe.xcall("erpnext.venue.doctype.item_booking.item_booking.book_new_slot_from_event", {
+	return frappe.xcall("bookings.bookings.doctype.item_booking.item_booking.book_new_slot_from_event", {
 		item: value,
 		start: frm.doc.starts_on,
 		end: frm.doc.ends_on,
@@ -141,7 +141,7 @@ const refresh_intro_header = (frm) => {
 	frm.set_intro(__("Loading..."), frm.doc.published && frm.doc.allow_registrations ? "green" : "yellow");
 
 	frappe
-		.xcall("erpnext.venue.doctype.event_registration.event.event.get_capacity_info", {
+		.xcall("bookings.bookings.doctype.event_registration.event.event.get_capacity_info", {
 			event: frm.doc.name,
 		})
 		.then((event_info) => {

@@ -194,7 +194,7 @@ scheduler_events = {
 # along with any modifications made in other Frappe apps
 override_doctype_dashboards = {
 	"User": "bookings.controllers.user.get_dashboard_data",
-	"Event": "erpnext.overrides.event.get_dashboard_data",
+	"Event": "bookings.overrides.event.get_dashboard_data",
 }
 
 

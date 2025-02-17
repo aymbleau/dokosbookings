@@ -5,7 +5,7 @@ frappe.ui.form.on("Booking Credit Type", {
 	setup: function (frm) {
 		frm.set_query("uom", "conversion_table", function (doc) {
 			return {
-				query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms",
+				query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms",
 			};
 		});
 
