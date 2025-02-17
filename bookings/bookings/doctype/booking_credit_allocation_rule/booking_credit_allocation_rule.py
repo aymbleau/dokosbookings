@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class BookingCreditAllocationRules(Document):
+class BookingCreditAllocationRule(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,13 +13,12 @@ class BookingCreditAllocationRules(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		amended_from: DF.Link | None
 		booking_credit_type: DF.Link
-		expiration: DF.Int
-		parent: DF.Data
-		parentfield: DF.Data
-		parenttype: DF.Data
+		expiration_days: DF.Int
 		quantity: DF.Int
 		recurrence: DF.Literal["Once", "Every Day", "Every Week", "Every Month", "Every Billing Period"]
+		subscription: DF.Link
 	# end: auto-generated types
 
 	pass

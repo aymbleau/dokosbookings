@@ -147,7 +147,7 @@ def _add_booking_credits(doc):
 
 
 def automatic_booking_credit_allocation(subscription, method=None):
-	for rule in subscription.booking_credits_allocation:
+	for rule in frappe.get_all("Booking Credit Allocation Rule", filters={"subscription": subscription.name}, fields=["booking_credit_type", "quantity", "recurrence", "expiration_days"]):
 		if last_generated_credit := get_last_credit_for_customer(
 			subscription.customer, rule.booking_credit_type, subscription=subscription.name
 		):
