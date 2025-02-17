@@ -131,6 +131,7 @@ override_doctype_class = {
 doc_events = {
 	"Subscription": {
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
+		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation"
 	},
 	"Sales Order": {
 		"validate": [
@@ -165,9 +166,13 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"all": [
+		"erpnext.venue.doctype.item_booking.item_booking.clear_draft_bookings",
+	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
+		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 	],
 }
 

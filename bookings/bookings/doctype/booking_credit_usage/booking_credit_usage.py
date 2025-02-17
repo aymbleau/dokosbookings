@@ -11,7 +11,7 @@ from bookings.bookings.doctype.booking_credit.booking_credit import (
 	get_converted_qty,
 )
 from bookings.bookings.doctype.booking_credit_ledger.booking_credit_ledger import create_ledger_entry
-from bookings.bookings.utils import get_customer
+from bookings.bookings.utils.customer import get_customer
 
 
 class BookingCreditUsage(Document):

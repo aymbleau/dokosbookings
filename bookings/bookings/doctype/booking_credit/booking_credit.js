@@ -15,7 +15,7 @@ frappe.ui.form.on("Booking Credit", {
 
 		frm.set_query("item", function () {
 			return {
-				query: "erpnext.venue.doctype.booking_credit_conversion.booking_credit_conversion.get_convertible_items",
+				query: "bookings.bookings.doctype.booking_credit_conversion.booking_credit_conversion.get_convertible_items",
 			};
 		});
 
@@ -37,7 +37,7 @@ frappe.ui.form.on("Booking Credit", {
 	user: function (frm) {
 		if (frm.doc.user) {
 			frappe
-				.xcall("erpnext.venue.utils.get_customer", {
+				.xcall("bookings.bookings.utils.customer.get_customer", {
 					user: frm.doc.user,
 				})
 				.then((r) => {
@@ -49,7 +49,7 @@ frappe.ui.form.on("Booking Credit", {
 		if (!frm.is_new() && frm.doc.customer && !frm.get_balance) {
 			frm.get_balance = true;
 			frappe
-				.xcall("erpnext.venue.doctype.booking_credit.booking_credit.get_balance", {
+				.xcall("bookings.bookings.doctype.booking_credit.booking_credit.get_balance", {
 					customer: frm.doc.customer,
 					date: frm.doc.date,
 				})
@@ -81,7 +81,7 @@ frappe.ui.form.on("Booking Credit", {
 			.find(".uom-reconciliation-btn")
 			.on("click", (e) => {
 				frappe
-					.xcall("erpnext.venue.page.booking_credits.booking_credits.reconcile_credits", {
+					.xcall("bookings.bookings.page.booking_credits.booking_credits.reconcile_credits", {
 						customer: $(e.target).attr("data-customer"),
 						target_uom: $(e.target).attr("data-uom"),
 						target_item: $(e.target).attr("data-target-item"),

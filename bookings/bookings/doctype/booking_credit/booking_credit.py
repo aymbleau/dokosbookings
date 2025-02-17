@@ -8,7 +8,7 @@ from erpnext.controllers.status_updater import StatusUpdater
 from frappe.utils import add_to_date, cint, flt, get_datetime, getdate, now_datetime, nowdate
 
 from bookings.bookings.doctype.booking_credit_ledger.booking_credit_ledger import create_ledger_entry
-from bookings.bookings.utils import get_customer
+from bookings.bookings.utils.customer import get_customer
 
 
 class BookingCredit(StatusUpdater):
@@ -146,7 +146,7 @@ def _add_booking_credits(doc):
 				booking_credit.submit()
 
 
-def automatic_booking_credit_allocation(subscription):
+def automatic_booking_credit_allocation(subscription, method=None):
 	for rule in subscription.booking_credits_allocation:
 		if last_generated_credit := get_last_credit_for_customer(
 			subscription.customer, rule.booking_credit_type, subscription=subscription.name
