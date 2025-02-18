@@ -32,10 +32,18 @@ doctype_js = {
 	"Company": "public/js/company.js",
 	"Item": "public/js/item.js",
 	"Event": "public/js/event.js",
+	"Google Calendar": "public/js/google_calendar.js",
+	"Quotation": "public/js/quotation.js",
+	"Sales Invoice": "public/js/sales_invoice.js",
+	"Sales Order": "public/js/sales_order.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+
+calendars = [
+	"Item Booking",
+]
 
 # Svg Icons
 # ------------------
@@ -143,6 +151,9 @@ doc_events = {
 		],
 	},
 	"Quotation": {
+		"before_validate": [
+			"bookings.controllers.quotation.update_item_bookings",
+		],
 		"validate": [
 			"bookings.controllers.quotation.on_transaction_validation",
 		],
@@ -213,6 +224,7 @@ scheduler_events = {
 override_doctype_dashboards = {
 	"User": "bookings.controllers.user.get_dashboard_data",
 	"Event": "bookings.overrides.event.get_dashboard_data",
+	"Item": "bookings.overrides.item.get_dashboard_data",
 }
 
 
@@ -299,6 +311,16 @@ before_tests = "erpnext.setup.utils.before_tests"
 website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
 	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
+	{"from_route": "/bookings", "to_route": "Item Booking"},
+]
+
+standard_portal_menu_items = [
+	{
+		"title": "Bookings",
+		"route": "/bookings",
+		"reference_doctype": "Item Booking",
+		"role": "Customer",
+	},
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"

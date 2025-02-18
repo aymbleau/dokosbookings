@@ -1,10 +1,10 @@
 import frappe
 from frappe import _
-from frappe.utils import nowdate, add_months, add_days
-
+from frappe.utils import add_days, add_months, cint, getdate
 from webshop.controllers.sales_order import WebshopSalesOrder
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
+
 
 class BookingSalesOrder(WebshopSalesOrder):
 	def validate_subscription_creation(self):
@@ -66,15 +66,64 @@ class BookingSalesOrder(WebshopSalesOrder):
 			if not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
 				return f"/{webform_route}/{self.booking_contract}/edit"
 
-		return super(BookingSalesOrder, self).get_redirect_url(shopping_cart_settings)
+		return super().get_redirect_url(shopping_cart_settings)
 
 	def set_status(self, update=False, status=None, update_modified=True):
-		super(BookingSalesOrder, self).set_status(update, status, update_modified)
+		super().set_status(update, status, update_modified)
 
 		if self.advance_paid == self.grand_total and self.booking_deposit:
 			bd_status = frappe.db.get_value("Booking Deposit", self.booking_deposit, "status")
 			if bd_status != "Refunded":
 				frappe.db.set_value("Booking Deposit", self.booking_deposit, "status", "Paid")
+
+
+	def validate_delivery_date(self):
+		self.set_delivery_date_for_item_bookings
+		super().validate_delivery_date()
+
+
+	def set_delivery_date_for_item_bookings(self):
+		for d in self.get("items"):
+			if d.get("item_booking") and not d.get("delivery_date"):
+				d.delivery_date = getdate(
+					frappe.db.get_value("Item Booking", d.get("item_booking"), "starts_on")
+				)
+
+	def on_submit(self):
+		self.self.update_item_bookings()
+		super().on_submit()
+
+
+	def update_item_bookings(self):
+		confirm_after_payment = cint(
+			frappe.db.get_single_value("Venue Settings", "confirm_booking_after_payment")
+		)
+
+		for d in self.get("items"):
+			if d.get("item_booking"):
+				# Check if the confirmation should be set before the payment or if the advance paid is equal to the due amount
+				if not confirm_after_payment or self.grand_total == frappe.db.get_value(
+					self.doctype, self.name, "advance_paid"
+				):
+					status = "Confirmed"
+				else:
+					linked_si = frappe.db.sql(
+						"""select t1.status
+						from `tabSales Invoice` t1,`tabSales Invoice Item` t2
+						where t1.name = t2.parent and t2.so_detail = %s and t1.docstatus = 1""",
+						d.name,
+					)
+					# Check if there is any unpaid sales invoice for this sales order
+					if linked_si and not any([x for x in linked_si if x[0] != "Paid"]):
+						status = "Confirmed"
+					else:
+						status = "Not confirmed"
+
+				if frappe.db.get_value("Item Booking", d.item_booking, "deduct_booking_credits"):
+					# Check directly in booking in case the pricing rule is only associated with the quotation
+					status = "Confirmed"
+
+				frappe.db.set_value("Item Booking", d.item_booking, "status", status)
 
 
 def on_transaction_validation(doc, method):

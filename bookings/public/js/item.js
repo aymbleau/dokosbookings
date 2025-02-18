@@ -1,4 +1,14 @@
 frappe.ui.form.on("Item", {
+	setup(frm) {
+		frm.set_query("google_calendar", function () {
+			return {
+				filters: {
+					reference_document: "Item Booking",
+				},
+			};
+		});
+	},
+
 	refresh(frm) {
 		if (frm.doc.enable_item_booking) {
 			frappe.db.get_value("Booking Resource", {"item": frm.doc.name}, "name", (r) => {
