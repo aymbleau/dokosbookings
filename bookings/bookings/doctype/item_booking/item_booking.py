@@ -161,6 +161,7 @@ class ItemBooking(Document):
 
 		all_day: DF.Check
 		amended_from: DF.Link | None
+		booking_resource: DF.Link
 		color: DF.Color | None
 		deduct_booking_credits: DF.Check
 		ends_on: DF.Datetime
@@ -168,8 +169,7 @@ class ItemBooking(Document):
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
-		item: DF.Link
-		item_name: DF.Data | None
+		item: DF.Link | None
 		naming_series: DF.Literal["STO-BOOK-.YYYY.-"]
 		notes: DF.SmallText | None
 		parent_item_booking: DF.Link | None
@@ -379,7 +379,7 @@ class ItemBooking(Document):
 
 	def set_title(self):
 		if self.meta.get_field("title").hidden or not self.title:
-			self.title = self.item_name or ""
+			self.title = self.booking_resource or ""
 			if self.user:
 				user_name = frappe.db.get_value("User", self.user, "full_name")
 				self.title += " - " + (user_name or self.user)
@@ -571,7 +571,7 @@ def get_bookings_list_for_map(start, end):
 	bookings_list = _get_events(getdate(start), getdate(end), item=None, user=frappe.session.user)
 
 	def get_title(x):
-		return x.get("title", x.get("item_name", x.name))
+		return x.get("title", x.get("booking_resource", x.name))
 
 	def is_all_day(x):
 		return x.get("all_day", x.get("allDay", False))
@@ -595,7 +595,7 @@ def get_bookings_list_for_map(start, end):
 			status=x.status,
 			id=x.name,
 			allDay=is_all_day(x),
-			item_name=x.get("item_name"),
+			item_name=x.get("booking_resource"),
 			backgroundColor=get_color(x),
 			borderColor="darkgrey",
 		)

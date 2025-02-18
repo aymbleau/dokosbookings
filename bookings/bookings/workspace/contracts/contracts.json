@@ -1,4 +1,5 @@
 {
+ "app": "bookings",
  "charts": [],
  "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Booking Deposits\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
  "creation": "2024-01-24 08:00:02.425960",
@@ -78,7 +79,7 @@
    "type": "Link"
   }
  ],
- "modified": "2024-03-14 14:21:16.064484",
+ "modified": "2025-02-18 09:45:27.119102",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Contracts",
@@ -101,5 +102,6 @@
  "roles": [],
  "sequence_id": 27.0,
  "shortcuts": [],
- "title": "Contracts"
+ "title": "Contracts",
+ "type": "Workspace"
 }

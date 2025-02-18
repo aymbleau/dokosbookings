@@ -167,17 +167,6 @@ def get_custom_fields():
 				"insert_after": "asset_received_but_not_billed",
 			}
 		],
-		"Item Booking": [
-			{
-				"fieldname": "booking_resource",
-				"fieldtype": "Link",
-				"options": "Booking Resource",
-				"label": "Booking Resource",
-				"insert_after": "item",
-				"read_only": 1,
-				"print_hide": 1,
-			}
-		],
 		**{
 			dt: [
 				{

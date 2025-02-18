@@ -1,0 +1,27 @@
+{
+ "allow_roles": [
+  {
+   "role": "Venue Manager"
+  }
+ ],
+ "creation": "2025-02-18 09:42:59.713805",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/lieu",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "en",
+ "modified": "2025-02-18 09:42:59.713805",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Bookings",
+ "owner": "Administrator",
+ "steps": [
+  {
+   "step": "Resources"
+  }
+ ],
+ "subtitle": "Setup the Bookings module",
+ "success_message": "You're all set up !",
+ "title": "Bookings"
+}
