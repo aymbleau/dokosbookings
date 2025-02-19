@@ -89,8 +89,12 @@ class BookingSalesOrder(WebshopSalesOrder):
 					frappe.db.get_value("Item Booking", d.get("item_booking"), "starts_on")
 				)
 
+	def set_total_advance_paid(self):
+		super().set_total_advance_paid()
+		self.update_item_bookings()
+
 	def on_submit(self):
-		self.self.update_item_bookings()
+		self.update_item_bookings()
 		super().on_submit()
 
 

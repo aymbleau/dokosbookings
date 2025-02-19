@@ -166,6 +166,7 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
+			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 		],
 	},
 	"Item Booking": {
@@ -320,6 +321,12 @@ standard_portal_menu_items = [
 		"route": "/bookings",
 		"reference_doctype": "Item Booking",
 		"role": "Customer",
+	},
+	{
+		"title": "Event Slot Bookings",
+		"route": "/event-slots",
+		"reference_doctype": "Event Slot Booking",
+		"role": "Volunteer",
 	},
 ]
 

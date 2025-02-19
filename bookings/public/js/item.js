@@ -19,6 +19,8 @@ frappe.ui.form.on("Item", {
 				}
 			})
 		}
+
+		frm.trigger("toggle_simultaneous_bookings");
 	},
 
 	enable_item_booking(frm) {
@@ -91,5 +93,9 @@ frappe.ui.form.on("Item", {
 			</a>`;
 			field.set_description(desc);
 		}
+	},
+
+	show_in_website(frm) {
+		frm.trigger("toggle_simultaneous_bookings");
 	},
 })
