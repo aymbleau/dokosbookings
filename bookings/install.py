@@ -156,7 +156,23 @@ def get_custom_fields():
 				"options": "Booking Contract",
 				"print_hide": 1,
 				"insert_after": "terms_and_conditions",
-			}
+			},
+		],
+		"Subscription Plan Detail": [
+			{
+				"fieldname": "venue_section",
+				"fieldtype": "Section Break",
+				"label": "Venue Management",
+				"insert_after": "description",
+			},
+			{
+				"description": "Select a bookable item to book for the duration of the subscription",
+				"fieldname": "booked_item",
+				"fieldtype": "Link",
+				"label": "Booked Item",
+				"options": "Item",
+				"insert_after": "venue_section",
+			},
 		],
 		"Company": [
 			{
@@ -273,7 +289,22 @@ def get_custom_fields():
 				"label": "Calendar color",
 				"insert_after": "google_calendar"
 			},
-		]
+			{
+				"depends_on": "eval:doc.is_recurring_item",
+				"fieldname": "venue_management_section",
+				"fieldtype": "Section Break",
+				"label": "Venue Management",
+				"insert_after": "recurrence_periods"
+			},
+			{
+				"description": "Select a bookable item to book for the duration of the subscription",
+				"fieldname": "booked_item",
+				"fieldtype": "Link",
+				"label": "Booked Item",
+				"options": "Item",
+				"insert_after": "venue_management_section"
+			},
+		],
 	}
 
 

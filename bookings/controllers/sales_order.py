@@ -78,6 +78,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 
 	def validate_delivery_date(self):
+		self.set_skip_delivery_note()
 		self.set_delivery_date_for_item_bookings
 		super().validate_delivery_date()
 
@@ -128,6 +129,14 @@ class BookingSalesOrder(WebshopSalesOrder):
 					status = "Confirmed"
 
 				frappe.db.set_value("Item Booking", d.item_booking, "status", status)
+
+	def set_skip_delivery_note(self):
+		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
+			if all(
+				d.item_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
+				for d in self.items
+			):
+				self.skip_delivery_note = 1
 
 
 def on_transaction_validation(doc, method):

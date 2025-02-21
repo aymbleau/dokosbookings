@@ -140,7 +140,8 @@ override_doctype_class = {
 doc_events = {
 	"Subscription": {
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
-		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation"
+		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation",
+		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping"
 	},
 	"Sales Order": {
 		"validate": [

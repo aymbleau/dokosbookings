@@ -7,6 +7,14 @@ frappe.ui.form.on("Item", {
 				},
 			};
 		});
+
+		frm.set_query("booked_item", function () {
+			return {
+				filters: {
+					enable_item_booking: 1,
+				},
+			};
+		});
 	},
 
 	refresh(frm) {
