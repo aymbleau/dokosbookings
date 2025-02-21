@@ -91,7 +91,8 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "In cart\nNot confirmed\nConfirmed\nCancelled"
+   "options": "In cart\nNot confirmed\nConfirmed\nCancelled",
+   "search_index": 1
   },
   {
    "fieldname": "starts_on",
@@ -297,7 +298,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2025-02-18 09:31:09.347654",
+ "modified": "2025-02-21 13:41:19.896582",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Item Booking",
@@ -354,6 +355,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "show_preview_popup": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
