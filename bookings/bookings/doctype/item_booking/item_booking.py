@@ -1512,6 +1512,9 @@ def confirm_linked_item_bookings(doc, method):
 
 def clear_draft_bookings():
 	drafts = frappe.get_all("Item Booking", filters={"status": "In cart"}, fields=["name", "modified"])
+	if not drafts:
+		return
+
 	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_item_booking_draft_duration")
 
 	if cint(clearing_duration) <= 0:
