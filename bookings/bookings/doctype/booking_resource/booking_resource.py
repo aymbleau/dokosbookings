@@ -7,7 +7,7 @@ import frappe
 from frappe.model.document import Document
 from pypika.functions import Coalesce
 
-from bookings.bookings.utils.pricing import BookingResourcePricingHandler
+from bookings.bookings.utils.pricing import BookingResourcePricingHandler, get_default_price_list
 from bookings.bookings.utils.web_prices import get_website_prices, validate_uoms
 
 if TYPE_CHECKING:
@@ -54,7 +54,7 @@ class BookingResource(Document):
 
 	@staticmethod
 	def pricing_unique_key(pricing: "BookingResourcePricing") -> tuple:
-		return (pricing.uom,)
+		return (pricing.uom, pricing.price_list)
 
 	def validate(self):
 		if self.disabled:
@@ -62,8 +62,11 @@ class BookingResource(Document):
 		else:
 			self.bookings_validate_and_show_messages()
 
-		if self.simultaneous_bookings_allowed == 0:
+		if not self.simultaneous_bookings_allowed:
 			self.simultaneous_bookings_allowed = 1
+
+		for p in self.prices:
+			p.price_list = p.price_list or get_default_price_list()
 
 		# Order of operations is important here
 		self.sync_item()
@@ -238,8 +241,9 @@ class BookingResource(Document):
 				BookingResourcePricingHandler.delete_item_price(doc)
 
 		for doc in new_prices:
-			doc.item = self.item
-			BookingResourcePricingHandler.create_or_update_item_price(doc)
+			if self.pricing_unique_key(doc) not in removed:
+				doc.item = self.item
+				BookingResourcePricingHandler.create_or_update_item_price(doc)
 
 	def render_services(self):
 		# First, collect all the services
