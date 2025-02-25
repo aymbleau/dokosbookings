@@ -98,4 +98,5 @@ def on_transaction_validation(doc, method):
 @frappe.whitelist()
 def cancel_item_bookings(args: str):
 	for booking in frappe.parse_json(args):
-		frappe.db.set_value("Item Booking", booking, "status", "Cancelled")
+		if frappe.has_permission("Item Booking", ptype="write", doc=booking):
+			frappe.db.set_value("Item Booking", booking, "status", "Cancelled")
