@@ -45,6 +45,16 @@ watchImmediate(dateRangeStart, ensureSetToDate(dateRangeStart))
       :resource="resource"
     />
   </template>
+  <template v-else-if="price.target_type == 'Month'">
+    <BHeader2 class="mb-1"> Sélectionnez votre créneau </BHeader2>
+    <!-- <p class="mb-4 text-sm"></p> -->
+    <BResourceBookingPickerMonth
+      v-model:bookingStart="bookingStart"
+      v-model:bookingEnd="bookingEnd"
+      v-model:uom="uom"
+      :resource="resource"
+    />
+  </template>
   <template v-else>
     <BHeader2 class="mb-1"> Sélectionnez votre créneau </BHeader2>
     <!-- <p class="mb-4 text-sm"></p> -->
