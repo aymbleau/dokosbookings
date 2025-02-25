@@ -24,6 +24,7 @@
   "billing_tab",
   "recurring_billing_item",
   "billing_recurrence",
+  "no_automatic_payment",
   "column_break_azoq",
   "one_time_billing_item",
   "deposit",
@@ -185,6 +186,12 @@
    "fieldname": "amendment_template",
    "fieldtype": "Text Editor",
    "label": "Amendment Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "no_automatic_payment",
+   "fieldtype": "Check",
+   "label": "Do not process payment automatically"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -195,7 +202,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2024-04-05 17:44:42.697653",
+ "modified": "2025-02-25 10:12:09.753686",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",

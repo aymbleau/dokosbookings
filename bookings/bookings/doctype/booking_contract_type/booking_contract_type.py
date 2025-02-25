@@ -30,6 +30,7 @@ class BookingContractType(Document):
 		disabled: DF.Check
 		fixed_duration: DF.Check
 		minimum_duration: DF.Int
+		no_automatic_payment: DF.Check
 		one_time_billing_item: DF.Link | None
 		print_format: DF.Link | None
 		prior_notice: DF.Int
@@ -60,6 +61,7 @@ class BookingContractType(Document):
 		return {
 			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
 			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
+			"deposit": self.deposit
 		}
 
 	def get_item_price(self, company, item, customer, uom=None):

@@ -82,6 +82,7 @@ frappe.ui.form.on("Booking Contract", {
 		if (!r?.exc) {
 			frm.set_value("recurring_rate", r.recurring_fee);
 			frm.set_value("one_time_fees", r.one_time_fee);
+			frm.set_value("deposit", r.deposit);
 		}
 	},
 
