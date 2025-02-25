@@ -451,7 +451,8 @@ def get_customer_primary_contact(customer):
 	)
 
 def before_subscription_insert(doc, method):
-	doc.no_automatic_payment = frappe.db.get_value("Booking Contract", doc.booking_contract, "no_automatic_payment")
+	if doc.booking_contract:
+		doc.no_automatic_payment = frappe.db.get_value("Booking Contract", doc.booking_contract, "no_automatic_payment")
 
 
 def on_subscription_validation(doc, method):
