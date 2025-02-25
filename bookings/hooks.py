@@ -15,7 +15,7 @@ app_include_css = "bookings.bundle.css"
 
 # include js, css files in header of web template
 web_include_css = "/assets/bookings/css/bookings.css"
-# web_include_js = "/assets/bookings/js/bookings.js"
+web_include_js = "portal.bundle.js"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "bookings/public/scss/website"
@@ -32,10 +32,18 @@ doctype_js = {
 	"Company": "public/js/company.js",
 	"Item": "public/js/item.js",
 	"Event": "public/js/event.js",
+	"Google Calendar": "public/js/google_calendar.js",
+	"Quotation": "public/js/quotation.js",
+	"Sales Invoice": "public/js/sales_invoice.js",
+	"Sales Order": "public/js/sales_order.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+
+calendars = [
+	"Item Booking",
+]
 
 # Svg Icons
 # ------------------
@@ -122,6 +130,7 @@ override_doctype_class = {
 	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
 	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
+	"Event": "bookings.bookings.doctype.event_registration.event.event.DokosEvent",
 }
 
 # Document Events
@@ -132,6 +141,8 @@ doc_events = {
 	"Subscription": {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
+		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation",
+		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping"
 	},
 	"Sales Order": {
 		"validate": [
@@ -142,23 +153,45 @@ doc_events = {
 		],
 	},
 	"Quotation": {
+		"before_validate": [
+			"bookings.controllers.quotation.update_item_bookings",
+		],
 		"validate": [
 			"bookings.controllers.quotation.on_transaction_validation",
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
+			"bookings.bookings.doctype.item_booking.item_booking.confirm_linked_item_bookings",
 		],
+		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.delete_linked_item_bookings",
 	},
 	"Sales Invoice": {
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
+			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 		],
 	},
 	"Item Booking": {
 		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+		"after_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_in_google_calendar",
+		"on_update": [
+			"bookings.bookings.doctype.item_booking.item_booking.update_event_in_google_calendar",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
+		],
+		"on_trash": [
+			"bookings.bookings.doctype.item_booking.item_booking.delete_event_in_google_calendar",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
+		],
 	},
 	"Event": {
-		"on_update": "bookings.controllers.event.on_event_update",
+		"on_update": [
+			"bookings.controllers.event.on_event_update",
+			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event"
+		]
+	},
+	"Google Calendar": {
+		"on_update": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
+		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
 	},
 }
 
@@ -166,9 +199,13 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"all": [
+		"bookings.bookings.doctype.item_booking.item_booking.clear_draft_bookings",
+	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
+		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 	],
 }
 
@@ -187,7 +224,11 @@ scheduler_events = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-override_doctype_dashboards = {"User": "bookings.controllers.user.get_dashboard_data"}
+override_doctype_dashboards = {
+	"User": "bookings.controllers.user.get_dashboard_data",
+	"Event": "bookings.overrides.event.get_dashboard_data",
+	"Item": "bookings.overrides.item.get_dashboard_data",
+}
 
 
 override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
@@ -260,11 +301,35 @@ export_python_type_annotations = True
 
 get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
 
+gcalendar_integrations = {
+	"Item Booking": {
+		"pull_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_to_calendar",
+		"pull_update": "bookings.bookings.doctype.item_booking.item_booking.update_event_in_calendar",
+		"pull_delete": "bookings.bookings.doctype.item_booking.item_booking.cancel_event_in_calendar",
+	}
+}
+
 before_tests = "erpnext.setup.utils.before_tests"
 
 website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
 	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
+	{"from_route": "/bookings", "to_route": "Item Booking"},
+]
+
+standard_portal_menu_items = [
+	{
+		"title": "Bookings",
+		"route": "/bookings",
+		"reference_doctype": "Item Booking",
+		"role": "Customer",
+	},
+	{
+		"title": "Event Slot Bookings",
+		"route": "/event-slots",
+		"reference_doctype": "Event Slot Booking",
+		"role": "Volunteer",
+	},
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"

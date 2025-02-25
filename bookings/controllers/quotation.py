@@ -56,3 +56,18 @@ def on_transaction_validation(doc, method):
 	if contract_types := get_contract_types(items):
 		if deposit := frappe.get_cached_value("Booking Contract Type", contract_types[0], "deposit"):
 			add_deposit_to_transaction(doc, deposit)
+
+
+def update_item_bookings(doc, method=None):
+	for item in doc.items:
+		if item.item_booking:
+			booking = frappe.get_doc("Item Booking", item.item_booking)
+			if booking.party_type != doc.quotation_to or booking.party_name != doc.party_name:
+				booking.party_type = doc.quotation_to
+				booking.party_name = doc.party_name
+				booking.save(ignore_permissions=True)
+
+			if booking.deduct_booking_credits and booking.credits_have_been_deducted():
+				item.is_free_item = True
+				item.rate = 0.0
+				item.discount_percentage = 100.0

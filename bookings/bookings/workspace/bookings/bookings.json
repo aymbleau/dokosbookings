@@ -1,4 +1,5 @@
 {
+ "app": "bookings",
  "charts": [
   {
    "chart_name": "Item Booking Rate",
@@ -6,7 +7,7 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
+ "content": "[{\"id\":\"ZhZOIprWbB\",\"type\":\"onboarding\",\"data\":{\"onboarding_name\":\"Bookings\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [],
  "docstatus": 0,
@@ -217,7 +218,7 @@
    "type": "Link"
   }
  ],
- "modified": "2024-03-14 14:21:15.900074",
+ "modified": "2025-02-18 09:45:18.804988",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
@@ -237,5 +238,6 @@
    "type": "Report"
   }
  ],
- "title": "Bookings"
+ "title": "Bookings",
+ "type": "Workspace"
 }

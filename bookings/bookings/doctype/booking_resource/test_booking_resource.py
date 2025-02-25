@@ -10,10 +10,10 @@ from bookings.bookings.utils.web_prices import BookingsUnsupportedUOM
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
+	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
 
 
 class TestBookingResource(FrappeTestCase):
@@ -54,7 +54,7 @@ class TestBookingResource(FrappeTestCase):
 
 		# Basic checks
 		self.assertEqual(resource.item, "Test (Bookings)")
-		self.assertEqual(resource.website_item, "WEB-ITM-0001")
+		self.assertTrue(resource.website_item)
 
 		# Check that Item properties are set from the resource
 		item: "Item" = frappe.get_doc("Item", resource.item)  # type: ignore

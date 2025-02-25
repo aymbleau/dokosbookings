@@ -1,8 +1,9 @@
 import click
 import frappe
-from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+from bookings.bookings.doctype.item_booking.item_booking import get_item_calendar
 
 
 def after_install():
@@ -155,7 +156,23 @@ def get_custom_fields():
 				"options": "Booking Contract",
 				"print_hide": 1,
 				"insert_after": "terms_and_conditions",
-			}
+			},
+		],
+		"Subscription Plan Detail": [
+			{
+				"fieldname": "venue_section",
+				"fieldtype": "Section Break",
+				"label": "Venue Management",
+				"insert_after": "description",
+			},
+			{
+				"description": "Select a bookable item to book for the duration of the subscription",
+				"fieldname": "booked_item",
+				"fieldtype": "Link",
+				"label": "Booked Item",
+				"options": "Item",
+				"insert_after": "venue_section",
+			},
 		],
 		"Company": [
 			{
@@ -166,19 +183,22 @@ def get_custom_fields():
 				"insert_after": "asset_received_but_not_billed",
 			}
 		],
-		"Item Booking": [
-			{
-				"fieldname": "booking_resource",
-				"fieldtype": "Link",
-				"options": "Booking Resource",
-				"label": "Booking Resource",
-				"insert_after": "item",
-				"read_only": 1,
-				"print_hide": 1,
-			}
-		],
 		**{
 			dt: [
+				{
+					"fieldname": "item_booking_section",
+					"fieldtype": "Section Break",
+					"label": "Item Booking",
+					"insert_after": "additional_notes"
+				},
+				{
+					"fieldname": "item_booking",
+					"fieldtype": "Link",
+					"label": "Item Booking",
+					"options": "Item Booking",
+					"insert_after": "item_booking_section",
+					"print_hide": 1,
+				},
 				{
 					"fieldname": "event_registration",
 					"fieldtype": "Link",
@@ -213,6 +233,76 @@ def get_custom_fields():
 				"options": "Booking Event Category",
 				"label": "Category",
 				"insert_after": "venue",
+			},
+		],
+		"Google Calendar": [
+			{
+				"allow_in_quick_entry": 1,
+				"depends_on": "eval:doc.reference_document=='Item Booking'&&doc.__islocal",
+				"mandatory_depends_on": "eval:doc.reference_document=='Item Booking'&&doc.__islocal",
+				"fieldname": "booking_item_code",
+				"fieldtype": "Link",
+				"options": "Item",
+				"label": "Item",
+				"insert_after": "reference_document",
+				"no_copy": 1,
+				"print_hide": 1
+			},
+		],
+		"Item": [
+			{
+				"default": "0",
+				"fieldname": "enable_item_booking",
+				"fieldtype": "Check",
+				"label": "Enable Item Booking",
+				"read_only": 1,
+				"insert_after": "has_variants"
+			},
+			{
+				"default": "1",
+				"depends_on": "eval:doc.enable_item_booking",
+				"fieldname": "simultaneous_bookings_allowed",
+				"fieldtype": "Int",
+				"label": "Simultaneous bookings allowed",
+				"print_hide": 1,
+				"insert_after": "enable_item_booking"
+			},
+			{
+				"collapsible": 1,
+				"depends_on": "eval:doc.enable_item_booking",
+				"fieldname": "calendar_section",
+				"fieldtype": "Tab Break",
+				"label": "Calendar",
+				"insert_after": "column_break_127"
+			},
+			{
+				"description": "Used for item bookings synchronization with Google Calendar",
+				"fieldname": "google_calendar",
+				"fieldtype": "Link",
+				"label": "Google Calendar",
+				"options": "Google Calendar",
+				"insert_after": "calendar_section"
+			},
+			{
+				"fieldname": "calendar_color",
+				"fieldtype": "Color",
+				"label": "Calendar color",
+				"insert_after": "google_calendar"
+			},
+			{
+				"depends_on": "eval:doc.is_recurring_item",
+				"fieldname": "venue_management_section",
+				"fieldtype": "Section Break",
+				"label": "Venue Management",
+				"insert_after": "recurrence_periods"
+			},
+			{
+				"description": "Select a bookable item to book for the duration of the subscription",
+				"fieldname": "booked_item",
+				"fieldtype": "Link",
+				"label": "Booked Item",
+				"options": "Item",
+				"insert_after": "venue_management_section"
 			},
 		],
 	}

@@ -87,7 +87,7 @@ async function openCreateUomDialog(callback) {
 
 async function setupPriceTable(frm) {
 	frm.set_query("uom", "prices", () => ({
-		query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms"
+		query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms"
 	}));
 
 	const cb1 = () => openCreateUomDialog((name) => {

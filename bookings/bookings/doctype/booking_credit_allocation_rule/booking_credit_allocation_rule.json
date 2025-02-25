@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-02-17 14:09:26.615118",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_shme",
+  "subscription",
+  "booking_credit_type",
+  "quantity",
+  "recurrence",
+  "expiration_days",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_shme",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Booking Credit Allocation Rule",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "booking_credit_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Booking Credit Type",
+   "options": "Booking Credit Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Quantity",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "recurrence",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Recurrence",
+   "options": "Once\nEvery Day\nEvery Week\nEvery Month\nEvery Billing Period",
+   "reqd": 1
+  },
+  {
+   "description": "Leave empty if no expiration",
+   "fieldname": "expiration_days",
+   "fieldtype": "Int",
+   "label": "Expiration (Days)"
+  },
+  {
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "label": "Subscription",
+   "options": "Subscription",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-02-17 14:26:47.398321",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Credit Allocation Rule",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

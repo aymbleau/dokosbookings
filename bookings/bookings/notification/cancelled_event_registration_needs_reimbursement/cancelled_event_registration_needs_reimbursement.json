@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.payment_status == \"Paid\" and doc.amount > 0",
+ "creation": "2023-01-31 16:23:00.783610",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Event Registration",
+ "enabled": 0,
+ "event": "Cancel",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p><b>{{_(\"Cancelled event registration needs reimbursement\")}}</b></p>\n\n<h3>{{_(\"Open Document\")}}: {{ frappe.utils.get_link_to_form(doc.doctype, doc.name) }}</h3>\n\n<ul class=\"list-unstyled\">\n    <li>{{_(\"User\")}}: <b>{{ doc.contact }} - {{ doc.user }}</b></li>\n    <li>{{_(\"Event\")}}: {{ frappe.utils.get_link_to_form(\"Event\", doc.event) }}</li>\n    <li>{{ _(\"Event Registration\") }}: {{ frappe.utils.get_link_to_form(doc.doctype, doc.name) }}</li>\n</ul>\n",
+ "message_type": "HTML",
+ "minutes_offset": 0,
+ "modified": "2025-02-17 13:20:08.110972",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Cancelled event registration needs reimbursement",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_role": "System Manager"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "subject": "Cancelled event registration needs reimbursement"
+}

@@ -1,7 +1,7 @@
 import frappe
-from erpnext.venue.doctype.booking_credit_type.booking_credit_type import BookingCreditType
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
+from bookings.bookings.doctype.booking_credit_type.booking_credit_type import BookingCreditType
 from bookings.ui.types import credit_type_t
 from bookings.ui.utils import ui_get_party
 
@@ -16,7 +16,7 @@ def get_credit_types() -> dict[str, credit_type_t]:
 
 @frappe.whitelist(allow_guest=True)
 def get_credit_balance() -> dict[str, int]:
-	from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
+	from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
 
 	party = ui_get_party()
 	if not party:
