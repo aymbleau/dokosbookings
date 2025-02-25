@@ -105,12 +105,12 @@ watch(vRange, () => {
           <div class=" text-2xl">
             Du
             <span>
-              <span class="font-medium">{{ formatDate(bookingStart, { month: "long" }) }}</span> à 14:00
+              <span class="font-medium">{{ formatDate(bookingStart, { month: "long" }) }}</span>
             </span>
             <br />
             au
             <span>
-              <span class="font-medium">{{ formatDate(bookingEnd, { month: "long" }) }}</span> à 10:00
+              <span class="font-medium">{{ formatDate(bookingEnd, { month: "long" }) }}</span>
             </span>
             <!-- {{ formatDateTimeRange(bookingStart, bookingEnd) }} -->
           </div>
