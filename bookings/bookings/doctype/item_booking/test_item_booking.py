@@ -41,6 +41,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.ITEM_BOOKABLE_1.insert()
 
+		print(get_default_company())
+
 		frappe.db.set_single_value("Venue Settings", "enable_simultaneous_booking", 1)
 		# TODO: create resource first and use it in tests
 		frappe.get_doc(
@@ -233,6 +235,9 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 				"testing: makeSubscription(...) start_date parameter must be a `date` object, got a "
 				+ repr(type(start_date))
 			)
+
+		if not company: # For local tests
+			company = get_default_company()
 
 		subscription = frappe.get_doc(
 			doctype="Subscription",
