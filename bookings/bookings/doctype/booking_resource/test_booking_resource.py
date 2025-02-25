@@ -54,7 +54,7 @@ class TestBookingResource(FrappeTestCase):
 
 		# Basic checks
 		self.assertEqual(resource.item, "Test (Bookings)")
-		self.assertEqual(resource.website_item, "WEB-ITM-0001")
+		self.assertEqual(resource.website_item, "WEB-ITM-0004")
 
 		# Check that Item properties are set from the resource
 		item: "Item" = frappe.get_doc("Item", resource.item)  # type: ignore

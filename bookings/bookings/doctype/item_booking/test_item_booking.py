@@ -37,10 +37,21 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
 				"enable_item_booking": 1,
-				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		)
 		cls.ITEM_BOOKABLE_1.insert()
+
+		frappe.db.set_single_value("Venue Settings", "enable_simultaneous_booking", 1)
+		# TODO: create resource first and use it in tests
+		frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"item": "Coworking space - _Test Item for Item Booking with Subscription",
+				"label": "Coworking space - _Test Item for Item Booking with Subscription",
+				"item_group": cls.ITEM_BOOKABLE_1.item_group,
+				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
+			}
+		).insert()
 
 		cls.ITEM_SUB_1 = frappe.get_doc(
 			{
@@ -86,10 +97,19 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
 				"enable_item_booking": 1,
-				"simultaneous_bookings_allowed": 1,
 			}
 		)
 		cls.ITEM_BOOKABLE_2.insert()
+
+		frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"item": "Rarely available coworking space",
+				"label": "Rarely available coworking space",
+				"item_group": cls.ITEM_BOOKABLE_2.item_group,
+				"simultaneous_bookings_allowed": 1,
+			}
+		).insert()
 
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
