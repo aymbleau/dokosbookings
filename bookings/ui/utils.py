@@ -171,7 +171,7 @@ def ui_get_item_details(item_code: str, company: str | None = None, price_list: 
 
 @request_cache
 def ui_get_settings():
-	return frappe.get_cached_doc("Bookings Portal Settings")
+	return frappe.get_cached_doc("Booking Settings")
 
 
 def get_print_url(doctype: str, doc: dict):
