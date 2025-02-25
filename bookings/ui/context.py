@@ -3,7 +3,7 @@ from frappe.utils.data import squoted
 
 
 def update_website_context(context):
-	if not frappe.db.get_single_value("Bookings Portal Settings", "redirect_old_pages_to_new_portal"):
+	if not frappe.db.get_single_value("Booking Settings", "redirect_old_pages_to_new_portal"):
 		return
 
 	if context.get("controller") == "webshop.webshop.doctype.website_item.website_item":
