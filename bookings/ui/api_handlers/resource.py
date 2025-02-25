@@ -1,9 +1,10 @@
 from collections import defaultdict
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
-from frappe.utils.data import get_weekdays
+from frappe.utils.data import get_weekdays, getdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
 
@@ -162,3 +163,20 @@ def _get_resources(filters=None, limit=0):
 
 	# badges
 	# services
+
+
+@frappe.whitelist(allow_guest=True)
+def get_unavailabilities_for_item(item: str, start, end):
+	from erpnext.venue.doctype.item_booking.item_booking import _get_events
+	events = _get_events(start=start, end=end, item=item)
+	unavailabilities = set()
+
+	for event in events:
+		for date in daterange(event["starts_on"], event["ends_on"]):
+			unavailabilities.add(getdate(date))
+	return list(unavailabilities)
+
+
+def daterange(start_date, end_date):
+	for n in range(int((end_date - start_date).days) + 1):
+		yield start_date + timedelta(n)
