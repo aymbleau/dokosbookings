@@ -5,26 +5,111 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "contracts_tab",
   "contract_section",
-  "contract_notification_template"
+  "contract_notification_template",
+  "customer_portal_tab",
+  "redirect_old_pages_to_new_portal",
+  "trombinoscope_section",
+  "pubprofiles_enabled",
+  "pubprofiles_role",
+  "column_break_iorz",
+  "pubprofiles_show_bio",
+  "pubprofiles_show_interest",
+  "pubprofiles_show_email",
+  "pubprofiles_show_phone",
+  "pubprofiles_show_birth_date",
+  "pubprofiles_show_website"
  ],
  "fields": [
   {
    "fieldname": "contract_section",
-   "fieldtype": "Section Break",
-   "label": "Contract"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "contract_notification_template",
    "fieldtype": "Link",
    "label": "Contract Notification Template",
    "options": "Email Template"
+  },
+  {
+   "fieldname": "contracts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contracts"
+  },
+  {
+   "fieldname": "customer_portal_tab",
+   "fieldtype": "Tab Break",
+   "label": "Customer Portal"
+  },
+  {
+   "default": "0",
+   "fieldname": "redirect_old_pages_to_new_portal",
+   "fieldtype": "Check",
+   "label": "Redirect old pages to new portal"
+  },
+  {
+   "fieldname": "trombinoscope_section",
+   "fieldtype": "Section Break",
+   "label": "Trombinoscope"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "pubprofiles_role",
+   "fieldtype": "Link",
+   "label": "Role",
+   "options": "Role"
+  },
+  {
+   "fieldname": "column_break_iorz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_bio",
+   "fieldtype": "Check",
+   "label": "Bio"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_interest",
+   "fieldtype": "Check",
+   "label": "Interests"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_email",
+   "fieldtype": "Check",
+   "label": "Email"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_phone",
+   "fieldtype": "Check",
+   "label": "Phone"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_birth_date",
+   "fieldtype": "Check",
+   "label": "Birth Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "pubprofiles_show_website",
+   "fieldtype": "Check",
+   "label": "Website"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-02-12 16:39:36.953611",
+ "modified": "2025-02-25 10:42:12.218432",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
