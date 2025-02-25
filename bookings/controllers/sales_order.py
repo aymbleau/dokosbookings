@@ -76,6 +76,19 @@ class BookingSalesOrder(WebshopSalesOrder):
 			if bd_status != "Refunded":
 				frappe.db.set_value("Booking Deposit", self.booking_deposit, "status", "Paid")
 
+	def on_cancel(self):
+		super().on_cancel()
+		item_bookings = [item.item_booking for item in self.items]
+		if item_bookings:
+			frappe.msgprint(_("Would you like to cancel the associated item bookings ?"),
+				primary_action={
+					"server_action": "bookings.controllers.sales_order.cancel_item_bookings",
+					"args": item_bookings,
+					"hide_on_success": True,
+					"label": _("Cancel bookings")
+				}
+			)
+
 
 	def validate_delivery_date(self):
 		self.set_skip_delivery_note()
@@ -142,3 +155,10 @@ class BookingSalesOrder(WebshopSalesOrder):
 def on_transaction_validation(doc, method):
 	if doc.booking_deposit:
 		add_deposit_to_transaction(doc)
+
+
+@frappe.whitelist()
+def cancel_item_bookings(args: str):
+	for booking in frappe.parse_json(args):
+		if frappe.has_permission("Item Booking", ptype="write", doc=booking):
+			frappe.db.set_value("Item Booking", booking, "status", "Cancelled")
