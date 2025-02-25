@@ -14,6 +14,15 @@ class BookingSettings(Document):
 		from frappe.types import DF
 
 		contract_notification_template: DF.Link | None
+		pubprofiles_enabled: DF.Check
+		pubprofiles_role: DF.Link | None
+		pubprofiles_show_bio: DF.Check
+		pubprofiles_show_birth_date: DF.Check
+		pubprofiles_show_email: DF.Check
+		pubprofiles_show_interest: DF.Check
+		pubprofiles_show_phone: DF.Check
+		pubprofiles_show_website: DF.Check
+		redirect_old_pages_to_new_portal: DF.Check
 	# end: auto-generated types
 
 	pass

@@ -135,38 +135,6 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Settings",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Venue Settings",
-   "link_count": 0,
-   "link_to": "Venue Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Settings",
-   "link_count": 0,
-   "link_to": "Booking Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Resource Bookings",
    "link_count": 3,
    "link_type": "DocType",
@@ -237,9 +205,41 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Settings",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Venue Settings",
+   "link_count": 0,
+   "link_to": "Venue Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Settings",
+   "link_count": 0,
+   "link_to": "Booking Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2024-03-14 14:21:16.213760",
+ "modified": "2025-02-25 10:42:34.604871",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Events & Resources",
