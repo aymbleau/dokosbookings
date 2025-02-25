@@ -130,6 +130,7 @@ override_doctype_class = {
 
 doc_events = {
 	"Subscription": {
+		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
 	},
 	"Sales Order": {

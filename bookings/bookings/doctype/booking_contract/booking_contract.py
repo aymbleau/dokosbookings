@@ -42,6 +42,7 @@ class BookingContract(WebsiteGenerator):
 		fixed_duration: DF.Check
 		minimum_duration: DF.Int
 		naming_series: DF.Literal["BOOK-CONTRACT-.YYYY.-"]
+		no_automatic_payment: DF.Check
 		one_time_fees: DF.Currency
 		print_format: DF.Link | None
 		prior_notice: DF.Int
@@ -71,6 +72,7 @@ class BookingContract(WebsiteGenerator):
 	def validate(self):
 		super(BookingContract, self).validate()
 		self.validate_dates()
+		self.get_template_pricing()
 		self.get_email_address()
 		self.write_contract()
 
@@ -413,6 +415,13 @@ class BookingContract(WebsiteGenerator):
 		for amendment in frappe.get_all("Booking Contract", filters={"amended_contract": self.amended_contract, "name": ("!=", self.name)}):
 			frappe.db.set_value("Booking Contract", amendment.name, "status", "Terminated")
 
+	def get_template_pricing(self):
+		if not self.recurring_rate and self.contract_type:
+			contract_pricing = get_contract_pricing(self)
+			self.recurring_rate = contract_pricing.get("recurring_fee")
+			self.one_time_fees = contract_pricing.get("one_time_fee")
+			self.deposit = contract_pricing.get("deposit")
+
 
 @frappe.whitelist()
 def get_contract_pricing(doc):
@@ -421,7 +430,11 @@ def get_contract_pricing(doc):
 		contract_type = frappe.get_doc("Booking Contract Type", doc.contract_type)
 		return contract_type.run_method("get_contract_pricing", company=doc.company, customer=doc.customer)
 
-	return 0.0
+	return {
+		"recurring_fee": 0.0,
+		"one_time_fee": 0.0,
+		"deposit": 0.0
+	}
 
 
 def get_customer_primary_contact(customer):
@@ -436,6 +449,10 @@ def get_customer_primary_contact(customer):
 		.where(dlink.link_name == customer)
 		.run(as_dict=True)
 	)
+
+def before_subscription_insert(doc, method):
+	if doc.booking_contract:
+		doc.no_automatic_payment = frappe.db.get_value("Booking Contract", doc.booking_contract, "no_automatic_payment")
 
 
 def on_subscription_validation(doc, method):

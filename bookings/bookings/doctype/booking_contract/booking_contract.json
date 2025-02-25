@@ -25,6 +25,7 @@
   "column_break_nduq",
   "one_time_fees",
   "deposit",
+  "no_automatic_payment",
   "contract_duration_section",
   "fixed_duration",
   "contract_start_date",
@@ -365,6 +366,12 @@
    "label": "Amendment Start Date",
    "mandatory_depends_on": "eval:doc.amended_contract",
    "no_copy": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "no_automatic_payment",
+   "fieldtype": "Check",
+   "label": "Do not process payment automatically"
   }
  ],
  "has_web_view": 1,
@@ -392,7 +399,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2025-01-15 13:44:34.541430",
+ "modified": "2025-02-25 10:13:52.687895",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
