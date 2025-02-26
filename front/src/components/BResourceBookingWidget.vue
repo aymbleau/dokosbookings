@@ -9,12 +9,16 @@ import { computed, reactive, watch } from "vue";
 import BResourceBookingPicker from "./BResourceBookingPicker.vue";
 import BResourcePrice from "./BResourcePrice.vue";
 import BResourcePriceDisplay from "./BResourcePriceDisplay.vue";
+import BResourceBadge from "@/components/BResourceBadge.vue";
+import { getSessionUserInfo } from "@/composables/session";
 
 const vResourceId = defineModel("resource", { default: "" });
 const vSelectedUom = defineModel("uom", { default: "" });
 const vFilterStartDate = defineModel("filterStartDate", {
   default: new Date(),
 });
+
+const userInfo = getSessionUserInfo()
 
 const res = reactive({
   resources: createResource({
@@ -90,6 +94,19 @@ watch(price, () => {
   }
 })
 
+const can_be_booked = computed(() => {
+  return res.resource?.data.prices.length && !missing_badges.value.length
+})
+
+const missing_badges  = computed(() => {
+  const required_badges = res.resource?.data?.badges;
+  return required_badges.filter(badge => {
+    if (!userInfo?.data?.badges.includes(badge.name)) {
+      return badge
+    }
+  })
+})
+
 const title1 = computed(() => resource.value?.website_item_data?.web_item_name);
 const title2 = computed(() => resource.value?.name);
 const title = computed(() => title1.value || title2.value);
@@ -153,6 +170,16 @@ useTitle(computed(() => "Réserver - " + title.value));
           Changer de tarif
         </BButton>
       </div>
+    </div>
+    <div v-else-if="!can_be_booked">
+      <BHeader2> Vous n'êtes pas autorisé·e à réserver cette ressource </BHeader2>
+      <div>Il vous manque les badges suivants:</div>
+      <BLayoutGrid>
+          <BResourceBadge
+            v-for="badge in missing_badges"
+            v-bind="badge"
+          />
+        </BLayoutGrid>
     </div>
     <div v-else class="flex flex-col gap-2">
       <BHeader2> Choisissez un tarif </BHeader2>

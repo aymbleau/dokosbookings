@@ -8,6 +8,7 @@ import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
+import BResourceBadge from "@/components/BResourceBadge.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
 import { BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
@@ -16,6 +17,7 @@ import { useTitle } from "@vueuse/core";
 import { createDocumentResource, createResource } from "frappe-ui";
 import { computed, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { getSessionUserInfo } from "@/composables/session";
 
 const props = defineProps(["resourceId"]);
 
@@ -25,8 +27,10 @@ const res: Resource<booking_resource_t> = createResource({
   url: "bookings.ui.api.get_resource",
   params: {
     route: props.resourceId,
-  },
+  }
 });
+
+const userInfo = getSessionUserInfo()
 
 const inEditMode = reactive(new Set());
 const isEditable = computed(
@@ -65,6 +69,19 @@ const title = computed(
 );
 useTitle(title);
 
+const can_be_booked = computed(() => {
+  return res.data.prices.length && !missing_badges.value.length
+})
+
+const missing_badges  = computed(() => {
+  const required_badges = res.data?.badges;
+  return required_badges.filter(badge => {
+    if (!userInfo?.data?.badges.includes(badge.name)) {
+      return badge
+    }
+  })
+})
+
 const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 </script>
 
@@ -86,6 +103,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             theme="blue"
             variant="soft"
             leading-icon="calendar"
+            v-if="can_be_booked"
           >
             Réserver
           </BButton>
@@ -144,6 +162,17 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BXEditBoundary>
       </section>
 
+      <section v-if="res.data?.badges?.length">
+        <BHeader2 class="mb-1">{{ "Badges Nécessaires" }}</BHeader2>
+        <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource:</div>
+        <BLayoutGrid>
+            <BResourceBadge
+              v-for="badge in missing_badges"
+              v-bind="badge"
+            />
+          </BLayoutGrid>
+      </section>
+
       <section v-if="res.data?.services?.length">
         <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
         <BLayoutGrid>
@@ -186,7 +215,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section> -->
 
       <section>
-        <BHeader2 class="mb-1"> Horaires </BHeader2>
+        <BHeader2 class="mb-1" v-show="res.data?.schedule?.length"> Horaires </BHeader2>
         <table class="table-auto">
           <tr v-for="s of res.data.schedule">
             <th class="text-start pr-2">
