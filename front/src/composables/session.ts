@@ -23,7 +23,7 @@ export const session = reactive({
   }),
   user: getSessionUser(),
   isLoggedIn: computed(() => !!session.user),
-  isSystemUser: getSessionCookies().get("system_user") === "yes"
+  isSystemUser: getSessionCookies().get("system_user") === "yes",
 });
 
 function getSessionUser() {
@@ -37,6 +37,17 @@ function getSessionUser() {
 
 function getSessionCookies() {
   return new URLSearchParams(document.cookie.split("; ").join("&"));
+}
+
+const _user_info = createResource({
+  cache: "bookings.ui.api_handlers.user.get_user_info",
+  url: "bookings.ui.api_handlers.user.get_user_info",
+})
+
+
+export function getSessionUserInfo() {
+  _user_info.reload()
+  return _user_info
 }
 
 export function isGuest() {

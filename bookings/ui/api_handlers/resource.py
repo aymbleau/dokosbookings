@@ -44,6 +44,12 @@ def get_resource(route: str):
 			"label": frappe.get_cached_value("Booking Venue", v, "label"),
 		}
 
+	badges = []
+	if resource_badges := [b.badge_type for b in resource.badges]:
+		for badge in frappe.get_all("Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]):
+			badge.image = frappe.utils.get_url(badge.badge_image)
+			badges.append(badge)
+
 	return {
 		"doctype": "Booking Resource",
 		"name": resource.name,
@@ -60,6 +66,7 @@ def get_resource(route: str):
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
 		"venue": venue,
+		"badges": badges,
 		"_perms": perms,
 	}
 
