@@ -167,7 +167,8 @@ def _get_resources(filters=None, limit=0):
 
 @frappe.whitelist(allow_guest=True)
 def get_unavailabilities_for_item(item: str, start, end):
-	from erpnext.venue.doctype.item_booking.item_booking import _get_events
+	from bookings.bookings.doctype.item_booking.item_booking import _get_events
+
 	events = _get_events(start=start, end=end, item=item)
 	unavailabilities = set()
 
