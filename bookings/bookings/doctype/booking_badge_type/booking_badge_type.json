@@ -25,8 +25,15 @@
  ],
  "image_field": "badge_image",
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2024-02-28 14:27:53.909859",
+ "links": [
+  {
+   "group": "Badges",
+   "link_doctype": "Booking Badge",
+   "link_fieldname": "badge_type"
+  }
+ ],
+ "make_attachments_public": 1,
+ "modified": "2025-02-26 14:27:12.124183",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Badge Type",
