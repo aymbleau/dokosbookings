@@ -2,9 +2,12 @@
 import BCartButton from "@/components/BCartButton.vue";
 import BLayoutBrand from "@/components/BLayoutBrand.vue";
 import BTeamSwitcher from "@/components/BTeamSwitcher.vue";
-import { isGuest } from "@/composables/session";
+import { Dropdown as FDropdown, Button, FeatherIcon } from "frappe-ui";
+import { isGuest, session } from "@/composables/session";
 import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 import BSidebarToggle from "@/dokos-ui/components/buttons/BSidebarToggle.vue";
+
+
 </script>
 
 <template>
@@ -19,12 +22,27 @@ import BSidebarToggle from "@/dokos-ui/components/buttons/BSidebarToggle.vue";
   <template v-else>
     <BTeamSwitcher class="shrink-0" />
     <BCartButton class="shrink-0" />
-    <BButton
-      class="shrink-0"
-      leading-icon="user"
-      variant="soft"
-      :to="{ name: 'Account' }"
-      aria-label="Mon compte"
-    />
+    <FDropdown
+      :options="[
+        {
+            label: 'Mon Compte',
+            onClick: () => $router.push({ name: 'Account' }),
+        },
+        {
+            label: 'Se Déconnecter',
+            onClick: () => session.logout.submit(),
+        },
+      ]"
+      size="sm"
+    >
+    <Button>
+      <template #icon>
+        <FeatherIcon
+          name="user"
+          class="h-4 w-4"
+        />
+      </template>
+    </Button>
+  </FDropdown>
   </template>
 </template>
