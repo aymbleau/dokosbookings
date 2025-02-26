@@ -33,6 +33,7 @@ export interface booking_resource_t {
   html_description: string
   services: any[]
   schedule: any[]
+  badges: any[]
   prices: booking_resource_price_t[]
   contracts: booking_resource_contract_t[]
   website_item_data: {
