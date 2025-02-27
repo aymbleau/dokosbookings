@@ -97,7 +97,7 @@ def list_events(
 				"image": str(event.image or ""),
 				"venue": None,
 				"registration_item": item_infos.get(event.registration_item_code),
-				"liked_by": get_liked_by(event)
+				"liked_by_me": frappe.session.user in get_liked_by(event)
 			}
 		)
 
@@ -187,7 +187,7 @@ def get_event(id: str) -> event_t:
 		filters=dict(user=frappe.session.user, event=doc.name),
 	)
 
-	out["liked_by"] = doc.get_liked_by()
+	out["liked_by_me"] = frappe.session.user in doc.get_liked_by()
 
 	return out
 
