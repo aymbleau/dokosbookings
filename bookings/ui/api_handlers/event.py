@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -71,6 +72,7 @@ def list_events(
 			"registration_item_code": "registration_item_code",
 			"visible_for": "visible_for",
 			"role": "role",
+			"_liked_by": "_liked_by"
 		},
 		limit_page_length=limit,
 		ignore_permissions=True,  # Ignore field-level read permission
@@ -95,13 +97,22 @@ def list_events(
 				"image": str(event.image or ""),
 				"venue": None,
 				"registration_item": item_infos.get(event.registration_item_code),
+				"liked_by_me": frappe.session.user in get_liked_by(event)
 			}
 		)
 
 	return out
 
 
-@redis_cache(shared=True, ttl=60 * 60 * 24)
+def get_liked_by(event):
+	liked_by = getattr(event, "_liked_by", None)
+	if liked_by:
+		return json.loads(liked_by)
+	else:
+		return []
+
+
+@redis_cache(ttl=60 * 60 * 24)
 def _geocode(txt: str) -> geopy.location.Location:
 	geolocator = geopy.geocoders.Nominatim(user_agent="dev-b8738a5659")
 	return geolocator.geocode(txt)  # type: ignore
@@ -175,6 +186,8 @@ def get_event(id: str) -> event_t:
 		fields=["name", "docstatus", "amount", "first_name", "last_name", "payment_status"],
 		filters=dict(user=frappe.session.user, event=doc.name),
 	)
+
+	out["liked_by_me"] = frappe.session.user in doc.get_liked_by()
 
 	return out
 

@@ -15,6 +15,10 @@ export function makeGetGroupForEvent() {
   const endOfMonth = new Date(y, m + 1, 0);
 
   return (event: booking_event_t) => {
+    if (event.liked_by_me) {
+      return "liked"
+    }
+
     const dt = new Date(event.starts_on);
 
     const isToday = dts === dt.toDateString();
@@ -43,6 +47,7 @@ export function* groupEvents(events: Array<booking_event_t>) {
 
   const getGroupForEvent = makeGetGroupForEvent();
   const groups = new Map<ReturnType<typeof getGroupForEvent>, Array<booking_event_t>>();
+  groups.set("liked", []);
 
   for (const event of events) {
     const groupKey = getGroupForEvent(event);
