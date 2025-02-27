@@ -73,7 +73,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
             <img v-if="event.image" class="mb-16 rounded" :src="event.image" />
 
             <BButtonCard
-              class="sticky top-0 mx-auto"
+              class="sticky top-0 ml-auto"
               icon="check-square#shade.text-blue-700"
               title="S'inscrire"
               :to="{ name: 'EventRegister', params: { eventId: event.id } }"
