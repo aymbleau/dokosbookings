@@ -12,7 +12,7 @@ from erpnext.stock.get_item_details import get_item_details, get_price_list_curr
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
-from frappe.utils import strip_html_tags
+from frappe.utils import nowdate, strip_html_tags
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
@@ -97,7 +97,8 @@ def list_events(
 				"image": str(event.image or ""),
 				"venue": None,
 				"registration_item": item_infos.get(event.registration_item_code),
-				"liked_by_me": frappe.session.user in get_liked_by(event)
+				"liked_by_me": frappe.session.user in get_liked_by(event),
+				"event_registrations": get_event_registrations()
 			}
 		)
 
@@ -110,6 +111,21 @@ def get_liked_by(event):
 		return json.loads(liked_by)
 	else:
 		return []
+
+
+def get_event_registrations():
+	event = frappe.qb.DocType("Event")
+	event_registration = frappe.qb.DocType("Event Registration")
+
+	query = (
+		frappe.qb.from_(event_registration)
+		.left_join(event)
+		.on(event_registration.event == event.name)
+		.select(event_registration.event)
+		.where(event.starts_on >= nowdate())
+		.where((event_registration.user == frappe.session.user) | (event_registration.email == frappe.session.user))
+	)
+	return query.run(pluck=True)
 
 
 @redis_cache(ttl=60 * 60 * 24)
