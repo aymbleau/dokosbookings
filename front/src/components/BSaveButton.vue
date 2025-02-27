@@ -11,8 +11,6 @@ const likeAPI = createResource({
   url: "frappe.desk.like.toggle_like",
 });
 
-console.log("props", props.res.data)
-
 const userLikesDoc = computed(() => {
   const user = session.user
   return props.res.data.liked_by.includes(user)

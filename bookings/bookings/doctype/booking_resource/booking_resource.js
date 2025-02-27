@@ -239,7 +239,6 @@ bookings.BadgesEditor = class {
 		this.frm.doc.badges = this.frm.doc.badges ?? [];
 		let resource_badges = this.frm.doc.badges;
 		let checked_options = this.multicheck.get_checked_options();
-		console.log(resource_badges, checked_options)
 
 		resource_badges.map((badge_doc) => {
 			if (!checked_options.includes(badge_doc.badge_type)) {
