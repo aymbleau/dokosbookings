@@ -57,7 +57,9 @@ const event = computed(() => props.res.data);
       >
         <!-- Ajouter à mon calendrier -->
       </BButton>
-      <BSaveButton no-title />
+      <BSaveButton
+        :res="res"
+        no-title />
     </BHeaderActions>
   </BHeader>
 </template>

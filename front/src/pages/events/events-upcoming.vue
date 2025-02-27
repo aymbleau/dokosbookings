@@ -34,6 +34,7 @@ const { res, data } = useCachedResource<booking_event_t[]>(
 
       <template v-for="group in groupEvents(data)">
         <BHeader2>
+          <template v-if="group.groupKey == 'liked' && group.events.length"> Mes Favoris </template>
           <template v-if="group.groupKey == 'today'"> Aujourd'hui </template>
           <template v-if="group.groupKey == 'thisWeek'">
             Plus tard cette semaine

@@ -1,4 +1,5 @@
 import { booking_event_t } from "@/types";
+import { session } from "@/composables/session";
 
 export function makeGetGroupForEvent() {
   // Assume events are sorted
@@ -15,6 +16,11 @@ export function makeGetGroupForEvent() {
   const endOfMonth = new Date(y, m + 1, 0);
 
   return (event: booking_event_t) => {
+    const user = session.user
+    if (event.liked_by.includes(user)) {
+      return "liked"
+    }
+
     const dt = new Date(event.starts_on);
 
     const isToday = dts === dt.toDateString();
@@ -43,6 +49,7 @@ export function* groupEvents(events: Array<booking_event_t>) {
 
   const getGroupForEvent = makeGetGroupForEvent();
   const groups = new Map<ReturnType<typeof getGroupForEvent>, Array<booking_event_t>>();
+  groups.set("liked", []);
 
   for (const event of events) {
     const groupKey = getGroupForEvent(event);
