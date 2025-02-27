@@ -1,22 +1,39 @@
 <script setup lang="ts">
-import { useLocalStorage } from "@vueuse/core";
+import { computed } from "vue";
+import { createResource } from "frappe-ui";
+import { Resource } from "@/types";
 
 // const saved = defineModel<boolean>("saved");
-const saved = useLocalStorage("favorite:" + window.location.pathname, false, {
-  writeDefaults: false,
+const props = defineProps<{ res: Resource, noTitle?: boolean }>();
+
+const likeAPI = createResource({
+  url: "frappe.desk.like.toggle_like",
 });
-defineProps<{ noTitle?: boolean }>();
+
+const userLikesDoc = computed(() => {
+  return props.res.data.liked_by_me
+});
+
+async function like() {
+  const res = await likeAPI.fetch({
+    doctype: props.res.data.doctype,
+    name: props.res.data.id,
+    add: userLikesDoc.value ? "No" : "Yes",
+  });
+  props.res.reload()
+}
+
 </script>
 
 <template>
   <BButton
-    @click="saved = !saved"
+    @click="like"
     variant="soft"
-    :leading-icon="saved ? 'heart#fill' : 'heart'"
+    :leading-icon="userLikesDoc ? 'heart#fill' : 'heart'"
     theme="pink"
   >
     <span :class="noTitle && 'sr-only'">
-      <template v-if="saved">Enregistré</template>
+      <template v-if="userLikesDoc">Enregistré</template>
       <template v-else>
         <slot> Enregistrer </slot>
       </template>

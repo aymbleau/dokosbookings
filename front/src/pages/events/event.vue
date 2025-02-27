@@ -22,6 +22,7 @@ const { res, data: event } = useCachedResource<booking_event_t>(
 );
 
 const handle = provideEditHandle({ res, doctype: "Event" });
+
 </script>
 
 <template>
