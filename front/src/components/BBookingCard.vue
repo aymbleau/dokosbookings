@@ -21,7 +21,7 @@ function getTitleText(bkg?: item_booking_t) {
     :compact="false"
     :title="getTitleText(booking)"
     :image="booking.image"
-    :to="{ name: 'Resource', params: { resourceId: booking.booking_resource } }"
+    :to="{ name: 'Resource', params: { resourceId: booking.route } }"
   >
     <template #title>
       {{ getTitleText(booking) }}

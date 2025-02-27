@@ -90,6 +90,7 @@ export interface booking_resource_contract_t {
 }
 export interface item_booking_t {
   id: string;
+  route: string;
   label: string;
   booking_resource: string;
   status: string;

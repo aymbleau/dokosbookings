@@ -20,7 +20,7 @@ def _get_bookings(organization, limit=0):
 		.left_join(resource)
 		.on(item_booking.booking_resource == resource.name)
 		.select(item_booking.booking_resource, item_booking.status, item_booking.starts_on, item_booking.ends_on, item_booking.name.as_("id"))
-		.select(resource.label, resource.image, resource.group, resource.item_group)
+		.select(resource.label, resource.image, resource.group, resource.item_group, resource.route)
 		.where((item_booking.user == frappe.session.user) | ((item_booking.party_type == "Customer") & (item_booking.party_name == organization)))
 		.where(item_booking.starts_on >= now_datetime())
 		.orderby(item_booking.starts_on, order=Order.desc)
