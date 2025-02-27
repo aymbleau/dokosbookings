@@ -3,7 +3,7 @@ from frappe.query_builder import Order
 from frappe.utils import now_datetime
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def list_bookings(organization, limit=0):
 	return _get_bookings(organization, limit=limit)
 
