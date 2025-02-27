@@ -5,6 +5,9 @@ from frappe.utils import now_datetime
 
 @frappe.whitelist()
 def list_bookings(organization, limit=0):
+	if not frappe.db.get_value("Portal User", dict(parenttype="Customer", parentfield="portal_users", parent=organization, user=frappe.session.user)):
+		raise frappe.PermissionError
+
 	return _get_bookings(organization, limit=limit)
 
 
