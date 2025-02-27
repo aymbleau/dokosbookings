@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { createResource } from "frappe-ui";
-import { session } from "@/composables/session";
 import { Resource } from "@/types";
 
 // const saved = defineModel<boolean>("saved");
@@ -12,8 +11,7 @@ const likeAPI = createResource({
 });
 
 const userLikesDoc = computed(() => {
-  const user = session.user
-  return props.res.data.liked_by.includes(user)
+  return props.res.data.liked_by_me
 });
 
 async function like() {
