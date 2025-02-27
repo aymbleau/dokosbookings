@@ -14,6 +14,19 @@ function getTimeText(bkg?: item_booking_t) {
 function getTitleText(bkg?: item_booking_t) {
   return bkg.label || bkg.booking_resource;
 }
+
+function getStatusColor(status: string) {
+  switch (status) {
+    case "Non confirmé":
+      return "bg-orange-600"
+    case "Confirmé":
+      return "bg-green-600"
+    case "Dans le panier":
+      return "bg-red-600"
+    default:
+      return "bg-gray-600"
+  }
+}
 </script>
 
 <template>
@@ -29,6 +42,14 @@ function getTitleText(bkg?: item_booking_t) {
 
     <template #subtitle>
       {{ getTimeText(booking) }}
+    </template>
+
+    <template #badges>
+      <BRichCardBadge
+        :class="getStatusColor(booking.status)"
+      >
+        {{ booking.status }}
+      </BRichCardBadge>
     </template>
 
     <template #chips>

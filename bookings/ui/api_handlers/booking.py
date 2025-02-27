@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.query_builder import Order
 from frappe.utils import now_datetime
 
@@ -23,10 +24,17 @@ def _get_bookings(organization, limit=0):
 		.select(resource.label, resource.image, resource.group, resource.item_group, resource.route)
 		.where((item_booking.user == frappe.session.user) | ((item_booking.party_type == "Customer") & (item_booking.party_name == organization)))
 		.where(item_booking.starts_on >= now_datetime())
+		.where(item_booking.status.notin(["Cancelled", "In Cart"]))
 		.orderby(item_booking.starts_on, order=Order.desc)
 	)
 
 	if limit:
 		query = query.limit(limit)
 
-	return query.run(as_dict=True)
+	bookings = query.run(as_dict=True)
+
+	# Temporary solution pending translations on client side
+	for booking in bookings:
+		booking.status = _(booking.status)
+
+	return bookings
