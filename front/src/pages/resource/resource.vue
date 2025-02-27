@@ -183,7 +183,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BLayoutGrid>
       </section>
 
-      <section v-if="res.data?.prices?.length && !missing_badges">
+      <section v-if="res.data?.prices?.length && !missing_badges.length">
         <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
         <BLayoutGrid>
           <BResourcePrice
