@@ -4,7 +4,7 @@ import { getIcsUrl } from "@/composables/events";
 import { strip } from "@/composables/strip";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
-import { BKeyValuePair } from "@/dokos-ui";
+import { BKeyValuePair, BBadge } from "@/dokos-ui";
 
 const props = defineProps<{
   event?: booking_event_t;
@@ -26,6 +26,9 @@ const addressLink = computed(() => {
 
 <template>
   <template v-if="event">
+    <BBadge class="self-start" size="md" theme="red" v-if="event?.allow_registrations && event.capacity_info?.is_full">
+        Cet événement est complet
+      </BBadge>
     <div class="mb-2 font-semibold" v-if="event.venue">
       <span class="pb-1 border-b-2">
         <span class="opacity-75"> Organisé par </span>
