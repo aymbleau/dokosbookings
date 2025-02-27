@@ -88,6 +88,17 @@ export interface booking_resource_contract_t {
   billing_recurrence: string
   recurring_billing_item: string
 }
+export interface item_booking_t {
+  id: string;
+  label: string;
+  booking_resource: string;
+  status: string;
+  starts_on: string;
+  ends_on: string;
+  image: string;
+  group: string;
+  item_group: string;
+}
 export interface booking_event_t {
   id: string;
   subject: string;
