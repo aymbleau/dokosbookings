@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
-from frappe.utils.data import format_date, get_weekdays, getdate
+from frappe.utils.data import get_weekdays, getdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
 
