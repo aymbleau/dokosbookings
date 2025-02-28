@@ -27,20 +27,13 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
-			BookingResourceBadges,
-		)
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
-			BookingResourcePricing,
-		)
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
-
 		badges: DF.Table[BookingResourceBadges]
-		calendar_display: DF.Literal[
-			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
-		]
+		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check
