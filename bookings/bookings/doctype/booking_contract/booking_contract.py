@@ -4,14 +4,21 @@
 from urllib.parse import quote
 
 import frappe
-from frappe import _
-from frappe.utils import now_datetime, month_diff, add_months, format_date, nowdate, getdate, add_days
-from frappe.model.naming import append_number_if_name_exists
-from frappe.website.website_generator import WebsiteGenerator
-from frappe.model.docstatus import DocStatus
-
-
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
+from frappe import _
+from frappe.model.docstatus import DocStatus
+from frappe.model.naming import append_number_if_name_exists
+from frappe.utils import (
+	add_days,
+	add_months,
+	format_date,
+	getdate,
+	month_diff,
+	now_datetime,
+	nowdate,
+	squoted,
+)
+from frappe.website.website_generator import WebsiteGenerator
 
 
 class BookingContract(WebsiteGenerator):
@@ -21,9 +28,14 @@ class BookingContract(WebsiteGenerator):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
-		from bookings.bookings.doctype.booking_contract_services.booking_contract_services import BookingContractServices
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import (
+			BookingContractResources,
+		)
+		from bookings.bookings.doctype.booking_contract_services.booking_contract_services import (
+			BookingContractServices,
+		)
 
 		address_display: DF.TextEditor | None
 		amended_contract: DF.Link | None
@@ -70,7 +82,7 @@ class BookingContract(WebsiteGenerator):
 		self.status = "Draft"
 
 	def validate(self):
-		super(BookingContract, self).validate()
+		super().validate()
 		self.validate_dates()
 		self.get_template_pricing()
 		self.get_email_address()
@@ -81,11 +93,7 @@ class BookingContract(WebsiteGenerator):
 			self.name = append_number_if_name_exists("Booking Contract", self.amended_contract)
 
 	def make_route(self):
-		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
-		if not webform_route:
-			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
-
-		return webform_route + "/" + self.name
+		return f"/bookings-ui/contract/{squoted(self.name)}"
 
 	def validate_dates(self):
 		if self.fixed_duration:
@@ -219,24 +227,19 @@ class BookingContract(WebsiteGenerator):
 			)
 
 			return {
-				"redirect": redirect_url or f"/orders/{quote(sales_order)}"
+				"redirect": redirect_url or "/bookings-ui/orders"
 			}
 
 	@frappe.whitelist()
 	def send_to_customer(self):
-		from frappe.utils import get_url
 		from frappe.core.doctype.communication.email import _make as make_communication
+		from frappe.utils import get_url
 		from frappe.utils.jinja import get_email_from_template
 
 		if frappe.session.user == "Guest":
 			frappe.throw(_("This user is not allowed to send this contract"))
 
-
-		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
-		if not webform_route:
-			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
-
-		redirect_url = get_url(f"/{webform_route}/{self.name}/edit")
+		redirect_url = get_url(f"/bookings-ui/contract/{squoted(self.name)}")
 		user, is_new = self.create_or_get_user(redirect_url)
 		self.link_customer_and_user(user.name)
 
