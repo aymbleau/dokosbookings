@@ -61,7 +61,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		self.db_set("booking_contract", contract.name)
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
-		if not payment_link and self.booking_contract:
+		if not payment_link and self.booking_contract and not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
 			return "/bookings-ui/contracts"
 
 		if not (

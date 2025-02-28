@@ -81,11 +81,7 @@ class BookingContract(WebsiteGenerator):
 			self.name = append_number_if_name_exists("Booking Contract", self.amended_contract)
 
 	def make_route(self):
-		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
-		if not webform_route:
-			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
-
-		return webform_route + "/" + self.name
+		return "/bookings-ui/contracts"
 
 	def validate_dates(self):
 		if self.fixed_duration:
@@ -231,12 +227,7 @@ class BookingContract(WebsiteGenerator):
 		if frappe.session.user == "Guest":
 			frappe.throw(_("This user is not allowed to send this contract"))
 
-
-		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type=self.doctype), "route")
-		if not webform_route:
-			frappe.throw(_("Please activate at least one web form associated with the Booking Contract doctype."))
-
-		redirect_url = get_url(f"/{webform_route}/{self.name}/edit")
+		redirect_url = get_url("/bookings-ui/contracts")
 		user, is_new = self.create_or_get_user(redirect_url)
 		self.link_customer_and_user(user.name)
 
