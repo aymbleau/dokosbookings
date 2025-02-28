@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import BFormattedDatetime from "@/components/BFormattedDatetime.vue";
 import BResourceCard from "@/components/BResourceCard.vue";
 import BSeeAllRichCard from "@/components/BSeeAllRichCard.vue";
+import BBookingCard from "@/components/BBookingCard.vue";
 import { useCachedResource } from "@/composables/resource";
 import {
   BButtonCard,
@@ -12,7 +14,8 @@ import {
   BRichCard
 } from "@/dokos-ui";
 import BLayout from "@/dokos-ui/components/layout/BLayout.vue";
-import { booking_event_t, website_item_t } from "@/types";
+import { booking_event_t, website_item_t, item_booking_t } from "@/types";
+import { useSelectedCustomer } from "@/composables/useCustomer"
 
 const { data: resources } = useCachedResource<website_item_t[]>(
   "bookings.ui.api.list_resources",
@@ -20,8 +23,19 @@ const { data: resources } = useCachedResource<website_item_t[]>(
 );
 const { data: events } = useCachedResource<booking_event_t[]>(
   "bookings.ui.api.list_events",
-  { limit: 3 },
 );
+
+const customer = useSelectedCustomer().value;
+const { data: bookings } = useCachedResource<item_booking_t[]>(
+  "bookings.ui.api.list_bookings",
+  { organization: customer }
+);
+
+const registered_events = computed(() => {
+  return events.value?.filter(e => {
+    return e.event_registrations.includes(e.id)
+  })
+})
 </script>
 
 <template>
@@ -60,33 +74,63 @@ const { data: events } = useCachedResource<booking_event_t[]>(
       </section>
 
       <section>
-        <BHeader2> Réservations </BHeader2>
-        <BLayoutGrid v-if="resources?.length">
-          <BResourceCard
-            compact
-            v-for="itm in resources?.slice(0, 3)"
-            :itm="itm"
-          />
-          <BSeeAllRichCard :to="{ name: 'Resources' }" />
-        </BLayoutGrid>
+        <template v-if="bookings?.length">
+          <BHeader2> Mes réservations </BHeader2>
+          <BLayoutGrid>
+            <BBookingCard
+              v-for="bkg in bookings"
+              :booking="bkg"
+            />
+          </BLayoutGrid>
+        </template>
+        <template v-else-if="resources?.length">
+          <BHeader2> Réservations </BHeader2>
+          <BLayoutGrid>
+            <BResourceCard
+              compact
+              v-for="itm in resources?.slice(0, 3)"
+              :itm="itm"
+            />
+            <BSeeAllRichCard :to="{ name: 'Resources' }" />
+          </BLayoutGrid>
+        </template>
       </section>
 
       <section>
-        <BHeader2> Évènements </BHeader2>
-        <BLayoutGrid v-if="events?.length">
-          <BRichCard
-            compact
-            v-for="evt in events?.slice(0, 3)"
-            :title="evt.subject"
-            :image="evt.image"
-            :to="{ name: 'Event', params: { id: evt.id } }"
-          >
-            <template #subtitle>
-              <BFormattedDatetime :date="new Date(evt.starts_on)" />
-            </template>
-          </BRichCard>
-          <BSeeAllRichCard :to="{ name: 'Events' }" />
-        </BLayoutGrid>
+        <template v-if="registered_events?.length">
+          <BHeader2> Mes évènements </BHeader2>
+          <BLayoutGrid>
+            <BRichCard
+              compact
+              v-for="evt in registered_events?.slice(0, 3)"
+              :title="evt.subject"
+              :image="evt.image"
+              :to="{ name: 'Event', params: { id: evt.id } }"
+            >
+              <template #subtitle>
+                <BFormattedDatetime :date="new Date(evt.starts_on)" />
+              </template>
+            </BRichCard>
+            <BSeeAllRichCard :to="{ name: 'Events' }" />
+          </BLayoutGrid>
+        </template>
+        <template v-else-if="events?.length">
+          <BHeader2> Évènements </BHeader2>
+          <BLayoutGrid>
+            <BRichCard
+              compact
+              v-for="evt in events?.slice(0, 3)"
+              :title="evt.subject"
+              :image="evt.image"
+              :to="{ name: 'Event', params: { id: evt.id } }"
+            >
+              <template #subtitle>
+                <BFormattedDatetime :date="new Date(evt.starts_on)" />
+              </template>
+            </BRichCard>
+            <BSeeAllRichCard :to="{ name: 'Events' }" />
+          </BLayoutGrid>
+        </template>
       </section>
     </BLayoutPage>
   </BLayout>
