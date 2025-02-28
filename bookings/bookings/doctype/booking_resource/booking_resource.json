@@ -134,7 +134,8 @@
    "fieldname": "route",
    "fieldtype": "Small Text",
    "label": "Route",
-   "max_height": "5em"
+   "max_height": "5em",
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_cuvc",
@@ -285,6 +286,7 @@
    "options": "Booking Venue"
   }
  ],
+ "grid_page_length": 50,
  "icon": "uil uil-building",
  "image_field": "image",
  "index_web_pages_for_search": 1,
@@ -294,7 +296,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-02-18 09:50:52.332949",
+ "modified": "2025-02-28 16:38:03.708616",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
@@ -328,6 +330,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
