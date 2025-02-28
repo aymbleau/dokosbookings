@@ -6,7 +6,7 @@ import { useCredits } from "@/composables/useCredits";
 import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
 import { BDatePicker, BLayoutGrid } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
-import { computed, watch } from "vue";
+import { computed, watch, ref } from "vue";
 import BRoughNotation from "./BRoughNotation.vue";
 import BSpinner from "./BSpinner.vue";
 import BFeatureWall from "./util/BFeatureWall.vue";
@@ -45,6 +45,41 @@ const params = computed(() => {
 });
 
 const credits = useCredits(computed(() => props.resource.item_code), uom)
+
+const calendarBoundaries = ref({
+  start: new Date(new Date().getFullYear(), new Date().getMonth() - 1, 21),
+  end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 7)
+})
+
+const unavailabilitiesRes: Resource<booking_resource_slot_t[]> = createResource({
+  url: "bookings.ui.api_handlers.resource.get_unavailabilities_for_item",
+});
+
+const unavailabilitiesResParams = computed(() => {
+  return {
+    start: ymdhms(midnight(calendarBoundaries.value.start)),
+    end: ymdhms(addDays(midnight(calendarBoundaries.value.end), 1)),
+    item: props.resource.item_code,
+    uom: uom.value
+  };
+});
+unavailabilitiesRes.fetch(unavailabilitiesResParams.value)
+
+
+const handleMonthChange = (params) => {
+  if (!Object.keys(params)) {
+    return
+  }
+
+  calendarBoundaries.value.start = new Date(params.year, Math.max(params.month - 1, 0), 21)
+  calendarBoundaries.value.end = new Date(params.year, Math.min(params.month + 1, 12), 7)
+  unavailabilitiesRes.fetch(unavailabilitiesResParams.value)
+}
+
+const disabledDates = computed(() => {
+  return unavailabilitiesRes.data
+})
+
 
 watch(
   params,
@@ -93,7 +128,12 @@ watch(useCart(), () => {
     <div class="basis-[200px] grow md:grow-0 flex flex-col gap-4">
       <!-- <FInput class="hidden" v-model="uom" type="select" label="Tarif choisi" :options="uoms" /> -->
       <!-- <FInput class="hidden" v-model="quantity" type="number" label="Nombre de personnes" min="1" /> -->
-      <BDatePicker :min-date="midnight(new Date())" v-model="dateRangeStart" />
+      <BDatePicker
+        :min-date="midnight(new Date())"
+        v-model="dateRangeStart"
+        @update-month-year="handleMonthChange"
+        :disabled-dates="disabledDates"
+        />
 
       <div v-if="credits" class="border border-gray-300 rounded text-sm p-3">
         Vous avez <b>{{ credits }} crédits</b> disponibles.
