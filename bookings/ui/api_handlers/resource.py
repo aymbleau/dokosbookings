@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
-from frappe.utils.data import get_weekdays, getdate
+from frappe.utils.data import get_weekdays, getdate, nowdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
 
@@ -178,12 +178,16 @@ def get_unavailabilities_for_item(item: str, start, end, uom=None):
 
 	unavailabilities = set()
 
+	start = max(getdate(start), getdate(nowdate()))
+	end = max(start, getdate(end))
+
 	if uom:
 		availabilities = get_availabilities(item=item, start=start, end=end, uom=uom)
-		date_map = {date: 0 for date in daterange(getdate(start), getdate(end))}
+		date_map = {date: 0 for date in daterange(start, end)}
 		for d in availabilities:
-			date_map[getdate(d["start"])] += 1
-			date_map[getdate(d["end"])] += 1
+			if d["remaining"] > 0:
+				date_map[getdate(d["start"])] += 1
+				date_map[getdate(d["end"])] += 1
 
 		for day in date_map:
 			if not date_map[day]:
