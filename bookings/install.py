@@ -24,6 +24,9 @@ def add_custom_fields():
 
 
 # Insert property setters
+# For translations
+__ = _("Please edit it from the associated Booking Resource")
+
 PROPERTY_SETTERS = [
 	{
 		"name": "Event Registration-payment_section-hidden",
@@ -48,6 +51,22 @@ PROPERTY_SETTERS = [
 		"field_name": "customer",
 		"property": "hidden",
 		"value": "1",
+	},
+	{
+		"name": "Website Item-route-read_only",
+		"doc_type": "Website Item",
+		"doctype_or_field": "DocField",
+		"field_name": "route",
+		"property": "read_only",
+		"value": "1",
+	},
+	{
+		"name": "Website Item-route-description",
+		"doc_type": "Website Item",
+		"doctype_or_field": "DocField",
+		"field_name": "route",
+		"property": "description",
+		"value": "Please edit it from the associated Booking Resource",
 	},
 ]
 
