@@ -1,10 +1,10 @@
 import frappe
 from frappe import _
-from frappe.utils import nowdate, add_months, add_days
-
+from frappe.utils import add_days, add_months, flt
 from webshop.controllers.sales_order import WebshopSalesOrder
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
+
 
 class BookingSalesOrder(WebshopSalesOrder):
 	def validate_subscription_creation(self):
@@ -62,14 +62,26 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
 		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")
+		redirect_old_pages_to_new_portal = frappe.db.get_single_value("Booking Settings", "redirect_old_pages_to_new_portal")
 		if not payment_link and self.booking_contract and webform_route:
 			if not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
-				return f"/{webform_route}/{self.booking_contract}/edit"
+				if redirect_old_pages_to_new_portal:
+					return "/bookings-ui/contracts"
+				else:
+					return f"/{webform_route}/{self.booking_contract}/edit"
 
-		return super(BookingSalesOrder, self).get_redirect_url(shopping_cart_settings)
+		if redirect_old_pages_to_new_portal and not (
+			shopping_cart_settings.authorized_modes_of_payment
+			and not shopping_cart_settings.no_payment_gateway
+			and (flt(self.rounded_total or self.grand_total) - flt(self.advance_paid))
+			> 0.0
+		):
+			return "/bookings-ui/orders"
+
+		return super().get_redirect_url(shopping_cart_settings)
 
 	def set_status(self, update=False, status=None, update_modified=True):
-		super(BookingSalesOrder, self).set_status(update, status, update_modified)
+		super().set_status(update, status, update_modified)
 
 		if self.advance_paid == self.grand_total and self.booking_deposit:
 			bd_status = frappe.db.get_value("Booking Deposit", self.booking_deposit, "status")
