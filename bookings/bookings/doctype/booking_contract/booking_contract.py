@@ -219,13 +219,13 @@ class BookingContract(WebsiteGenerator):
 			)
 
 			return {
-				"redirect": redirect_url or f"/orders/{quote(sales_order)}"
+				"redirect": redirect_url or "/bookings-ui/orders"
 			}
 
 	@frappe.whitelist()
 	def send_to_customer(self):
-		from frappe.utils import get_url
 		from frappe.core.doctype.communication.email import _make as make_communication
+		from frappe.utils import get_url
 		from frappe.utils.jinja import get_email_from_template
 
 		if frappe.session.user == "Guest":
