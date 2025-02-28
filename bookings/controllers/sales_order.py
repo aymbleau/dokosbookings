@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_months, cint, getdate, flt
+from frappe.utils import add_days, add_months, cint, flt, getdate, squoted
 from webshop.controllers.sales_order import WebshopSalesOrder
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
@@ -62,7 +62,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
 		if not payment_link and self.booking_contract and not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
-			return "/bookings-ui/contracts"
+			return f"/bookings-ui/contract/{squoted(self.booking_contract)}"
 
 		if not (
 			shopping_cart_settings.authorized_modes_of_payment
