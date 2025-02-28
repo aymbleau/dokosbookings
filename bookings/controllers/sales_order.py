@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_months, flt
+from frappe.utils import add_days, add_months, flt, squoted
 from webshop.controllers.sales_order import WebshopSalesOrder
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
@@ -66,7 +66,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		if not payment_link and self.booking_contract and webform_route:
 			if not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
 				if redirect_old_pages_to_new_portal:
-					return "/bookings-ui/contracts"
+					return f"/bookings-ui/contract/{squoted(self.booking_contract)}"
 				else:
 					return f"/{webform_route}/{self.booking_contract}/edit"
 
