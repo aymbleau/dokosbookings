@@ -47,8 +47,8 @@ const params = computed(() => {
 const credits = useCredits(computed(() => props.resource.item_code), uom)
 
 const calendarBoundaries = ref({
-  start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-  end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 31)
+  start: new Date(new Date().getFullYear(), new Date().getMonth() - 1, 21),
+  end: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 7)
 })
 
 const unavailabilitiesRes: Resource<booking_resource_slot_t[]> = createResource({
@@ -71,8 +71,8 @@ const handleMonthChange = (params) => {
     return
   }
 
-  calendarBoundaries.value.start = new Date(params.year, Math.min(params.month - 1, 0), 1)
-  calendarBoundaries.value.end = new Date(params.year, Math.min(params.month + 2, 12), 1)
+  calendarBoundaries.value.start = new Date(params.year, Math.max(params.month - 1, 0), 21)
+  calendarBoundaries.value.end = new Date(params.year, Math.min(params.month + 1, 12), 7)
   unavailabilitiesRes.fetch(unavailabilitiesResParams.value)
 }
 
