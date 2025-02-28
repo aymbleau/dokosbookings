@@ -19,8 +19,12 @@ def list_resources(limit=0):
 
 @frappe.whitelist(allow_guest=True)
 def get_resource(route: str):
-	resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", {"route": route})  # type: ignore
-	can_write = resource.has_permission("write")
+	try:
+		resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", {"route": route})  # type: ignore
+		can_write = resource.has_permission("write")
+	except Exception:
+		raise frappe.DoesNotExistError
+
 
 	if not can_write and not resource.published:
 		raise frappe.DoesNotExistError
