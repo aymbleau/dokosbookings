@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
-from frappe.utils.data import get_weekdays, getdate
+from frappe.utils.data import format_date, get_weekdays, getdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
 
@@ -173,14 +173,26 @@ def _get_resources(filters=None, limit=0):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_unavailabilities_for_item(item: str, start, end):
-	from erpnext.venue.doctype.item_booking.item_booking import _get_events
-	events = _get_events(start=start, end=end, item=item)
+def get_unavailabilities_for_item(item: str, start, end, uom=None):
+	from erpnext.venue.doctype.item_booking.item_booking import _get_events, get_availabilities
 	unavailabilities = set()
 
-	for event in events:
-		for date in daterange(event["starts_on"], event["ends_on"]):
-			unavailabilities.add(getdate(date))
+	if uom:
+		availabilities = get_availabilities(item=item, start=start, end=end, uom=uom)
+		date_map = {date: 0 for date in daterange(getdate(start), getdate(end))}
+		for d in availabilities:
+			date_map[getdate(d["start"])] += 1
+			date_map[getdate(d["end"])] += 1
+
+		for day in date_map:
+			if not date_map[day]:
+				unavailabilities.add(day)
+
+	else:
+		for event in _get_events(start=start, end=end, item=item):
+			for date in daterange(event["starts_on"], event["ends_on"]):
+				unavailabilities.add(getdate(date))
+
 	return list(unavailabilities)
 
 
