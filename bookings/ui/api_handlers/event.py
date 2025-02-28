@@ -83,6 +83,8 @@ def list_events(
 
 	my_roles = frappe.get_roles()
 
+	event_registrations = get_event_registrations()
+
 	for event in events:
 		if event.visible_for != "All" and event.role not in my_roles:
 			continue
@@ -98,7 +100,7 @@ def list_events(
 				"venue": None,
 				"registration_item": item_infos.get(event.registration_item_code),
 				"liked_by_me": frappe.session.user in get_liked_by(event),
-				"event_registrations": get_event_registrations()
+				"event_registrations": event_registrations
 			}
 		)
 
