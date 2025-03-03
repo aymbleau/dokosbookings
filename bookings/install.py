@@ -163,7 +163,6 @@ def get_custom_fields():
 				"hidden": 1,
 				"options": "Booking Resource",
 				"print_hide": 1,
-				"insert_after": "enabled_booking_uom",
 			}
 		],
 		"Subscription": [

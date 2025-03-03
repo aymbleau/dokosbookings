@@ -134,7 +134,6 @@ class BookingResource(Document):
 		webitem_doc.update(
 			{
 				"enable_item_booking": 1,
-				"enabled_booking_uom": self.bookings_get_uoms_multiselect(),
 				"website_image": self.image,
 				"is_recurring_item": 0,
 				"item_code": self.item,
