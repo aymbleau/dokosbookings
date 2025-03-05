@@ -184,7 +184,7 @@ def get_unavailabilities_for_item(item: str, start, end, uom=None):
 		availabilities = get_availabilities(item=item, start=start, end=end, uom=uom)
 		date_map = {date: 0 for date in daterange(start, end)}
 		for d in availabilities:
-			if d["remaining"] > 0:
+			if "remaining" in d and d.get("remaining") > 0:
 				date_map[getdate(d["start"])] += 1
 				date_map[getdate(d["end"])] += 1
 
