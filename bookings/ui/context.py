@@ -3,8 +3,21 @@ from frappe.utils.data import squoted
 
 
 def update_website_context(context):
+
 	if not frappe.db.get_single_value("Booking Settings", "redirect_old_pages_to_new_portal"):
 		return
+
+	if frappe.request:
+		path = frappe.request.path
+		if path.startswith("/me"):
+			frappe.local.response['type'] = 'redirect'
+			frappe.local.response['location'] = "/bookings-ui/account"
+			raise frappe.Redirect
+
+		elif path.startswith("/order"):
+			frappe.local.response['type'] = 'redirect'
+			frappe.local.response['location'] = "/bookings-ui/orders"
+			raise frappe.Redirect
 
 	if context.get("controller") == "webshop.webshop.doctype.website_item.website_item":
 		if doc := context.get("doc"):
