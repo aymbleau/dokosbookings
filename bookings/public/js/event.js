@@ -28,7 +28,7 @@ frappe.ui.form.on("Event", {
 			frappe.db
 				.get_list("Item Booking", {
 					filters: { event: frm.doc.name },
-					fields: ["name", "item_name", "color", "starts_on", "status"],
+					fields: ["name", "booking_resource", "color", "starts_on", "status"],
 				})
 				.then((data) => {
 					if (data.length) {
@@ -51,7 +51,7 @@ frappe.ui.form.on("Event", {
 											""
 										)}</div>
 									<div class="right-body">
-										<div style="color: ${d.color};">${d.item_name}</div>
+										<div style="color: ${d.color};">${d.booking_resource}</div>
 										<div class="small" style="color: ${color};">${__(d.status)}</div>
 									</div>
 								</div>
