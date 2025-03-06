@@ -90,12 +90,14 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def on_cancel(self):
 		super().on_cancel()
-		item_bookings = [item.item_booking for item in self.items]
+		item_bookings = [item.item_booking for item in self.items if item.item_booking]
 		if item_bookings:
 			frappe.msgprint(_("Would you like to cancel the associated item bookings ?"),
 				primary_action={
 					"server_action": "bookings.controllers.sales_order.cancel_item_bookings",
-					"args": item_bookings,
+					"args": {
+						"names": item_bookings,
+					},
 					"hide_on_success": True,
 					"label": _("Cancel bookings")
 				}
@@ -108,7 +110,7 @@ def on_transaction_validation(doc, method):
 
 
 @frappe.whitelist()
-def cancel_item_bookings(args: str):
-	for booking in frappe.parse_json(args):
+def cancel_item_bookings(names: str, *args, **kwargs):
+	for booking in frappe.parse_json(names):
 		if frappe.has_permission("Item Booking", ptype="write", doc=booking):
 			frappe.db.set_value("Item Booking", booking, "status", "Cancelled")
