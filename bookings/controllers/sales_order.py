@@ -90,7 +90,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def on_cancel(self):
 		super().on_cancel()
-		item_bookings = [item.item_booking for item in self.items]
+		item_bookings = [item.item_booking for item in self.items if item.item_booking]
 		if item_bookings:
 			frappe.msgprint(_("Would you like to cancel the associated item bookings ?"),
 				primary_action={

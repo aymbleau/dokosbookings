@@ -4,8 +4,11 @@ from frappe.query_builder import Order
 from frappe.utils import now_datetime
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def list_bookings(organization, limit=0):
+	if frappe.session.user == "Guest": # Keep to allow non connected users to access the portal
+		return []
+
 	if not frappe.db.get_value("Portal User", dict(parenttype="Customer", parentfield="portal_users", parent=organization, user=frappe.session.user)):
 		raise frappe.PermissionError
 
