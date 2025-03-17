@@ -29,7 +29,9 @@ export function setSelectedCustomer(val: string) {
 }
 
 export function useAvailableCustomers() {
-  res.reload()
+  if (!res.data && !res.loading && !res.fetched) {
+    res.reload();
+  }
   return computed(() => {
     return (res.data || []) as customer_t[];
   });
