@@ -131,7 +131,7 @@ export interface booking_event_t {
   registrations?: event_registration_t[];
   capacity_info?: event_capacity_info_t;
   liked_by_me: boolean;
-  event_registrations: []
+  registered_by_me: boolean;
 }
 export interface event_capacity_info_t {
   allow_registrations: boolean;

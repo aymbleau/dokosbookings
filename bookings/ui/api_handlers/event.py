@@ -72,7 +72,7 @@ def list_events(
 			"registration_item_code": "registration_item_code",
 			"visible_for": "visible_for",
 			"role": "role",
-			"_liked_by": "_liked_by"
+			"_liked_by": "_liked_by",
 		},
 		limit_page_length=limit,
 		ignore_permissions=True,  # Ignore field-level read permission
@@ -83,7 +83,7 @@ def list_events(
 
 	my_roles = frappe.get_roles()
 
-	event_registrations = get_event_registrations()
+	registered_events = set(get_registered_events())
 
 	for event in events:
 		if event.visible_for != "All" and event.role not in my_roles:
@@ -100,7 +100,7 @@ def list_events(
 				"venue": None,
 				"registration_item": item_infos.get(event.registration_item_code),
 				"liked_by_me": frappe.session.user in get_liked_by(event),
-				"event_registrations": event_registrations
+				"registered_by_me": event.name in registered_events,
 			}
 		)
 
@@ -115,7 +115,7 @@ def get_liked_by(event):
 		return []
 
 
-def get_event_registrations():
+def get_registered_events() -> list[str]:
 	event = frappe.qb.DocType("Event")
 	event_registration = frappe.qb.DocType("Event Registration")
 
@@ -124,8 +124,11 @@ def get_event_registrations():
 		.left_join(event)
 		.on(event_registration.event == event.name)
 		.select(event_registration.event)
-		.where(event.starts_on >= nowdate())
-		.where((event_registration.user == frappe.session.user) | (event_registration.email == frappe.session.user))
+		.where((event.starts_on >= nowdate()) | (event.repeat_till >= nowdate()))
+		.where(
+			(event_registration.user == frappe.session.user)
+			| (event_registration.email == frappe.session.user)
+		)
 	)
 	return query.run(pluck=True)
 
