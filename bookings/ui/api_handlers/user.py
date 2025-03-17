@@ -15,4 +15,6 @@ def get_user_info():
 
 	info["badges"] = get_user_badges(user)
 
+	frappe.utils.add_user_info(user, info)
+
 	return info

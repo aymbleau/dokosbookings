@@ -104,6 +104,18 @@ const STATUSES = {
     theme: "orange",
     icon: "eye",
   },
+  "Resolved": {
+    label: "Résolu",
+    theme: "green",
+  },
+  "Replied": {
+    label: "Une réponse vous a été apportée",
+    theme: "blue",
+  },
+  "On Hold": {
+    label: "En attente",
+    theme: "orange",
+  },
 } as const
 
 const props = defineProps<{

@@ -11,6 +11,12 @@ from bookings.ui.api_handlers.event_registration import (
 	list_event_registrations,
 	register_to_event,
 )
+from bookings.ui.api_handlers.issue import (
+	create_issue,
+	get_comments_list,
+	get_issue_details,
+	get_ticket_details,
+)
 from bookings.ui.api_handlers.list import get_list
 from bookings.ui.api_handlers.orgs import get_my_customers
 from bookings.ui.api_handlers.payment import delete_payment_method, get_payment_url, list_payment_methods

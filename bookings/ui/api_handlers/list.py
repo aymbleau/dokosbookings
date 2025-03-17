@@ -18,7 +18,7 @@ def get_list(
 	parent=None,
 	debug: bool = False,
 	as_dict: bool = True,
-	# or_filters=None,
+	or_filters=None,
 	**extras,
 ):
 	"""Return a list of records by filters, fields, ordering and limit.
@@ -29,7 +29,6 @@ def get_list(
 	:param order_by: Order by this fieldname
 	:param limit_start: Start at this index
 	:param limit_page_length: Number of records to be returned (default 20)"""
-
 	if frappe.session.user == "Guest":
 		config = None
 	else:
@@ -44,13 +43,14 @@ def get_list(
 	order_by = config.get("order_by") or None
 	fields = config.get("fields") or ["name"]
 	filters = {**(filters or {}), **(config.get("filters") or {})}
+	or_filters = {**(or_filters or {}), **(config.get("or_filters") or {})}
 
 	args = frappe._dict(
 		doctype=doctype,
 		parent_doctype=parent,
 		fields=fields,
 		filters=filters,
-		# or_filters=or_filters,
+		or_filters=or_filters,
 		# group_by=group_by,
 		order_by=order_by,
 		limit_start=limit_start,
@@ -155,6 +155,22 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"only_for": ["Customer"],
 			"order_by": "name desc",
 			"postprocess": [_postprocess_add_print_url, _postprocess_add_sign_url],
+		}
+	elif doctype == "Issue":
+		return {
+			"fields": [
+				"subject",
+				"status",
+				"description",
+				"creation",
+				"name"
+			],
+			"or_filters": {
+				"customer": customer_name,
+				"owner": frappe.session.user,
+			},
+			"only_for": ["Customer"],
+			"order_by": "creation desc",
 		}
 
 
