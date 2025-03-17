@@ -1,12 +1,12 @@
 <template>
   <div class="BTextEditor">
-    <div class="flex items-center gap-2 BTextEditor__toolbar">
+    <div class="flex items-center gap-2 BTextEditor__toolbar mt-1" v-if="!readonly">
       <BButton v-bind="buttons.Basic('bold')" />
       <BButton v-bind="buttons.Basic('italic')" />
       <BButton v-bind="buttons.Basic('underline')" />
       <BButton v-bind="buttons.Basic('list')" />
     </div>
-    <hr class="mt-2 mb-1" />
+    <hr class="mt-3 mb-3" v-if="!readonly"/>
     <EditorContent class="whitespace-pre" :editor="editor" />
   </div>
 </template>
@@ -19,7 +19,7 @@ import { EditorContent, useEditor } from "@tiptap/vue-3";
 import { onMounted, watch } from "vue";
 import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 
-const props = defineProps<{ autofocus?: boolean | "select" }>();
+const props = defineProps<{ autofocus?: boolean | "select", readonly?: boolean; }>();
 const model = defineModel<string>();
 
 const editor = useEditor({
@@ -35,6 +35,7 @@ const editor = useEditor({
     const html = normalizeHtml(editor.getHTML());
     model.value = html;
   },
+  editable: !props.readonly
 });
 
 watch(model, (html: string) => {
@@ -114,5 +115,9 @@ br + br.ProseMirror-trailingBreak {
 }
 .BTextEditor :is(u) {
   text-decoration: revert;
+}
+.shadow-input:has([contenteditable="false"]) {
+  cursor: not-allowed;
+  --input-base-shadow: inset 0 0 8px -6px currentColor;
 }
 </style>
