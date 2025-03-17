@@ -86,6 +86,7 @@ def _get_form(issue_id=None) -> form_t:
 				"fieldtype": "Text Editor",
 				"label": _("Description"),
 				"read_only": bool(issue_id),
+				"required": True,
 			},
 		],
 		"buttons": {

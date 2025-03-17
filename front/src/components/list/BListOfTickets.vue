@@ -18,19 +18,7 @@ const COLUMNS = [
   {
     label: "Sujet",
     width: 3,
-    prefix: ({ row }) => {
-      return h("div", { class: "flex gap-2" }, [
-          row.subject,
-          h(
-            BButton,
-            {
-              to: { name: "Ticket", params: { id: row.name } },
-              // leadingIcon: "pen-tool.-rotate-90",
-            },
-            () => ["Voir le ticket"],
-          ),
-      ]);
-    },
+    getLabel: ({ row }) => row.subject,
   },
   {
     label: "Statut",
@@ -41,6 +29,19 @@ const COLUMNS = [
   {
     label: "Date",
     getLabel: ({ row }) => formatDate(new Date(row.creation)),
+  },
+  {
+    label: "",
+    prefix: ({ row }) => {
+      return h(
+        BButton,
+        {
+          to: { name: "Ticket", params: { id: row.name } },
+          // leadingIcon: "pen-tool.-rotate-90",
+        },
+        () => ["Voir le ticket"],
+      )
+    },
   },
 ];
 
@@ -66,12 +67,6 @@ watch(useSelectedCustomer(), () => resource.reload());
 
 <template>
   <ListLoading :resource="resource" />
-  <ListView
-    v-if="resource.data"
-    :columns="COLUMNS"
-    :rows="resource.data"
-    :options="options"
-    row-key="name"
-  />
+  <ListView v-if="resource.data" :columns="COLUMNS" :rows="resource.data" :options="options" row-key="name" />
   <ListLoadMore :resource="resource" />
 </template>
