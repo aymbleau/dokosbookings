@@ -13,7 +13,7 @@ import { useSelectedCustomer } from "@/composables/useCustomer";
 const nowDate = new Date().toISOString().slice(0, 10);
 
 const isPayable = (row: any) => {
-  if (row.status == "To Pay") {
+  if (row.status != "Closed" && (row.billing_status == "Not Billed" || row.billing_status == "Partly Billed")) {
     if (nowDate <= row.valid_till || !row.valid_till) {
       return true;
     }
