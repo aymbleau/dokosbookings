@@ -98,13 +98,13 @@ const can_be_booked = computed(() => {
   return res.resource?.data.prices.length && !missing_badges.value.length
 })
 
-const missing_badges  = computed(() => {
+const missing_badges = computed(() => {
   const required_badges = res.resource?.data?.badges;
-  return required_badges.filter(badge => {
+  return required_badges?.filter(badge => {
     if (!userInfo?.data?.badges.includes(badge.name)) {
       return badge
     }
-  })
+  }) ?? [];
 })
 
 const title1 = computed(() => resource.value?.website_item_data?.web_item_name);
