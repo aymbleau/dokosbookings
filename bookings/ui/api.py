@@ -18,6 +18,12 @@ from bookings.ui.api_handlers.issue import (
 	get_ticket_details,
 )
 from bookings.ui.api_handlers.list import get_list
+from bookings.ui.api_handlers.members import (
+	get_my_permissions,
+	list_org_members,
+	list_permission_specs,
+	upsert_org_members,
+)
 from bookings.ui.api_handlers.orgs import get_my_customers
 from bookings.ui.api_handlers.payment import delete_payment_method, get_payment_url, list_payment_methods
 from bookings.ui.api_handlers.resource import get_resource, get_schedule, list_resources
