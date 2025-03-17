@@ -73,13 +73,13 @@ const can_be_booked = computed(() => {
   return res.data.prices.length && !missing_badges.value.length
 })
 
-const missing_badges  = computed(() => {
+const missing_badges = computed(() => {
   const required_badges = res.data?.badges;
-  return required_badges.filter(badge => {
+  return required_badges?.filter((badge) => {
     if (!userInfo?.data?.badges.includes(badge.name)) {
-      return badge
+      return badge;
     }
-  })
+  }) ?? [];
 })
 
 const handle = provideEditHandle({ res, doctype: "Booking Resource" });
@@ -163,14 +163,14 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section>
 
       <section v-if="res.data?.badges?.length">
-        <BHeader2 class="mb-1">{{ "Badges Nécessaires" }}</BHeader2>
-        <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource:</div>
+        <BHeader2 class="mb-1">{{ "Badges nécessaires" }}</BHeader2>
+        <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource :</div>
         <BLayoutGrid>
-            <BResourceBadge
-              v-for="badge in missing_badges"
-              v-bind="badge"
-            />
-          </BLayoutGrid>
+          <BResourceBadge
+            v-for="badge in missing_badges"
+            v-bind="badge"
+          />
+        </BLayoutGrid>
       </section>
 
       <section v-if="res.data?.services?.length">
