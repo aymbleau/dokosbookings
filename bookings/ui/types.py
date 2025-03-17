@@ -66,6 +66,7 @@ _Postprocess = Callable[[str, list[dict]], None]
 
 class doctype_list_config_t(TypedDict, total=False):
 	filters: dict
+	or_filters: dict
 	fields: list[str]
 	only_for: list[str]
 	order_by: str
