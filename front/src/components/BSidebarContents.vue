@@ -22,7 +22,6 @@ const cart = useCart();
 
   <hr />
 
-  <!-- <BSidebarLink href="/forum" icon="message-circle" label="Forum" /> -->
   <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" />
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"
@@ -30,8 +29,17 @@ const cart = useCart();
     icon="users"
     label="Trombinoscope"
   />
-  <!-- <BSidebarLink href="/kb" icon="help-circle" label="Articles d'aide" /> -->
-  <!-- <BSidebarLink href="/issues" icon="alert-octagon" label="Tickets" /> -->
+
+  <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="bps?.tickets_enabled"/>
+
+  <BSidebarLink 
+    v-for="link in bps?.links"
+    as="a"
+    :href="link.url"
+    :icon="link.icon"
+    :label="link.label"
+    :target="link.open_in_a_new_tab ? '_blank' : '_self'"
+  />
 
   <hr />
 

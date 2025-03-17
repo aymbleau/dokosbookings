@@ -156,6 +156,17 @@ const routes = [
     props: true,
     component: () => import("@/pages/blog/blog-post.vue"),
   },
+  {
+    path: "/tickets",
+    name: "Tickets",
+    component: () => import("@/pages/support/tickets.vue"),
+  },
+  {
+    path: "/ticket/:id",
+    name: "Ticket",
+    props: true,
+    component: () => import("@/pages/support/ticket.vue"),
+  },
 ] as Readonly<RouteRecordRaw[]>;
 
 export const router = createRouter({
