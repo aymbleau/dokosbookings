@@ -11,6 +11,8 @@ class event_t(TypedDict):
 	image: str
 	venue: Any
 	registration_item: Any
+	liked_by_me: bool
+	registered_by_me: bool
 
 
 class credit_conversion_t(TypedDict):

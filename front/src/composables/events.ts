@@ -15,7 +15,7 @@ export function makeGetGroupForEvent() {
   const endOfMonth = new Date(y, m + 1, 0);
 
   return (event: booking_event_t) => {
-    if (event.event_registrations.includes(event.id)) {
+    if (event.registered_by_me) {
       return "registered"
     }
 

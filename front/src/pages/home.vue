@@ -33,9 +33,9 @@ const { data: bookings } = useCachedResource<item_booking_t[]>(
 
 const registered_events = computed(() => {
   return events.value?.filter(e => {
-    return e.event_registrations.includes(e.id)
-  })
-})
+    return e.registered_by_me;
+  }) ?? [];
+});
 </script>
 
 <template>
