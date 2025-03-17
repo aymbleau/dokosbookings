@@ -2,6 +2,7 @@
 import BCustomerDetailsForm from "@/components/BCustomerDetailsForm.vue";
 import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
+import { hasPermission } from "@/composables/usePermissions";
 import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
 </script>
 
@@ -32,7 +33,7 @@ import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
         </BUserDetailsForm>
         <br />
         <br />
-        <BCustomerDetailsForm />
+        <BCustomerDetailsForm v-if="hasPermission('p_read_all_invoices')" />
         <br />
         <br />
         <BHeader2> Moyens de paiement </BHeader2>

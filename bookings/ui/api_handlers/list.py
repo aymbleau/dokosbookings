@@ -2,6 +2,7 @@ import frappe
 from frappe.desk.reportview import validate_args
 from frappe.utils import get_url
 
+from bookings.ui.api_handlers.members import bookings_has_org_permission
 from bookings.ui.types import doctype_list_config_t
 from bookings.ui.utils import get_print_url, ui_get_party
 
@@ -75,6 +76,10 @@ def get_list(
 def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 	customer_name = ui_get_party().name
 
+	extra_tx_filters = {}
+	if not bookings_has_org_permission("p_read_all_invoices"):
+		extra_tx_filters["owner"] = frappe.session.user
+
 	if doctype == "Sales Invoice":
 		return {
 			"fields": [
@@ -89,6 +94,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"filters": {
 				"customer": customer_name,
 				"docstatus": 1,
+				**extra_tx_filters,
 			},
 			"only_for": ["Customer"],
 			"order_by": "name desc",
@@ -109,6 +115,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"filters": {
 				"customer": customer_name,
 				"docstatus": 1,
+				**extra_tx_filters,
 			},
 			"only_for": ["Customer"],
 			"order_by": "name desc",
@@ -131,6 +138,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"party_name": customer_name,
 				"docstatus": 1,
 				"status": ("in", ("Open", "Partially Ordered", "Ordered")),
+				**extra_tx_filters,
 			},
 			"only_for": ["Customer"],
 			"order_by": "name desc",
@@ -152,6 +160,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"customer": customer_name,
 				"docstatus": 1,
 				"status": ("in", ("Pending", "Pending Signature", "Active", "Amended", "Terminated")),
+				**extra_tx_filters,
 			},
 			"only_for": ["Customer"],
 			"order_by": "name desc",
@@ -159,13 +168,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 		}
 	elif doctype == "Issue":
 		return {
-			"fields": [
-				"subject",
-				"status",
-				"description",
-				"creation",
-				"name"
-			],
+			"fields": ["subject", "status", "description", "creation", "name"],
 			"or_filters": {
 				"customer": customer_name,
 				"owner": frappe.session.user,
