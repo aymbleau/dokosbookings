@@ -2,13 +2,14 @@
 import { BButton, BHeaderActions, BInput, BLayoutGrid } from "@/dokos-ui";
 import { Resource } from "@/types";
 import { watchImmediate } from "@vueuse/core";
-import { createResource } from "frappe-ui";
+import { createResource, FormControl } from "frappe-ui";
 import { computed, ref, toRaw } from "vue";
 
 const props = defineProps<{
   url: string;
   params?: any;
   includeParams?: boolean;
+  childSize?: string;
 }>();
 const emits = defineEmits<{
   saved: [any];
@@ -62,6 +63,11 @@ watchImmediate(
             return structuredClone(toRaw(state.value));
           }
         },
+        onSuccess(value) {
+          if (value) {
+            state.value = value;
+          }
+        }
       });
     }
   },
@@ -84,10 +90,12 @@ const FIELD_TYPES_MAPPING = {
   Select: "select",
   Hidden: "hidden",
   Email: "email",
+  "Text Editor": "texteditor"
 } as const;
 
 const fields = computed(() => getter.value?.data?.form?.fields);
 const buttonLabels = computed(() => getter.value?.data?.form?.buttons);
+const docIsReadonly = computed(() => !!getter.value?.data?.form?.read_only);
 
 watchImmediate(
   () => state.value && fields.value,
@@ -119,7 +127,7 @@ const sections = computed(() => {
     if (df.fieldtype == "Section Break") {
       push();
       last().df = df;
-    } else {
+    } else if (!df.hidden) {
       last().fields.push(df);
     }
   }
@@ -140,7 +148,7 @@ const sections = computed(() => {
             {{ section.df.label }}
           </div>
         </div>
-        <BLayoutGrid class="gap-x-8 gap-y-4 items-start" child-size="300px">
+        <BLayoutGrid class="gap-x-8 gap-y-4 items-start" :child-size="childSize || '300px'">
           <BInput
             v-for="df in section.fields"
             class="flex-1"
@@ -151,6 +159,7 @@ const sections = computed(() => {
             :autocomplete="df.autocomplete"
             :options="df.options"
             v-model="state[df.fieldname]"
+            :readonly="df.read_only || docIsReadonly"
           />
         </BLayoutGrid>
       </div>
@@ -159,7 +168,7 @@ const sections = computed(() => {
     <div class="flex gap-2 justify-between items-start flex-row flex-wrap pt-4">
       <div class="flex justify-end items-center gap-2 flex-wrap">
         <BButton
-          v-if="setter"
+          v-if="setter && !docIsReadonly"
           size="lg"
           type="submit"
           :error="setter.error"
@@ -170,7 +179,7 @@ const sections = computed(() => {
           {{ buttonLabels.save }}
         </BButton>
         <BButton
-          v-if="buttonLabels.reset"
+          v-if="buttonLabels.reset && !docIsReadonly"
           type="reset"
           variant="soft"
           @click.prevent="reset"

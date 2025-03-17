@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import BAutocomplete from "@/dokos-ui/components/inputs/BAutocomplete.vue";
+import BTextEditor from "@/dokos-ui/components/inputs/BTextEditor.vue";
 
-defineProps<{
+const props = defineProps<{
   label?: string;
   placeholder?: string;
-  type?: "text" | "date" | "textarea" | "select" | "email" | "hidden";
+  type?: "text" | "date" | "textarea" | "select" | "email" | "hidden" | "texteditor";
   options?: unknown;
   required?: boolean;
+  readonly?: boolean;
 }>();
 const vModel = defineModel<string>();
 const id = "input-" + Math.random().toString(36).slice(2, 10);
@@ -28,6 +30,7 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
       :placeholder="placeholder"
       v-bind="$attrs"
       v-model="vModel"
+      :readonly="readonly"
     />
     <BAutocomplete
       v-else-if="type == 'select'"
@@ -37,6 +40,15 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
       :options="options as any[]"
       v-model="vModel"
     />
+    <BTextEditor
+      v-else-if="type == 'texteditor'"
+      class="!border-0 shadow-input leading-normal rounded-sm px-2 py-1 font-medium"
+      :id="id"
+      :placeholder="placeholder"
+      :options="options as any[]"
+      v-model="vModel"
+      :readonly="readonly"
+    />
     <input
       v-else
       class="!border-0 shadow-input leading-normal rounded-sm px-2 py-1 font-medium"
@@ -45,6 +57,7 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
       :type="type ?? 'text'"
       v-model="vModel"
       v-bind="$attrs"
+      :readonly="readonly"
     />
   </div>
 </template>

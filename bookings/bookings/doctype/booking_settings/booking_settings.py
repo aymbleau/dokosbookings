@@ -11,9 +11,11 @@ class BookingSettings(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
 		from frappe.types import DF
 
 		contract_notification_template: DF.Link | None
+		links: DF.Table[BookingPortalLinks]
 		pubprofiles_enabled: DF.Check
 		pubprofiles_role: DF.Link | None
 		pubprofiles_show_bio: DF.Check
@@ -23,6 +25,7 @@ class BookingSettings(Document):
 		pubprofiles_show_phone: DF.Check
 		pubprofiles_show_website: DF.Check
 		redirect_old_pages_to_new_portal: DF.Check
+		tickets_enabled: DF.Check
 	# end: auto-generated types
 
 	pass

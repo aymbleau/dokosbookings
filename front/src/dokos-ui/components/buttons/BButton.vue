@@ -19,6 +19,7 @@ type BButtonProps = {
   error?: any;
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
   align?: "start" | "center" | "end";
+  target?: "_self" | "_blank"
 };
 
 const props = defineProps<BButtonProps>();
@@ -119,8 +120,9 @@ const styles = computed(() => {
 const componentProps = computed(() => {
   const baseProps = { class: classes.value, style: styles.value } as any;
 
+  baseProps.target = props.target;
   if (externalUrl.value) {
-    baseProps.target = "_blank";
+    baseProps.target = props.target || "_blank";
     baseProps.href = externalUrl.value;
   } else if (props.to) {
     baseProps.to = props.to;
