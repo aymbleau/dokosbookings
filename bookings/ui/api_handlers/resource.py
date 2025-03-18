@@ -49,7 +49,9 @@ def get_resource(route: str):
 
 	badges = []
 	if resource_badges := [b.badge_type for b in resource.badges]:
-		for badge in frappe.get_all("Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]):
+		for badge in frappe.get_all(
+			"Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]
+		):
 			badge.image = frappe.utils.get_url(badge.badge_image)
 			badges.append(badge)
 
@@ -117,8 +119,13 @@ def _get_resources(filters=None, limit=0):
 	# from webshop.templates.pages.book_resources import get_items
 	filters = frappe.parse_json(filters) if filters else {}
 
+	item_codes = frappe.get_all(
+		"Booking Resource", {"disabled": 0, "published": 1, "item": ("is", "set")}, pluck="item"
+	)
+
 	query_filters = [
-		["enable_item_booking", "=", 1],
+		# ["enable_item_booking", "=", 1],
+		["item_code", "in", item_codes],
 		["published", "=", 1],
 	]
 	if filters.get("item_groups"):
