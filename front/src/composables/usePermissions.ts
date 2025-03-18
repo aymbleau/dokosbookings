@@ -10,7 +10,7 @@ const myPermissions: Resource = createResource({
 watch(useSelectedCustomer(), () => myPermissions.reload());
 
 export function usePermissions() {
-  if (!myPermissions.fetched && !myPermissions.loading) {
+  if (!myPermissions.fetched && !myPermissions.loading && !myPermissions.error) {
     myPermissions.reload();
   }
   return myPermissions;
