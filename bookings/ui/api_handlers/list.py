@@ -155,6 +155,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"signatory",
 				"signature_datetime",
 				"status",
+				"termination_requested",
 			],
 			"filters": {
 				"customer": customer_name,
