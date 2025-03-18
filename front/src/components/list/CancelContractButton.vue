@@ -16,6 +16,8 @@ const termDateRes = createResource({
   },
 });
 
+const termDate = ref("");
+
 watchImmediate(
   () => props.name,
   (v) => {
@@ -28,6 +30,7 @@ watch(
   () => termDateRes.data,
   (v) => {
     atDate.value = v;
+    termDate.value = v;
   },
 );
 
