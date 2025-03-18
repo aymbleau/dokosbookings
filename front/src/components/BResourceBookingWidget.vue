@@ -173,13 +173,13 @@ useTitle(computed(() => "Réserver - " + title.value));
     </div>
     <div v-else-if="!can_be_booked">
       <BHeader2> Vous n'êtes pas autorisé·e à réserver cette ressource </BHeader2>
-      <div>Il vous manque les badges suivants:</div>
+      <div>Il vous manque les badges suivants :</div>
       <BLayoutGrid>
-          <BResourceBadge
-            v-for="badge in missing_badges"
-            v-bind="badge"
-          />
-        </BLayoutGrid>
+        <BResourceBadge
+          v-for="badge in missing_badges"
+          v-bind="badge"
+        />
+      </BLayoutGrid>
     </div>
     <div v-else class="flex flex-col gap-2">
       <BHeader2> Choisissez un tarif </BHeader2>

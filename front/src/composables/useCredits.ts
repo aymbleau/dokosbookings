@@ -1,4 +1,4 @@
-import { computed, MaybeRef, unref, watch } from "vue";
+import { computed, MaybeRef, unref } from "vue";
 import { useCachedResource } from "./resource";
 
 export function useCredits(item: MaybeRef<string>, uom: MaybeRef<string>) {
