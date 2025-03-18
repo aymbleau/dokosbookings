@@ -10,16 +10,20 @@ export function useResource<Data extends any, Params = {}>(url: string, params: 
   return { res, data };
 }
 
-
+const _resCache = {};
 export function useCachedResource<Data extends any, Params = {}>(url: string, params?: MaybeRef<Params>) {
   const _create = (params: Params) => {
-    const cacheKey = params ? [url, params] : url;
-    return createResource({
+    const cacheKey = JSON.stringify(params ? [url, params] : url);
+    const r = _resCache[cacheKey] ??= createResource({
       url,
       cache: cacheKey,
       params: params,
-      auto: true,
+      auto: false,
     });
+    if (!r.loading && !r.fetched) {
+      r.fetch();
+    }
+    return r;
   }
   const res = ref<Resource<Data>>(_create(unref(params)));
   if (params && isRef(params)) {
