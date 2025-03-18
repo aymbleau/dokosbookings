@@ -47,6 +47,7 @@ class BookingContract(WebsiteGenerator):
 		deposit: DF.Currency
 		email: DF.Data | None
 		fixed_duration: DF.Check
+		initial_contract_end_date: DF.Date | None
 		minimum_duration: DF.Int
 		naming_series: DF.Literal["BOOK-CONTRACT-.YYYY.-"]
 		no_automatic_payment: DF.Check
@@ -61,6 +62,7 @@ class BookingContract(WebsiteGenerator):
 		signature_checkbox: DF.Check
 		signature_datetime: DF.Datetime | None
 		status: DF.Literal["Draft", "Pending", "Pending Signature", "Active", "Amended", "Terminated", "Cancelled"]
+		termination_requested: DF.Check
 	# end: auto-generated types
 
 	website = frappe._dict(
@@ -146,6 +148,9 @@ class BookingContract(WebsiteGenerator):
 
 	def on_submit(self):
 		self.link_customer_and_user(self.email)
+
+		if not self.initial_contract_end_date:
+			self.initial_contract_end_date = self.contract_end_date
 
 		if self.signatory:
 			self.db_set("status", "Active")
@@ -385,8 +390,15 @@ class BookingContract(WebsiteGenerator):
 		if not termination_date:
 			return
 
-		self.contract_end_date = termination_date
-		self.db_set("contract_end_date", termination_date)
+		if self.termination_requested:
+			return frappe.throw("This contract has already been terminated")
+
+		initial_end_date = self.contract_end_date
+		self.db_set({
+			"contract_end_date": termination_date,
+			"initial_contract_end_date": initial_end_date,
+			"termination_requested": True,
+		})
 
 		for subscription in frappe.get_all("Subscription", filters={"booking_contract": self.name}, fields=["name", "cancellation_date"]):
 			if getdate(subscription.cancellation_date) > getdate(termination_date):
