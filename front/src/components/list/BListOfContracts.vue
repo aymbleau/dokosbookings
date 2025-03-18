@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from "@/composables/datetime";
 import { useSelectedCustomer } from "@/composables/useCustomer";
-import { BButton, BLayoutGrid, BRichCard } from "@/dokos-ui";
+import { BBadge, BButton, BLayoutGrid, BRichCard } from "@/dokos-ui";
 import { ListView, createListResource } from "frappe-ui";
 import { h, watch } from "vue";
 import CancelContractButton from "./CancelContractButton.vue";
@@ -20,7 +20,7 @@ const isSignable = (row: any) => {
 };
 
 const isCancellable = (row: any) => {
-  if (row.status == "Active") {
+  if (row.status == "Active" && !row.termination_requested) {
     return true;
   }
   return false;
@@ -69,8 +69,17 @@ const COLUMNS = [
   },
   {
     label: "Date de fin",
-    getLabel: ({ row }) =>
-      row.contract_end_date ? formatDate(new Date(row.contract_end_date)) : "",
+    prefix: ({ row }) => {
+      if (!row.contract_end_date) {
+        return null;
+      }
+      const text = formatDate(new Date(row.contract_end_date));
+      if (row.termination_requested) {
+        return h(BBadge, { theme: "red" }, () => [text])
+      } else {
+        return h("div", {"class": "truncate text-base"}, [text]);
+      }
+    }
   },
   {
     label: "Signataire",
