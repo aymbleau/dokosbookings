@@ -4,6 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
+
 class BookingSettings(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -11,11 +12,13 @@ class BookingSettings(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
 
 		contract_notification_template: DF.Link | None
 		links: DF.Table[BookingPortalLinks]
+		perm_management_enabled: DF.Check
 		pubprofiles_enabled: DF.Check
 		pubprofiles_role: DF.Link | None
 		pubprofiles_show_bio: DF.Check
