@@ -237,6 +237,15 @@ function assertUnreachable(x: never): never {
           Réserver ce créneau
         </BButton>
         <BButton
+          v-if="availableActions.includes('book') && (isConfirmed || isInCart)"
+          @click="act('book')"
+          theme="blue"
+          leading-icon="shopping-bag"
+          size="lg"
+        >
+          Réserver ce créneau à nouveau
+        </BButton>
+        <BButton
           v-if="availableActions.includes('uncart')"
           @click="act('uncart')"
           theme="orange"
@@ -253,15 +262,6 @@ function assertUnreachable(x: never): never {
           size="lg"
         >
           Annuler ma réservation
-        </BButton>
-        <BButton
-          v-if="availableActions.includes('book') && (isConfirmed || isInCart)"
-          @click="act('book')"
-          theme="blue"
-          leading-icon="shopping-bag"
-          size="lg"
-        >
-          Réserver ce créneau à nouveau
         </BButton>
       </div>
     </template>
