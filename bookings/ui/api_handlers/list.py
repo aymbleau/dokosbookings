@@ -104,6 +104,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"status",
 				"total_taxes_and_charges",
 				"transaction_date",
+				"billing_status",
 			],
 			"filters": {
 				"customer": customer_name,

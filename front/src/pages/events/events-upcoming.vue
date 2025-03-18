@@ -34,42 +34,44 @@ const { res, data } = useCachedResource<booking_event_t[]>(
       <template v-else-if="!data?.length"> Aucun évènement </template>
 
       <template v-for="group in groupEvents(data)">
-        <BHeader2>
-          <template v-if="group.groupKey == 'registered' && group.events.length"> Mes Inscriptions </template>
-          <template v-if="group.groupKey == 'liked' && group.events.length"> Mes Favoris </template>
-          <template v-if="group.groupKey == 'today'"> Aujourd'hui </template>
-          <template v-if="group.groupKey == 'thisWeek'">
-            Plus tard cette semaine
-          </template>
-          <template v-if="group.groupKey == 'thisMonth'">
-            Plus tard ce mois-ci
-          </template>
-          <template v-if="group.groupKey == 'future'">
-            <hr />
-          </template>
-        </BHeader2>
-        <BLayoutGrid>
-          <BRichCard
-            v-for="event in group.events"
-            :title="event.subject"
-            :image="event.image"
-            :to="{ name: 'Event', params: { id: event.id } }"
-          >
-            <template #subtitle>
-              {{
-                formatDateTimeRange(
-                  new Date(event.starts_on),
-                  new Date(event.ends_on),
-                )
-              }}
+        <div v-if="group.events.length">
+          <BHeader2>
+            <template v-if="group.groupKey == 'registered'"> Mes Inscriptions </template>
+            <template v-if="group.groupKey == 'liked'"> Mes Favoris </template>
+            <template v-if="group.groupKey == 'today'"> Aujourd'hui </template>
+            <template v-if="group.groupKey == 'thisWeek'">
+              Plus tard cette semaine
             </template>
-            <div
-              class="m-2 mt-0 text-sm max-h-16 overflow-hidden overflow-ellipsis line-clamp-4"
+            <template v-if="group.groupKey == 'thisMonth'">
+              Plus tard ce mois-ci
+            </template>
+            <template v-if="group.groupKey == 'future'">
+              <hr />
+            </template>
+          </BHeader2>
+          <BLayoutGrid>
+            <BRichCard
+              v-for="event in group.events"
+              :title="event.subject"
+              :image="event.image"
+              :to="{ name: 'Event', params: { id: event.id } }"
             >
-              {{ strip(event.description || "") }}
-            </div>
-          </BRichCard>
-        </BLayoutGrid>
+              <template #subtitle>
+                {{
+                  formatDateTimeRange(
+                    new Date(event.starts_on),
+                    new Date(event.ends_on),
+                  )
+                }}
+              </template>
+              <div
+                class="m-2 mt-0 text-sm max-h-16 overflow-hidden overflow-ellipsis line-clamp-4"
+              >
+                {{ strip(event.description || "") }}
+              </div>
+            </BRichCard>
+          </BLayoutGrid>
+        </div>
       </template>
     </BLayoutPage>
   </BLayout>
