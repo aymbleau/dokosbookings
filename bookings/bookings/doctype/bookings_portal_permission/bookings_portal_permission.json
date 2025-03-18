@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-03-17 11:17:32.084117",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "reference_name",
+  "user",
+  "column_break_qvey",
+  "p_manage_members",
+  "p_read_all_invoices"
+ ],
+ "fields": [
+  {
+   "default": "Customer",
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Reference Name",
+   "options": "reference_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_qvey",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "p_manage_members",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Manage members and permissions"
+  },
+  {
+   "default": "0",
+   "fieldname": "p_read_all_invoices",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Access to all invoices"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-03-17 12:14:25.565124",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Bookings Portal Permission",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

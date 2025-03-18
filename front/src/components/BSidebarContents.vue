@@ -3,6 +3,7 @@ import { formatCurrency } from "@/composables/format";
 import { isGuest } from "@/composables/session";
 import { usePortalSettings, useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
+import { hasPermission } from "@/composables/usePermissions";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
 
 const ws = useWebsiteSettings();
@@ -32,7 +33,7 @@ const cart = useCart();
 
   <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="bps?.tickets_enabled"/>
 
-  <BSidebarLink 
+  <BSidebarLink
     v-for="link in bps?.links"
     as="a"
     :href="link.url"
@@ -66,6 +67,7 @@ const cart = useCart();
     <BSidebarLink to="/orders" icon="package" label="Commandes" />
     <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
     <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
+    <BSidebarLink to="/members" icon="users" label="Organisation" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
   </template>
 
   <hr />
