@@ -56,14 +56,16 @@ const credits = useCredits(toRef(props, "item"), toRef(props, "uom"))
 
 const availableActions = computed<action_t[]>(() => {
   const out: action_t[] = [];
-  out.push("book");
+  if (props.available) {
+    out.push("book");
+  }
   if (props.isInCart) {
     out.push("uncart");
   }
   if (props.isConfirmed) {
     out.push("cancel");
   }
-  if (credits.value) {
+  if (credits.value && props.available) {
     out.push("credits");
   }
   return out;
