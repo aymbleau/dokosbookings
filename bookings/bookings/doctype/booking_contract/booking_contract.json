@@ -32,6 +32,9 @@
   "contract_end_date",
   "minimum_duration",
   "prior_notice",
+  "column_break_uamg",
+  "termination_requested",
+  "initial_contract_end_date",
   "amendment_duration_section",
   "amendment_start_date",
   "resources_section",
@@ -372,6 +375,25 @@
    "fieldname": "no_automatic_payment",
    "fieldtype": "Check",
    "label": "Do not process payment automatically"
+  },
+  {
+   "fieldname": "column_break_uamg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.termination_requested",
+   "fieldname": "initial_contract_end_date",
+   "fieldtype": "Date",
+   "label": "Initial Contract End Date",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.termination_requested",
+   "fieldname": "termination_requested",
+   "fieldtype": "Check",
+   "label": "Termination requested",
+   "read_only": 1
   }
  ],
  "has_web_view": 1,
@@ -399,7 +421,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2025-02-25 10:13:52.687895",
+ "modified": "2025-03-18 13:05:17.144177",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
@@ -440,6 +462,7 @@
   }
  ],
  "route": "booking-contracts",
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [
