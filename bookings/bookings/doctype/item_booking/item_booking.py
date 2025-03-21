@@ -1754,11 +1754,11 @@ def cancel_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 	add_comment = False
 
-	if bookings := frappe.db.exists(
+	if booking_event := frappe.db.exists(
 		"Item Booking",
 		{"google_calendar_id": account.google_calendar_id, "google_calendar_event_id": event.get("id")},
 	):
-		booking = frappe.get_doc("Item Booking", bookings)
+		booking = frappe.get_doc("Item Booking", booking_event)
 
 		try:
 			booking.flags.pulled_from_google_calendar = True
