@@ -1754,14 +1754,11 @@ def cancel_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
 	add_comment = False
 
-	if frappe.db.exists(
+	if booking_event := frappe.db.exists(
 		"Item Booking",
 		{"google_calendar_id": account.google_calendar_id, "google_calendar_event_id": event.get("id")},
 	):
-		booking = frappe.get_doc(
-			"Item Booking",
-			{"google_calendar_id": account.google_calendar_id, "google_calendar_event_id": event.get("id")},
-		)
+		booking = frappe.get_doc("Item Booking", booking_event)
 
 		try:
 			booking.flags.pulled_from_google_calendar = True
@@ -1790,14 +1787,11 @@ def insert_event_in_google_calendar(doc, method=None):
 	if (
 		not doc.sync_with_google_calendar
 		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
+		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
 	):
 		return
 
 	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	if not account.push_to_google_calendar:
-		return
 
 	event = {
 		"summary": doc.title,
@@ -1835,19 +1829,15 @@ def update_event_in_google_calendar(doc, method=None):
 		doc.flags.pulled_from_google_calendar
 		or doc.modified == doc.creation
 		or not doc.sync_with_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
+		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
 	):
 		return
 
 	if doc.sync_with_google_calendar and not doc.google_calendar_event_id:
 		# If sync_with_google_calendar is checked later, then insert the event rather than updating it.
-		insert_event_in_google_calendar(doc)
-		return
+		return insert_event_in_google_calendar(doc)
 
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	if not account.push_to_google_calendar:
-		return
+	google_calendar, dummy = get_google_calendar_object(doc.google_calendar)
 
 	try:
 		event = (
@@ -1889,14 +1879,11 @@ def delete_event_in_google_calendar(doc, method=None):
 		not doc.google_calendar_event_id
 		or doc.flags.pulled_from_google_calendar
 		or not doc.sync_with_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar})
+		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
 	):
 		return
 
 	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	if not account.push_to_google_calendar:
-		return
 
 	try:
 		event = (
