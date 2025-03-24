@@ -1,0 +1,139 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:template_title",
+ "creation": "2025-03-21 18:12:40.374188",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "published",
+  "status",
+  "template_title",
+  "description",
+  "expiration_tab",
+  "has_expiration_rule",
+  "select_rrule",
+  "section_break_fznt",
+  "expiration_rule",
+  "rrule",
+  "column_break_vucg",
+  "repeat"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_title",
+   "fieldtype": "Data",
+   "label": "Template Title",
+   "unique": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "default": "0",
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Published"
+  },
+  {
+   "fieldname": "expiration_tab",
+   "fieldtype": "Tab Break",
+   "label": "Expiration"
+  },
+  {
+   "depends_on": "eval:doc.has_expiration_rule",
+   "fieldname": "select_rrule",
+   "fieldtype": "Button",
+   "label": "Select an expiration rule",
+   "mandatory_depends_on": "eval:doc.has_expiration_rule&&!doc.rrule"
+  },
+  {
+   "depends_on": "eval:doc.has_expiration_rule",
+   "fieldname": "repeat",
+   "fieldtype": "HTML",
+   "label": "Expiration Rule"
+  },
+  {
+   "fieldname": "rrule",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "RRULE"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_expiration_rule",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "This document should be submitted again periodically"
+  },
+  {
+   "depends_on": "eval:doc.rrule && doc.has_expiration_rule",
+   "fieldname": "expiration_rule",
+   "fieldtype": "Heading",
+   "label": "Expiration Rule:"
+  },
+  {
+   "fieldname": "section_break_fznt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_vucg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "No Expiration",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Status",
+   "options": "No Expiration\nExpires Periodically"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "group": "Documents",
+   "link_doctype": "Booking Document",
+   "link_fieldname": "booking_document_template"
+  }
+ ],
+ "modified": "2025-03-24 13:21:24.135461",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Document Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Pink",
+   "title": "No Expiration"
+  },
+  {
+   "color": "Light Blue",
+   "title": "Expires Periodically"
+  }
+ ]
+}

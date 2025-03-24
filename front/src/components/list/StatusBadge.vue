@@ -116,6 +116,10 @@ const STATUSES = {
     label: "En attente",
     theme: "orange",
   },
+  "Pending Upload": {
+    label: "En attente",
+    theme: "orange",
+  },
 } as const
 
 const props = defineProps<{
