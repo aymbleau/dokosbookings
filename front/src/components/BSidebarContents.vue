@@ -68,6 +68,7 @@ const cart = useCart();
     <BSidebarLink to="/orders" icon="package" label="Commandes" />
     <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
     <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
+    <BSidebarLink :to="{ name: 'Documents' }" icon="file" label="Documents"/>
     <BSidebarLink to="/members" icon="users" label="Organisation" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
   </template>
 

@@ -1,0 +1,96 @@
+# Copyright (c) 2025, Dokos SAS and contributors
+# For license information, please see license.txt
+
+import frappe
+from dateutil.rrule import rrulestr
+from frappe.model.document import Document
+from frappe.utils import getdate, nowdate
+from frappe.utils.user import is_system_user
+
+from bookings.ui.api_handlers.members import bookings_has_org_permission
+
+
+class BookingDocument(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		amended_from: DF.Link | None
+		booking_document_template: DF.Link
+		customer: DF.Link | None
+		customer_name: DF.Data | None
+		document_date: DF.Date
+		expiration_date: DF.Date | None
+		file: DF.Attach
+		status: DF.Literal["Inactive", "Active", "Expired"]
+		title: DF.Data | None
+	# end: auto-generated types
+
+	def validate(self):
+		self.set_title()
+		self.set_expiration_date()
+		self.set_status()
+
+	def set_title(self):
+		self.title = f"{self.booking_document_template} - {self.customer}"
+
+	def set_status(self, commit=False):
+		status = "Inactive"
+		if self.docstatus.is_cancelled():
+			status = "Cancelled"
+
+		elif self.expiration_date and getdate(self.expiration_date) <= getdate(nowdate()):
+			status = "Expired"
+
+		elif getdate(self.document_date) <= getdate(nowdate()):
+			status = "Active"
+
+
+		if commit and self.status != status:
+			self.db_set("status", status)
+
+		self.status = status
+
+	def set_expiration_date(self):
+		self.expiration_date = self.get_expiration_date()
+
+	def get_expiration_date(self):
+		template = frappe.get_cached_doc("Booking Document Template", self.booking_document_template)
+		if template.has_expiration_rule and template.rrule:
+
+			if (rrule_r := rrulestr(
+				template.rrule,
+				dtstart=getdate(self.document_date),
+				ignoretz=True,
+				cache=False,
+			)):
+				if (date_list := list(rrule_r)) and len(date_list) > 1:
+					return date_list[1]
+
+	def on_cancel(self):
+		self.set_status()
+
+	def has_permission(self, permtype="read", *, debug=False, user=None):
+		if is_system_user(user or frappe.session.user):
+			return super().has_permission(permtype, debug=debug, user=user)
+
+		if self.owner == (user or frappe.session.user):
+			True
+
+		if bookings_has_org_permission("p_read_all_invoices"):
+			return True
+
+		return False
+
+
+
+def set_documents_statuses():
+	for document in frappe.get_all("Booking Document", {"docstatus": 1, "status": "Inactive", "document_date": ("<=", nowdate())}):
+		frappe.get_doc("Booking Document", document.name).set_status(commit=True)
+
+	for document in frappe.get_all("Booking Document", {"docstatus": 1, "status": "Active", "expiration_date": ("<=", nowdate())}):
+		frappe.get_doc("Booking Document", document.name).set_status(commit=True)

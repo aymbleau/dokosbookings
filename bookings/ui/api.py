@@ -5,12 +5,14 @@ from bookings.ui.api_handlers.booking import list_bookings
 from bookings.ui.api_handlers.contract import get_contract, sign_contract
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types
 from bookings.ui.api_handlers.customer import get_customer_details, get_customers, set_customer_details
+from bookings.ui.api_handlers.documents import create_document, get_document
 from bookings.ui.api_handlers.event import download_ical, get_event, list_events
 from bookings.ui.api_handlers.event_registration import (
 	get_event_registration_form,
 	list_event_registrations,
 	register_to_event,
 )
+from bookings.ui.api_handlers.file import upload_file
 from bookings.ui.api_handlers.issue import (
 	create_issue,
 	get_comments_list,
