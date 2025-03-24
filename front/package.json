@@ -8,6 +8,11 @@
   "copy-html-entry": "cp ../bookings/public/bookings-ui/index.html ../bookings/www/bookings_ui/index.html"
  },
  "dependencies": {
+  "@fullcalendar/core": "^6.1.15",
+  "@fullcalendar/daygrid": "^6.1.15",
+  "@fullcalendar/list": "^6.1.15",
+  "@fullcalendar/timegrid": "^6.1.15",
+  "@fullcalendar/vue3": "^6.1.15",
   "@headlessui/vue": "^1.7.22",
   "@iconify-json/lucide": "^1.1.99",
   "@iconify-json/ph": "^1.1.5",
