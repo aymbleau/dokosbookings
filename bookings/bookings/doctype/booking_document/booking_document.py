@@ -68,8 +68,9 @@ class BookingDocument(Document):
 				ignoretz=True,
 				cache=False,
 			)):
-				if (date_list := list(rrule_r)) and len(date_list) > 1:
-					return date_list[1]
+				for day in list(rrule_r):
+					if getdate(day) > getdate(nowdate()):
+						return getdate(day)
 
 	def on_cancel(self):
 		self.set_status()
