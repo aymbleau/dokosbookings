@@ -10,6 +10,7 @@ def after_install():
 	add_custom_fields()
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
 	convert_items_to_resources()
+	set_venue_settings_defaults()
 
 
 def after_migrate():
@@ -398,3 +399,12 @@ def convert_items_to_resources():
 		except Exception:
 			print(f"Item: {item.name}")
 			print(frappe.get_traceback())
+
+
+def set_venue_settings_defaults():
+	try:
+		venue_settings = frappe.get_single("Venue Settings")
+		if not venue_settings.get("minute_uom") and frappe.db.exists("UOM", "Minute"):
+			venue_settings.db_set("minute_uom", "Minute")
+	except Exception:
+		frappe.log_error()
