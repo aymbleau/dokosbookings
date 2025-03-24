@@ -34,14 +34,14 @@ class EventSlotBooking(Document):
 		self.update_slot()
 
 	def check_slots_number(self):
-		slots_limit = frappe.db.get_value("Event Slot", self.event_slot, "available_bookings")
+		slots_limit: int = frappe.db.get_value("Event Slot", self.event_slot, "available_bookings")
+		count: int = frappe.db.count("Event Slot Booking", filters={"event_slot": self.event_slot})
 
-		if (
-			len(frappe.get_all("Event Slot Booking", filters={"event_slot": self.event_slot})) + 1
-		) > slots_limit:
-			frappe.throw(
-				_("Only {0} users can be booked against this event slot").format(cint(slots_limit))
-			)
+		if self.is_new():
+			count += 1
+
+		if count > slots_limit:
+			frappe.throw(_("Only {0} users can be booked against this event slot").format(cint(slots_limit)))
 
 	def update_slot(self):
 		users = [
