@@ -5,7 +5,7 @@ import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.test_runner import make_test_objects
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, nowdate, getdate
+from frappe.utils import add_days, add_months, getdate, nowdate
 
 test_dependencies = ["Item", "Customer"]
 
@@ -80,7 +80,7 @@ class TestBookingContract(FrappeTestCase):
 		subscription = frappe.get_doc("Subscription", sales_order.subscription)
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
 		self.assertEqual(subscription.start, contract.contract_start_date)
-		self.assertEqual(subscription.start, sales_order.transaction_date)
+		self.assertEqual(subscription.start, sales_order.from_date)
 		self.assertEqual(
 			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
 		)
