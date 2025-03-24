@@ -52,7 +52,7 @@ async function upload() {
 
 <template>
   <BDocumentUploader @file-success="display_modal"/>
-  <FDialog v-model="modal" :options="{ title: 'Téléverser ce document ?' }">
+  <FDialog v-model="modal" :options="{ title: 'Téléverser ce document ?', size: '2xl' }">
     <template #body-content>
       <p class="mb-5">
         <BInput
