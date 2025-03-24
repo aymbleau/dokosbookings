@@ -3,14 +3,14 @@
 
 import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
-from frappe.test_runner import make_test_objects
-from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, nowdate, getdate
+from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import make_test_objects
+from frappe.utils import add_days, add_months, getdate, nowdate
 
 test_dependencies = ["Item", "Customer"]
 
 
-class TestBookingContract(FrappeTestCase):
+class TestBookingContract(IntegrationTestCase):
 	def setUp(cls) -> None:
 		make_test_objects("Item", ITEM_RECORDS)
 		make_test_objects("Address", ADDRESS_RECORDS)
