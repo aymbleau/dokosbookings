@@ -59,15 +59,21 @@ frappe.ui.form.on("Event Slot", {
 	ends_on(frm) {
 		frm.trigger("show_warning_if_needed");
 	},
-	async show_warning_if_needed(frm) {
-		if (!frm.doc.starts_on || !frm.doc.ends_on || !frm.doc.event) {
-			return frm.set_intro(null);
-		}
-
-		const msg = (await frm.call("is_slot_outside_event"))?.message ?? "";
-		frm.set_intro(null);
-		if (msg) {
-			frm.set_intro(msg, "orange");
-		}
-	},
+	show_warning_if_needed: frappe.utils.throttle(show_warning_if_needed, 500),
 });
+
+async function show_warning_if_needed(frm) {
+	if (!frm.doc.starts_on || !frm.doc.ends_on || !frm.doc.event) {
+		return frm.set_intro(null);
+	}
+
+	const msg = await frappe.xcall("bookings.bookings.doctype.event_slot.event_slot.is_slot_outside_event", {
+		event: frm.doc.event,
+		starts_on: frm.doc.starts_on,
+		ends_on: frm.doc.ends_on,
+	});
+	frm.set_intro(null);
+	if (msg) {
+		frm.set_intro(msg, "orange");
+	}
+};
