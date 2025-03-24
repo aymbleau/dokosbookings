@@ -17,7 +17,7 @@ const { data: doc } = useResource(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mon contrat">
+      <BHeader :title="doc?.booking_document_template || 'Mon Document'">
         <BHeaderActions>
           <!-- <BButton
             v-if="!pending && doc?.print_url"
