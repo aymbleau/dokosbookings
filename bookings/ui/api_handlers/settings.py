@@ -52,7 +52,9 @@ def get_cart_settings():
 @frappe.whitelist(allow_guest=True)
 def get_bookings_portal_settings():
 	bps = frappe.get_single("Booking Settings")
-	return pick(bps.as_dict(), {"pubprofiles_enabled", "tickets_enabled", "links", "perm_management_enabled"})
+	out = pick(bps.as_dict(), {"pubprofiles_enabled", "tickets_enabled", "links", "perm_management_enabled"})
+	out["event_slots_enabled"] = _can_read_doctype("Event Slot")
+	return out
 
 
 @frappe.whitelist(allow_guest=True)
@@ -63,3 +65,11 @@ def get_all_settings():
 		"cart_settings": get_cart_settings(),
 		"bookings_portal_settings": get_bookings_portal_settings(),
 	}
+
+
+def _can_read_doctype(doctype: str):
+	if not frappe.permissions.has_permission(doctype):
+		return False
+	if not frappe.db.exists(doctype, {}):
+		return False
+	return True
