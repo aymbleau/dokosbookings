@@ -12,11 +12,8 @@ class BookingCreditType(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_credit_type_conversions.booking_credit_type_conversions import BookingCreditTypeConversions
 		from frappe.types import DF
-
-		from bookings.bookings.doctype.booking_credit_type_conversions.booking_credit_type_conversions import (
-			BookingCreditTypeConversions,
-		)
 
 		conversion_table: DF.Table[BookingCreditTypeConversions]
 		credits: DF.Int

@@ -17,6 +17,8 @@
   "credits",
   "validity",
   "conversions_section",
+  "conversion_table_html",
+  "new_rule_button",
   "conversion_table"
  ],
  "fields": [
@@ -32,26 +34,35 @@
    "fieldtype": "Section Break"
   },
   {
+   "description": "eg. 20 coworking days - 2025",
    "fieldname": "label",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Label",
+   "label": "What is the name of your booking credit type ?",
+   "placeholder": "20 coworking days - 2025",
    "reqd": 1,
    "unique": 1
   },
   {
+   "depends_on": "eval:doc.label",
+   "description": "eg. 20 coworking days ticket",
    "fieldname": "item",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Item",
+   "label": "Which item will be used for invoicing ?",
    "options": "Item",
+   "placeholder": "20 coworking days",
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.label&&doc.item",
+   "description": "eg. Unit",
+   "fetch_from": "item.sales_uom",
+   "fetch_if_empty": 1,
    "fieldname": "uom",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Unit of Measure",
+   "label": "Which invoicing unit of measure should generate credits ?",
    "options": "UOM",
    "reqd": 1
   },
@@ -61,32 +72,48 @@
   },
   {
    "default": "1",
-   "description": "Number of credits allocation for each item purchase",
+   "depends_on": "eval:doc.label&&doc.item&&doc.uom",
+   "description": "eg. 1 unit of the item \"20 coworking days\" should give 20 credits to the buyer",
    "fieldname": "credits",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Credits",
+   "label": "How many credit should be attributed for each sales ?",
+   "placeholder": "20",
    "reqd": 1
   },
   {
-   "description": "Leave empty if credits have a no validity end date",
+   "depends_on": "eval:doc.label&&doc.item&&doc.uom&&doc.credits",
+   "description": "Add a duration to set an expiry period or leave empty if these credits have no validity end date",
    "fieldname": "validity",
    "fieldtype": "Duration",
-   "label": "Validity"
+   "label": "How long should these credits stay active ?",
+   "placeholder": "360j"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
+   "depends_on": "eval:doc.label&&doc.item&&doc.uom",
    "fieldname": "conversions_section",
    "fieldtype": "Section Break",
-   "label": "Conversions"
+   "label": "Conversion Rules"
   },
   {
    "fieldname": "conversion_table",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Conversion Table",
    "options": "Booking Credit Type Conversions"
+  },
+  {
+   "fieldname": "conversion_table_html",
+   "fieldtype": "HTML",
+   "label": "Conversion Table HTML"
+  },
+  {
+   "fieldname": "new_rule_button",
+   "fieldtype": "Button",
+   "label": "New rule"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [
   {
@@ -105,7 +132,7 @@
    "link_fieldname": "booking_credit_type"
   }
  ],
- "modified": "2025-02-17 13:32:36.321150",
+ "modified": "2025-03-25 13:55:18.780111",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Credit Type",
@@ -139,6 +166,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
