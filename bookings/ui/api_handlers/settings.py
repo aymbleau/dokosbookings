@@ -66,3 +66,11 @@ def get_all_settings():
 		"cart_settings": get_cart_settings(),
 		"bookings_portal_settings": get_bookings_portal_settings(),
 	}
+
+
+def _can_read_doctype(doctype: str):
+	if not frappe.permissions.has_permission(doctype):
+		return False
+	if not frappe.db.exists(doctype, {}):
+		return False
+	return True

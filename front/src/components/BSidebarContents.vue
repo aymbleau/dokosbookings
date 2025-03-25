@@ -32,6 +32,7 @@ const cart = useCart();
   />
 
   <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="bps?.tickets_enabled"/>
+  <BSidebarLink v-if="!isGuest() && bps?.event_slots_enabled" :to="{ name: 'Event Slots' }" icon="trello" label="Postes d'évènement" />
 
   <BSidebarLink
     v-for="link in bps?.links"
