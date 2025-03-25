@@ -29,7 +29,9 @@ class BookingSalesOrder(WebshopSalesOrder):
 		contract.customer = self.customer
 		contract.customer_address = self.customer_address
 		contract.contract_type = contract_type.name
-		contract.contract_start_date = frappe.get_doc("Recurrence Period", self.recurrence_period).get_start_date()
+		contract.contract_start_date = frappe.get_doc(
+			"Recurrence Period", self.recurrence_period
+		).get_start_date(self.from_date)
 		if contract_type_doc.fixed_duration:
 			contract.fixed_duration = contract_type_doc.fixed_duration
 			contract.contract_end_date = add_days(add_months(contract.contract_start_date, contract_type_doc.contract_duration), -1)
