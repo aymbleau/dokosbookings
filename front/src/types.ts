@@ -192,3 +192,9 @@ export interface Resource<A = unknown> {
 export interface permissions_t {
   write: boolean;
 }
+
+
+export interface file_t {
+  name: string;
+  file_url: string
+}

@@ -168,6 +168,17 @@ const routes = [
     component: () => import("@/pages/support/ticket.vue"),
   },
   {
+    path: "/documents",
+    name: "Documents",
+    component: () => import("@/pages/documents/documents.vue"),
+  },
+  {
+    path: "/document/:id",
+    name: "Document",
+    props: true,
+    component: () => import("@/pages/documents/document.vue"),
+  },
+  {
     path: "/members",
     name: "Members",
     component: () => import("@/pages/org/members.vue"),
