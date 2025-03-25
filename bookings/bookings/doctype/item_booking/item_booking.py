@@ -1255,7 +1255,6 @@ def _get_events(
 	subscriptions_as_events = _get_subscriptions_as_events(
 		start, end, item=item, user=user, fields=None, filters=None
 	)
-	print(subscriptions_as_events)
 	events += subscriptions_as_events
 
 	result = []
