@@ -2,6 +2,9 @@ import frappe
 from frappe.desk.reportview import validate_args
 from frappe.utils import get_url
 
+from bookings.ui.api_handlers.documents import (
+	get_last_document_for_template,
+)
 from bookings.ui.api_handlers.members import bookings_has_org_permission
 from bookings.ui.types import doctype_list_config_t
 from bookings.ui.utils import get_print_url, ui_get_party
@@ -177,6 +180,16 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"only_for": ["Customer"],
 			"order_by": "creation desc",
 		}
+	elif doctype == "Booking Document Template":
+		return {
+			"fields": ["template_title", "description", "name"],
+			"filters": {
+				"published": 1,
+			},
+			"only_for": ["Customer"],
+			"order_by": "creation desc",
+			"postprocess": [_postprocess_add_status_and_due_date],
+		}
 
 
 def _postprocess_add_print_url(doctype: str, docs: list[dict]):
@@ -196,3 +209,13 @@ def _postprocess_add_sign_url(doctype: str, docs: list[dict]):
 
 		redirect_url = get_url(f"/{webform_route}/{doc['name']}/edit")
 		doc["sign_url"] = redirect_url
+
+
+def _postprocess_add_status_and_due_date(doctype: str, docs: list[dict]):
+	for doc in docs:
+		last_document = get_last_document_for_template(doc)
+		doc["status"] = last_document.get("status") or "Pending Upload"
+		doc["expiration_date"] = last_document.get("expiration_date")
+		doc["document_date"] = last_document.get("document_date")
+		doc["document_name"] = last_document.get("name")
+

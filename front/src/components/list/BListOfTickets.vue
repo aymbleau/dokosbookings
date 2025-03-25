@@ -8,8 +8,6 @@ import { BButton } from "@/dokos-ui";
 import { formatDate } from "@/composables/datetime";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 
-const nowDate = new Date().toISOString().slice(0, 10);
-
 const rowStatus = (row: any) => {
   return row.status;
 };
