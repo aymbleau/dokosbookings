@@ -36,21 +36,6 @@ class EventSlot(Document):
 		if get_datetime(self.starts_on) > get_datetime(self.ends_on):
 			frappe.throw(_("The end time must be greater than the start time"))
 
-	@frappe.whitelist()
-	def is_slot_outside_event(self):
-		if not self.event:
-			return ""
-
-		start, end = frappe.db.get_value("Event", self.event, ["starts_on", "ends_on"])
-		is_slot_in_event = get_datetime(self.starts_on) >= get_datetime(start) and get_datetime(
-			self.ends_on
-		) <= get_datetime(end)
-		if not is_slot_in_event:
-			return _("This slot is outside the event's hours ({0} - {1})").format(
-				format_datetime(start), format_datetime(end)
-			)
-		return ""
-
 	def update_dates_in_bookings(self):
 		doc_before_save = self.get_doc_before_save()
 		for field in ("starts_on", "ends_on"):
@@ -59,6 +44,22 @@ class EventSlot(Document):
 			):
 				for d in frappe.get_all("Event Slot Booking", filters={"event_slot": self.name}):
 					frappe.db.set_value("Event Slot Booking", d.name, field, getattr(self, field, None))
+
+
+@frappe.whitelist()
+def is_slot_outside_event(event, starts_on, ends_on):
+	if not all((event, starts_on, ends_on)):
+		return ""
+
+	ev_start, ev_end = frappe.db.get_value("Event", event, ["starts_on", "ends_on"])
+	is_slot_in_event = get_datetime(starts_on) >= get_datetime(ev_start) and get_datetime(
+		ends_on
+	) <= get_datetime(ev_end)
+	if not is_slot_in_event:
+		return _("This slot is outside the event's hours ({0} - {1})").format(
+			format_datetime(ev_start), format_datetime(ev_end)
+		)
+	return ""
 
 
 def _get_slots(start, end):
