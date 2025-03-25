@@ -52,7 +52,10 @@ def get_cart_settings():
 @frappe.whitelist(allow_guest=True)
 def get_bookings_portal_settings():
 	bps = frappe.get_single("Booking Settings")
-	return pick(bps.as_dict(), {"pubprofiles_enabled", "tickets_enabled", "links", "perm_management_enabled"})
+	out = pick(bps.as_dict(), {"pubprofiles_enabled", "tickets_enabled", "links", "perm_management_enabled"})
+	out["event_slots_enabled"] = _can_read_doctype("Event Slot")
+	out["documents_enabled"] = bool(frappe.db.get_value("Booking Document Template", dict(published=True)))
+	return out
 
 
 @frappe.whitelist(allow_guest=True)
