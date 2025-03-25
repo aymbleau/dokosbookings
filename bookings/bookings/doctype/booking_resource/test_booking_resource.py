@@ -4,7 +4,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests import IntegrationTestCase
 
 from bookings.bookings.utils.web_prices import BookingsUnsupportedUOM
 
@@ -16,12 +16,12 @@ if TYPE_CHECKING:
 	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
 
 
-class TestBookingResource(FrappeTestCase):
+class TestBookingResource(IntegrationTestCase):
 	def tearDown(self) -> None:
 		frappe.db.rollback()
 		return super().tearDown()
 
-	@change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices(self):
 		# Create a "3 months" UOM
 		frappe.new_doc("UOM", uom_name="3 months").insert()
