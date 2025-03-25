@@ -27,13 +27,10 @@ class VenueSettings(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
 		from bookings.bookings.doctype.venue_cart_settings.venue_cart_settings import VenueCartSettings
-		from bookings.bookings.doctype.venue_units_of_measure.venue_units_of_measure import (
-			VenueUnitsofMeasure,
-		)
+		from bookings.bookings.doctype.venue_units_of_measure.venue_units_of_measure import VenueUnitsofMeasure
 		from bookings.bookings.doctype.venue_uom_conversion.venue_uom_conversion import VenueUOMConversion
+		from frappe.types import DF
 
 		allow_event_cancellation: DF.Check
 		cancellation_delay: DF.Duration | None
@@ -41,6 +38,7 @@ class VenueSettings(Document):
 		clear_item_booking_draft_duration: DF.Int
 		confirm_booking_after_payment: DF.Check
 		day_uom: DF.Link | None
+		display_subscriptions_in_calendar: DF.Check
 		enable_multi_companies: DF.Check
 		enable_simultaneous_booking: DF.Check
 		minute_uom: DF.Link | None
