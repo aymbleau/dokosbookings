@@ -169,7 +169,6 @@ scheduler_events = {
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
-		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses"
 	],
 }
