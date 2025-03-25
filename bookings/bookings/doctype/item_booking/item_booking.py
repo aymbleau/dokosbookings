@@ -1255,6 +1255,7 @@ def _get_events(
 	subscriptions_as_events = _get_subscriptions_as_events(
 		start, end, item=item, user=user, fields=None, filters=None
 	)
+	print(subscriptions_as_events)
 	events += subscriptions_as_events
 
 	result = []
@@ -1273,6 +1274,7 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 		start, end, item=item, user=user, fields=fields, filters=filters
 	)
 	display_subscriptions = bool(frappe.db.get_single_value("Venue Settings", "display_subscriptions_in_calendar"))
+
 	events = []
 	for sub in subscriptions:
 		qty = sub["qty"]
@@ -1307,7 +1309,7 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 					"all_day": 1,
 					"startEditable": False,
 					"durationEditable": False,
-					"eventDisplay": display_subscriptions
+					"display": 'auto' if display_subscriptions else 'none'
 				}
 			)
 		)
