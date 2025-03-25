@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+# from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
 # On IntegrationTestCase, the doctype test records and all
@@ -12,19 +12,19 @@ EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 
-class UnitTestBookingDocument(UnitTestCase):
-	"""
-	Unit tests for BookingDocument.
-	Use this class for testing individual functions and methods.
-	"""
+# class UnitTestBookingDocument(UnitTestCase):
+# 	"""
+# 	Unit tests for BookingDocument.
+# 	Use this class for testing individual functions and methods.
+# 	"""
 
-	pass
+# 	pass
 
 
-class IntegrationTestBookingDocument(IntegrationTestCase):
-	"""
-	Integration tests for BookingDocument.
-	Use this class for testing interactions between multiple components.
-	"""
+# class IntegrationTestBookingDocument(IntegrationTestCase):
+# 	"""
+# 	Integration tests for BookingDocument.
+# 	Use this class for testing interactions between multiple components.
+# 	"""
 
-	pass
+# 	pass
