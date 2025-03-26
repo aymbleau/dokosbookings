@@ -41,7 +41,7 @@ const options = reactive<CalendarOptions>({
   locale: frFrLocale,
 
   plugins: [dayGridPlugin, timeGridPlugin, listPlugin],
-  initialView: isMobile ? "listWeek" : "timeGridWeek",
+  initialView: isMobile ? "listWeek" : "dayGridMonth",
   contentHeight: "auto",
   headerToolbar: {
     left: isMobile ? "" : "dayGridMonth,timeGridWeek,listWeek",
@@ -73,7 +73,8 @@ const options = reactive<CalendarOptions>({
   // eventClassNames: "",
   // eventMinHeight: 10,
   slotMinTime: "09:00:00",
-  slotMaxTime: "17:00:00",
+  slotMaxTime: "19:00:00",
+  allDaySlot: false,
 
   eventClick: (arg) => {
     dialog.event = arg.event;
@@ -129,7 +130,7 @@ function getMinMaxTimes(events: Array<any>, opts = { min: null, max: null }) {
   };
 
   let slotMinTime = "09:00:00";
-  let slotMaxTime = "17:00:00";
+  let slotMaxTime = "19:00:00";
   if (minTimes.length) {
     const minTime = minTimes.sort()[0];
     slotMinTime = roundTime(minTime, Math.floor);
@@ -240,6 +241,19 @@ function getMinMaxTimes(events: Array<any>, opts = { min: null, max: null }) {
 <style>
 .fc-timegrid-event-harness:hover {
   z-index: 9999 !important;
+}
+
+.fc-daygrid-event-harness a,
+.fc-timegrid-event-harness a {
+  cursor: pointer;
+}
+
+.fc .fc-timegrid-slot-minor {
+  border-top-style: none;
+}
+
+.fc .fc-timegrid-slot-label-cushion {
+  transform: translateY(50%);
 }
 
 /* .fc-button {
