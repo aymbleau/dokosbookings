@@ -157,6 +157,17 @@ const routes = [
     component: () => import("@/pages/blog/blog-post.vue"),
   },
   {
+    path: "/kb",
+    name: "Articles",
+    component: () => import("@/pages/kb/articles.vue"),
+  },
+  {
+    path: "/kb/:id",
+    name: "Article",
+    props: true,
+    component: () => import("@/pages/kb/article.vue"),
+  },
+  {
     path: "/tickets",
     name: "Tickets",
     component: () => import("@/pages/support/tickets.vue"),
