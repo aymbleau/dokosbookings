@@ -55,6 +55,12 @@ def get_bookings_portal_settings():
 	out = pick(bps.as_dict(), {"pubprofiles_enabled", "tickets_enabled", "links", "perm_management_enabled"})
 	out["event_slots_enabled"] = _can_read_doctype("Event Slot")
 	out["documents_enabled"] = bool(frappe.db.get_value("Booking Document Template", dict(published=True)))
+
+	help_category_filters = dict(published=True)
+	if frappe.session.user == "Guest":
+		help_category_filters["login_required"] = False
+	out["kb_enabled"] = bool(frappe.db.get_value("Help Category", filters=help_category_filters))
+
 	return out
 
 
