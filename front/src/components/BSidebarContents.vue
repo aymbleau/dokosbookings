@@ -24,6 +24,7 @@ const cart = useCart();
   <hr />
 
   <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" />
+  <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="bps?.kb_enabled"/>
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"
     :to="{ name: 'Published Profiles' }"
