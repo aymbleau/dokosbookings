@@ -74,7 +74,6 @@ function* _buildToc() {
                 v-for="t in toc"
               >
                 <a :href="'#' + t.id" class="group">
-                  &para;
                   <span class="group-hover:underline">
                     {{ t.text }}
                   </span>
