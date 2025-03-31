@@ -5,10 +5,10 @@
  "html": "<div id=\"workspace-calendar\"></div>",
  "idx": 0,
  "is_standard": 1,
- "modified": "2025-03-31 10:03:48.143395",
+ "modified": "2025-03-31 10:13:18.524086",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Calendrier Global",
+ "name": "Bookings Workspace Calendar",
  "owner": "Administrator",
  "private": 0,
  "roles": [
