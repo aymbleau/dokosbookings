@@ -7,9 +7,14 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"ZhZOIprWbB\",\"type\":\"onboarding\",\"data\":{\"onboarding_name\":\"Bookings\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
+ "content": "[{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Vos raccourcis</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
  "creation": "2024-01-23 20:29:09.531963",
- "custom_blocks": [],
+ "custom_blocks": [
+  {
+   "custom_block_name": "Bookings Workspace Calendar",
+   "label": "Calendrier Global"
+  }
+ ],
  "docstatus": 0,
  "doctype": "Workspace",
  "hide_custom": 0,
@@ -218,7 +223,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-02-18 09:45:18.804988",
+ "modified": "2025-03-31 10:17:20.783856",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
