@@ -1342,6 +1342,7 @@ def _get_booking_subscriptions_between(
 	end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
 
 	item_field: Field = SubscriptionPlanDetail.booked_item
+	booking_resource_field: Field = SubscriptionPlanDetail.booking_resource
 
 	all_filters = [
 		start_field < before_date,
@@ -1368,6 +1369,7 @@ def _get_booking_subscriptions_between(
 			start_field.as_("start"),
 			end_field.as_("end"),
 			item_field.as_("booked_item"),
+			booking_resource_field.as_("booking_resource"),
 			Subscription.customer.as_("customer"),
 		)
 	)

@@ -10,3 +10,4 @@ bookings.patches.remove_v4_custom_fields
 bookings.bookings.doctype.booking_contract.patches.use_signature_checkbox_as_default_signature_field
 bookings.patches.calendar_display_select
 execute:frappe.delete_doc_if_exists("DocType", "Bookings Portal Settings")
+bookings.patches.set_booking_resource_in_subscriptions

@@ -186,11 +186,21 @@ def get_custom_fields():
 			},
 			{
 				"description": "Select a bookable item to book for the duration of the subscription",
+				"fieldname": "booking_resource",
+				"fieldtype": "Link",
+				"label": "Booking Resource",
+				"options": "Booking Resource",
+				"insert_after": "venue_section",
+			},
+			{
+				"description": "Select a bookable item to book for the duration of the subscription",
 				"fieldname": "booked_item",
 				"fieldtype": "Link",
 				"label": "Booked Item",
 				"options": "Item",
-				"insert_after": "venue_section",
+				"insert_after": "booking_resource",
+				"fetch_from": "booking_resource.item",
+				"hidden": 1
 			},
 		],
 		"Company": [
