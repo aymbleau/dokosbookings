@@ -4,6 +4,7 @@ import BFormattedDatetime from "@/components/BFormattedDatetime.vue";
 import BResourceCard from "@/components/BResourceCard.vue";
 import BSeeAllRichCard from "@/components/BSeeAllRichCard.vue";
 import BBookingCard from "@/components/BBookingCard.vue";
+import BResourcePlanningCalendar from "@/components/BResourcePlanningCalendar.vue";
 import { useCachedResource } from "@/composables/resource";
 import {
   BButtonCard,
@@ -16,6 +17,7 @@ import {
 import BLayout from "@/dokos-ui/components/layout/BLayout.vue";
 import { booking_event_t, website_item_t, item_booking_t } from "@/types";
 import { useSelectedCustomer } from "@/composables/useCustomer"
+import { useScreenSize } from "@/composables/screen"
 
 const { data: resources } = useCachedResource<website_item_t[]>(
   "bookings.ui.api.list_resources",
@@ -36,6 +38,9 @@ const registered_events = computed(() => {
     return e.registered_by_me;
   }) ?? [];
 });
+
+const screen = useScreenSize()
+
 </script>
 
 <template>
@@ -44,6 +49,9 @@ const registered_events = computed(() => {
       <BHeader title="Accueil" />
 
       <section>
+        <BHeader2 v-if="!screen.isMobileView.value"> Calendrier </BHeader2>
+        <BResourcePlanningCalendar v-if="!screen.isMobileView.value"/>
+
         <BHeader2> Liens rapides </BHeader2>
         <BLayoutGrid child-size="280px">
           <BButtonCard
