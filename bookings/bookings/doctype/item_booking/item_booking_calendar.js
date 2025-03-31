@@ -25,13 +25,13 @@ frappe.views.calendar["Item Booking"] = {
 	get_events_method: "bookings.bookings.doctype.item_booking.item_booking.get_events_for_calendar",
 	calendar_print_config: {
 		no_title: false,
-		shown_filter: "item",
+		shown_filter: "booking_resource",
 		Planning: {
 			no_title: false,
 			shown_filter: null,
 		},
 	},
-	default_resource: "item",
+	default_resource: "booking_resource",
 	resourceView: {
 		eventDidMount: (view, info) => {
 			const doctype = info.event.extendedProps.doctype ?? "Item Booking";
