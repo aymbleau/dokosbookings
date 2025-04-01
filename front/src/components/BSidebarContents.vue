@@ -16,6 +16,7 @@ const cart = useCart();
   <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réservations" />
   <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" />
   <BSidebarLink
+    v-if="!isGuest()"
     :to="{ name: 'CreditsHome' }"
     icon="plus-circle"
     label="Crédits"
@@ -23,7 +24,7 @@ const cart = useCart();
 
   <hr />
 
-  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" />
+  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" v-if="bps?.blog_enabled"/>
   <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="bps?.kb_enabled"/>
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"
@@ -32,7 +33,7 @@ const cart = useCart();
     label="Trombinoscope"
   />
 
-  <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="bps?.tickets_enabled"/>
+  <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="!isGuest() && bps?.tickets_enabled"/>
   <BSidebarLink v-if="!isGuest() && bps?.event_slots_enabled" :to="{ name: 'Event Slots' }" icon="trello" label="Postes d'évènement" />
 
   <BSidebarLink
