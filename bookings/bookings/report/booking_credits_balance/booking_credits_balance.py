@@ -1,48 +1,98 @@
 # Copyright (c) 2025, Dokos SAS and contributors
 # For license information, please see license.txt
 
-# import frappe
+from collections import defaultdict
+
+import frappe
 from frappe import _
+from frappe.utils import cint
+
+from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
 
 
-def execute(filters: dict | None = None):
-	"""Return columns and data for the report.
-
-	This is the main entry point for the report. It accepts the filters as a
-	dictionary and should return columns and data. It is called by the framework
-	every time the report is refreshed or a filter is updated.
-	"""
+def execute(filters=None):
 	columns = get_columns()
-	data = get_data()
+	data = get_data(filters)
+	chart = get_chart(data)
+	return columns, data, None, chart
 
-	return columns, data
+
+def get_data(filters):
+	result = []
+
+	filters["docstatus"] = 1
+	filters["status"] = "Active"
+
+	customers = frappe.get_list(
+		"Booking Credit", filters=filters, order_by="customer asc", pluck="customer", distinct=True
+	)
+
+	for customer in customers:
+		balance = get_balance(customer)
+
+		for index, bal in enumerate(balance):
+			result.append(
+				{
+					"customer": customer if index == 0 else "",
+					"booking_credit_type": bal,
+					"balance": balance[bal],
+				}
+			)
+
+	return result
 
 
-def get_columns() -> list[dict]:
-	"""Return columns for the report.
-
-	One field definition per column, just like a DocType field definition.
-	"""
+def get_columns():
 	return [
 		{
-			"label": _("Column 1"),
-			"fieldname": "column_1",
-			"fieldtype": "Data",
+			"fieldname": "customer",
+			"fieldtype": "Link",
+			"label": _("Customer"),
+			"options": "Customer",
+			"width": 300,
 		},
 		{
-			"label": _("Column 2"),
-			"fieldname": "column_2",
-			"fieldtype": "Int",
+			"fieldname": "booking_credit_type",
+			"fieldtype": "Link",
+			"label": _("Booking Credit Type"),
+			"options": "Booking Credit Type",
+			"width": 300,
 		},
+		{"fieldname": "balance", "fieldtype": "Int", "label": _("Balance"), "width": 200},
 	]
 
 
-def get_data() -> list[list]:
-	"""Return data for the report.
+def get_chart(data):
+	data_by_booking_credit_type = defaultdict(int)
 
-	The report data is a list of rows, with each row being a list of cell values.
-	"""
-	return [
-		["Row 1", 1],
-		["Row 2", 2],
-	]
+	for d in data:
+		data_by_booking_credit_type[d.get("booking_credit_type")] += cint(d.get("balance"))
+
+	chart = {
+		"data": {
+			"labels": [d for d in data_by_booking_credit_type],
+			"datasets": [
+				{
+					"name": _("Balance by credit type"),
+					"values": [data_by_booking_credit_type[d] for d in data_by_booking_credit_type],
+				}
+			],
+		},
+		"type": "percentage",
+		"colors": [
+			"#00bdff",
+			"#1b3bff",
+			"#8F00FF",
+			"#ff0011",
+			"#ff7300",
+			"#ffd600",
+			"#00c30e",
+			"#65ff00",
+			"#d200ff",
+			"#FF00FF",
+			"#7d7d7d",
+			"#5d5d5d",
+		],
+	}
+
+	return chart
