@@ -1,7 +1,10 @@
 import frappe
+from erpnext.venue.doctype.item_booking.item_booking import get_events_for_calendar
 from frappe import _
 from frappe.query_builder import Order
-from frappe.utils import now_datetime
+from frappe.utils import get_datetime, get_fullname, now_datetime
+
+from bookings.ui.utils import ui_get_party
 
 
 @frappe.whitelist(allow_guest=True)
@@ -41,3 +44,40 @@ def _get_bookings(organization, limit=0):
 		booking.status = _(booking.status)
 
 	return bookings
+
+
+@frappe.whitelist()
+def get_events_for_portal_calendar(start, end):
+
+	events =  get_events_for_calendar(
+		start=start,
+		end=end,
+		doctype="Item Booking",
+		field_map={},
+		filters={"booking_resource": ("is", "set")},
+		fields=["all_day", "booking_resource", "starts_on", "ends_on", "name"]
+	)
+
+	return prepared_events(events)
+
+
+def prepared_events(events):
+	customer = ui_get_party()
+
+	for event in events:
+		event["start"] = event["starts_on"] if event.get("doctype") != "Subscription" else get_datetime(event["starts_on"]).replace(hour=8)
+		event["end"] = event["ends_on"] if event.get("doctype") != "Subscription" else get_datetime(event["ends_on"]).replace(hour=18)
+		event["id"] = event["name"]
+		event["resourceId"] = event.get("booking_resource")
+		event["title"] = "Réservé"
+		if (
+			("user" in event and event.get("user") == frappe.session.user) or
+			("customer" in event and customer and event.get("customer") == customer.name)
+		):
+			event["backgroundColor"] = "var(--theme-primary)"
+			event["title"] = get_fullname(event.get("user")) if event.get("user") else event.get("customer")
+
+		if "color" in event:
+			event.pop("color")
+
+	return events
