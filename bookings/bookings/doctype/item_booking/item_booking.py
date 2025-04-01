@@ -381,11 +381,12 @@ class ItemBooking(Document):
 		if self.meta.get_field("title").hidden or not self.title:
 			self.title = self.booking_resource or ""
 			if self.user:
-				user_name = frappe.db.get_value("User", self.user, "full_name")
-				self.title += " - " + (user_name or self.user)
+				user_name = frappe.db.get_value("User", self.user, "full_name") or self.user
+				self.title = (f"{self.title} - " + user_name) if self.title else user_name
 
 			elif self.party_name and self.party_type:
-				self.title += " - " + frappe.get_doc(self.party_type, self.party_name).get_title() or ""
+				party_name = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
+				self.title = (f"{self.title} - " + party_name) if self.title else party_name
 
 	def set_status(self, status):
 		self.db_set("status", status, update_modified=True, notify=True)

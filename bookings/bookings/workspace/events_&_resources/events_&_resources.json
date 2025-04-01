@@ -1,7 +1,7 @@
 {
  "app": "bookings",
  "charts": [],
- "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">Events &amp; Resource Bookings</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfc3Your Shortcuts</span>\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Booking Credits\",\"col\":4}},{\"id\":\"L30eu0NtK_\",\"type\":\"card\",\"data\":{\"card_name\":\"Badges\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">\u00c9v\u00e9nements &amp; R\u00e9servations de ressources</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfc3Vos raccourcis</span>\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Cr\u00e9dits de r\u00e9servation\",\"col\":4}},{\"id\":\"L30eu0NtK_\",\"type\":\"card\",\"data\":{\"card_name\":\"Badges\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2024-01-24 08:02:18.462564",
  "custom_blocks": [],
  "docstatus": 0,
@@ -74,61 +74,6 @@
    "label": "Event Slot Bookings",
    "link_count": 0,
    "link_to": "Event Slot Booking",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Credits",
-   "link_count": 4,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Credits",
-   "link_count": 0,
-   "link_to": "Booking Credit",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Credit Usages",
-   "link_count": 0,
-   "link_to": "Booking Credit Usage",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Credits Balance",
-   "link_count": 0,
-   "link_to": "Booking Credits Balance",
-   "link_type": "Report",
-   "onboard": 0,
-   "report_ref_doctype": "Booking Credit",
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Booking Credit Types",
-   "link_count": 0,
-   "link_to": "Booking Credit Type",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -239,9 +184,63 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cr\u00e9dits de r\u00e9servation",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cr\u00e9dits de r\u00e9servation",
+   "link_count": 0,
+   "link_to": "Booking Credit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Utilisations de cr\u00e9dit de r\u00e9servation",
+   "link_count": 0,
+   "link_to": "Booking Credit Usage",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Solde de cr\u00e9dits de r\u00e9servation",
+   "link_count": 0,
+   "link_to": "Booking Credits Balance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types de cr\u00e9dits de r\u00e9servation",
+   "link_count": 0,
+   "link_to": "Booking Credit Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2025-02-25 10:42:34.604871",
+ "modified": "2025-04-01 09:58:20.490224",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Events & Resources",
@@ -266,7 +265,6 @@
  "shortcuts": [
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "Calendar",
    "label": "Item Bookings",
    "link_to": "Item Booking",
@@ -275,7 +273,6 @@
   },
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "Calendar",
    "label": "Events",
    "link_to": "Event",
