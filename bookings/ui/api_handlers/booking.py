@@ -1,9 +1,9 @@
 import frappe
+from erpnext.venue.doctype.item_booking.item_booking import get_events_for_calendar
 from frappe import _
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.item_booking.item_booking import get_events_for_calendar
 from bookings.ui.utils import ui_get_party
 
 
