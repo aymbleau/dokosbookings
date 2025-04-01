@@ -1,6 +1,7 @@
 import frappe
 from erpnext.venue.doctype.item_booking.item_booking import get_events_for_calendar
 from frappe import _
+from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
@@ -46,7 +47,7 @@ def _get_bookings(organization, limit=0):
 	return bookings
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_events_for_portal_calendar(start, end):
 
 	events =  get_events_for_calendar(
@@ -81,3 +82,7 @@ def prepared_events(events):
 			event.pop("color")
 
 	return events
+
+@frappe.whitelist(allow_guest=True)
+def get_resources(doctype: str, resource: str, filters: str | None = None):
+	return get_resource_ids(doctype=doctype, resource=resource, filters=filters)
