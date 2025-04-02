@@ -23,7 +23,7 @@ const eventsRes: Resource<any[]> = createResource({
 });
 
 const resources: Resource<any[]> = createResource({
-	url: "frappe.desk.calendar.get_resource_ids",
+	url: "bookings.ui.api.get_resources",
 });
 
 const cal = ref<{ getApi(): Calendar }>();

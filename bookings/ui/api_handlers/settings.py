@@ -61,6 +61,8 @@ def get_bookings_portal_settings():
 		help_category_filters["login_required"] = False
 	out["kb_enabled"] = bool(frappe.db.get_value("Help Category", filters=help_category_filters))
 
+	out["blog_enabled"] = bool(frappe.db.get_value("Blog Post", filters={"published": 1}))
+
 	return out
 
 
