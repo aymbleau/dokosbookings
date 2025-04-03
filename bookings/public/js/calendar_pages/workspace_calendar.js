@@ -55,7 +55,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 
 	getEvents(parameters) {
 		return frappe
-			.call("bookings.bookings.doctype.item_booking.item_booking.get_events_for_calendar", {
+			.call("erpnext.venue.doctype.item_booking.item_booking.get_events_for_calendar", {
 				doctype: "Item Booking",
 				field_map: this.field_map,
 				start: this.format_ymd(parameters.start),
