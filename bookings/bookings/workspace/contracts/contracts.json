@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Booking Deposits\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
+ "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"yYp_g6LvuQ\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"r_UnmSDOsX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Contracts\",\"col\":4}},{\"id\":\"ZFNRN1i5Gx\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Deposits\",\"col\":4}},{\"id\":\"Eb6kD41bj8\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Booking Deposits\",\"col\":4}},{\"id\":\"gqgsYXD4Fl\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Unpaid Subscriptions\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
  "creation": "2024-01-24 08:00:02.425960",
  "custom_blocks": [],
  "docstatus": 0,
@@ -78,24 +78,38 @@
    "type": "Link"
   }
  ],
- "modified": "2024-03-14 14:21:16.064484",
+ "modified": "2025-04-03 18:25:45.190247",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Contracts",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Active Contracts",
+   "number_card_name": "Active Bookings Contracts"
+  },
+  {
+   "label": "Total Deposits",
+   "number_card_name": "Booking Deposits Total"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "Bookings",
  "public": 1,
  "quick_lists": [
+  {
+   "document_type": "Booking Deposit",
+   "label": "Pending Booking Deposits",
+   "quick_list_filter": "[[\"Booking Deposit\",\"status\",\"in\",[\"Draft\",\"Requested\",null],false]]"
+  },
   {
    "document_type": "Booking Contract",
    "label": "Pending Contracts",
    "quick_list_filter": "[[\"Booking Contract\",\"status\",\"=\",\"Pending\",false]]"
   },
   {
-   "document_type": "Booking Deposit",
-   "label": "Booking Deposits",
-   "quick_list_filter": "[[\"Booking Deposit\",\"status\",\"not in\",[\"Draft\",\"Cancelled\",null],false]]"
+   "document_type": "Subscription",
+   "label": "Unpaid Subscriptions",
+   "quick_list_filter": "[[\"Subscription\",\"status\",\"=\",\"Unpaid\",false]]"
   }
  ],
  "roles": [],
