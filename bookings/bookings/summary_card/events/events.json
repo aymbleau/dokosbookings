@@ -1,0 +1,60 @@
+{
+ "button_view": "Calendar",
+ "creation": "2025-04-03 18:31:36.128899",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Event",
+ "icon": "calendar",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Events",
+ "modified": "2025-04-03 18:36:19.138579",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Events",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 1,
+   "color": "#CE9514",
+   "counter_format": "#",
+   "dt": "Event",
+   "filters_code": "[[\"status\",\"=\",\"Not confirmed\"]]",
+   "icon": "unhide",
+   "icon_first": 1,
+   "label": "Events to confirm",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "counter_format": "#",
+   "icon_first": 0,
+   "type": "Separator"
+  },
+  {
+   "collapsible": 1,
+   "color": "#63ADFF",
+   "counter_format": "#",
+   "dt": "Event",
+   "filters_code": "[[\"event_type\",\"=\",\"Public\"]]",
+   "icon": "users",
+   "icon_first": 1,
+   "label": "Public Events",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#D094FF",
+   "counter_format": "#",
+   "dt": "Event",
+   "filters_code": "[[\"event_type\",\"=\",\"Private\"]]",
+   "icon": "hide",
+   "icon_first": 1,
+   "label": "Private Events",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 1
+}

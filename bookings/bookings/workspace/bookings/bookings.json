@@ -1,241 +1,251 @@
 {
-    "charts": [
-     {
-      "chart_name": "Item Booking Rate",
-      "label": "Item Booking Rate"
-     }
-    ],
-    "color": "#eeb867",
-    "content": "[{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
-    "creation": "2024-01-23 20:29:09.531963",
-    "custom_blocks": [],
-    "docstatus": 0,
-    "doctype": "Workspace",
-    "hide_custom": 0,
-    "icon": "map",
-    "idx": 0,
-    "is_hidden": 0,
-    "is_standard": 1,
-    "label": "Bookings",
-    "links": [
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Event",
-      "link_count": 0,
-      "link_to": "Event",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Item Booking",
-      "link_count": 0,
-      "link_to": "Item Booking",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Event Slot",
-      "link_count": 0,
-      "link_to": "Event Slot",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Event Slot Booking",
-      "link_count": 0,
-      "link_to": "Event Slot Booking",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Event Registration",
-      "link_count": 0,
-      "link_to": "Event Registration",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Item Booking Calendar",
-      "link_count": 0,
-      "link_to": "Item Booking Calendar",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Venue Settings",
-      "link_count": 0,
-      "link_to": "Venue Settings",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Website Settings",
-      "link_count": 0,
-      "link_to": "Website Settings",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Portal Settings",
-      "link_count": 0,
-      "link_to": "Portal Settings",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Help Category",
-      "link_count": 0,
-      "link_to": "Help Category",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Help Article",
-      "link_count": 0,
-      "link_to": "Help Article",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Newsletter",
-      "link_count": 0,
-      "link_to": "Newsletter",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Email Campaign",
-      "link_count": 0,
-      "link_to": "Email Campaign",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 1,
-      "label": "Item Booking Rate",
-      "link_count": 0,
-      "link_to": "Item Booking Rate",
-      "link_type": "Report",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Booking Credit",
-      "link_count": 0,
-      "link_to": "Booking Credit",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Booking Credit Usage",
-      "link_count": 0,
-      "link_to": "Booking Credit Usage",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 1,
-      "label": "Booking Credits Balance",
-      "link_count": 0,
-      "link_to": "Booking Credits Balance",
-      "link_type": "Report",
-      "onboard": 0,
-      "type": "Link"
-     },
-     {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Booking Credit Type",
-      "link_count": 0,
-      "link_to": "Booking Credit Type",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-     }
-    ],
-    "modified": "2024-03-14 14:21:15.900074",
-    "modified_by": "Administrator",
-    "module": "Bookings",
-    "name": "Bookings",
-    "number_cards": [],
-    "owner": "Administrator",
-    "parent_page": "",
-    "public": 1,
-    "quick_lists": [],
-    "roles": [],
-    "sequence_id": 26.0,
-    "shortcuts": [
-     {
-      "columns": 3,
-      "doc_view": "List",
-      "label": "Item Booking Rate",
-      "link_to": "Item Booking Rate",
-      "type": "Report"
-     }
-    ],
-    "title": "Bookings"
-   }
+ "charts": [
+  {
+   "chart_name": "Item Booking Rate",
+   "label": "Item Booking Rate"
+  }
+ ],
+ "color": "#eeb867",
+ "content": "[{\"id\":\"pa3F9bmqZz\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h1\\\">\ud83d\udc50 Welcome to Bookings</span>\",\"col\":12}},{\"id\":\"CNXBUy2XZK\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"X1c5HkAYIE\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f<span style=\\\"font-size: 18px; letter-spacing: 0.18px;\\\"><b>Current bookings</b></span>\",\"col\":12}},{\"id\":\"jm7ZJQe4bj\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Bookings Workspace Calendar\",\"col\":12}},{\"id\":\"2mJXxYlIZe\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PhzKrt62ts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfaf<b>Activity Overview</b></span>\",\"col\":12}},{\"id\":\"Oo6ZbLX8qJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Current Bookings\",\"col\":4}},{\"id\":\"QmjmqgYJ_E\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"6DN2ONvRXE\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"S_zihNGXz6\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}}]",
+ "creation": "2024-01-23 20:29:09.531963",
+ "custom_blocks": [
+  {
+   "custom_block_name": "Bookings Workspace Calendar",
+   "label": "Bookings Workspace Calendar"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "map",
+ "idx": 0,
+ "is_hidden": 0,
+ "is_standard": 1,
+ "label": "Bookings",
+ "links": [
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Event",
+   "link_count": 0,
+   "link_to": "Event",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Booking",
+   "link_count": 0,
+   "link_to": "Item Booking",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Event Slot",
+   "link_count": 0,
+   "link_to": "Event Slot",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Event Slot Booking",
+   "link_count": 0,
+   "link_to": "Event Slot Booking",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Event Registration",
+   "link_count": 0,
+   "link_to": "Event Registration",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Booking Calendar",
+   "link_count": 0,
+   "link_to": "Item Booking Calendar",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Venue Settings",
+   "link_count": 0,
+   "link_to": "Venue Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Website Settings",
+   "link_count": 0,
+   "link_to": "Website Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Portal Settings",
+   "link_count": 0,
+   "link_to": "Portal Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Help Category",
+   "link_count": 0,
+   "link_to": "Help Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Help Article",
+   "link_count": 0,
+   "link_to": "Help Article",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Newsletter",
+   "link_count": 0,
+   "link_to": "Newsletter",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Email Campaign",
+   "link_count": 0,
+   "link_to": "Email Campaign",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Item Booking Rate",
+   "link_count": 0,
+   "link_to": "Item Booking Rate",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Credit",
+   "link_count": 0,
+   "link_to": "Booking Credit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Credit Usage",
+   "link_count": 0,
+   "link_to": "Booking Credit Usage",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Booking Credits Balance",
+   "link_count": 0,
+   "link_to": "Booking Credits Balance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Credit Type",
+   "link_count": 0,
+   "link_to": "Booking Credit Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2025-04-03 17:38:57.088022",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Bookings",
+ "number_cards": [
+  {
+   "label": "Current Bookings",
+   "number_card_name": "Current Bookings"
+  },
+  {
+   "label": "Average Bookings Rate (last 3 months)",
+   "number_card_name": "Average Bookings Rate (last 3 months)"
+  },
+  {
+   "label": "Available Booking Credits",
+   "number_card_name": "Available Booking Credits"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 26.0,
+ "shortcuts": [],
+ "title": "Bookings"
+}

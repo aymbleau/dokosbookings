@@ -1,0 +1,32 @@
+{
+ "button_view": "Planning",
+ "creation": "2025-04-03 18:26:42.567388",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Item Booking",
+ "icon": "table_2",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Item Bookings",
+ "modified": "2025-04-03 18:30:59.103831",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Item Bookings",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 1,
+   "color": "#ECAD4B",
+   "counter_format": "#",
+   "dt": "Item Booking",
+   "filters_code": "[[\"status\", \"=\", \"Not confirmed\"]]",
+   "icon": "view",
+   "icon_first": 1,
+   "label": "To Confirm",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 1
+}
