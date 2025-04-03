@@ -15,6 +15,7 @@ class BookingBadgeType(Document):
 
 		badge_image: DF.AttachImage | None
 		badge_type: DF.Data | None
+		disabled: DF.Check
 	# end: auto-generated types
 
 	pass
