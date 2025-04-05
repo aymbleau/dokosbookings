@@ -12,7 +12,7 @@ def get_help_articles():
 	if frappe.session.user == "Guest":
 		filters["login_required"] = 0
 
-	categories = frappe.get_all("Help Category", fields=["name", "category_name", "category_name", "cover_image", "category_description"])
+	categories = frappe.get_all("Help Category", filters=filters, fields=["name", "category_name", "category_name", "cover_image", "category_description"])
 
 	for category in categories:
 		filters["category"] = category.name
