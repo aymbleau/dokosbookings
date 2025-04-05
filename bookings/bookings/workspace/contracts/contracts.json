@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"yYp_g6LvuQ\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"r_UnmSDOsX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Contracts\",\"col\":4}},{\"id\":\"ZFNRN1i5Gx\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Deposits\",\"col\":4}},{\"id\":\"Eb6kD41bj8\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Booking Deposits\",\"col\":4}},{\"id\":\"gqgsYXD4Fl\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Unpaid Subscriptions\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
+ "content": "[{\"id\":\"meTprf6vqb\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\udcd1 <span class=\\\"h4\\\">Contracts</span>\",\"col\":12}},{\"id\":\"yYp_g6LvuQ\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"r_UnmSDOsX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Contracts\",\"col\":4}},{\"id\":\"ZFNRN1i5Gx\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Deposits\",\"col\":4}},{\"id\":\"Eb6kD41bj8\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"9_KHFqwlFM\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Contracts\",\"col\":4}},{\"id\":\"M4xSiSw-v_\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Pending Booking Deposits\",\"col\":4}},{\"id\":\"gqgsYXD4Fl\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Unpaid Subscriptions\",\"col\":4}},{\"id\":\"ux_vZ-U_BF\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"t9Oin209OH\",\"type\":\"card\",\"data\":{\"card_name\":\"Contracts\",\"col\":4}},{\"id\":\"O2WkhDplre\",\"type\":\"card\",\"data\":{\"card_name\":\"Documents\",\"col\":4}},{\"id\":\"uGZHapRYZH\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscriptions\",\"col\":4}}]",
  "creation": "2024-01-24 08:00:02.425960",
  "custom_blocks": [],
  "docstatus": 0,
@@ -76,9 +76,41 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Documents",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Document",
+   "link_count": 0,
+   "link_to": "Booking Document",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Booking Document Template",
+   "link_count": 0,
+   "link_to": "Booking Document Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2025-04-03 18:25:45.190247",
+ "modified": "2025-04-05 08:13:39.372941",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Contracts",
