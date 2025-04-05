@@ -19,7 +19,8 @@ class perm_spec_t:
 
 	@property
 	def label(self):
-		return frappe._(self.df.label or self.df.fieldname or "", context=self.df.parent)
+		label = self.df.label or self.df.fieldname or ""
+		return frappe._(label, context=self.df.parent)
 
 	@property
 	def df(self) -> "DocField":
