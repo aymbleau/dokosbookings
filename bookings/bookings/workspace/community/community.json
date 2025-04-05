@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"K1Jt5p2Kfq\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udf0d <span class=\\\"h4\\\">Community</span>\",\"col\":12}},{\"id\":\"scdXKwen-I\",\"type\":\"card\",\"data\":{\"card_name\":\"Website Configuration\",\"col\":4}},{\"id\":\"XzR74K3_ez\",\"type\":\"card\",\"data\":{\"card_name\":\"Help Articles\",\"col\":4}},{\"id\":\"IRE2kjcGVV\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}}]",
+ "content": "[{\"id\":\"K1Jt5p2Kfq\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udf0d <span class=\\\"h4\\\">Community</span>\",\"col\":12}},{\"id\":\"scdXKwen-I\",\"type\":\"card\",\"data\":{\"card_name\":\"Website Configuration\",\"col\":4}},{\"id\":\"lL0PUU7FP7\",\"type\":\"card\",\"data\":{\"card_name\":\"Blog\",\"col\":4}},{\"id\":\"XzR74K3_ez\",\"type\":\"card\",\"data\":{\"card_name\":\"Help Articles\",\"col\":4}},{\"id\":\"IRE2kjcGVV\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}}]",
  "creation": "2024-01-24 08:07:17.074593",
  "custom_blocks": [],
  "docstatus": 0,
@@ -119,9 +119,41 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Blog",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Blog Post",
+   "link_count": 0,
+   "link_to": "Blog Post",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 4,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Blog Settings",
+   "link_count": 0,
+   "link_to": "Blog Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2024-03-14 14:21:16.412115",
+ "modified": "2025-04-05 10:30:29.506749",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Community",
