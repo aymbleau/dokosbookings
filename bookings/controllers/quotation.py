@@ -1,8 +1,11 @@
 import frappe
-
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
-from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction, remove_deposit_from_transaction
+from bookings.bookings.doctype.booking_deposit.booking_deposit import (
+	add_deposit_to_transaction,
+	remove_deposit_from_transaction,
+)
+
 
 def on_cart_item_update(quotation, quotation_items, request_args):
 	items = [item.item_code for item in quotation.get("items")]

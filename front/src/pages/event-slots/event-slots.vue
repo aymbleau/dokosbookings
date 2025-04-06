@@ -17,7 +17,7 @@ import { Resource } from "@/types";
 const isMobile = window.matchMedia("(max-width: 768px)").matches;
 
 const res: Resource<any[]> = createResource({
-  url: "bookings.bookings.doctype.event_slot.event_slot.get_available_slots",
+  url: "erpnext.venue.doctype.event_slot.event_slot.get_available_slots",
   onSuccess: () => {
     const events = res.data;
     const [mn, mx] = getMinMaxTimes(events || []);
