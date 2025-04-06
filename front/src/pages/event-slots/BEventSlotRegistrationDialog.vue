@@ -13,7 +13,7 @@ const show = defineModel<boolean>("show");
 const emits = defineEmits(["done"]);
 
 const registerRes = createResource({
-	url: "bookings.bookings.doctype.event_slot_booking.event_slot_booking.register_for_slot",
+	url: "erpnext.venue.doctype.event_slot_booking.event_slot_booking.register_for_slot",
 	onSuccess: () => {
 		show.value = false;
 		emits("done");
