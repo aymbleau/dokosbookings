@@ -37,7 +37,14 @@ def ui_get_party() -> "Customer | None":
 	# 	if has_portal_access:
 	# 		return frappe.get_cached_doc("Customer", selected_customer_name)  # type: ignore
 
-	return get_party()  # type: ignore
+	try:
+		return get_party()  # type: ignore
+	except frappe.Redirect:
+		frappe.local.flags.redirect_location = ""
+		frappe.throw("Webshop Settings: cart is not enabled")
+	except Exception:
+		frappe.log_error()
+		raise
 
 
 def ui_get_company():
