@@ -49,8 +49,10 @@ def _get_allowed_fields():
 
 @frappe.whitelist()
 def create_issue(**data):
+	customer = ui_get_party() or {}
+
 	issue = frappe.new_doc("Issue")
-	issue.customer = ui_get_party()
+	issue.customer = customer.get("name")
 	issue.via_customer_portal = True
 	allowed_fields = _get_allowed_fields()
 	for key, value in data.items():
