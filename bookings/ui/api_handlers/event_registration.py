@@ -124,11 +124,11 @@ def _get_info(event_id: str) -> _Info:
 
 	# Validate specific checks to registration
 	if not event.get("published"):
-		frappe.throw("Lorem", frappe.PermissionError)
+		frappe.throw("Not published")
 	elif not event.get("allow_registrations"):
-		frappe.throw("Lorem", frappe.PermissionError)
+		frappe.throw("Does not allow registrations")
 	elif frappe.session.user == "Guest" and event.get("disable_guest_registration"):
-		frappe.throw("Lorem", frappe.PermissionError)
+		frappe.throw("Guest cannot register")
 
 	meta = frappe.get_meta("Event Registration")
 	required_fieldnames: list[str] = [df.fieldname for df in meta.fields if df.reqd and df.fieldname]
@@ -145,7 +145,7 @@ def _get_info(event_id: str) -> _Info:
 			fields.append(_get_field_from_df(df))
 
 		if web_form.get("accept_payment"):
-			frappe.throw("Legacy")
+			frappe.throw("Not compatible with new event regitration flow")
 
 	existing_fieldnames = set(map(itemgetter("fieldname"), fields))
 	missing_fieldnames = (fn for fn in required_fieldnames if fn not in existing_fieldnames)
