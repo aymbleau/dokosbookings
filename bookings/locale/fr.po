@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2025-04-05 07:50+0009\n"
-"PO-Revision-Date: 2025-04-05 08:08+0200\n"
+"POT-Creation-Date: 2025-04-08 18:07+0009\n"
+"PO-Revision-Date: 2025-04-08 18:11+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -36,6 +36,26 @@ msgstr "3 jours avant"
 #: bookings/doctype/booking_calendar_long/booking_calendar_long.json
 msgid "7 jours avant"
 msgstr "7 jours avant"
+
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "<span class=\"h1\">👐 Welcome to Bookings</span>"
+msgstr "<span class=\"h1\">👐 Bonjour</span>"
+
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "<span class=\"h4\">🎯 <b>Activity Overview</b></span>"
+msgstr "<span class=\"h4\">🎯 <b>Activité</b></span>"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "<span class=\"h4\">🏃Your Shortcuts</span>"
+msgstr "<span class=\"h4\">🏃Vos raccourcis</span>"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "<span class=\"h4\">🔗<b>All Links</b></span>"
+msgstr "<span class=\"h4\">🔗<b>Tous les liens</b></span>"
 
 #: templates/emails/booking_contract.html:8
 msgid "A new account has been created for you automatically."
@@ -290,6 +310,21 @@ msgstr "Biographie"
 msgid "Birth Date"
 msgstr "Date de naissance"
 
+#. Label of a Card Break in the Community Workspace
+#: bookings/workspace/community/community.json
+msgid "Blog"
+msgstr "Blog"
+
+#. Label of a Link in the Community Workspace
+#: bookings/workspace/community/community.json
+msgid "Blog Post"
+msgstr "Articles de blog"
+
+#. Label of a Link in the Community Workspace
+#: bookings/workspace/community/community.json
+msgid "Blog Settings"
+msgstr "Paramètres du blog"
+
 #. Name of a DocType
 #: bookings/doctype/booking_badge/booking_badge.json
 msgid "Booking Badge"
@@ -407,15 +442,19 @@ msgid "Booking Deposits Total"
 msgstr "Dépôts de garantie"
 
 #. Name of a DocType
+#. Label of a Link in the Contracts Workspace
 #: bookings/doctype/booking_document/booking_document.json
+#: bookings/workspace/contracts/contracts.json
 msgid "Booking Document"
 msgstr "Document client"
 
 #. Label of the booking_document_template (Link) field in DocType 'Booking
 #. Document'
 #. Name of a DocType
+#. Label of a Link in the Contracts Workspace
 #: bookings/doctype/booking_document/booking_document.json
 #: bookings/doctype/booking_document_template/booking_document_template.json
+#: bookings/workspace/contracts/contracts.json
 msgid "Booking Document Template"
 msgstr "Modèle de document client"
 
@@ -504,7 +543,7 @@ msgid "Calendar Display"
 msgstr "Affichage du calendrier"
 
 #: ui/api_handlers/account.py:96 ui/api_handlers/customer.py:172
-#: ui/api_handlers/issue.py:94
+#: ui/api_handlers/issue.py:96
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -766,7 +805,7 @@ msgstr "Date de dépôt"
 #: bookings/doctype/booking_resource_group/booking_resource_group.json
 #: bookings/doctype/booking_service/booking_service.json
 #: bookings/doctype/booking_venue/booking_venue.json
-#: ui/api_handlers/issue.py:87
+#: ui/api_handlers/issue.py:89
 msgid "Description"
 msgstr "Description"
 
@@ -800,7 +839,9 @@ msgid "Document Date"
 msgstr "Date du document"
 
 #. Group in Booking Document Template's connections
+#. Label of a Card Break in the Contracts Workspace
 #: bookings/doctype/booking_document_template/booking_document_template.json
+#: bookings/workspace/contracts/contracts.json
 msgid "Documents"
 msgstr "Documents"
 
@@ -1480,7 +1521,7 @@ msgid "Sales Orders"
 msgstr "Commandes client"
 
 #: ui/api_handlers/account.py:95 ui/api_handlers/customer.py:171
-#: ui/api_handlers/issue.py:93
+#: ui/api_handlers/issue.py:95
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1590,11 +1631,11 @@ msgstr "Diaporama"
 #: bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/doctype/booking_document/booking_document.json
 #: bookings/doctype/booking_document_template/booking_document_template.json
-#: ui/api_handlers/issue.py:77
+#: ui/api_handlers/issue.py:79
 msgid "Status"
 msgstr "Statut"
 
-#: ui/api_handlers/issue.py:71
+#: ui/api_handlers/issue.py:73
 msgid "Subject"
 msgstr "Sujet"
 
@@ -1962,40 +2003,20 @@ msgstr "{0} places"
 
 #. Header text in the Community Workspace
 #: bookings/workspace/community/community.json
-msgid "🌍 Community"
-msgstr "🌍 Communauté"
-
-#. Header text in the Bookings Workspace
-#: bookings/workspace/bookings/bookings.json
-msgid "🎯Activity Overview"
-msgstr "🎯 Activité"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🏃Your Shortcuts"
-msgstr "🏃 Vos raccourcis"
-
-#. Header text in the Bookings Workspace
-#: bookings/workspace/bookings/bookings.json
-msgid "👐 Welcome to Bookings"
-msgstr "👐 Bienvenue"
+msgid "🌍 <span class=\"h4\">Community</span>"
+msgstr "🌍 <span class=\"h4\">Communité</span>"
 
 #. Header text in the Contracts Workspace
 #: bookings/workspace/contracts/contracts.json
-msgid "📑 Contracts"
-msgstr "📑 Contrats"
+msgid "📑 <span class=\"h4\">Contracts</span>"
+msgstr "📑 <span class=\"h4\">Contrats</span>"
 
 #. Header text in the Events & Resources Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🔗All Links"
-msgstr "🔗Tous les liens"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🗓️ Events &amp; Resource Bookings"
-msgstr "🗓️ Evénéments &amp; réservations de ressources"
+msgid "🗓️ <span class=\"h4\">Events &amp; Resource Bookings</span>"
+msgstr "🗓️ <span class=\"h4\">Evénements &amp; Réservations de ressources</span>"
 
 #. Header text in the Bookings Workspace
 #: bookings/workspace/bookings/bookings.json
-msgid "🗓️Current bookings"
-msgstr "🗓️ Réservations en cours"
+msgid "🗓️ <span style=\"font-size: 18px; letter-spacing: 0.18px;\"><b>Current bookings</b></span>"
+msgstr "🗓️ <span style=\"font-size: 18px; letter-spacing: 0.18px;\"><b>Réservations en cours</b></span>"
