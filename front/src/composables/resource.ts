@@ -27,7 +27,9 @@ export function useCachedResource<Data extends any, Params = {}>(url: string, pa
   }
   const res = ref<Resource<Data>>(_create(unref(params)));
   if (params && isRef(params)) {
-    watch(params, (p) => _create(p));
+    watch(params, (p) => {
+      res.value = _create(p);
+    });
   }
   const data = computed(() => res.value.data);
   return { res, data };
