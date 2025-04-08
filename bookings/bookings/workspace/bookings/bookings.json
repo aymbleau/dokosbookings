@@ -6,7 +6,7 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"pa3F9bmqZz\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h1\\\">\ud83d\udc50 Welcome to Bookings</span>\",\"col\":12}},{\"id\":\"CNXBUy2XZK\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"X1c5HkAYIE\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f<span style=\\\"font-size: 18px; letter-spacing: 0.18px;\\\"><b>Current bookings</b></span>\",\"col\":12}},{\"id\":\"jm7ZJQe4bj\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Bookings Workspace Calendar\",\"col\":12}},{\"id\":\"2mJXxYlIZe\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PhzKrt62ts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfaf<b>Activity Overview</b></span>\",\"col\":12}},{\"id\":\"Oo6ZbLX8qJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Current Bookings\",\"col\":4}},{\"id\":\"QmjmqgYJ_E\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"6DN2ONvRXE\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"S_zihNGXz6\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}}]",
+ "content": "[{\"id\":\"pa3F9bmqZz\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h1\\\">\ud83d\udc50 Welcome to Bookings</span>\",\"col\":12}},{\"id\":\"CNXBUy2XZK\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"X1c5HkAYIE\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span style=\\\"font-size: 18px; letter-spacing: 0.18px;\\\"><b>Current bookings</b></span>\",\"col\":12}},{\"id\":\"jm7ZJQe4bj\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Bookings Workspace Calendar\",\"col\":12}},{\"id\":\"2mJXxYlIZe\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PhzKrt62ts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfaf <b>Activity Overview</b></span>\",\"col\":12}},{\"id\":\"Oo6ZbLX8qJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Current Bookings\",\"col\":4}},{\"id\":\"QmjmqgYJ_E\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"6DN2ONvRXE\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"S_zihNGXz6\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [
   {
@@ -222,7 +222,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-03 17:38:57.088022",
+ "modified": "2025-04-08 17:58:54.081490",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
