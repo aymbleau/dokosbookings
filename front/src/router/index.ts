@@ -66,7 +66,11 @@ const routes = [
     name: "Login",
     beforeEnter() {
       const url = new URL(REDIRECT_PAGE, location.origin);
-      url.searchParams.set("redirect-to", location.href.replace(location.origin, ""))
+      let redirectTo = location.href.replace(location.origin, "");
+      if (redirectTo === "/bookings-ui/login") {
+        redirectTo = "/bookings-ui";
+      }
+      url.searchParams.set("redirect-to", redirectTo);
       location.replace(url.toString());
     }
   },
