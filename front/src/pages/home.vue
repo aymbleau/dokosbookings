@@ -16,21 +16,22 @@ import {
 } from "@/dokos-ui";
 import BLayout from "@/dokos-ui/components/layout/BLayout.vue";
 import { booking_event_t, website_item_t, item_booking_t } from "@/types";
-import { useSelectedCustomer } from "@/composables/useCustomer"
 import { useScreenSize } from "@/composables/screen"
+import { useSelectedCustomer } from "@/composables/useCustomer";
 
 const { data: resources } = useCachedResource<website_item_t[]>(
   "bookings.ui.api.list_resources",
-  { limit: 3 },
-);
-const { data: events } = useCachedResource<booking_event_t[]>(
-  "bookings.ui.api.list_events",
+  computed(() => ({ party: useSelectedCustomer().value, limit: 3 })),
 );
 
-const customer = useSelectedCustomer().value;
+const { data: events } = useCachedResource<booking_event_t[]>(
+  "bookings.ui.api.list_events",
+  computed(() => ({ party: useSelectedCustomer().value })),
+);
+
 const { data: bookings } = useCachedResource<item_booking_t[]>(
   "bookings.ui.api.list_bookings",
-  { organization: customer }
+  computed(() => ({ party: useSelectedCustomer().value })),
 );
 
 const registered_events = computed(() => {
@@ -40,7 +41,6 @@ const registered_events = computed(() => {
 });
 
 const screen = useScreenSize()
-
 </script>
 
 <template>
