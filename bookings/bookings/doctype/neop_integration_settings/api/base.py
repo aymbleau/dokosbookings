@@ -1,3 +1,6 @@
+# Copyright (c) 2025, Dokos SAS and Contributors
+# For license information, please see license.txt
+
 from dataclasses import dataclass
 from typing import Literal
 

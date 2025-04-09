@@ -1,3 +1,6 @@
+# Copyright (c) 2025, Dokos SAS and Contributors
+# For license information, please see license.txt
+
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 

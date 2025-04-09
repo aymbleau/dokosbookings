@@ -1,3 +1,6 @@
+# Copyright (c) 2025, Dokos SAS and Contributors
+# For license information, please see license.txt
+
 from datetime import datetime
 
 from bookings.bookings.doctype.neop_integration_settings.api.base import NeopApiBase
