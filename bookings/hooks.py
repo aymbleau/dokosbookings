@@ -155,7 +155,10 @@ doc_events = {
 		],
 	},
 	"Item Booking": {
-		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+		"validate": [
+			"bookings.controllers.item_booking.set_link_to_resource",
+			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_validate",
+		],
 	},
 	"Event": {
 		"on_update": "bookings.controllers.event.on_event_update",
@@ -166,10 +169,13 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"hourly": [
+		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
+	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
-		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses"
+		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
 	],
 }
 
@@ -269,3 +275,5 @@ website_route_rules = [
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"
+
+bookings_ui_get_extra_fields = "bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.bookings_ui_get_extra_fields"
