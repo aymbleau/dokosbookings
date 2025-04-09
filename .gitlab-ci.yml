@@ -75,7 +75,7 @@ semgrep:
   image: semgrep/semgrep
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
-  script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness .
+  script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
 
   rules:
   - if: $CI_MERGE_REQUEST_IID
