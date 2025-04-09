@@ -37,7 +37,7 @@ def _get_bookings(limit=0):
 			(item_booking.user == frappe.session.user)
 			| ((item_booking.party_type == party.doctype) & (item_booking.party_name == party.name))
 		)
-		.where(item_booking.starts_on >= now_datetime())
+		.where(item_booking.ends_on >= now_datetime())
 		.where(item_booking.status.notin(["Cancelled", "In Cart"]))
 		.orderby(item_booking.starts_on, order=Order.desc)
 	)
