@@ -4,6 +4,7 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
+  - Semgrep
   - Test
 
 variables:
@@ -70,6 +71,7 @@ unittests:
 
 
 semgrep:
+  stage: Semgrep
   image: semgrep/semgrep
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
