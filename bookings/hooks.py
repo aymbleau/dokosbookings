@@ -142,7 +142,7 @@ doc_events = {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
 		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation",
-		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping"
+		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping",
 	},
 	"Sales Order": {
 		"validate": [
@@ -189,7 +189,7 @@ doc_events = {
 	"Event": {
 		"on_update": [
 			"bookings.controllers.event.on_event_update",
-			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event"
+			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event",
 		]
 	},
 	"Google Calendar": {
@@ -212,7 +212,7 @@ scheduler_events = {
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
-		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses"
+		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
 	],
 }
 
