@@ -67,3 +67,12 @@ unittests:
   after_script:
     - bench generate-pot-file --app bookings
     - bench update-po-files --app bookings --locale fr
+
+
+semgrep:
+  image: semgrep/semgrep
+  script: semgrep ci --config auto .
+
+  rules:
+  - if: $CI_MERGE_REQUEST_IID
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
