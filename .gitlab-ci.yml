@@ -71,7 +71,9 @@ unittests:
 
 semgrep:
   image: semgrep/semgrep
-  script: semgrep ci --config auto .
+  before_script:
+    - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
+  script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness .
 
   rules:
   - if: $CI_MERGE_REQUEST_IID
