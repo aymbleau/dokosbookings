@@ -4,8 +4,8 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.item_booking.item_booking import get_events_for_calendar
-from bookings.ui.utils import ui_get_party
+from bookings.bookings.doctype.item_booking.item_booking import ItemBooking, get_events_for_calendar
+from bookings.ui.utils import pick, ui_get_party
 
 RESOURCE_KEY = "booking_resource"
 
@@ -104,3 +104,47 @@ def prepared_events(events):
 @frappe.whitelist(allow_guest=True)
 def get_resources(doctype: str, resource: str, filters: str | None = None):
 	return get_resource_ids(doctype=doctype, resource=resource, filters=filters)
+
+
+@frappe.whitelist()
+def get_booking(name: str):
+	doc: "ItemBooking" = frappe.get_doc("Item Booking", name)  # type: ignore
+	if not doc.has_website_permission("read", frappe.session.user):
+		frappe.throw("not your booking")
+
+	base_fields = ["name", "title", "booking_resource", "status", "uom", "starts_on", "ends_on"]
+	custom_fields: list[dict] = list(_iter_custom_fields(doc=doc))
+
+	out = {
+		"data": {},
+		"custom_fields": [],
+		"custom_actions": [],
+	}
+
+	for fieldname in base_fields:
+		out["data"][fieldname] = doc.get(fieldname)
+
+	for df in custom_fields:
+		fieldname = df.get("fieldname")
+		out["data"][fieldname] = df.get("value") or doc.get(fieldname)
+
+		df2 = pick(df, ["fieldname", "fieldtype", "label"])
+		df2["label"] = frappe._(df2.get("label"), context=doc.doctype)
+		out["custom_fields"].append(df2)
+
+	return out
+
+
+def _iter_custom_fields(doc: "ItemBooking"):
+	try:
+		for hook in frappe.get_hooks("bookings_ui_get_extra_fields"):
+			if not hook:
+				continue
+			res = frappe.call(hook, doc=doc)
+			if not res:
+				continue
+			yield from res
+	except Exception:
+		if frappe.conf.developer_mode:
+			raise
+		frappe.log_error()

@@ -142,7 +142,7 @@ doc_events = {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
 		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation",
-		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping"
+		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping",
 	},
 	"Sales Order": {
 		"validate": [
@@ -172,7 +172,10 @@ doc_events = {
 		],
 	},
 	"Item Booking": {
-		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+		"validate": [
+			"bookings.controllers.item_booking.set_link_to_resource",
+			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_validate",
+		],
 		"after_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_in_google_calendar",
 		"on_update": [
 			"bookings.bookings.doctype.item_booking.item_booking.update_event_in_google_calendar",
@@ -186,7 +189,7 @@ doc_events = {
 	"Event": {
 		"on_update": [
 			"bookings.controllers.event.on_event_update",
-			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event"
+			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event",
 		]
 	},
 	"Google Calendar": {
@@ -202,11 +205,14 @@ scheduler_events = {
 	"all": [
 		"bookings.bookings.doctype.item_booking.item_booking.clear_draft_bookings",
 	],
+	"hourly": [
+		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
+	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
-		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses"
+		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
 	],
 }
 
@@ -334,3 +340,5 @@ standard_portal_menu_items = [
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"
+
+bookings_ui_get_extra_fields = "bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.bookings_ui_get_extra_fields"
