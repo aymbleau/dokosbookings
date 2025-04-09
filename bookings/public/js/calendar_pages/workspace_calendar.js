@@ -24,6 +24,8 @@ bookings.ui.WorkspaceCalendar = class WorkspaceCalendar {
 	}
 };
 
+const RESOURCE_KEY = "booking_resource";
+
 class Calendar extends frappe.ui.BaseWebCalendar {
 	init(opts) {
 		this.parent = opts.parent;
@@ -38,7 +40,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 			status: "status",
 			doctype: "doctype",
 			notes: "notes",
-			resourceId: "booking_resource",
+			resourceId: RESOURCE_KEY,
 		}
 	}
 
@@ -116,7 +118,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 				return frappe
 					.xcall("frappe.desk.calendar.get_resource_ids", {
 						doctype: "Item Booking",
-						resource: "item",
+						resource: RESOURCE_KEY,
 					})
 					.then((r) => {
 						console.log(r)
