@@ -7,6 +7,8 @@ from frappe.utils import get_datetime, get_fullname, now_datetime
 from bookings.bookings.doctype.item_booking.item_booking import get_events_for_calendar
 from bookings.ui.utils import ui_get_party
 
+RESOURCE_KEY = "booking_resource"
+
 
 @frappe.whitelist()
 def list_bookings(limit=0):
@@ -62,7 +64,7 @@ def get_events_for_portal_calendar(start, end):
 		doctype="Item Booking",
 		field_map={},
 		filters={"booking_resource": ("is", "set")},
-		fields=["all_day", "booking_resource", "starts_on", "ends_on", "name"],
+		fields=["all_day", RESOURCE_KEY, "starts_on", "ends_on", "name"],
 	)
 
 	return prepared_events(events)
@@ -83,7 +85,7 @@ def prepared_events(events):
 			else get_datetime(event["ends_on"]).replace(hour=18)
 		)
 		event["id"] = event["name"]
-		event["resourceId"] = event.get("booking_resource")
+		event["resourceId"] = event.get(RESOURCE_KEY)
 		event["title"] = "Réservé"
 
 		is_me = (event.get("user") == frappe.session.user) or (

@@ -8,7 +8,8 @@ import frFrLocale from "@fullcalendar/core/locales/fr";
 import interactionPlugin from "@fullcalendar/interaction";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import FullCalendar from "@fullcalendar/vue3";
-import { Resource } from "@/types";
+
+const RESOURCE_KEY = "booking_resource";
 
 const eventsRes: Resource<any[]> = createResource({
   url: "bookings.ui.api.get_events_for_portal_calendar",
@@ -132,7 +133,7 @@ const options = reactive<CalendarOptions>({
   resourceAreaColumns: get_resource_area_columns(),
   expandRows: true,
   resources: async function (parameters, callback) {
-    await resources.fetch({ doctype: "Item Booking", resource: "item" });
+    await resources.fetch({ doctype: "Item Booking", resource: RESOURCE_KEY });
     callback(resources.data || []);
   },
 
