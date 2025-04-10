@@ -59,7 +59,7 @@ def new_reservation(doc: Any, api: NeopApi | None = None):
 		resa = api.new_reservation(area=area_id, name=title, start=starts_on, end=ends_on)
 		resa_full_id = NeopReservationId.from_reservation(resa).to_string()
 		if not resa_full_id:
-			frappe.throw("Failed to insert Neop reservation")
+			raise Exception("Failed to insert Neop reservation")
 		_set_value("Item Booking", doc.name, {"neop_reservation_id": resa_full_id})
 		return resa_full_id
 
