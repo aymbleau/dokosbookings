@@ -255,3 +255,31 @@ bookings.BadgesEditor = class {
 		this.frm.dirty();
 	}
 };
+
+
+// Neop Integration
+frappe.ui.form.on("Booking Resource", {
+	refresh(frm) {
+		frm.trigger("neop_setup_area_id_field");
+	},
+	async neop_setup_area_id_field(frm) {
+		if (!frm.has_perm("write") || !frm.fields_dict.neop_area_id) {
+			return;
+		}
+
+		frm.set_df_property("neop_area_id", "options", [
+			{
+				"label": __("Loading..."),
+				"value": frm.doc.neop_area_id || "",
+			},
+		]);
+
+		/** @type {any[]} */
+		const res = await frappe.xcall("bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.list_areas");
+		res.unshift({
+			"label": __("None"),
+			"value": "",
+		})
+		frm.set_df_property("neop_area_id", "options", res);
+	},
+});

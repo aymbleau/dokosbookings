@@ -34,7 +34,7 @@ function getStatusColor(status: string) {
     :compact="false"
     :title="getTitleText(booking)"
     :image="booking.image"
-    :to="{ name: 'Resource', params: { resourceId: booking.route } }"
+    :to="{ name: 'Booking', params: { bookingId: booking.id } }"
   >
     <template #title>
       {{ getTitleText(booking) }}
