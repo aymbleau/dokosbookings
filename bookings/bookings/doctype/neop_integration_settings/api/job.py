@@ -43,8 +43,10 @@ def sync():
 		fields=["name", "neop_reservation_id"],
 	)
 	for doc in slots_to_remove:
-		delete_reservation(doc, api)
-		frappe.db.commit()  # Commit after each side effect
+		try:
+			delete_reservation(doc, api)
+		except Exception:
+			frappe.log_error()
 
 	# 2. Collect codes (please keep this task here)
 	# This is done at the beginning in order to collect codes from the
@@ -60,8 +62,10 @@ def sync():
 		fields=["name", "neop_reservation_id"],
 	)
 	for doc in slots_to_code:
-		code_reservation(doc, api)
-		frappe.db.commit()  # Commit after each side effect
+		try:
+			code_reservation(doc, api)
+		except Exception:
+			frappe.log_error()
 
 	# 3. Insert new slots
 	slots_to_insert = frappe.get_all(
@@ -77,8 +81,10 @@ def sync():
 		fields=["name", "neop_area_id", "title", "starts_on", "ends_on"],
 	)
 	for doc in slots_to_insert:
-		new_reservation(doc, api)
-		frappe.db.commit()  # Commit after each side effect
+		try:
+			new_reservation(doc, api)
+		except Exception:
+			frappe.log_error()
 
 	# 4. Update changed slots
 	slots_to_update = frappe.get_all(
@@ -91,8 +97,10 @@ def sync():
 		fields=["name", "neop_reservation_id", "title", "starts_on", "ends_on"],
 	)
 	for doc in slots_to_update:
-		edit_reservation(doc, api)
-		frappe.db.commit()  # Commit after each side effect
+		try:
+			edit_reservation(doc, api)
+		except Exception:
+			frappe.log_error()
 
 	if not any([slots_to_remove, slots_to_code, slots_to_insert, slots_to_update]):
 		return api._log("nothing to do")

@@ -3,7 +3,7 @@
 
 frappe.ui.form.on("Neop Integration Settings", {
 	refresh(frm) {
-		frm.add_custom_button("Sync", () => {
+		frm.add_custom_button(__("Sync"), () => {
 			return frappe.xcall("bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.api.job.sync");
 		});
 	}

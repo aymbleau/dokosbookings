@@ -163,14 +163,12 @@ def bookings_ui_get_extra_fields(doc: Document):
 	resa_id: str | None = doc.get("neop_reservation_id")  # type: ignore
 	if not resa_id:
 		resa_id = new_reservation(doc)
-		doc.set("neop_reservation_id", resa_id)
-		frappe.db.commit()
+		doc.db_set("neop_reservation_id", resa_id, commit=True)
 
 	code = doc.get("neop_access_code")
 	if not code:
 		code = code_reservation(doc)
-		doc.set("neop_access_code", code)
-		frappe.db.commit()
+		doc.db_set("neop_access_code", code, commit=True)
 
 	if code:
 		yield {

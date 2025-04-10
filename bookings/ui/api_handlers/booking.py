@@ -110,7 +110,7 @@ def get_resources(doctype: str, resource: str, filters: str | None = None):
 def get_booking(name: str):
 	doc: "ItemBooking" = frappe.get_doc("Item Booking", name)  # type: ignore
 	if not doc.has_website_permission("read", frappe.session.user):
-		frappe.throw("not your booking")
+		raise frappe.DoesNotExistError
 
 	base_fields = ["name", "title", "booking_resource", "status", "uom", "starts_on", "ends_on"]
 	custom_fields: list[dict] = list(_iter_custom_fields(doc=doc))
