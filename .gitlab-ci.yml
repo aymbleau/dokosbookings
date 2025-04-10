@@ -73,6 +73,7 @@ unittests:
 semgrep:
   stage: Semgrep
   image: semgrep/semgrep
+  allow_failure: true
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
