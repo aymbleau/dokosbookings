@@ -118,12 +118,12 @@ class NeopIntegrationSettings(Document):
 	def get_api(self):
 		return NeopApi(
 			api_user=self.api_user,  # type: ignore
-			api_password=self.get_password("api_password"),  # type: ignore
-			last_token=self.get_password("last_auth_token"),  # type: ignore
+			api_password=self.get_password("api_password", raise_exception=False),  # type: ignore
+			last_token=self.get_password("last_auth_token", raise_exception=False),  # type: ignore
 		)
 
 	def update_token_commit(self, new_token: str):
-		if self.get_password("last_auth_token") != new_token:
+		if self.get_password("last_auth_token", raise_exception=False) != new_token:
 			from frappe.utils.password import set_encrypted_password
 
 			set_encrypted_password(self.doctype, self.name, new_token, "last_auth_token")
