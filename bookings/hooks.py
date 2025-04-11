@@ -155,10 +155,9 @@ doc_events = {
 		],
 	},
 	"Item Booking": {
-		"validate": [
-			"bookings.controllers.item_booking.set_link_to_resource",
-			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_validate",
-		],
+		"before_insert": "bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_before_insert",
+		"validate": "bookings.controllers.item_booking.set_link_to_resource",
+		"on_update": "bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_on_update",
 	},
 	"Event": {
 		"on_update": "bookings.controllers.event.on_event_update",
