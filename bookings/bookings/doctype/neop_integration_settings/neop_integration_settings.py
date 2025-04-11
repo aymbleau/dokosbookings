@@ -177,10 +177,20 @@ def bookings_ui_get_extra_fields(doc: Document):
 			"value": code,
 		}
 
-
-def item_booking_validate(doc: Document, *args, **kwargs):
+def item_booking_before_insert(doc, *args, **kwargs):
 	if not frappe.db.get_single_value("Neop Integration Settings", "enabled"):
 		return
+
+	if doc.item and not doc.booking_resource:
+		booking_resource= frappe.db.get_value("Booking Resource", dict(item=doc.item), ["name", "neop_area_id"], as_dict=True)
+		doc.booking_resource = booking_resource.name
+		doc.neop_area_id = booking_resource.neop_area_id
+
+
+def item_booking_on_update(doc: Document, *args, **kwargs):
+	if not frappe.db.get_single_value("Neop Integration Settings", "enabled"):
+		return
+
 	neop_reservation_id = doc.get("neop_reservation_id")
 	if doc.get("neop_area_id") and doc.status not in ["In cart", "Cancelled"]:
 		if neop_reservation_id:
