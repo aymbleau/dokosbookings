@@ -98,4 +98,5 @@ def _use_api(api: NeopApi | None = None):
 
 
 def _set_value(dt: str, dn: str, vals: dict):
-	frappe.db.set_value(dt, dn, vals)
+	doc = frappe.get_doc(dt, dn)
+	doc.db_set(vals, notify=True)
