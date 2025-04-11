@@ -178,9 +178,10 @@ def bookings_ui_get_extra_fields(doc: Document):
 		}
 
 
-def item_booking_validate(doc: Document, *args, **kwargs):
+def item_booking_on_update(doc: Document, *args, **kwargs):
 	if not frappe.db.get_single_value("Neop Integration Settings", "enabled"):
 		return
+
 	neop_reservation_id = doc.get("neop_reservation_id")
 	if doc.get("neop_area_id") and doc.status not in ["In cart", "Cancelled"]:
 		if neop_reservation_id:

@@ -174,12 +174,12 @@ doc_events = {
 	"Item Booking": {
 		"validate": [
 			"bookings.controllers.item_booking.set_link_to_resource",
-			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_validate",
 		],
 		"after_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_in_google_calendar",
 		"on_update": [
 			"bookings.bookings.doctype.item_booking.item_booking.update_event_in_google_calendar",
 			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
+			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_on_update",
 		],
 		"on_trash": [
 			"bookings.bookings.doctype.item_booking.item_booking.delete_event_in_google_calendar",
