@@ -88,6 +88,15 @@ frappe.ui.form.on("Item Booking", {
 		frm.trigger("add_repeat_text");
 
 		frm.trigger("add_end_booking_button");
+
+		if (frm.doc.neop_access_code) {
+			frm.set_intro(
+				__("{0}: {1}", [
+					__("Neop Access Code"),
+					frm.doc.neop_access_code,
+				]),
+			);
+		}
 	},
 	set_cart_countdown(frm) {
 		frappe.db.get_single_value("Venue Settings", "clear_item_booking_draft_duration").then((r) => {
@@ -194,7 +203,6 @@ frappe.ui.form.on("Item Booking", {
 						message = __("{0} of {1}", [r.current, r.capacity]);
 						color = "red";
 					}
-					frm.set_intro();
 					if (r.capacity > 0) {
 						frm.set_intro(message, color);
 					}
