@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2025-04-08 18:07+0009\n"
-"PO-Revision-Date: 2025-04-08 18:11+0200\n"
+"POT-Creation-Date: 2025-04-14 18:44+0009\n"
+"PO-Revision-Date: 2025-04-14 18:46+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -60,6 +60,12 @@ msgstr "<span class=\"h4\">🔗<b>Tous les liens</b></span>"
 #: templates/emails/booking_contract.html:8
 msgid "A new account has been created for you automatically."
 msgstr "Un nouveau compte a été créé pour vous automatiquement"
+
+#. Label of the api_section (Section Break) field in DocType 'Neop Integration
+#. Settings'
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "API"
+msgstr "API"
 
 #: templates/generators/item/booking_resource_card.html:7
 #: ui/api_handlers/account.py:81
@@ -877,7 +883,9 @@ msgid "Email Campaigns"
 msgstr "Campagnes d'emailing"
 
 #. Label of the pubprofiles_enabled (Check) field in DocType 'Booking Settings'
+#. Label of the enabled (Check) field in DocType 'Neop Integration Settings'
 #: bookings/doctype/booking_settings/booking_settings.json
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
 msgid "Enabled"
 msgstr "Activé"
 
@@ -1142,6 +1150,11 @@ msgstr "Libellé"
 msgid "Last Name"
 msgstr "Nom de famille"
 
+#. Label of the last_sync (Data) field in DocType 'Neop Integration Settings'
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "Last Synced On"
+msgstr "Dernière synchronisation le"
+
 #. Description of the 'Item' (Link) field in DocType 'Booking Resource'
 #. Description of the 'Website Item' (Link) field in DocType 'Booking Resource'
 #: bookings/doctype/booking_resource/booking_resource.json
@@ -1160,6 +1173,10 @@ msgstr "Lien"
 #: bookings/doctype/booking_settings/booking_settings.json
 msgid "Links"
 msgstr "Liens"
+
+#: bookings/doctype/booking_resource/booking_resource.js:272
+msgid "Loading..."
+msgstr "Chargement en cours..."
 
 #: bookings/doctype/booking_resource/booking_resource.js:32
 #: bookings/doctype/booking_resource/booking_resource.py:78
@@ -1208,6 +1225,11 @@ msgstr "Masque de numérotation"
 msgid "Necessary Badges"
 msgstr "Badges Requis"
 
+#. Name of a DocType
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "Neop Integration Settings"
+msgstr "Paramètres d'intégration Neop"
+
 #. Label of a Link in the Bookings Workspace
 #: bookings/workspace/bookings/bookings.json
 msgid "Newsletter"
@@ -1238,7 +1260,8 @@ msgstr "Nom complet"
 msgid "Non"
 msgstr "Non"
 
-#: public/js/calendar_pages/workspace_calendar.js:124
+#: bookings/doctype/booking_resource/booking_resource.js:280
+#: public/js/calendar_pages/workspace_calendar.js:126
 msgid "None"
 msgstr "Aucun·e"
 
@@ -1274,6 +1297,12 @@ msgstr "Vue d'ensemble"
 #: bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Paid"
 msgstr "Payé"
+
+#. Label of the api_password (Password) field in DocType 'Neop Integration
+#. Settings'
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "Password"
+msgstr "Mot de passe"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
 #: bookings/doctype/booking_contract/booking_contract.json
@@ -1483,7 +1512,7 @@ msgstr "Réservations de ressources"
 #. Label of the resources (Table) field in DocType 'Booking Contract Type'
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
-#: public/js/calendar_pages/workspace_calendar.js:139
+#: public/js/calendar_pages/workspace_calendar.js:141
 msgid "Resources"
 msgstr "Ressources"
 
@@ -1658,6 +1687,10 @@ msgstr "Abonnements"
 msgid "Support"
 msgstr "Support"
 
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.js:6
+msgid "Sync"
+msgstr "Synchroniser"
+
 #. Name of a role
 #: bookings/doctype/booking_badge/booking_badge.json
 #: bookings/doctype/booking_badge_type/booking_badge_type.json
@@ -1674,6 +1707,7 @@ msgstr "Support"
 #: bookings/doctype/booking_settings/booking_settings.json
 #: bookings/doctype/booking_venue/booking_venue.json
 #: bookings/doctype/bookings_portal_permission/bookings_portal_permission.json
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
 msgid "System Manager"
 msgstr "Responsable Système"
 
@@ -1795,6 +1829,12 @@ msgstr "Heure de fin"
 msgid "Today's Bookings"
 msgstr "Réservations du jour"
 
+#. Label of the last_auth_token (Password) field in DocType 'Neop Integration
+#. Settings'
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "Token"
+msgstr "Jeton"
+
 #. Label of a Card Break in the Community Workspace
 #: bookings/workspace/community/community.json
 msgid "Tools"
@@ -1841,6 +1881,11 @@ msgstr "Utilisateur"
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "User Badges"
 msgstr "Badges de l'utilisateur"
+
+#. Label of the api_user (Data) field in DocType 'Neop Integration Settings'
+#: bookings/doctype/neop_integration_settings/neop_integration_settings.json
+msgid "User ID"
+msgstr "ID Utilisateur"
 
 #: bookings/doctype/booking_contract/booking_contract.js:200
 msgid "Validate"
@@ -1981,7 +2026,7 @@ msgstr "Délai d'annulation"
 msgid "e.g. Hour, Half-Day, 1h30"
 msgstr "e.g Heure, Demi-journée, 1h30"
 
-#: ui/utils.py:83
+#: ui/utils.py:90
 msgid "label"
 msgstr "label"
 
