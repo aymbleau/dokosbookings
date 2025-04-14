@@ -32,6 +32,7 @@ doctype_js = {
 	"Company": "public/js/company.js",
 	"Item": "public/js/item.js",
 	"Event": "public/js/event.js",
+	"Item Booking": "public/js/item_booking.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
