@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2025-04-14 18:44+0009\n"
-"PO-Revision-Date: 2025-04-14 18:46+0200\n"
+"POT-Creation-Date: 2025-04-15 09:43+0009\n"
+"PO-Revision-Date: 2025-04-15 09:45+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -36,26 +36,6 @@ msgstr "3 jours avant"
 #: bookings/doctype/booking_calendar_long/booking_calendar_long.json
 msgid "7 jours avant"
 msgstr "7 jours avant"
-
-#. Header text in the Bookings Workspace
-#: bookings/workspace/bookings/bookings.json
-msgid "<span class=\"h1\">👐 Welcome to Bookings</span>"
-msgstr "<span class=\"h1\">👐 Bonjour</span>"
-
-#. Header text in the Bookings Workspace
-#: bookings/workspace/bookings/bookings.json
-msgid "<span class=\"h4\">🎯 <b>Activity Overview</b></span>"
-msgstr "<span class=\"h4\">🎯 <b>Activité</b></span>"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "<span class=\"h4\">🏃Your Shortcuts</span>"
-msgstr "<span class=\"h4\">🏃Vos raccourcis</span>"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "<span class=\"h4\">🔗<b>All Links</b></span>"
-msgstr "<span class=\"h4\">🔗<b>Tous les liens</b></span>"
 
 #: templates/emails/booking_contract.html:8
 msgid "A new account has been created for you automatically."
@@ -118,6 +98,11 @@ msgstr "Ressources actives"
 msgid "Activer la gestion des permissions par organisation"
 msgstr "Activer la gestion des permissions par organisation"
 
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "Activity Overview"
+msgstr "Activité"
+
 #. Description of the 'Links' (Section Break) field in DocType 'Booking
 #. Settings'
 #: bookings/doctype/booking_settings/booking_settings.json
@@ -153,6 +138,11 @@ msgstr "Complément d'adresse"
 #: bookings/doctype/booking_settings/booking_settings.json
 msgid "Advanced Settings"
 msgstr "Paramètres avancés"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "All Links"
+msgstr "Tous les liens"
 
 #. Label of the tickets_enabled (Check) field in DocType 'Booking Settings'
 #: bookings/doctype/booking_settings/booking_settings.json
@@ -601,6 +591,7 @@ msgid "Click to select this subscription"
 msgstr "Cliquez pour sélectionner cet abonnement"
 
 #. Name of a Workspace
+#. Header text in the Community Workspace
 #: bookings/workspace/community/community.json
 msgid "Community"
 msgstr "Communauté"
@@ -714,6 +705,7 @@ msgstr "Contrat validé"
 #. Label of the contracts_tab (Tab Break) field in DocType 'Booking Settings'
 #. Name of a Workspace
 #. Label of a Card Break in the Contracts Workspace
+#. Header text in the Contracts Workspace
 #: bookings/doctype/booking_settings/booking_settings.json
 #: bookings/workspace/contracts/contracts.json
 msgid "Contracts"
@@ -745,6 +737,11 @@ msgstr "Réservations en cours"
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "Current Events"
 msgstr "Événements en cours"
+
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "Current bookings"
+msgstr "Réservations en cours"
 
 #. Label of the customer (Link) field in DocType 'Booking Contract'
 #. Label of the customer_section (Section Break) field in DocType 'Booking
@@ -926,10 +923,33 @@ msgstr "Inscriptions à un poste d'événement"
 msgid "Event Slots"
 msgstr "Poste d'événement"
 
+#. Name of the Summary Card'Event-Administrator'
+#: bookings/summary_card/event_administrator/event_administrator.json
+msgid "Event-Administrator"
+msgstr ""
+
+#. Label of the Summary Card'Events'
+#. Name of the Summary Card'Events'
+#: bookings/summary_card/event_administrator/event_administrator.json
+#: bookings/summary_card/events/events.json
+msgid "Events"
+msgstr "Evénéments"
+
 #. Name of a Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "Events & Resources"
 msgstr "Événements & Ressources"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "Events &amp; Resource Bookings"
+msgstr "Evénements & Réservations de ressources"
+
+#. Label of a Summary Card Row'Events to confirm'
+#: bookings/summary_card/event_administrator/event_administrator.json
+#: bookings/summary_card/events/events.json
+msgid "Events to confirm"
+msgstr "Evénements à confirmer"
 
 #. Label of the expiration_tab (Tab Break) field in DocType 'Booking Document
 #. Template'
@@ -1119,6 +1139,12 @@ msgstr "Calendriers de réservation"
 msgid "Item Booking Rate"
 msgstr "Taux de réservation des articles"
 
+#. Name of the Summary Card'Item Bookings'
+#. Label of the Summary Card'Item Bookings'
+#: bookings/summary_card/item_bookings/item_bookings.json
+msgid "Item Bookings"
+msgstr "Réservations des ressources"
+
 #. Label of the item_group (Link) field in DocType 'Booking Resource'
 #: bookings/doctype/booking_resource/booking_resource.json
 msgid "Item Group"
@@ -1261,7 +1287,7 @@ msgid "Non"
 msgstr "Non"
 
 #: bookings/doctype/booking_resource/booking_resource.js:280
-#: public/js/calendar_pages/workspace_calendar.js:126
+#: public/js/calendar_pages/workspace_calendar.js:125
 msgid "None"
 msgstr "Aucun·e"
 
@@ -1418,6 +1444,18 @@ msgstr "Paramètres d'impression"
 msgid "Prior Notice (Months)"
 msgstr "Préavis (Mois)"
 
+#. Label of a Summary Card Row'Private Events'
+#: bookings/summary_card/event_administrator/event_administrator.json
+#: bookings/summary_card/events/events.json
+msgid "Private Events"
+msgstr "Evénements privés"
+
+#. Label of a Summary Card Row'Public Events'
+#: bookings/summary_card/event_administrator/event_administrator.json
+#: bookings/summary_card/events/events.json
+msgid "Public Events"
+msgstr "Evénéments publics"
+
 #. Label of the trombinoscope_section (Section Break) field in DocType 'Booking
 #. Settings'
 #: bookings/doctype/booking_settings/booking_settings.json
@@ -1512,7 +1550,7 @@ msgstr "Réservations de ressources"
 #. Label of the resources (Table) field in DocType 'Booking Contract Type'
 #: bookings/doctype/booking_contract/booking_contract.json
 #: bookings/doctype/booking_contract_type/booking_contract_type.json
-#: public/js/calendar_pages/workspace_calendar.js:141
+#: public/js/calendar_pages/workspace_calendar.js:140
 msgid "Resources"
 msgstr "Ressources"
 
@@ -1819,6 +1857,11 @@ msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 msgid "Title"
 msgstr "Titre"
 
+#. Label of a Summary Card Row'To Confirm'
+#: bookings/summary_card/item_bookings/item_bookings.json
+msgid "To Confirm"
+msgstr "A confirmer"
+
 #. Label of the start_time_to (Time) field in DocType 'Booking Calendar Long'
 #: bookings/doctype/booking_calendar_long/booking_calendar_long.json
 msgid "To Time"
@@ -1963,6 +2006,11 @@ msgstr "Lien vers l'article du site web"
 msgid "Website Settings"
 msgstr "Paramètres du site web"
 
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "Welcome to Bookings"
+msgstr "Bienvenue"
+
 #: bookings/doctype/booking_document_template/booking_document_template.js:12
 msgid "When should the document be submitted again ?"
 msgstr "Quand est-ce que le document doit être déposé à nouveau ?"
@@ -1993,6 +2041,11 @@ msgstr "Pour réserver cette ressource vous devez avoir les badges suivants :"
 #: ui/api_handlers/articles.py:38
 msgid "You need to be logged in to access this page"
 msgstr "Vous devez vous connecter pour accéder à cette page"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "Your Shortcuts"
+msgstr "Vos raccourcis"
 
 #: bookings/doctype/booking_contract/booking_contract.py:332
 msgid "Your contract is ready to be signed"
@@ -2048,20 +2101,40 @@ msgstr "{0} places"
 
 #. Header text in the Community Workspace
 #: bookings/workspace/community/community.json
-msgid "🌍 <span class=\"h4\">Community</span>"
-msgstr "🌍 <span class=\"h4\">Communité</span>"
-
-#. Header text in the Contracts Workspace
-#: bookings/workspace/contracts/contracts.json
-msgid "📑 <span class=\"h4\">Contracts</span>"
-msgstr "📑 <span class=\"h4\">Contrats</span>"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🗓️ <span class=\"h4\">Events &amp; Resource Bookings</span>"
-msgstr "🗓️ <span class=\"h4\">Evénements &amp; Réservations de ressources</span>"
+msgid "🌍 Community"
+msgstr "🌍 Communité"
 
 #. Header text in the Bookings Workspace
 #: bookings/workspace/bookings/bookings.json
-msgid "🗓️ <span style=\"font-size: 18px; letter-spacing: 0.18px;\"><b>Current bookings</b></span>"
-msgstr "🗓️ <span style=\"font-size: 18px; letter-spacing: 0.18px;\"><b>Réservations en cours</b></span>"
+msgid "🎯 Activity Overview"
+msgstr "🎯 Activité"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "🏃Your Shortcuts"
+msgstr "🏃Vos raccourcis"
+
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "👐 Welcome to Bookings"
+msgstr "👐 Bienvenue"
+
+#. Header text in the Contracts Workspace
+#: bookings/workspace/contracts/contracts.json
+msgid "📑 Contracts"
+msgstr "📑 Contrats"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "🔗All Links"
+msgstr "🔗Tous les liens"
+
+#. Header text in the Bookings Workspace
+#: bookings/workspace/bookings/bookings.json
+msgid "🗓️ Current bookings"
+msgstr "🗓️ Réservations en cours"
+
+#. Header text in the Events & Resources Workspace
+#: bookings/workspace/events_&_resources/events_&_resources.json
+msgid "🗓️ Events &amp; Resource Bookings"
+msgstr "🗓️ Evénements & Réservations de ressources"
