@@ -34,7 +34,6 @@ class BookingResource(Document):
 
 		badges: DF.Table[BookingResourceBadges]
 		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
-		default_calendar: DF.Link | None
 		description: DF.TextEditor | None
 		disabled: DF.Check
 		group: DF.Link | None
