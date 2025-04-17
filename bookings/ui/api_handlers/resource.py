@@ -81,7 +81,6 @@ def get_schedule(route: str):
 	resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", {"route": route, "published": 1})  # type: ignore
 
 	cals: set[str | None] = set()
-	cals.add(resource.default_calendar)
 	cals.union(p.calendar for p in resource.prices)
 	cals.difference_update({"", None})
 
