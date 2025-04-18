@@ -3,6 +3,7 @@ import frappe
 from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from frappe.utils import cint
 
 
 def after_install():
@@ -271,17 +272,18 @@ def convert_items_to_resources():
 	webshop_settings.flags.ignore_mandatory = True
 	webshop_settings.save()
 
+	resource_names = []
 	for item in frappe.get_all(
 		"Item",
-		filters={"enable_item_booking": 1},
+		filters={"enable_item_booking": 1, "disabled": 0},
 		fields=["name", "item_name", "item_group", "description", "stock_uom"],
 	):
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
 		booking_resource.description = item.description
-		booking_resource.label = item.item_name
-		booking_resource.simultaneous_bookings_allowed = item.simultaneous_bookings_allowed
+		booking_resource.label = item.item_name if item.item_name.lower() not in resource_names else item.name
+		booking_resource.simultaneous_bookings_allowed = cint(item.simultaneous_bookings_allowed) or 1
 
 		if website_item_name := frappe.db.get_value("Website Item", dict(item_code=item.name)):
 			website_item = frappe.get_doc("Website Item", website_item_name)
@@ -304,8 +306,16 @@ def convert_items_to_resources():
 			if calendar.get("name"):
 				price.calendar = calendar.get("name")
 
+		if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
+			for price in booking_resource.prices:
+				if price.uom not in enabled_uoms:
+					booking_resource.remove(price)
+
 		try:
+			frappe.flags.no_uom_validation = True
 			booking_resource.insert()
+			resource_names.append(booking_resource.name.lower())
+			frappe.flags.no_uom_validation = False
 		except Exception:
 			print(f"Item: {item.name}")
 			print(frappe.get_traceback())
