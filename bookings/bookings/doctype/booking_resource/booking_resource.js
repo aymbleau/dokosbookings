@@ -50,6 +50,48 @@ frappe.ui.form.on("Booking Resource", {
 		}).then(r => {
 			frm.set_value("item_group", r.message)
 		})
+	},
+
+	new_price_button(frm) {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Add a new price for this booking resource"),
+			fields: [
+				{
+					label: __("How much do you want to sell it ?"),
+					fieldname: "rate",
+					fieldtype: "Currency",
+					placeholder: "10 €",
+					required: true
+				},
+				{
+					label: __("For one"),
+					fieldname: "uom",
+					fieldtype: "Link",
+					options: "UOM",
+					placeholder: __("Hour"),
+					required: true,
+					get_query: function () {
+						return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+					}
+				},
+				{
+					label: __("It will be available with the following calendar"),
+					fieldname: "calendar",
+					fieldtype: "Link",
+					options: "Item Booking Calendar",
+					placeholder: __("General - Days and Hours"),
+					required: true,
+					description: __("This calendar will be used to display available slots on the customer portal.")
+				}
+			],
+			primary_action_label: __("Add this price"),
+			primary_action: () => {
+				frm.add_child("prices", dialog.get_values());
+				frm.resource_prices && frm.resource_prices.refresh();
+				dialog.hide();
+			}
+		});
+		dialog.show()
 	}
 });
 
@@ -86,23 +128,16 @@ async function openCreateUomDialog(callback) {
 }
 
 async function setupPriceTable(frm) {
+	if (!frm.resource_prices) {
+		frm.resource_prices = new ResourcePricingTable({ frm: frm });
+	}
+
+	frm.resource_prices.refresh()
+
 	frm.set_query("uom", "prices", () => ({
 		query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms"
 	}));
 
-	const cb1 = () => openCreateUomDialog((name) => {
-		const row = frm.get_field("prices").grid.add_new_row(null, null, null, { uom: name });
-		frappe.model.set_value(row.doctype, row.name, "uom", name);
-	});
-	const label1 = __("Create {0}", [__("UOM")]);
-	const btn1 = document.createElement("button");
-	btn1.textContent = label1;
-	btn1.className = "btn btn-xs btn-secondary";
-	btn1.name = "bookings-create-uom";
-	btn1.onclick = cb1;
-	const $wrapper = frm.get_field("prices").grid.wrapper.find(".grid-buttons");
-	$wrapper.find("[name='bookings-create-uom']").remove();
-	$wrapper.append(btn1);
 	// frm.get_field("prices").grid.add_custom_button(label1, cb1);
 
 	if (frm.doc.prices?.length === 0) {
@@ -114,11 +149,6 @@ async function setupPriceTable(frm) {
 
 	setupContractTypeLinks(frm);
 
-	// const cb2 = () => {
-	// 	frm.call("grab_prices_from_price_list");
-	// };
-	// const label2 = ("Fetch Prices");
-	// frm.get_field("prices").grid.add_custom_button(label2, cb2, "top");
 }
 
 
@@ -154,6 +184,120 @@ async function setupContractTypeLinks(frm) {
 		}
 	} else {
 		$wrapper.empty();
+	}
+}
+
+class ResourcePricingTable {
+	constructor(opts) {
+		Object.assign(this, opts)
+	}
+
+	refresh() {
+		this.frm.get_field("pricing_table_html").wrapper.innerHTML = ""
+		this.get_table_content()
+		this.frm.get_field("pricing_table_html").wrapper.appendChild(this.content)
+
+		this.get_disclaimer()
+		this.frm.get_field("pricing_table_html").wrapper.appendChild(this.disclaimer)
+
+		this.get_primary_action()
+		this.get_secondary_action()
+
+		const btn_container = document.createElement("div");
+		btn_container.classList.add("my-2", "py-2");
+		btn_container.append(this.primary_action)
+		btn_container.append(document.createTextNode (" "))
+		btn_container.append(this.secondary_action)
+		this.frm.get_field("pricing_table_html").wrapper.appendChild(btn_container)
+
+		this.frm.refresh_fields("pricing_table_html");
+	}
+
+	get_table_content() {
+		const rows_content = this.frm.doc.prices.map(row => {
+			const container = document.createElement("div");
+			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "booking-pricing-table-row");
+			const price = document.createElement("span");
+			price.innerHTML =
+				"<p>" +
+				frappe.utils.icon("es-line-check") +
+				"&nbsp;" +
+				__("1 <strong>{}</strong>", [row.uom]) +
+				"&nbsp;" +
+				__("costs <strong>{}</strong>", [__(format_currency(row.rate, frappe.boot.sysdefaults.currency))]) + // Handle currency directly in table fetched from price list
+				"</p>" +
+				(row.calendar ? "<p>" + __("It will be available for online bookings with the following calendar: <strong>{}</strong>", [row.calendar]) + "</p>" : "")
+
+			container.appendChild(price)
+
+			const delete_button = document.createElement("div");
+			delete_button.classList.add("ml-auto", "pricing-table-row-delete")
+			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
+			delete_button.addEventListener("click", () => {
+				this.frm.clear_table("prices");
+				const new_items = this.frm.doc.prices.filter(item => item.name != row.name);
+				new_items.forEach(new_item => {
+					this.frm.add_child("prices", new_item);
+				})
+				this.refresh()
+			})
+
+			container.appendChild(delete_button)
+
+			return container
+		})
+
+		const outerContainer = document.createElement("div");
+		outerContainer.classList.add("my-4");
+
+		if (rows_content.length) {
+			rows_content.forEach(r => outerContainer.appendChild(r))
+		} else {
+			const emptyState = document.createElement("div");
+			emptyState.classList.add("my-2", "py-2", "d-flex", "empty-pricing-table");
+			const emptyStateText = document.createElement("div");
+			emptyStateText.classList.add("m-auto", "empty-pricing-table-text")
+			emptyStateText.textContent = __("No prices added")
+			emptyState.appendChild(emptyStateText)
+			outerContainer.appendChild(emptyState);
+		}
+
+		this.content = outerContainer
+	}
+
+	get_disclaimer() {
+		const disclaimer_text = __("The first line of the table is used as the default UOM")
+		const disclaimer_container = document.createElement("div");
+		const disclaimer_text_node = document.createElement("p");
+		disclaimer_text_node.classList.add("font-italic")
+		disclaimer_text_node.innerText = disclaimer_text
+		disclaimer_container.append(disclaimer_text_node)
+
+		this.disclaimer = disclaimer_container
+	}
+
+	get_primary_action() {
+		const primary_action = () => this.frm.trigger("new_price_button")
+		const label = __("Add a price");
+		this.primary_action = document.createElement("button");
+		this.primary_action.textContent = label;
+		this.primary_action.className = "btn btn-xs btn-secondary";
+		this.primary_action.name = "bookings-new-price";
+		this.primary_action.onclick = primary_action;
+	}
+
+
+	get_secondary_action() {
+		const secondary_action = () => openCreateUomDialog((name) => {
+			const row = frm.get_field("prices").grid.add_new_row(null, null, null, { uom: name });
+			frappe.model.set_value(row.doctype, row.name, "uom", name);
+		});
+		const label = __("Create {0}", [__("UOM")]);
+		this.secondary_action = document.createElement("button");
+		this.secondary_action.innerHTML = label + " " + frappe.utils.icon("es-line-add", "xs");
+		this.secondary_action.className = "btn btn-xs btn-secondary";
+		this.secondary_action.name = "bookings-create-uom";
+		this.secondary_action.onclick = secondary_action;
 	}
 }
 
