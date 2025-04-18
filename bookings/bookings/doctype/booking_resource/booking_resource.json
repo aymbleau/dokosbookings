@@ -16,7 +16,6 @@
   "group",
   "bookings_section",
   "simultaneous_bookings_allowed",
-  "default_calendar",
   "calendar_display",
   "column_break_uewm",
   "section_break_vwcq",
@@ -201,13 +200,6 @@
    "options": "Booking Resource Pricing"
   },
   {
-   "fieldname": "default_calendar",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Default Calendar",
-   "options": "Item Booking Calendar"
-  },
-  {
    "fieldname": "html_contract_types",
    "fieldtype": "HTML"
   },
@@ -294,7 +286,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-02-28 15:59:36.055081",
+ "modified": "2025-04-17 17:51:07.380872",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
