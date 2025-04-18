@@ -414,7 +414,7 @@ def convert_items_to_resources():
 		try:
 			frappe.flags.no_uom_validation = True
 			booking_resource.insert()
-			resource_names.append(booking_resource.name)
+			resource_names.append(booking_resource.name.lower())
 			frappe.flags.no_uom_validation = False
 		except Exception:
 			print(f"Item: {item.name}")
