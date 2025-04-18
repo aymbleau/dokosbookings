@@ -275,14 +275,14 @@ def convert_items_to_resources():
 	resource_names = []
 	for item in frappe.get_all(
 		"Item",
-		filters={"enable_item_booking": 1},
+		filters={"enable_item_booking": 1, "disabled": 0},
 		fields=["name", "item_name", "item_group", "description", "stock_uom"],
 	):
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
 		booking_resource.description = item.description
-		booking_resource.label = item.item_name if item.item_name not in resource_names else item.name
+		booking_resource.label = item.item_name if item.item_name.lower() not in resource_names else item.name
 		booking_resource.simultaneous_bookings_allowed = cint(item.simultaneous_bookings_allowed) or 1
 
 		if website_item_name := frappe.db.get_value("Website Item", dict(item_code=item.name)):
