@@ -69,6 +69,9 @@ class BookingResource(Document):
 		self.validate_uoms()
 
 	def validate_uoms(self):
+		if frappe.flags.no_uom_validation:
+			return
+
 		validate_uoms(self)
 
 	def bookings_validate_and_show_messages(self):
