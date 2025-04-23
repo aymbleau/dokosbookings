@@ -71,7 +71,7 @@ frappe.ui.form.on("Booking Resource", {
 					placeholder: __("Hour"),
 					required: true,
 					get_query: function () {
-						return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+						return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
 					}
 				},
 				{
