@@ -10,7 +10,7 @@ from bookings.ui.utils import pick, ui_get_party
 RESOURCE_KEY = "booking_resource"
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def list_bookings(limit=0):
 	return _get_bookings(limit=limit)
 
