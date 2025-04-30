@@ -161,8 +161,8 @@ def get_event(id: str) -> event_t:
 		except Exception:
 			frappe.log_error()
 
-	if doc.has_permission("write"):
-		out["_perms"] = {"write": True}
+	# if doc.has_permission("write"):
+	# 	out["_perms"] = {"write": True}
 
 	if v := doc.get("venue"):
 		out["venue"] = {
