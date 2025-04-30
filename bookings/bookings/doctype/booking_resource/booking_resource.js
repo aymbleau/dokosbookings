@@ -53,47 +53,65 @@ frappe.ui.form.on("Booking Resource", {
 	},
 
 	new_price_button(frm) {
-		const dialog = new frappe.ui.Dialog({
-			title: __("Add a new price for this booking resource"),
-			fields: [
-				{
-					label: __("How much do you want to sell it ?"),
-					fieldname: "rate",
-					fieldtype: "Currency",
-					placeholder: "10 €",
-					required: true
-				},
-				{
-					label: __("For one"),
-					fieldname: "uom",
-					fieldtype: "Link",
-					options: "UOM",
-					placeholder: __("Hour"),
-					required: true,
-					get_query: function () {
-						return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
-					}
-				},
-				{
-					label: __("It will be available with the following calendar"),
-					fieldname: "calendar",
-					fieldtype: "Link",
-					options: "Item Booking Calendar",
-					placeholder: __("General - Days and Hours"),
-					required: true,
-					description: __("This calendar will be used to display available slots on the customer portal.")
-				}
-			],
-			primary_action_label: __("Add this price"),
-			primary_action: () => {
-				frm.add_child("prices", dialog.get_values());
-				frm.resource_prices && frm.resource_prices.refresh();
-				dialog.hide();
-			}
-		});
-		dialog.show()
+		add_edit_row({ frm: frm })
 	}
 });
+
+const add_edit_row = ({ frm, row }) => {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Add a new price for this booking resource"),
+		fields: [
+			{
+				label: __("How much do you want to sell it ?"),
+				fieldname: "rate",
+				fieldtype: "Currency",
+				reqd: 1,
+				placeholder: "10 €",
+				default: row?.rate
+			},
+			{
+				label: __("For one"),
+				fieldname: "uom",
+				fieldtype: "Link",
+				options: "UOM",
+				placeholder: __("Hour"),
+				reqd: 1,
+				get_query: function () {
+					return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
+				},
+				default: row?.uom
+			},
+			{
+				label: __("It will be available with the following calendar"),
+				fieldname: "calendar",
+				fieldtype: "Link",
+				reqd: 1,
+				options: "Item Booking Calendar",
+				placeholder: __("General - Days and Hours"),
+				description: __("This calendar will be used to display available slots on the customer portal."),
+				default: row?.calendar
+			}
+		],
+		primary_action_label: __("Add this price"),
+		primary_action: () => {
+			const values = dialog.get_values()
+			if (!row) {
+				frm.add_child("prices", values);
+			} else {
+				frm.doc.prices.map(price_row => {
+					if (price_row.name == row.name) {
+						Object.assign(price_row, values)
+					}
+				})
+				frm.dirty();
+			}
+			frm.resource_prices && frm.resource_prices.refresh();
+			dialog.hide();
+		}
+	});
+	dialog.show()
+}
+
 
 
 async function openCreateUomDialog(callback) {
@@ -230,18 +248,27 @@ class ResourcePricingTable {
 
 			container.appendChild(price)
 
+
+			const edit_button = document.createElement("div");
+			edit_button.classList.add("ml-auto", "pricing-table-row-edit")
+			edit_button.innerHTML = frappe.utils.icon("es-line-edit")
+			edit_button.addEventListener("click", () => {
+				this.edit_row(row)
+			})
+
 			const delete_button = document.createElement("div");
-			delete_button.classList.add("ml-auto", "pricing-table-row-delete")
+			delete_button.classList.add("ml-2", "pricing-table-row-delete")
 			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
 			delete_button.addEventListener("click", () => {
-				this.frm.clear_table("prices");
 				const new_items = this.frm.doc.prices.filter(item => item.name != row.name);
+				this.frm.clear_table("prices");
 				new_items.forEach(new_item => {
 					this.frm.add_child("prices", new_item);
 				})
 				this.refresh()
 			})
 
+			container.appendChild(edit_button)
 			container.appendChild(delete_button)
 
 			return container
@@ -298,6 +325,10 @@ class ResourcePricingTable {
 		this.secondary_action.className = "btn btn-xs btn-secondary";
 		this.secondary_action.name = "bookings-create-uom";
 		this.secondary_action.onclick = secondary_action;
+	}
+
+	edit_row(row) {
+		add_edit_row({ frm: this.frm, row: row })
 	}
 }
 
