@@ -65,7 +65,6 @@ const add_edit_row = ({ frm, row }) => {
 				label: __("How much do you want to sell it ?"),
 				fieldname: "rate",
 				fieldtype: "Currency",
-				reqd: 1,
 				placeholder: "10 €",
 				default: row?.rate
 			},
@@ -77,7 +76,7 @@ const add_edit_row = ({ frm, row }) => {
 				placeholder: __("Hour"),
 				reqd: 1,
 				get_query: function () {
-					return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
+					return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
 				},
 				default: row?.uom
 			},
