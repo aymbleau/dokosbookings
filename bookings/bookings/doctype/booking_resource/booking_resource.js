@@ -76,7 +76,7 @@ const add_edit_row = ({ frm, row }) => {
 				placeholder: __("Hour"),
 				reqd: 1,
 				get_query: function () {
-					return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+					return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
 				},
 				default: row?.uom
 			},
