@@ -65,7 +65,6 @@ const add_edit_row = ({ frm, row }) => {
 				label: __("How much do you want to sell it ?"),
 				fieldname: "rate",
 				fieldtype: "Currency",
-				reqd: 1,
 				placeholder: "10 €",
 				default: row?.rate
 			},
