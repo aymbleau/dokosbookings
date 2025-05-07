@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { addDays, midnight, ymdhms } from "@/composables/datetime";
 import { isGuest } from "@/composables/session";
+import { hasPermission } from "@/composables/usePermissions";
 import { refreshCart, useCart } from "@/composables/useCart";
 import { useCredits } from "@/composables/useCredits";
 import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
@@ -155,8 +156,8 @@ watch(useCart(), () => {
         </BRoughNotation>.
       </div>
 
-      <BFeatureWall :enabled="isGuest()">
-        <template #warning>
+      <BFeatureWall :enabled="isGuest() || !hasPermission('p_resources_bookings_allowed')" :redirect_to_login="isGuest()">
+        <template #warning v-if="isGuest()">
           <span><u>Connectez-vous</u> pour réserver un créneau</span>
         </template>
         <BLayoutGrid childSize="160px" class="transition-opacity" :class="(slotsRes.loading || loading) ? 'motion-safe:opacity-50 delay-200' : ''" :inert="loading">
