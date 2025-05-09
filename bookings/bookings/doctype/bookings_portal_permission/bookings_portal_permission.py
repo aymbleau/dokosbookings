@@ -21,6 +21,7 @@ class BookingsPortalPermission(Document):
 
 		p_manage_members: DF.Check
 		p_read_all_invoices: DF.Check
+		p_resources_bookings_allowed: DF.Check
 		reference_doctype: DF.Link
 		reference_name: DF.DynamicLink
 		user: DF.Link
