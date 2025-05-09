@@ -67,9 +67,9 @@ const cart = useCart();
         TTC
       </span>
     </BSidebarLink>
-    <BSidebarLink to="/orders" icon="package" label="Commandes" />
-    <BSidebarLink to="/invoices" icon="file-text" label="Factures" />
-    <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" />
+    <BSidebarLink to="/orders" icon="package" label="Commandes" v-if="!isGuest() && bps?.orders_enabled"/>
+    <BSidebarLink to="/invoices" icon="file-text" label="Factures" v-if="!isGuest() && bps?.invoices_enabled"/>
+    <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" v-if="!isGuest() && bps?.contracts_enabled"/>
     <BSidebarLink :to="{ name: 'Documents' }" icon="file" label="Documents" v-if="bps?.documents_enabled"/>
     <BSidebarLink to="/members" icon="users" label="Organisation" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
   </template>
