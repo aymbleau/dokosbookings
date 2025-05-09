@@ -139,10 +139,9 @@ def get_conversion_factor(from_uom, to_uom):
 
 def get_resource_price(resource, cart_settings, uom=None):
 	from erpnext.utilities.product import get_price
+	from webshop.webshop.shopping_cart.cart import get_party
 
-	from bookings.ui.utils import ui_get_party
-
-	customer = ui_get_party() or {}
+	customer = get_party() or {}
 
 	return get_price(
 		resource.item,
