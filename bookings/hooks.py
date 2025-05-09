@@ -324,21 +324,6 @@ website_route_rules = [
 	{"from_route": "/bookings", "to_route": "Item Booking"},
 ]
 
-standard_portal_menu_items = [
-	{
-		"title": "Bookings",
-		"route": "/bookings",
-		"reference_doctype": "Item Booking",
-		"role": "Customer",
-	},
-	{
-		"title": "Event Slot Bookings",
-		"route": "/event-slots",
-		"reference_doctype": "Event Slot Booking",
-		"role": "Volunteer",
-	},
-]
-
 update_website_context = "bookings.ui.context.update_website_context"
 
 bookings_ui_get_extra_fields = "bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.bookings_ui_get_extra_fields"
