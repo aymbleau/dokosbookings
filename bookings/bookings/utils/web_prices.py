@@ -3,6 +3,7 @@ from itertools import chain
 from typing import TYPE_CHECKING, Literal
 
 import frappe
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 if TYPE_CHECKING:
 	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
@@ -51,10 +52,14 @@ def price_filter(booking_resource: "BookingResource", price: "BookingResourcePri
 
 def get_website_prices(booking_resource: "BookingResource"):
 	price_mapping = {x.from_uom: x for x in get_uom_details(booking_resource)}
+	cart_settings = get_shopping_cart_settings()
+
 	for price in booking_resource.prices:
 		if price_filter(booking_resource, price):
+			price_list_rate = get_resource_price(booking_resource, cart_settings, price.uom)
+			price.rate = price_list_rate.get("price_list_rate") or price.rate
 			if details := price_mapping.get(price.uom):
-				details.formatted_rate = price.get_formatted("rate")
+				details.formatted_rate = price_list_rate.get("formatted_price")
 				details.price_doc = price.as_dict(
 					no_default_fields=True,
 					no_child_table_fields=True,
@@ -131,3 +136,35 @@ def get_conversion_factor(from_uom, to_uom):
 		{"from_uom": from_uom, "to_uom": to_uom},
 		"value",
 	)
+
+
+def get_resource_price(resource, cart_settings, uom=None):
+	from erpnext.utilities.product import get_price
+
+	from bookings.ui.utils import ui_get_party
+
+	customer = ui_get_party() or {}
+
+	return get_price(
+		resource.item,
+		get_price_list(cart_settings, customer),
+		cart_settings.default_customer_group,
+		cart_settings.company,
+		uom=uom,
+		party=customer
+	)
+
+def get_price_list(cart_settings, customer=None):
+	from erpnext.accounts.party import get_default_price_list
+
+	selling_price_list = None
+
+	# check if default customer price list exists
+	if customer:
+		selling_price_list = get_default_price_list(customer)
+
+	# check default price list in shopping cart
+	if not selling_price_list:
+		selling_price_list = cart_settings.price_list
+
+	return selling_price_list
