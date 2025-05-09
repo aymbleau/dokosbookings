@@ -58,10 +58,10 @@
  "issingle": 1,
  "links": [],
  "modified": "2025-04-08 15:24:39.051338",
- "modified_by": "thierry@dokos.io",
+ "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Neop Integration Settings",
- "owner": "thierry@dokos.io",
+ "owner": "Administrator",
  "permissions": [
   {
    "create": 1,
