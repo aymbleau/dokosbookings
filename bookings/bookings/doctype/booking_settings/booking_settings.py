@@ -12,12 +12,14 @@ class BookingSettings(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
-
 		contract_notification_template: DF.Link | None
+		contracts_enabled: DF.Check
+		invoices_enabled: DF.Check
 		links: DF.Table[BookingPortalLinks]
+		orders_enabled: DF.Check
 		perm_management_enabled: DF.Check
 		pubprofiles_enabled: DF.Check
 		pubprofiles_role: DF.Link | None

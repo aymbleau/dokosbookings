@@ -25,7 +25,10 @@
   "links_section",
   "links",
   "advanced_settings_section",
-  "perm_management_enabled"
+  "perm_management_enabled",
+  "orders_enabled",
+  "invoices_enabled",
+  "contracts_enabled"
  ],
  "fields": [
   {
@@ -153,13 +156,31 @@
    "fieldname": "perm_management_enabled",
    "fieldtype": "Check",
    "label": "Activer la gestion des permissions par organisation"
+  },
+  {
+   "default": "0",
+   "fieldname": "orders_enabled",
+   "fieldtype": "Check",
+   "label": "Display Sales Orders"
+  },
+  {
+   "default": "0",
+   "fieldname": "invoices_enabled",
+   "fieldtype": "Check",
+   "label": "Display Invoices"
+  },
+  {
+   "default": "0",
+   "fieldname": "contracts_enabled",
+   "fieldtype": "Check",
+   "label": "Display Contracts"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-17 16:19:46.284522",
- "modified_by": "Administrator",
+ "modified": "2025-05-07 13:56:59.995079",
+ "modified_by": "thierry@dokos.io",
  "module": "Bookings",
  "name": "Booking Settings",
  "owner": "Administrator",
