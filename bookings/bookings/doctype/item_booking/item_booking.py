@@ -417,10 +417,12 @@ class ItemBooking(Document):
 				}
 			)
 			child.item = item
+			child.booking_resource = frappe.db.get_value("Booking Resource", dict(item=item, disabled=False))
 			child.parent_item_booking = self.name
+			child.flags.ignore_permissions = True # If user is able to registered the parent booking it should be able to register the child bookings
 			child.save()
 
-		if frappe.db.exists("Product Bundle", dict(new_item_code=self.item)):
+		if frappe.db.exists("Product Bundle", dict(new_item_code=self.item, disabled=False)):
 			doc = frappe.get_doc("Product Bundle", dict(new_item_code=self.item))
 			for item in doc.items:
 				childnames = frappe.db.get_all(
