@@ -142,7 +142,10 @@ def get_resource_price(resource, cart_settings, uom=None):
 	from erpnext.utilities.product import get_price
 	from webshop.webshop.shopping_cart.cart import get_party
 
-	customer = get_party() or {}
+	try:
+		customer = get_party()
+	except frappe.Redirect:
+		customer = frappe._dict()
 
 	return get_price(
 		resource.item,
