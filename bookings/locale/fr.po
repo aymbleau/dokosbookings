@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2025-05-07 13:19+0009\n"
-"PO-Revision-Date: 2025-05-07 13:22+0200\n"
+"POT-Creation-Date: 2025-05-19 11:43+0009\n"
+"PO-Revision-Date: 2025-05-19 11:44+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -64,8 +64,8 @@ msgstr "Case à cocher d'acceptation"
 #. Label of the p_read_all_invoices (Check) field in DocType 'Bookings Portal
 #. Permission'
 #: bookings/doctype/bookings_portal_permission/bookings_portal_permission.json
-msgid "Access to all invoices"
-msgstr "Accès à toutes les factures"
+msgid "Access to all documents within the organization"
+msgstr "Accès à tous les documents de l'organisation"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Badge'
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
@@ -154,6 +154,12 @@ msgstr "Paramètres avancés"
 #: bookings/doctype/booking_settings/booking_settings.json
 msgid "Allow users to create tickets"
 msgstr "Autoriser les utiliateurs à créer des tickets de support"
+
+#. Label of the p_resources_bookings_allowed (Check) field in DocType 'Bookings
+#. Portal Permission'
+#: bookings/doctype/bookings_portal_permission/bookings_portal_permission.json
+msgid "Allowed to book resources"
+msgstr "Autorisé à réserver des ressources"
 
 #: bookings/doctype/booking_contract/booking_contract.js:251
 msgid "Amend contract"
@@ -815,6 +821,21 @@ msgstr "Description"
 msgid "Disabled"
 msgstr "Désactivé"
 
+#. Label of the contracts_enabled (Check) field in DocType 'Booking Settings'
+#: bookings/doctype/booking_settings/booking_settings.json
+msgid "Display Contracts"
+msgstr "Afficher les contrats"
+
+#. Label of the invoices_enabled (Check) field in DocType 'Booking Settings'
+#: bookings/doctype/booking_settings/booking_settings.json
+msgid "Display Invoices"
+msgstr "Afficher les factures"
+
+#. Label of the orders_enabled (Check) field in DocType 'Booking Settings'
+#: bookings/doctype/booking_settings/booking_settings.json
+msgid "Display Sales Orders"
+msgstr "Afficher les commandes client"
+
 #. Label of the no_automatic_payment (Check) field in DocType 'Booking
 #. Contract'
 #. Label of the no_automatic_payment (Check) field in DocType 'Booking Contract
@@ -1012,7 +1033,7 @@ msgstr "Gratuit"
 msgid "From Time"
 msgstr "Date de début"
 
-#: ui/api_handlers/resource.py:145
+#: ui/api_handlers/resource.py:148
 msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
 
@@ -2103,11 +2124,11 @@ msgstr "niveau"
 msgid "user"
 msgstr "utilisateur"
 
-#: ui/api_handlers/members.py:160
+#: ui/api_handlers/members.py:161
 msgid "{0} is not a valid Email Address"
 msgstr "{0} n'est pas une adresse email valide"
 
-#: ui/api_handlers/resource.py:151
+#: ui/api_handlers/resource.py:154
 msgid "{0} seats"
 msgstr "{0} places"
 
