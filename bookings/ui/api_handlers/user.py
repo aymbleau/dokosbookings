@@ -14,6 +14,7 @@ def get_user_info():
 		return info
 
 	info["badges"] = get_user_badges(user)
+	info["roles"] = frappe.get_roles(user)
 
 	frappe.utils.add_user_info(user, info)
 
