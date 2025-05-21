@@ -12,6 +12,7 @@ import { BButton, BMicroChip, BMicroChipGroup } from "@/dokos-ui";
 import { createResource, Dialog as FDialog, FeatherIcon } from "frappe-ui";
 import { computed, ref, toRef } from "vue";
 import BFormattedSeats from "./BFormattedSeats.vue";
+import { cancelBooking } from "@/composables/bookings";
 
 const props = defineProps<{
   refDate?: Date;
@@ -42,10 +43,6 @@ const onFailure = onSuccess;
 
 const resBook = createResource({
   url: "webshop.webshop.shopping_cart.booking.book_new_slot",
-});
-
-const resCancel = createResource({
-  url: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
 });
 
 const resRemoveFromCart = createResource({
@@ -84,7 +81,7 @@ async function book({ with_credits = false } = {}) {
 }
 
 async function cancel() {
-  await resCancel.fetch({ id: props.bookingId });
+  await cancelBooking.fetch({ id: props.bookingId });
 }
 
 async function removeFromCart() {
@@ -136,7 +133,7 @@ const loading = computed(() => {
   return (
     queued.value ||
     resBook.loading ||
-    resCancel.loading ||
+    cancelBooking.loading ||
     resRemoveFromCart.loading
   );
 });
