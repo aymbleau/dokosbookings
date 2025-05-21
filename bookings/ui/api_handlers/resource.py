@@ -149,13 +149,13 @@ def _get_resources(filters=None, limit=0):
 			item["resource"] = doc.as_dict(
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
-			price = get_resource_price(doc, data["settings"], (doc.prices and doc.prices[0]))
-			item.update(price)
-			item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
-				price.get("formatted_price"),
-				suffix,
-				frappe._(price.get("uom")),
-			)
+			if price := get_resource_price(doc, data["settings"], (doc.prices and doc.prices[0])): # Handle None return in rare cases
+				item.update(price)
+				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
+					price.get("formatted_price"),
+					suffix,
+					frappe._(price.get("uom")),
+				)
 			if n_seats := doc.simultaneous_bookings_allowed:
 				item["formatted_number_of_seats"] = frappe._("{0} seats").format(n_seats)
 		except frappe.DoesNotExistError:
