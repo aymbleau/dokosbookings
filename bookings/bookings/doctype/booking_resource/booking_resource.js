@@ -89,6 +89,12 @@ const add_edit_row = ({ frm, row }) => {
 				placeholder: __("General - Days and Hours"),
 				description: __("This calendar will be used to display available slots on the customer portal."),
 				default: row?.calendar
+			},
+			{
+				label: __("Hide Price on Portal ?"),
+				fieldname: "hide_price",
+				fieldtype: "Check",
+				default: row?.hide_price
 			}
 		],
 		primary_action_label: __("Add this price"),
