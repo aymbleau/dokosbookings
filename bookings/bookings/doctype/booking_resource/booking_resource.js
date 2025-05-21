@@ -54,6 +54,12 @@ frappe.ui.form.on("Booking Resource", {
 
 	new_price_button(frm) {
 		add_edit_row({ frm: frm })
+	},
+
+	simultaneous_bookings_allowed(frm) {
+		if (frm.doc.simultaneous_bookings_allowed == 0) {
+			frappe.throw(__("You must allow at least one booking per slot for this resource."))
+		}
 	}
 });
 

@@ -119,6 +119,7 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Simultaneous bookings allowed",
+   "non_negative": 1,
    "reqd": 1
   },
   {
@@ -293,7 +294,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-04-18 08:25:37.926430",
+ "modified": "2025-05-21 10:12:27.385392",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
