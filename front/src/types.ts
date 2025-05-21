@@ -78,7 +78,8 @@ export interface booking_resource_price_t {
   price_doc: {
     rate: number
     uom: string
-    calendar: null
+    calendar: null,
+    hide_price: boolean
   }
 }
 export interface booking_resource_contract_t {

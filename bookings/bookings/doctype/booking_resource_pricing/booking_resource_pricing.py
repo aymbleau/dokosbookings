@@ -15,6 +15,7 @@ class BookingResourcePricing(Document):
 		from frappe.types import DF
 
 		calendar: DF.Link | None
+		hide_price: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
