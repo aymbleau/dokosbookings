@@ -9,7 +9,8 @@
   "column_break_xsag",
   "rate",
   "uom",
-  "calendar"
+  "calendar",
+  "hide_price"
  ],
  "fields": [
   {
@@ -38,17 +39,24 @@
    "in_list_view": 1,
    "label": "Calendar",
    "options": "Item Booking Calendar"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_price",
+   "fieldtype": "Check",
+   "label": "Hide Price on Portal"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-02-28 14:06:01.879174",
+ "modified": "2025-05-21 11:13:07.436443",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource Pricing",
  "owner": "Administrator",
  "permissions": [],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
