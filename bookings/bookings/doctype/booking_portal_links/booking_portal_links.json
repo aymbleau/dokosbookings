@@ -9,6 +9,7 @@
   "icon",
   "label",
   "url",
+  "limit_to_role",
   "open_in_a_new_tab"
  ],
  "fields": [
@@ -40,13 +41,20 @@
    "in_list_view": 1,
    "label": "Icon",
    "reqd": 1
+  },
+  {
+   "description": "Only users with this role will be able to see the link in the portal",
+   "fieldname": "limit_to_role",
+   "fieldtype": "Link",
+   "label": "Limit to Role",
+   "options": "Role"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-03-14 11:34:11.465004",
+ "modified": "2025-05-21 11:33:15.190484",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Portal Links",
