@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { formatCurrency } from "@/composables/format";
-import { isGuest } from "@/composables/session";
+import { isGuest, getSessionUserInfo } from "@/composables/session";
 import { usePortalSettings, useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
 import { hasPermission } from "@/composables/usePermissions";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
+import { computed } from "vue";
 
 const ws = useWebsiteSettings();
-const bps = usePortalSettings()
+const bps = usePortalSettings();
 const cart = useCart();
+const userInfo = getSessionUserInfo();
+
+const custom_links = computed(() => {
+  return (bps.value?.links || []).filter(l => !l.limit_to_role || userInfo.data?.roles.includes(l.limit_to_role))
+})
 </script>
 
 <template>
@@ -37,7 +43,7 @@ const cart = useCart();
   <BSidebarLink v-if="!isGuest() && bps?.event_slots_enabled" :to="{ name: 'Event Slots' }" icon="trello" label="Postes d'évènement" />
 
   <BSidebarLink
-    v-for="link in bps?.links"
+    v-for="link in custom_links"
     as="a"
     :href="link.url"
     :icon="link.icon"

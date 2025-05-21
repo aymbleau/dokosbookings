@@ -15,6 +15,7 @@ class BookingPortalLinks(Document):
 
 		icon: DF.Data
 		label: DF.Data
+		limit_to_role: DF.Link | None
 		open_in_a_new_tab: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data

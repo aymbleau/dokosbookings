@@ -1,4 +1,5 @@
 import { router } from "@/router";
+import { Resource } from "@/types";
 import { createResource } from "frappe-ui";
 import { clear } from "idb-keyval";
 import { computed, reactive } from "vue";
@@ -39,7 +40,7 @@ function getSessionCookies() {
   return new URLSearchParams(document.cookie.split("; ").join("&"));
 }
 
-const _user_info = createResource({
+const _user_info: Resource<any> = createResource({
   cache: "bookings.ui.api_handlers.user.get_user_info",
   url: "bookings.ui.api_handlers.user.get_user_info",
 })
