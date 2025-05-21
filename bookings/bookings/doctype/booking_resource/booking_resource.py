@@ -62,6 +62,9 @@ class BookingResource(Document):
 		else:
 			self.bookings_validate_and_show_messages()
 
+		if self.simultaneous_bookings_allowed == 0:
+			self.simultaneous_bookings_allowed = 1
+
 		# Order of operations is important here
 		self.sync_item()
 		self.sync_website_item()
