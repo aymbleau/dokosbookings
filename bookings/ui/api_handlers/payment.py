@@ -25,7 +25,7 @@ def get_payment_url(doctype: Literal["Sales Invoice", "Sales Order", "Quotation"
 		"submit_doc": 1,
 		"order_type": "Shopping Cart",
 	}
-	return f"/api/method/erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request?{urlencode(params)}"
+	return f"/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request?{urlencode(params)}"
 
 
 @frappe.whitelist()
