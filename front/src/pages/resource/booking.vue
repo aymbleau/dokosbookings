@@ -2,19 +2,21 @@
 import BookingStatusAlert from "@/components/list/BookingStatusAlert.vue";
 import { formatDateTimeRange } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
+import { cancelBooking } from "@/composables/bookings";
+import { createToast } from "@/utils";
 import {
   BHeader,
   BKeyValuePair,
   BLayout,
   BLayoutPage,
 } from "@/dokos-ui";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps<{
   bookingId?: string;
 }>();
 
-const { data: booking } = useCachedResource<any>(
+const { res: bookingRessource, data: booking } = useCachedResource<any>(
   "bookings.ui.api.get_booking",
   computed(() => ({ name: props.bookingId })),
 );
@@ -25,6 +27,18 @@ const isLargeCustomField = (fieldname: string) => {
   }
   return false;
 };
+
+async function cancel() {
+  await cancelBooking.fetch({ id: props.bookingId });
+  createToast({
+      title: "Réservation annulée",
+      icon: "x-circle",
+      iconClasses: "stroke-green-600",
+    });
+
+  bookingRessource.value.reload()
+}
+
 </script>
 
 <template>
@@ -43,13 +57,8 @@ const isLargeCustomField = (fieldname: string) => {
         </div>
 
         <dl class="pl-3 py-1" v-if="booking.custom_fields?.length">
-          <div
-            class="booking__custom-field"
-            :class="
-              isLargeCustomField(customField.fieldname) ? '--large' : '--small'
-            "
-            v-for="customField in booking.custom_fields"
-          >
+          <div class="booking__custom-field" :class="isLargeCustomField(customField.fieldname) ? '--large' : '--small'
+            " v-for="customField in booking.custom_fields">
             <dt>
               {{ customField.label }}
             </dt>
@@ -71,6 +80,11 @@ const isLargeCustomField = (fieldname: string) => {
         <BKeyValuePair icon="map-pin" label="Ressource">
           {{ booking.data.booking_resource }}
         </BKeyValuePair>
+
+        <BButton v-if="booking.can_cancel" @click="cancel" theme="red" leading-icon="x-octagon"
+          size="lg">
+          Annuler ma réservation
+        </BButton>
       </div>
     </BLayoutPage>
   </BLayout>
@@ -80,10 +94,12 @@ const isLargeCustomField = (fieldname: string) => {
 .booking__custom-field {
   @apply flex items-center gap-2 rounded border-2 px-3 py-1;
 }
-.booking__custom-field.--small > dd {
+
+.booking__custom-field.--small>dd {
   @apply font-bold rounded-full px-3 py-1;
   background: var(--theme-primary-light);
 }
+
 .booking__custom-field.--large {
   @apply flex-col !items-start;
 }
