@@ -103,6 +103,68 @@ class BookingSalesOrder(WebshopSalesOrder):
 				}
 			)
 
+	def validate_delivery_date(self):
+		self.set_skip_delivery_note()
+		self.set_delivery_date_for_item_bookings
+		super().validate_delivery_date()
+
+	def set_delivery_date_for_item_bookings(self):
+		for d in self.get("items"):
+			if d.get("item_booking") and not d.get("delivery_date"):
+				d.delivery_date = getdate(
+					frappe.db.get_value("Item Booking", d.get("item_booking"), "starts_on")
+				)
+
+	def set_total_advance_paid(self):
+		super().set_total_advance_paid()
+		self.update_item_bookings()
+
+	def on_submit(self):
+		self.update_item_bookings()
+		super().on_submit()
+
+	def update_item_bookings(self):
+		confirmation_mode = frappe.db.get_single_value(
+			"Venue Settings", "booking_confirmation_mode"
+		)
+
+		for d in self.get("items"):
+			if d.get("item_booking"):
+				# Check if the confirmation should be set before payment or if advance paid equals due amount
+				if confirmation_mode == "On Order" or self.grand_total == frappe.db.get_value(
+					self.doctype, self.name, "advance_paid"
+				):
+					status = "Confirmed"
+				elif confirmation_mode == "On Payment":
+					linked_si = frappe.db.sql(
+						"""select t1.status
+						from `tabSales Invoice` t1,`tabSales Invoice Item` t2
+						where t1.name = t2.parent and t2.so_detail = %s and t1.docstatus = 1""",
+						d.name,
+					)
+					# Check if there is any unpaid sales invoice for this sales order
+					if linked_si and not any([x for x in linked_si if x[0] != "Paid"]):
+						status = "Confirmed"
+					else:
+						status = "Not confirmed"
+				else:
+					# Mode "Never" or any other value
+					status = "Not confirmed"
+
+				if frappe.db.get_value("Item Booking", d.item_booking, "deduct_booking_credits"):
+					# Check directly in booking in case the pricing rule is only associated with the quotation
+					status = "Confirmed"
+
+				frappe.db.set_value("Item Booking", d.item_booking, "status", status)
+
+	def set_skip_delivery_note(self):
+		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
+			if all(
+				d.item_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
+				for d in self.items
+			):
+				self.skip_delivery_note = 1
+
 
 def on_transaction_validation(doc, method):
 	if doc.booking_deposit:
