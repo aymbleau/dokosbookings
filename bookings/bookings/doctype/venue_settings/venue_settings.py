@@ -33,11 +33,11 @@ class VenueSettings(Document):
 		from frappe.types import DF
 
 		allow_event_cancellation: DF.Check
-		booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
 		cancellation_delay: DF.Duration | None
 		cart_settings_overrides: DF.Table[VenueCartSettings]
 		clear_item_booking_draft_duration: DF.Int
 		day_uom: DF.Link | None
+		desk_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
 		display_subscriptions_in_calendar: DF.Check
 		enable_multi_companies: DF.Check
 		enable_simultaneous_booking: DF.Check
@@ -45,6 +45,7 @@ class VenueSettings(Document):
 		minute_uom: DF.Link | None
 		month_uom: DF.Link | None
 		no_overlap_per_item: DF.Check
+		portal_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
 		registration_item_code: DF.Link | None
 		role_allowed_to_skip_cart: DF.Link | None
 		sync_with_google_calendar: DF.Check
