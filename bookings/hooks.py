@@ -170,7 +170,6 @@ doc_events = {
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
-			"bookings.bookings.doctype.item_booking.item_booking.confirm_linked_item_bookings",
 		],
 		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.delete_linked_item_bookings",
 	},
