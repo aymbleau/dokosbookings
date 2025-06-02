@@ -140,6 +140,7 @@ override_doctype_class = {
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
 	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
 	"Event": "bookings.bookings.doctype.event_registration.event.event.DokosEvent",
+	"Quotation": "bookings.controllers.quotation.BookingQuotation",
 }
 
 # Document Events
