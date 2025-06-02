@@ -4,6 +4,7 @@
 bookings.patches.migrate_booking_credit_allocation_rules
 bookings.patches.remove_v4_custom_fields
 bookings.patches.move_default_calendar_to_prices
+bookings.patches.update_booking_confirmation_mode
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
