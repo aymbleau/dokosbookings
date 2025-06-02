@@ -41,7 +41,6 @@ class VenueSettings(Document):
 		display_subscriptions_in_calendar: DF.Check
 		enable_multi_companies: DF.Check
 		enable_simultaneous_booking: DF.Check
-		item_booking_status_follows_quotation: DF.Check
 		minute_uom: DF.Link | None
 		month_uom: DF.Link | None
 		no_overlap_per_item: DF.Check
