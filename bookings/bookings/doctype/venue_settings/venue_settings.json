@@ -14,7 +14,6 @@
   "no_overlap_per_item",
   "sync_with_google_calendar",
   "allow_event_cancellation",
-  "item_booking_status_follows_quotation",
   "display_subscriptions_in_calendar",
   "cancellation_delay",
   "role_allowed_to_skip_cart",
@@ -207,13 +206,6 @@
    "options": "Never\nOn Order\nOn Payment"
   },
   {
-   "default": "0",
-   "description": "Cancelling a quotation or setting it to lost will cancel its associated item bookings. Likewise, confirming or re-opening a quotation will set the item booking status to \"Confirmed\" or \"Not Confirmed\" respectively",
-   "fieldname": "item_booking_status_follows_quotation",
-   "fieldtype": "Check",
-   "label": "Update the status of an item bookings based on its linked quotation"
-  },
-  {
    "default": "On Order",
    "description": "On Order : auto-confirm when a linked Sales Order is created and submitted<br>\nOn Payment : auto-confirm when a linked Sales Invoice is <i>Paid</i><br>",
    "fieldname": "desk_booking_confirmation_mode",
@@ -225,7 +217,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2025-05-28 12:26:40.293226",
+ "modified": "2025-05-30 10:54:16.026982",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Venue Settings",
