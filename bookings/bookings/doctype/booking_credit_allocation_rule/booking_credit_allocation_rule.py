@@ -17,7 +17,7 @@ class BookingCreditAllocationRule(Document):
 		booking_credit_type: DF.Link
 		expiration_days: DF.Int
 		quantity: DF.Int
-		recurrence: DF.Literal["Once", "Every Day", "Every Week", "Every Month", "Every Billing Period"]
+		recurrence: DF.Literal["Once", "Every Day", "Every Week", "Every Month", "Every 3 Months", "Every Billing Period"]
 		subscription: DF.Link
 	# end: auto-generated types
 
