@@ -2174,4 +2174,10 @@ msgstr "🗓️ Réservations en cours"
 #. Header text in the Events & Resources Workspace
 #: bookings/workspace/events_&_resources/events_&_resources.json
 msgid "🗓️ Events &amp; Resource Bookings"
-msgstr "🗓️ Evénements & Réservations de ressources"
+msgstr "🗓️ Evénéments &amp; réservations de ressources"
+
+#. Option for the 'Recurrence' (Select) field in DocType 'Booking Credit
+#. Allocation Rule'
+#: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
+msgid "Every 3 Months"
+msgstr "Tout les 3 Mois"
