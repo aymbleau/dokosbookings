@@ -1526,7 +1526,7 @@ msgstr "Article de facturation récurrente"
 #. 'Booking Settings'
 #: bookings/doctype/booking_settings/booking_settings.json
 msgid "Redirect old pages to new portal"
-msgstr "Utiliser le nouveau portail client"
+msgstr "Rediriger vers le nouveau portail client"
 
 #. Label of the reference_doctype (Link) field in DocType 'Bookings Portal
 #. Permission'
