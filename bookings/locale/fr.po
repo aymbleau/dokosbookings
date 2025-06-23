@@ -1152,7 +1152,7 @@ msgstr "Article de facturation récurrente"
 #. 'Bookings Portal Settings'
 #: bookings/doctype/bookings_portal_settings/bookings_portal_settings.json
 msgid "Redirect old pages to new portal"
-msgstr "Utiliser le nouveau portail client"
+msgstr "Rediriger vers le nouveau portail client"
 
 #: bookings/doctype/booking_deposit/booking_deposit.js:7
 msgid "Refund"
