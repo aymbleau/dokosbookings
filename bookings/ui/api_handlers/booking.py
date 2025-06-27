@@ -5,7 +5,8 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.ui.utils import pick, ui_get_party
+from bookings.bookings.doctype.item_booking.item_booking import ItemBooking, get_events_for_calendar
+from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
 
 RESOURCE_KEY = "booking_resource"
 
@@ -61,8 +62,8 @@ def _get_bookings(limit=0):
 @frappe.whitelist(allow_guest=True)
 def get_events_for_portal_calendar(start, end):
 	events = get_events_for_calendar(
-		start=start,
-		end=end,
+		start=normalize_utc_to_system(start),
+		end=normalize_utc_to_system(end),
 		doctype="Item Booking",
 		field_map={},
 		filters={"booking_resource": ("is", "set")},
@@ -117,13 +118,7 @@ def get_booking(name: str):
 	base_fields = ["name", "title", "booking_resource", "status", "uom", "starts_on", "ends_on"]
 	custom_fields: list[dict] = list(_iter_custom_fields(doc=doc))
 
-
-	out = {
-		"data": {},
-		"custom_fields": [],
-		"custom_actions": [],
-		"can_cancel": doc.can_be_cancelled()
-	}
+	out = {"data": {}, "custom_fields": [], "custom_actions": [], "can_cancel": doc.can_be_cancelled()}
 
 	for fieldname in base_fields:
 		out["data"][fieldname] = doc.get(fieldname)
