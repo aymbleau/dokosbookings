@@ -149,7 +149,9 @@ def _get_resources(filters=None, limit=0):
 			item["resource"] = doc.as_dict(
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
-			if price := get_resource_price(doc, data["settings"], (doc.prices and doc.prices[0])): # Handle None return in rare cases
+			if price := get_resource_price(
+				doc, data["settings"], (doc.prices and doc.prices[0] and doc.prices[0].uom)
+			):  # Handle None return in rare cases
 				item.update(price)
 				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
 					price.get("formatted_price"),
