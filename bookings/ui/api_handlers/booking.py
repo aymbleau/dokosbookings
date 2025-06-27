@@ -117,13 +117,7 @@ def get_booking(name: str):
 	base_fields = ["name", "title", "booking_resource", "status", "uom", "starts_on", "ends_on"]
 	custom_fields: list[dict] = list(_iter_custom_fields(doc=doc))
 
-
-	out = {
-		"data": {},
-		"custom_fields": [],
-		"custom_actions": [],
-		"can_cancel": doc.can_be_cancelled()
-	}
+	out = {"data": {}, "custom_fields": [], "custom_actions": [], "can_cancel": doc.can_be_cancelled()}
 
 	for fieldname in base_fields:
 		out["data"][fieldname] = doc.get(fieldname)
