@@ -5,7 +5,7 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.item_booking.item_booking import ItemBooking, get_events_for_calendar
+from erpnext.venue.doctype.item_booking.item_booking import ItemBooking, get_events_for_calendar
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
 
 RESOURCE_KEY = "booking_resource"
