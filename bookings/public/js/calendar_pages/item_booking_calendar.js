@@ -3,6 +3,8 @@
 
 import "frappe/public/js/frappe/ui/web_calendar";
 
+frappe.provide("erpnext");
+
 erpnext.itemBookingCalendar = class ItemBookingCalendar {
 	constructor(opts) {
 		Object.assign(this, opts);
