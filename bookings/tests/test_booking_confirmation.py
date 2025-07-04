@@ -6,7 +6,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, nowdate
 
-test_dependencies = ["Customer", "Company"]
+test_dependencies = ["Customer", "Item", "Company"]
 
 
 class TestBookingConfirmation(IntegrationTestCase):
@@ -21,7 +21,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         cls.original_portal_mode = venue.portal_booking_confirmation_mode
 
         # Create test objects (Item will be auto-created by Booking Resource)
-        make_test_objects("Booking Resource", BOOKING_RESOURCE_RECORDS)
+        frappe.get_doc(BOOKING_RESOURCE).insert()
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -49,7 +49,7 @@ class TestBookingConfirmation(IntegrationTestCase):
             "starts_on": add_days(nowdate(), 1) + " 10:00:00",
             "ends_on": add_days(nowdate(), 1) + " 12:00:00",
             "status": "Not confirmed",
-            "booking_resource": "_Test Meeting Room"
+            "item": "_Test Meeting Room (Bookings)"
         })
         booking.insert(ignore_permissions=True)
         return booking
@@ -220,10 +220,8 @@ class TestBookingConfirmation(IntegrationTestCase):
 
 
 # Test data records
-BOOKING_RESOURCE_RECORDS = [
-    {
+BOOKING_RESOURCE = {
         "doctype": "Booking Resource",
         "label": "_Test Meeting Room",
         "item_group": "_Test Item Group",
     }
-]
