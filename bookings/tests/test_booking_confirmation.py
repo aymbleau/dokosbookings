@@ -37,7 +37,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         super().setUp()
         frappe.set_user("Administrator")
         # Clean up any existing bookings for this item
-        frappe.db.sql("DELETE FROM `tabItem Booking` WHERE item = %s", "_Test Meeting Room (Bookings)")
+        frappe.db.sql("DELETE FROM `tabItem Booking` WHERE booking_resource = %s", "_Test Meeting Room")
 
     def tearDown(self):
         frappe.db.rollback()
@@ -49,7 +49,7 @@ class TestBookingConfirmation(IntegrationTestCase):
             "starts_on": add_days(nowdate(), 1) + " 10:00:00",
             "ends_on": add_days(nowdate(), 1) + " 12:00:00",
             "status": "Not confirmed",
-            "item": "_Test Meeting Room (Bookings)"
+            "booking_resource": "_Test Meeting Room"
         })
         booking.insert(ignore_permissions=True)
         return booking
