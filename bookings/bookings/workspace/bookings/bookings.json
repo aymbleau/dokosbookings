@@ -18,7 +18,7 @@
  "docstatus": 0,
  "doctype": "Workspace",
  "hide_custom": 0,
- "icon": "map",
+ "icon": "clap",
  "idx": 0,
  "is_hidden": 0,
  "is_standard": 1,
@@ -149,17 +149,6 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Newsletter",
-   "link_count": 0,
-   "link_to": "Newsletter",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Email Campaign",
    "link_count": 0,
    "link_to": "Email Campaign",
@@ -223,7 +212,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-01 10:01:50.252828",
+ "modified": "2025-07-08 21:57:18.605253",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
@@ -246,7 +235,7 @@
  "public": 1,
  "quick_lists": [],
  "roles": [],
- "sequence_id": 26.0,
+ "sequence_id": 1.0,
  "shortcuts": [
   {
    "doc_view": "List",
@@ -256,6 +245,6 @@
    "type": "Report"
   }
  ],
- "title": "Bookings",
+ "title": "Dashboard",
  "type": "Workspace"
 }

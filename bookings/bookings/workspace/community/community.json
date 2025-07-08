@@ -1,7 +1,7 @@
 {
  "app": "bookings",
  "charts": [],
- "content": "[{\"id\":\"K1Jt5p2Kfq\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udf0d <span class=\\\"h4\\\">Community</span>\",\"col\":12}},{\"id\":\"scdXKwen-I\",\"type\":\"card\",\"data\":{\"card_name\":\"Website Configuration\",\"col\":4}},{\"id\":\"XzR74K3_ez\",\"type\":\"card\",\"data\":{\"card_name\":\"Help Articles\",\"col\":4}},{\"id\":\"IRE2kjcGVV\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}}]",
+ "content": "[{\"id\":\"K1Jt5p2Kfq\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udf0d <span class=\\\"h4\\\">Communaut\u00e9</span>\",\"col\":12}}]",
  "creation": "2024-01-24 08:07:17.074593",
  "custom_blocks": [],
  "docstatus": 0,
@@ -14,49 +14,6 @@
  "is_standard": 1,
  "label": "Community",
  "links": [
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Website Configuration",
-   "link_count": 3,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Website Settings",
-   "link_count": 0,
-   "link_to": "Website Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Web Pages",
-   "link_count": 0,
-   "link_to": "Web Page",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Portal Settings",
-   "link_count": 0,
-   "link_to": "Portal Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
   {
    "columns": 4,
    "hidden": 0,
@@ -88,51 +45,19 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Tools",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Newsletters",
-   "link_count": 0,
-   "link_to": "Newsletter",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 4,
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Email Campaigns",
-   "link_count": 0,
-   "link_to": "Email Campaign",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2025-02-18 09:45:44.171159",
+ "modified": "2025-07-08 21:57:58.835453",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Community",
  "number_cards": [],
  "owner": "Administrator",
- "parent_page": "Bookings",
+ "parent_page": "",
  "public": 1,
  "quick_lists": [],
  "roles": [],
- "sequence_id": 29.0,
+ "sequence_id": 7.0,
  "shortcuts": [],
  "title": "Community",
  "type": "Workspace"

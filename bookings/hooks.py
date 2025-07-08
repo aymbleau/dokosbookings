@@ -4,7 +4,16 @@ app_publisher = "Dokos SAS"
 app_description = "Bookings application for Dokos"
 app_email = "hello@dokos.io"
 app_license = "agpl-3.0"
-required_apps = ["dokos/webshop"]
+required_apps = ["webshop"]
+
+add_to_apps_screen = [
+	{
+		"name": "bookings",
+		"logo": "/assets/bookings/images/logo_bookings.svg",
+		"title": "Bookings",
+		"route": "/app/bookings",
+	},
+]
 
 # Includes in <head>
 # ------------------
