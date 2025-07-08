@@ -20,6 +20,9 @@ class TestBookingConfirmation(IntegrationTestCase):
         cls.original_desk_mode = venue.desk_booking_confirmation_mode
         cls.original_portal_mode = venue.portal_booking_confirmation_mode
 
+        venue.enable_simultaneous_booking = True
+        venue.save()
+
         # Create test objects (Item will be auto-created by Booking Resource)
         frappe.get_doc(BOOKING_RESOURCE).insert()
         frappe.db.commit()
@@ -223,4 +226,5 @@ BOOKING_RESOURCE = {
         "doctype": "Booking Resource",
         "label": "_Test Meeting Room",
         "item_group": "_Test Item Group",
+        "simultaneous_bookings_allowed": 2,
     }
