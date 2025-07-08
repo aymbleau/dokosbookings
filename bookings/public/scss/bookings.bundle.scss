@@ -24,8 +24,40 @@
 	min-height: 80px;
 
 	.empty-conversion-table-text,
-	.empty-pricing-table-text {
+	.empty-pricing-table-text,
+	.empty-credit-rules-table-text {
 		color: var(--gray-600);
 		font-weight: var(--weight-medium);
+	}
+}
+
+
+.booking-credit-rules {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+
+	.info-item {
+		display: flex;
+		align-items: center;
+		margin: 0 1rem 1rem 1rem;
+		align-self: flex-start;
+
+		&:first-of-type {
+			margin-top: 1rem;
+		}
+
+		.icon {
+			margin-right: 1rem;
+		}
+
+		.info-label {
+			font-weight: 500;
+			color: var(--text-muted);
+		}
+
+		.info-value {
+			font-weight: 600;
+			color: var(--text-color);
+		}
 	}
 }

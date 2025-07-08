@@ -40,6 +40,13 @@ frappe.ui.form.on("Booking Contract", {
 		})
 
 		frm.trigger("setup_headline");
+
+		if (!frm.is_new()) {
+			if (!frm.booking_credit_allocation_rules) {
+				frm.booking_credit_allocation_rules = new BookingCreditAllocationRuleTable({frm: frm})
+			}
+			frm.booking_credit_allocation_rules.refresh()
+		}
 	},
 
 	customer(frm) {
@@ -280,5 +287,239 @@ frappe.ui.form.on("Booking Contract", {
 			frm.dashboard.clear_headline();
 			frm.dashboard.set_headline_alert(__("This contract is set to be terminated on {0}", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]));
 		}
-	}
+	},
 });
+
+
+class BookingCreditAllocationRuleTable {
+	constructor(opts) {
+		Object.assign(this, opts)
+	}
+
+	async refresh() {
+		this.data = []
+		await this.get_data()
+
+		this.get_table_content()
+
+		const wrapper = this.frm.get_field("booking_credits_html").wrapper
+		wrapper.innerHTML = ""
+		wrapper.appendChild(this.content)
+
+		if (this.frm.doc.docstatus == 0) {
+			this.get_primary_action()
+
+			const btn_container = document.createElement("div");
+			btn_container.classList.add("my-2", "py-2");
+			btn_container.append(this.primary_action)
+			wrapper.appendChild(btn_container)
+		}
+	}
+
+	async get_data() {
+		this.data = await frappe.db.get_list("Booking Credit Allocation Rule", { filters: { booking_contract: this.frm.doc.name }, fields: ["name", "recurrence", "expiration_days", "quantity", "booking_credit_type", "start_date"]})
+	}
+
+	get_table_content() {
+		const container = document.createElement("div");
+		container.classList.add("booking-credit-rules");
+
+		const rows_content = this.data.map(row => {
+			const card = document.createElement("div");
+			card.className = "card shadow-sm m-1";
+
+			card.innerHTML = `
+				<div class="info-item">
+					${frappe.utils.icon("calendar", "sm")}
+					<div>
+						<div class="info-label">${__('Booking Credit Type')}</div>
+						<div class="info-value">${row.booking_credit_type}</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					${frappe.utils.icon("refresh", "sm")}
+					<div>
+						<div class="info-label">${__('Recurrence')}</div>
+						<div class="info-value">${__(row.recurrence)}</div>
+					</div>
+				</div>
+
+				<div class="info-item w-100">
+					${frappe.utils.icon("today", "sm", null, null, "ml-0")}
+					<div class="row w-100">
+						<div class="col-12 col-sm-6">
+							<div class="info-label">${__('Starts On')}</div>
+							<div class="info-value">${frappe.datetime.str_to_user(row.start_date)}</div>
+						</div>
+						<div class="col-12 col-sm-6">
+							<div class="info-label">${__('Expiration')}</div>
+							<div class="info-value">${row.expiration_days} jours</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					${frappe.utils.icon("quantity-1", "sm")}
+					<div>
+						<div class="info-label">${__('Allocated credits')}</div>
+						<div class="info-value">${row.quantity}</div>
+					</div>
+				</div>
+			`;
+
+			if (this.frm.doc.docstatus == 0) {
+				const buttons = document.createElement("div");
+				buttons.classList.add("flex", "p-1")
+
+				const edit_button = document.createElement("div");
+				edit_button.classList.add("ml-auto", "pricing-table-row-edit")
+				edit_button.innerHTML = frappe.utils.icon("es-line-edit")
+				edit_button.addEventListener("click", () => {
+					this.add_edit_row(row)
+				})
+
+				const delete_button = document.createElement("div");
+				delete_button.classList.add("ml-2", "pricing-table-row-delete")
+				delete_button.innerHTML = frappe.utils.icon("es-line-delete")
+				delete_button.addEventListener("click", () => {
+					frappe.call({
+						method: "bookings.bookings.doctype.booking_contract.booking_contract.delete_booking_credit_allocation_rule",
+						args: {
+							docname: row.name
+						}
+					}).then(() => {
+						this.refresh()
+					})
+				})
+
+				buttons.appendChild(edit_button)
+				buttons.appendChild(delete_button)
+				card.appendChild(buttons)
+			}
+
+			container.appendChild(card)
+
+			return container
+		})
+
+		const outerContainer = document.createElement("div");
+		outerContainer.classList.add("my-4");
+
+		if (rows_content.length) {
+			rows_content.forEach(r => outerContainer.appendChild(r))
+		} else {
+			const emptyState = document.createElement("div");
+			emptyState.classList.add("my-2", "py-2", "d-flex", "empty-pricing-table");
+			const emptyStateText = document.createElement("div");
+			emptyStateText.classList.add("m-auto", "empty-pricing-table-text")
+			emptyStateText.textContent = __("No credits allocations for this contract")
+			emptyState.appendChild(emptyStateText)
+			outerContainer.appendChild(emptyState);
+		}
+
+		this.content = outerContainer
+	}
+
+	get_primary_action() {
+		const primary_action = () => this.add_edit_row();
+		const label = __("Add a rule");
+		this.primary_action = document.createElement("button");
+		this.primary_action.textContent = label;
+		this.primary_action.className = "btn btn-xs btn-secondary";
+		this.primary_action.name = "bookings-new-rule";
+		this.primary_action.onclick = primary_action;
+	}
+
+	async add_edit_row(row) {
+		const doc = { value: {}}
+		if (row) {
+			await frappe.model.with_doc("Booking Credit Allocation Rule", row.name)
+			Object.assign(doc.value, frappe.get_doc("Booking Credit Allocation Rule", row.name), row)
+		} else {
+			Object.assign(doc.value, {
+				start_date: this.frm.doc.contract_start_date,
+				customer: this.frm.doc.customer,
+				booking_contract: this.frm.doc.name
+			}, row)
+		}
+
+		const dialog = new frappe.ui.Dialog({
+			title: __("Add a new booking credit allocation rule"),
+			fields: [
+				{
+					label: __("Quantity ?"),
+					fieldname: "quantity",
+					fieldtype: "Int",
+					placeholder: "1",
+					reqd: 1,
+					default: doc.value?.quantity || 1
+				},
+				{
+					label: __("Booking Credit Type ?"),
+					fieldname: "booking_credit_type",
+					fieldtype: "Link",
+					options: "Booking Credit Type",
+					placeholder: __("Daily Coworking Pass"),
+					reqd: 1,
+					default: doc.value?.booking_credit_type
+				},
+				{
+					label: __("Recurrence ?"),
+					fieldname: "recurrence",
+					fieldtype: "Select",
+					options: "Once\nEvery Day\nEvery Week\nEvery Month\nEvery Billing Period",
+					placeholder: __("Every Month"),
+					reqd: 1,
+					default: doc.value?.recurrence
+				},
+				{
+					label: __("Expires after (Days) ?"),
+					fieldname: "expiration_days",
+					fieldtype: "Int",
+					placeholder: "90",
+					description: __("Leave empty if no expiration"),
+					default: doc.value?.expiration_days
+				},
+				{
+					label: __("The allocation starts on ?"),
+					fieldname: "start_date",
+					fieldtype: "Date",
+					default: doc.value?.start_date,
+					reqd: 1
+				},
+				{
+					label: __("Customer"),
+					fieldname: "customer",
+					fieldtype: "Link",
+					options: "Customer",
+					default: doc.value?.customer,
+					hidden: 1
+				},
+				{
+					label: __("Booking Contract"),
+					fieldname: "booking_contract",
+					fieldtype: "Link",
+					option: "Booking Contract",
+					default: doc.value?.booking_contract,
+					hidden: 1
+				}
+			],
+			primary_action_label: __("Add this rule"),
+			primary_action: () => {
+				console.log(doc)
+				frappe.call({
+					method: "bookings.bookings.doctype.booking_contract.booking_contract.create_update_booking_credit_allocation_rule",
+					args: {
+						data: dialog.get_values(),
+						docname: doc.value?.name
+					}
+				}).then(() => {
+					this.refresh()
+				})
+				dialog.hide();
+			}
+		});
+		dialog.show()
+	}
+}

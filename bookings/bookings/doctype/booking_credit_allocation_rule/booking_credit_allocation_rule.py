@@ -1,8 +1,10 @@
 # Copyright (c) 2025, Dokos SAS and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
 from frappe.model.document import Document
+from frappe.utils import add_days, add_years, cint, get_datetime, getdate, nowdate
+
 
 class BookingCreditAllocationRule(Document):
 	# begin: auto-generated types
@@ -14,11 +16,95 @@ class BookingCreditAllocationRule(Document):
 		from frappe.types import DF
 
 		amended_from: DF.Link | None
+		booking_contract: DF.Link | None
 		booking_credit_type: DF.Link
+		customer: DF.Link
 		expiration_days: DF.Int
+		naming_series: DF.Literal["BCAR-.YYYY.-"]
 		quantity: DF.Int
 		recurrence: DF.Literal["Once", "Every Day", "Every Week", "Every Month", "Every 3 Months", "Every Billing Period"]
-		subscription: DF.Link
+		start_date: DF.Date
+		subscription: DF.Link | None
+		user: DF.Link | None
 	# end: auto-generated types
 
-	pass
+	def validate(self):
+		if self.subscription:
+			subscription_customer = frappe.db.get_value("Subscription", self.subscription, "customer")
+			if self.customer != subscription_customer:
+				self.customer = subscription_customer
+
+	def on_submit(self):
+		self.process()
+
+	def process(self):
+		date = None
+		if last_generated_credit := self.get_last_credit_for_customer():
+			date = last_generated_credit[0].date
+
+		if not self.credits_are_due(date):
+			return
+
+		booking_credit = frappe.get_doc(
+			{
+				"doctype": "Booking Credit",
+				"date": nowdate(),
+				"customer": self.customer,
+				"quantity": cint(self.quantity),
+				"subscription": self.subscription,
+				"expiration": add_days(nowdate(), self.expiration_days),
+				"booking_credit_type": self.booking_credit_type,
+				"booking_credit_rule": self.name
+			}
+		)
+		booking_credit.flags.ignore_permissions = True
+		booking_credit.insert()
+		booking_credit.submit()
+
+
+	def credits_are_due(self, date=None):
+		from dateutil import rrule
+
+		if self.recurrence == "Once":
+			return False if date else True
+
+		if self.subscription and self.recurrence == "Every Billing Period":
+			current_invoice_start = frappe.db.get_value("Subscription", self.subscription, "current_invoice_start")
+			if getdate(date) != getdate() and getdate() == getdate(current_invoice_start):
+				return True
+			return False
+
+		if self.recurrence == "Every Day":
+			frequency = rrule.DAILY
+
+		elif self.recurrence == "Every Week":
+			frequency = rrule.WEEKLY
+
+		elif self.recurrence == "Every Month":
+			frequency = rrule.MONTHLY
+
+		if self.subscription:
+			subscription_details = frappe.db.get_value("Subscription", self.subscription, ["start", "cancellation_date", "current_invoice_end"], as_dict=True)
+			end_date = getdate(subscription_details.cancellation_date or subscription_details.current_invoice_end)
+		else:
+			end_date = add_years(getdate(), 2)
+
+		possible_dates = [
+			getdate(x)
+			for x in rrule.rrule(
+				frequency, dtstart=get_datetime(self.start_date), until=get_datetime(end_date)
+			)
+		]
+
+		if getdate(date) != getdate() and getdate() in possible_dates:
+			return True
+
+		return False
+
+
+	def get_last_credit_for_customer(self):
+		filters = {"customer": self.customer, "booking_credit_type": self.booking_credit_type, "docstatus": 1, "allocation_rule": self.name}
+
+		return frappe.get_all(
+			"Booking Credit", filters=filters, fields=["name", "date"], order_by="date DESC", limit=1
+		)
