@@ -54,6 +54,8 @@
   "column_break_htiw",
   "signature",
   "signature_checkbox",
+  "booking_credits_tab",
+  "booking_credits_html",
   "print_settings_tab",
   "print_format"
  ],
@@ -394,6 +396,17 @@
    "fieldtype": "Check",
    "label": "Termination requested",
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "booking_credits_tab",
+   "fieldtype": "Tab Break",
+   "label": "Booking Credits"
+  },
+  {
+   "fieldname": "booking_credits_html",
+   "fieldtype": "HTML",
+   "label": "Booking Credits"
   }
  ],
  "has_web_view": 1,
@@ -421,8 +434,8 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2025-03-18 13:05:17.144177",
- "modified_by": "Administrator",
+ "modified": "2025-07-08 18:20:36.374485",
+ "modified_by": "thierry@dokos.io",
  "module": "Bookings",
  "name": "Booking Contract",
  "naming_rule": "By \"Naming Series\" field",

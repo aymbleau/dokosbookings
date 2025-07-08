@@ -1,22 +1,34 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "naming_series:",
  "creation": "2025-02-17 14:09:26.615118",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "customer_section",
+  "customer",
+  "column_break_qtje",
+  "user",
   "section_break_shme",
-  "subscription",
-  "booking_credit_type",
-  "quantity",
+  "start_date",
   "recurrence",
   "expiration_days",
-  "amended_from"
+  "amended_from",
+  "naming_series",
+  "column_break_milt",
+  "booking_credit_type",
+  "quantity",
+  "section_break_lxif",
+  "booking_contract",
+  "column_break_wrvw",
+  "subscription"
  ],
  "fields": [
   {
    "fieldname": "section_break_shme",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Rule"
   },
   {
    "fieldname": "amended_from",
@@ -32,11 +44,13 @@
    "fieldname": "booking_credit_type",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Booking Credit Type",
    "options": "Booking Credit Type",
    "reqd": 1
   },
   {
+   "default": "1",
    "fieldname": "quantity",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -48,6 +62,7 @@
    "fieldname": "recurrence",
    "fieldtype": "Select",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Recurrence",
    "options": "Once\nEvery Day\nEvery Week\nEvery Month\nEvery 3 Months\nEvery Billing Period",
    "reqd": 1
@@ -61,21 +76,89 @@
   {
    "fieldname": "subscription",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Subscription",
-   "options": "Subscription",
+   "mandatory_depends_on": "eval:doc.recurrence==\"Every Billing Period\"",
+   "options": "Subscription"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_lxif",
+   "fieldtype": "Section Break",
+   "label": "Links"
+  },
+  {
+   "fieldname": "booking_contract",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Booking Contract",
+   "options": "Booking Contract"
+  },
+  {
+   "fieldname": "column_break_wrvw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_milt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "subscription.customer",
+   "fetch_if_empty": 1,
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_qtje",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "default": "BCAR-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "BCAR-.YYYY.-",
    "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-06-16 14:40:20.614485",
- "modified_by": "Administrator",
+ "modified": "2025-07-08 13:52:14.463828",
+ "modified_by": "thierry@dokos.io",
  "module": "Bookings",
  "name": "Booking Credit Allocation Rule",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -90,6 +173,7 @@
    "write": 1
   }
  ],
+ "quick_entry": 1,
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

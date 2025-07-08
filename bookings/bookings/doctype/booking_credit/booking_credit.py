@@ -18,12 +18,10 @@ class BookingCredit(StatusUpdater):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_credit_ledger_allocation.booking_credit_ledger_allocation import BookingCreditLedgerAllocation
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_credit_ledger_allocation.booking_credit_ledger_allocation import (
-			BookingCreditLedgerAllocation,
-		)
-
+		allocation_rule: DF.Link | None
 		amended_from: DF.Link | None
 		balance: DF.Int
 		booking_credit_ledger_allocation: DF.Table[BookingCreditLedgerAllocation]
@@ -147,74 +145,8 @@ def _add_booking_credits(doc):
 
 
 def automatic_booking_credit_allocation(subscription, method=None):
-	for rule in frappe.get_all("Booking Credit Allocation Rule", filters={"subscription": subscription.name}, fields=["booking_credit_type", "quantity", "recurrence", "expiration_days"]):
-		if last_generated_credit := get_last_credit_for_customer(
-			subscription.customer, rule.booking_credit_type, subscription=subscription.name
-		):
-			if not are_subscription_credits_due(last_generated_credit[0].date, rule, subscription):
-				continue
-
-		booking_credit = frappe.get_doc(
-			{
-				"doctype": "Booking Credit",
-				"date": nowdate(),
-				"customer": subscription.customer,
-				"quantity": cint(rule.quantity),
-				"subscription": subscription.name,
-				"expiration": rule.expiration,
-				"booking_credit_type": rule.booking_credit_type,
-			}
-		)
-		booking_credit.flags.ignore_permissions = True
-		booking_credit.insert()
-		booking_credit.submit()
-
-
-def are_subscription_credits_due(date, rule, subscription):
-	from dateutil import rrule
-
-	if rule.recurrence == "Once":
-		return False
-
-	if rule.recurrence == "Every Billing Period":
-		if getdate(date) != getdate() and getdate() == getdate(subscription.current_invoice_start):
-			return True
-		return False
-
-	if rule.recurrence == "Every Day":
-		frequency = rrule.DAILY
-		recurrence_interval = 1
-
-	elif rule.recurrence == "Every Week":
-		frequency = rrule.WEEKLY
-		recurrence_interval = 1
-
-	elif rule.recurrence == "Every Month":
-		frequency = rrule.MONTHLY
-		recurrence_interval = 1
-
-	elif rule.recurrence == "Every 3 Months":
-		frequency = rrule.MONTHLY
-		recurrence_interval = 3
-
-	end_date = getdate(subscription.cancellation_date or subscription.current_invoice_end)
-	possible_dates = [
-		getdate(x)
-		for x in rrule.rrule(
-			frequency, interval=recurrence_interval, dtstart=get_datetime(subscription.start), until=get_datetime(end_date)
-		)
-	]
-
-	if getdate(date) != getdate() and getdate() in possible_dates:
-		return True
-
-
-def get_last_credit_for_customer(customer, booking_credit_type, subscription):
-	filters = {"customer": customer, "booking_credit_type": booking_credit_type, "docstatus": 1}
-
-	return frappe.get_all(
-		"Booking Credit", filters=filters, fields=["name", "date"], order_by="date DESC", limit=1
-	)
+	for rule in frappe.get_all("Booking Credit Allocation Rule", filters={"subscription": subscription.name, "docstatus": 1}):
+		frappe.get_doc("Booking Credit Allocation Rule", rule.name).run_method("process")
 
 
 @frappe.whitelist()
