@@ -8,13 +8,10 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import add_days, add_years, cint, get_datetime, getdate, nowdate
 
-<<<<<<< HEAD
-=======
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
 
 	from bookings.bookings.doctype.booking_contract.booking_contract import BookingContract
->>>>>>> 3707ed5 (feat: Use booking contracts to handle credit allocation)
 
 class BookingCreditAllocationRule(Document):
 	# begin: auto-generated types
