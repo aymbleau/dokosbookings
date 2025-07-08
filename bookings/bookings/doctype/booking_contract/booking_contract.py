@@ -145,6 +145,16 @@ class BookingContract(WebsiteGenerator):
 		if not self.email:
 			frappe.throw(_("Please add a default email address in the contact associated with this contract"))
 
+		self.link_customer_and_user(self.email)
+
+		if not self.initial_contract_end_date:
+			self.initial_contract_end_date = self.contract_end_date
+
+		if self.signatory:
+			self.status = "Active"
+		else:
+			self.status = "Pending"
+
 	def write_contract(self):
 		if self.amended_contract:
 			if self.contract_type and (
@@ -172,16 +182,6 @@ class BookingContract(WebsiteGenerator):
 		return True
 
 	def on_submit(self):
-		self.link_customer_and_user(self.email)
-
-		if not self.initial_contract_end_date:
-			self.initial_contract_end_date = self.contract_end_date
-
-		if self.signatory:
-			self.db_set("status", "Active")
-		else:
-			self.db_set("status", "Pending")
-
 		self.submit_booking_credit_allocation_rules()
 
 	def on_cancel(self):
