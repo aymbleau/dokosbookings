@@ -1,10 +1,20 @@
 # Copyright (c) 2025, Dokos SAS and contributors
 # For license information, please see license.txt
 
+
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe.model.document import Document
 from frappe.utils import add_days, add_years, cint, get_datetime, getdate, nowdate
 
+<<<<<<< HEAD
+=======
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+	from bookings.bookings.doctype.booking_contract.booking_contract import BookingContract
+>>>>>>> 3707ed5 (feat: Use booking contracts to handle credit allocation)
 
 class BookingCreditAllocationRule(Document):
 	# begin: auto-generated types
@@ -74,6 +84,8 @@ class BookingCreditAllocationRule(Document):
 				return True
 			return False
 
+		frequency = None
+		recurrence_interval = 1
 		if self.recurrence == "Every Day":
 			frequency = rrule.DAILY
 
@@ -83,16 +95,26 @@ class BookingCreditAllocationRule(Document):
 		elif self.recurrence == "Every Month":
 			frequency = rrule.MONTHLY
 
+		elif self.recurrence == "Every 3 Months":
+			frequency = rrule.MONTHLY
+			recurrence_interval = 3
+
+		if not frequency:
+			return
+
 		if self.subscription:
-			subscription_details = frappe.db.get_value("Subscription", self.subscription, ["start", "cancellation_date", "current_invoice_end"], as_dict=True)
+			subscription_details: Subscription = frappe.db.get_value("Subscription", self.subscription, ["start", "cancellation_date", "current_invoice_end"], as_dict=True) # type: ignore
 			end_date = getdate(subscription_details.cancellation_date or subscription_details.current_invoice_end)
+		elif self.booking_contract:
+			booking_contract_details: BookingContract = frappe.db.get_value("Booking Contract", self.booking_contract, ["contract_start_date", "fixed_duration", "contract_end_date"], as_dict=True) # type: ignore
+			end_date = getdate(booking_contract_details.contract_end_date) if booking_contract_details.termination_requested else add_years(getdate(), 2) # type: ignore
 		else:
-			end_date = add_years(getdate(), 2)
+			end_date = add_years(getdate(), 2) # type: ignore
 
 		possible_dates = [
 			getdate(x)
 			for x in rrule.rrule(
-				frequency, dtstart=get_datetime(self.start_date), until=get_datetime(end_date)
+				frequency, interval=recurrence_interval, dtstart=get_datetime(self.start_date), until=get_datetime(end_date)
 			)
 		]
 
