@@ -22,6 +22,7 @@ class TestBookingConfirmation(IntegrationTestCase):
 
         # Create test objects (Item will be auto-created by Booking Resource)
         frappe.get_doc(BOOKING_RESOURCE).insert()
+        frappe.db.commit()
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -36,8 +37,6 @@ class TestBookingConfirmation(IntegrationTestCase):
     def setUp(self) -> None:
         super().setUp()
         frappe.set_user("Administrator")
-        # Clean up any existing bookings for this item
-        frappe.db.sql("DELETE FROM `tabItem Booking` WHERE booking_resource = %s", "_Test Meeting Room")
 
     def tearDown(self):
         frappe.db.rollback()
