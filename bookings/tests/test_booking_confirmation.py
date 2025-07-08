@@ -5,6 +5,9 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, nowdate
+from erpnext.selling.doctype.quotation.quotation import make_sales_order
+from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
 test_dependencies = ["Customer", "Item", "Company"]
 
@@ -64,7 +67,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         so = frappe.get_doc({
             "doctype": "Sales Order",
             "customer": "_Test Customer",
-            "company": "_Test Company",
+            "company": "_Test Company 1",
             "order_type": "Shopping Cart" if type == "portal" else "Sales",
             "delivery_date": add_days(nowdate(), 5),
             "items": [{
@@ -86,7 +89,7 @@ class TestBookingConfirmation(IntegrationTestCase):
             "doctype": "Quotation",
             "quotation_to": "Customer",
             "party_name": "_Test Customer",
-            "company": "_Test Company",
+            "company": "_Test Company 1",
             "order_type": "Shopping Cart" if type == "portal" else "Sales",
             "items": [{
                 "item_code": "_Test Meeting Room (Bookings)",
@@ -99,7 +102,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         return quotation, booking
 
     @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "On Order"})
-    def test_on_order_mode_confirms_immediately(self):
+    def test_desk_on_order_mode_confirms_immediately(self):
         """Test that 'On Order' mode confirms bookings when SO is submitted"""
         so, booking = self.create_sales_order_with_booking(type="desk")
 
@@ -114,7 +117,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         self.assertEqual(booking_status, "Confirmed")
 
     @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "Never"})
-    def test_never_mode_keeps_bookings_unconfirmed(self):
+    def test_desk_never_mode_keeps_bookings_unconfirmed(self):
         """Test that 'Never' mode keeps bookings unconfirmed"""
         so, booking = self.create_sales_order_with_booking(type="desk")
 
@@ -126,7 +129,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         self.assertEqual(booking_status, "Not confirmed")
 
     @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "On Payment"})
-    def test_on_payment_mode_with_full_advance(self):
+    def test_desk_on_payment_mode_with_full_advance(self):
         """Test 'On Payment' mode with full advance payment"""
         so, booking = self.create_sales_order_with_booking(type="desk")
 
@@ -168,13 +171,14 @@ class TestBookingConfirmation(IntegrationTestCase):
     @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "On Order"})
     def test_portal_on_order_mode(self):
         """Test that portal 'On Order' mode confirms bookings on quotation submit"""
-        quotation, booking = self.create_quotation_with_booking(type="portal")
+        sales_order, booking = self.create_sales_order_with_booking(type="portal")
 
         # Initially not confirmed
         self.assertEqual(booking.status, "Not confirmed")
 
         # Submit quotation (portal context)
-        quotation.submit()
+        sales_order.submit()
+
 
         # Booking should be confirmed
         booking_status = frappe.db.get_value("Item Booking", booking.name, "status")
@@ -187,6 +191,17 @@ class TestBookingConfirmation(IntegrationTestCase):
 
         # Submit quotation
         quotation.submit()
+
+		# Test Order
+        sales_order = make_sales_order(quotation.name)
+        sales_order.skip_delivery_note = 1
+        sales_order.submit()
+
+		# Test Payment
+        sales_invoice = make_sales_invoice(sales_order.name)
+        sales_invoice.submit()
+        payment_entry = get_payment_entry("Sales Invoice", sales_invoice.name)
+        payment_entry.submit()
 
         # Booking should remain not confirmed
         booking_status = frappe.db.get_value("Item Booking", booking.name, "status")
