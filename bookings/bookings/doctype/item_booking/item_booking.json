@@ -3,6 +3,7 @@
  "allow_rename": 1,
  "autoname": "naming_series:",
  "creation": "2019-08-29 17:35:30.758349",
+ "default_view": "Planning",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -298,7 +299,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2025-02-21 13:41:19.896582",
+ "modified": "2025-07-08 21:58:23.257689",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Item Booking",
