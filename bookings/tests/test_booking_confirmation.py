@@ -119,10 +119,21 @@ class TestBookingConfirmation(IntegrationTestCase):
     @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "Never"})
     def test_desk_never_mode_keeps_bookings_unconfirmed(self):
         """Test that 'Never' mode keeps bookings unconfirmed"""
-        so, booking = self.create_sales_order_with_booking(type="desk")
+        qtn, booking = self.create_quotation_with_booking(type="desk")
 
-        # Submit sales order
+        # Submit quotation
+        qtn.submit()
+
+		# Test Order
+        so = make_sales_order(qtn.name)
+        so.skip_delivery_note = 1
         so.submit()
+
+		# Test Payment
+        si = make_sales_invoice(so.name)
+        si.submit()
+        pe = get_payment_entry("Sales Invoice", si.name)
+        pe.submit()
 
         # Booking should remain not confirmed
         booking_status = frappe.db.get_value("Item Booking", booking.name, "status")
@@ -171,13 +182,13 @@ class TestBookingConfirmation(IntegrationTestCase):
     @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "On Order"})
     def test_portal_on_order_mode(self):
         """Test that portal 'On Order' mode confirms bookings on quotation submit"""
-        sales_order, booking = self.create_sales_order_with_booking(type="portal")
+        so, booking = self.create_sales_order_with_booking(type="portal")
 
         # Initially not confirmed
         self.assertEqual(booking.status, "Not confirmed")
 
         # Submit quotation (portal context)
-        sales_order.submit()
+        so.submit()
 
 
         # Booking should be confirmed
@@ -187,21 +198,21 @@ class TestBookingConfirmation(IntegrationTestCase):
     @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "Never"})
     def test_portal_never_mode(self):
         """Test that portal 'Never' mode keeps bookings unconfirmed"""
-        quotation, booking = self.create_quotation_with_booking(type="portal")
+        qtn, booking = self.create_quotation_with_booking(type="portal")
 
         # Submit quotation
-        quotation.submit()
+        qtn.submit()
 
 		# Test Order
-        sales_order = make_sales_order(quotation.name)
-        sales_order.skip_delivery_note = 1
-        sales_order.submit()
+        so = make_sales_order(qtn.name)
+        so.skip_delivery_note = 1
+        so.submit()
 
 		# Test Payment
-        sales_invoice = make_sales_invoice(sales_order.name)
-        sales_invoice.submit()
-        payment_entry = get_payment_entry("Sales Invoice", sales_invoice.name)
-        payment_entry.submit()
+        si = make_sales_invoice(so.name)
+        si.submit()
+        pe = get_payment_entry("Sales Invoice", si.name)
+        pe.submit()
 
         # Booking should remain not confirmed
         booking_status = frappe.db.get_value("Item Booking", booking.name, "status")
@@ -210,10 +221,10 @@ class TestBookingConfirmation(IntegrationTestCase):
     @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "On Payment"})
     def test_portal_on_payment_mode(self):
         """Test that portal 'On Payment' mode keeps bookings unconfirmed on quotation submit"""
-        quotation, booking = self.create_quotation_with_booking(type="portal")
+        qtn, booking = self.create_quotation_with_booking(type="portal")
 
         # Submit quotation
-        quotation.submit()
+        qtn.submit()
 
         # Booking should remain not confirmed (waiting for payment)
         booking_status = frappe.db.get_value("Item Booking", booking.name, "status")
@@ -232,8 +243,8 @@ class TestBookingConfirmation(IntegrationTestCase):
         self.assertEqual(booking1_status, "Confirmed")
 
         # Test portal behavior (should use "On Payment", so not confirmed yet)
-        quotation, booking2 = self.create_quotation_with_booking(type="portal")
-        quotation.submit()
+        qtn, booking2 = self.create_quotation_with_booking(type="portal")
+        qtn.submit()
         booking2_status = frappe.db.get_value("Item Booking", booking2.name, "status")
         self.assertEqual(booking2_status, "Not confirmed")
 
