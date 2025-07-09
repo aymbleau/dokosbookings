@@ -79,6 +79,22 @@ frappe.ui.form.on("Event", {
 			frm.set_value("published_address", addr);
 		}
 	},
+	published_address: function (frm) {
+		if (frm.doc.published_address) {
+			frappe.call({
+				method: "frappe.contacts.doctype.address.address.get_address_display",
+				args: {
+					address_dict: frm.doc.published_address,
+				},
+				callback: function (r) {
+					frm.set_value("address_display", r.message);
+				},
+			});
+		}
+		if (!frm.doc.published_address) {
+			frm.set_value("address_display", "");
+		}
+	},
 });
 
 const itemBookingDialog = (frm) => {

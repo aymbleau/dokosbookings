@@ -110,6 +110,16 @@
    "insert_after": "column_break_38",
    "is_system_generated": 1,
    "label": "Registration success message"
+  },
+  {
+   "is_system_generated": 1,
+   "dt": "Event",
+   "label": "Address Display",
+   "fieldname": "address_display",
+   "insert_after": "published_address",
+   "fieldtype": "Small Text",
+   "doctype": "Custom Field",
+   "read_only": 1
   }
  ],
  "custom_perms": [],
