@@ -12,6 +12,7 @@ def after_install():
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
 	convert_items_to_resources()
 	set_venue_settings_defaults()
+	add_website_navbar_link()
 
 
 def after_migrate():
@@ -428,3 +429,22 @@ def set_venue_settings_defaults():
 			venue_settings.db_set("minute_uom", "Minute")
 	except Exception:
 		frappe.log_error()
+
+
+def add_website_navbar_link():
+	website_settings = frappe.get_doc("Website Settings")
+	if website_settings.top_bar_items and len(website_settings.top_bar_items) > 1:
+		return
+	if website_settings.top_bar_items and website_settings.top_bar_items[0].url != "/all-products":
+		return
+
+	website_settings.append(
+		"top_bar_items",
+		{
+			"label": _("Bookings"),
+			"url": "/bookings-ui",
+			"right": False,
+		},
+	)
+
+	website_settings.save()
