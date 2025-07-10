@@ -4,7 +4,6 @@
 bookings.patches.migrate_booking_credit_allocation_rules
 bookings.patches.remove_v4_custom_fields
 bookings.patches.move_default_calendar_to_prices
-bookings.patches.update_booking_confirmation_mode
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
@@ -14,3 +13,4 @@ bookings.patches.calendar_display_select
 execute:frappe.delete_doc_if_exists("DocType", "Bookings Portal Settings")
 bookings.patches.set_booking_resource_in_subscriptions
 bookings.patches.display_menu_in_portal
+bookings.patches.update_booking_confirmation_mode
