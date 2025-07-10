@@ -12,6 +12,7 @@ def after_install():
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
 	convert_items_to_resources()
 	set_venue_settings_defaults()
+	add_website_navbar_link()
 
 
 def after_migrate():
@@ -201,7 +202,7 @@ def get_custom_fields():
 				"options": "Item",
 				"insert_after": "booking_resource",
 				"fetch_from": "booking_resource.item",
-				"hidden": 1
+				"hidden": 1,
 			},
 		],
 		"Company": [
@@ -219,7 +220,7 @@ def get_custom_fields():
 					"fieldname": "item_booking_section",
 					"fieldtype": "Section Break",
 					"label": "Item Booking",
-					"insert_after": "additional_notes"
+					"insert_after": "additional_notes",
 				},
 				{
 					"fieldname": "item_booking",
@@ -276,7 +277,7 @@ def get_custom_fields():
 				"label": "Item",
 				"insert_after": "reference_document",
 				"no_copy": 1,
-				"print_hide": 1
+				"print_hide": 1,
 			},
 		],
 		"Item": [
@@ -286,7 +287,7 @@ def get_custom_fields():
 				"fieldtype": "Check",
 				"label": "Enable Item Booking",
 				"read_only": 1,
-				"insert_after": "has_variants"
+				"insert_after": "has_variants",
 			},
 			{
 				"default": "1",
@@ -295,7 +296,7 @@ def get_custom_fields():
 				"fieldtype": "Int",
 				"label": "Simultaneous bookings allowed",
 				"print_hide": 1,
-				"insert_after": "enable_item_booking"
+				"insert_after": "enable_item_booking",
 			},
 			{
 				"collapsible": 1,
@@ -303,7 +304,7 @@ def get_custom_fields():
 				"fieldname": "calendar_section",
 				"fieldtype": "Tab Break",
 				"label": "Calendar",
-				"insert_after": "column_break_127"
+				"insert_after": "column_break_127",
 			},
 			{
 				"description": "Used for item bookings synchronization with Google Calendar",
@@ -311,20 +312,20 @@ def get_custom_fields():
 				"fieldtype": "Link",
 				"label": "Google Calendar",
 				"options": "Google Calendar",
-				"insert_after": "calendar_section"
+				"insert_after": "calendar_section",
 			},
 			{
 				"fieldname": "calendar_color",
 				"fieldtype": "Color",
 				"label": "Calendar color",
-				"insert_after": "google_calendar"
+				"insert_after": "google_calendar",
 			},
 			{
 				"depends_on": "eval:doc.is_recurring_item",
 				"fieldname": "venue_management_section",
 				"fieldtype": "Section Break",
 				"label": "Venue Management",
-				"insert_after": "recurrence_periods"
+				"insert_after": "recurrence_periods",
 			},
 			{
 				"description": "Select a bookable item to book for the duration of the subscription",
@@ -332,7 +333,7 @@ def get_custom_fields():
 				"fieldtype": "Link",
 				"label": "Booked Item",
 				"options": "Item",
-				"insert_after": "venue_management_section"
+				"insert_after": "venue_management_section",
 			},
 		],
 	}
@@ -428,3 +429,22 @@ def set_venue_settings_defaults():
 			venue_settings.db_set("minute_uom", "Minute")
 	except Exception:
 		frappe.log_error()
+
+
+def add_website_navbar_link():
+	website_settings = frappe.get_doc("Website Settings")
+	if website_settings.top_bar_items and len(website_settings.top_bar_items) > 1:
+		return
+	if website_settings.top_bar_items and website_settings.top_bar_items[0].url != "/all-products":
+		return
+
+	website_settings.append(
+		"top_bar_items",
+		{
+			"label": _("Bookings"),
+			"url": "/bookings-ui",
+			"right": False,
+		},
+	)
+
+	website_settings.save()
