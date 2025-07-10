@@ -7,7 +7,8 @@
  "field_order": [
   "item_booking_section",
   "clear_item_booking_draft_duration",
-  "confirm_booking_after_payment",
+  "portal_booking_confirmation_mode",
+  "desk_booking_confirmation_mode",
   "column_break_4",
   "enable_simultaneous_booking",
   "no_overlap_per_item",
@@ -46,13 +47,6 @@
    "fieldname": "clear_item_booking_draft_duration",
    "fieldtype": "Int",
    "label": "Clear drafts after x minutes"
-  },
-  {
-   "default": "0",
-   "description": "If not set, the booking will be considered confirmed when the order is placed",
-   "fieldname": "confirm_booking_after_payment",
-   "fieldtype": "Check",
-   "label": "Confirm booking after payment"
   },
   {
    "fieldname": "column_break_4",
@@ -202,12 +196,28 @@
    "fieldname": "display_subscriptions_in_calendar",
    "fieldtype": "Check",
    "label": "Display subscriptions in the booking calendar"
+  },
+  {
+   "default": "On Order",
+   "description": "On Order : auto-confirm when the customer places the order <br>\nOn Payment : auto-confirm when payment is confirmed",
+   "fieldname": "portal_booking_confirmation_mode",
+   "fieldtype": "Select",
+   "label": "Auto-confirm bookings on portal",
+   "options": "Never\nOn Order\nOn Payment"
+  },
+  {
+   "default": "On Order",
+   "description": "On Order : auto-confirm when a linked Sales Order is created and submitted<br>\nOn Payment : auto-confirm when a linked Sales Invoice is <i>Paid</i><br>",
+   "fieldname": "desk_booking_confirmation_mode",
+   "fieldtype": "Select",
+   "label": "Auto-confirm bookings on desk",
+   "options": "Never\nOn Order\nOn Payment"
   }
  ],
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-25 10:57:38.144654",
+ "modified": "2025-05-30 10:54:16.026982",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Venue Settings",

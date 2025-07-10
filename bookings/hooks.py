@@ -140,6 +140,7 @@ override_doctype_class = {
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
 	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
 	"Event": "bookings.bookings.doctype.event_registration.event.event.DokosEvent",
+	"Quotation": "bookings.controllers.quotation.BookingQuotation",
 }
 
 # Document Events
@@ -170,7 +171,6 @@ doc_events = {
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
-			"bookings.bookings.doctype.item_booking.item_booking.confirm_linked_item_bookings",
 		],
 		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.delete_linked_item_bookings",
 	},

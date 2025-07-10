@@ -131,18 +131,19 @@ class BookingSalesOrder(WebshopSalesOrder):
 		super().on_submit()
 
 	def update_item_bookings(self):
-		confirm_after_payment = cint(
-			frappe.db.get_single_value("Venue Settings", "confirm_booking_after_payment")
+		order_type = "portal" if self.order_type=="Shopping Cart" else "desk"
+		confirmation_mode = frappe.db.get_single_value(
+			"Venue Settings", f"{order_type}_booking_confirmation_mode"
 		)
 
 		for d in self.get("items"):
 			if d.get("item_booking"):
-				# Check if the confirmation should be set before the payment or if the advance paid is equal to the due amount
-				if not confirm_after_payment or self.grand_total == frappe.db.get_value(
+				# Check if the confirmation should be set before payment or if advance paid equals due amount
+				if confirmation_mode == "On Order" or self.grand_total == frappe.db.get_value(
 					self.doctype, self.name, "advance_paid"
 				):
 					status = "Confirmed"
-				else:
+				elif confirmation_mode == "On Payment":
 					linked_si = frappe.db.sql(
 						"""select t1.status
 						from `tabSales Invoice` t1,`tabSales Invoice Item` t2
@@ -154,6 +155,9 @@ class BookingSalesOrder(WebshopSalesOrder):
 						status = "Confirmed"
 					else:
 						status = "Not confirmed"
+				else:
+					# Mode "Never" or any other value
+					status = "Not confirmed"
 
 				if frappe.db.get_value("Item Booking", d.item_booking, "deduct_booking_credits"):
 					# Check directly in booking in case the pricing rule is only associated with the quotation
