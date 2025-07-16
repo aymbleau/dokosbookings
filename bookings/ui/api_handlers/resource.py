@@ -21,12 +21,8 @@ def list_resources(limit=0):
 
 @frappe.whitelist(allow_guest=True)
 def get_resource(route: str):
-	try:
-		resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", {"route": route})  # type: ignore
-		can_write = resource.has_permission("write")
-	except Exception:
-		raise frappe.DoesNotExistError
-
+	resource = _get_resource_by_route(route)
+	can_write = resource.has_permission("write")
 	if not can_write and not resource.published:
 		raise frappe.DoesNotExistError
 
@@ -80,7 +76,9 @@ def get_resource(route: str):
 
 @frappe.whitelist(allow_guest=True)
 def get_schedule(route: str):
-	resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", {"route": route, "published": 1})  # type: ignore
+	resource = _get_resource_by_route(route)
+	if not resource.published:
+		return []
 
 	cals: set[str | None] = set()
 	cals.union(p.calendar for p in resource.prices)
@@ -114,6 +112,22 @@ def get_schedule(route: str):
 	# 	if m := mapp[day]:
 	# 		out.append((day, min(m), max(m)))
 	# return out
+
+
+def _get_resource_by_route(route: str):
+	name = ""
+	name = name or frappe.db.get_value("Booking Resource", {"route": route})
+	if not name:
+		wi = frappe.db.get_value("Website Item", {"route": route})
+		if wi:
+			name = frappe.db.get_value("Booking Resource", {"website_item": wi})
+	if not name:
+		name = route
+	try:
+		resource: "BookingResource" = frappe.get_cached_doc("Booking Resource", name)  # type: ignore
+		return resource
+	except Exception:
+		raise frappe.DoesNotExistError
 
 
 def _get_resources(filters=None, limit=0):
