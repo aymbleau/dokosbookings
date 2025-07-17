@@ -246,29 +246,49 @@ class ResourcePricingTable {
 		const rows_content = this.frm.doc.prices.map(row => {
 			const container = document.createElement("div");
 			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "booking-pricing-table-row");
-			const price = document.createElement("span");
-			price.innerHTML =
-				"<p>" +
-				frappe.utils.icon("es-line-check") +
-				"&nbsp;" +
-				__("1 <strong>{}</strong>", [row.uom]) +
-				"&nbsp;" +
-				__("costs <strong>{}</strong>", [__(format_currency(row.rate, frappe.boot.sysdefaults.currency))]) + // Handle currency directly in table fetched from price list
-				"</p>" +
-				(row.calendar ? "<p>" + __("It will be available for online bookings with the following calendar: <strong>{}</strong>", [row.calendar]) + "</p>" : "")
 
-			container.appendChild(price)
+			const iconElement = document.createElement("div");
+			iconElement.classList.add("mr-2");
+			container.append(iconElement);
+			iconElement.innerHTML = frappe.utils.icon("es-line-calender", "lg");
 
+			const mainElement = document.createElement("div");
+			container.appendChild(mainElement);
 
-			const edit_button = document.createElement("div");
-			edit_button.classList.add("ml-auto", "pricing-table-row-edit")
+			const titleTemplate = __("1 × {0} costs {1}");
+			const titleElement = document.createElement("div");
+			mainElement.append(titleElement);
+			titleElement.textContent = titleTemplate
+			titleElement.innerHTML = titleElement.innerHTML.replace("{0}", '<template class="t0"></template>')
+			titleElement.innerHTML = titleElement.innerHTML.replace("{1}", '<template class="t1"></template>')
+			const uomEl = document.createElement("strong");
+			uomEl.textContent = __(row.uom);
+			titleElement.querySelector("template.t0")?.replaceWith(uomEl);
+			const priceEl = document.createElement("strong");
+			priceEl.textContent = format_currency(row.rate, row.currency || frappe.boot.sysdefaults.currency);
+			titleElement.querySelector("template.t1")?.replaceWith(priceEl);
+
+			if (row.calendar) {
+				const bodyTemplate = __("Calendar: {0}");
+				const bodyElement = document.createElement("div");
+				mainElement.append(bodyElement);
+				bodyElement.classList.add("text-small");
+				bodyElement.textContent = bodyTemplate;
+				bodyElement.innerHTML = bodyElement.innerHTML.replace("{0}", "<template></template>")
+				const strong = document.createElement("strong");
+				strong.textContent = row.calendar;
+				bodyElement.querySelector("template")?.replaceWith(strong);
+			}
+
+			const edit_button = document.createElement("button");
+			edit_button.classList.add("btn", "btn-link", "icon-btn", "ml-auto", "pricing-table-row-edit")
 			edit_button.innerHTML = frappe.utils.icon("es-line-edit")
 			edit_button.addEventListener("click", () => {
 				this.edit_row(row)
 			})
 
-			const delete_button = document.createElement("div");
-			delete_button.classList.add("ml-2", "pricing-table-row-delete")
+			const delete_button = document.createElement("button");
+			delete_button.classList.add("btn", "btn-link", "icon-btn", "ml-1", "pricing-table-row-delete")
 			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
 			delete_button.addEventListener("click", () => {
 				const new_items = this.frm.doc.prices.filter(item => item.name != row.name);
