@@ -6,7 +6,7 @@ import frappe
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 if TYPE_CHECKING:
-	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+	from erpnext.selling.doctype.customer.customer import Customer
 
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 	from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
@@ -142,19 +142,23 @@ def get_resource_price(resource, cart_settings, uom=None):
 	from erpnext.utilities.product import get_price
 	from webshop.webshop.shopping_cart.cart import get_party
 
+	customer: "Customer | None"
 	try:
-		customer = get_party()
+		customer = get_party()  # type: ignore
 	except frappe.Redirect:
-		customer = frappe._dict()
+		customer = None  # type: ignore
+
+	customer_group = customer.customer_group if customer else cart_settings.default_customer_group
 
 	return get_price(
 		resource.item,
 		get_price_list(cart_settings, customer),
-		cart_settings.default_customer_group,
+		customer_group,
 		cart_settings.company,
 		uom=uom,
-		party=customer
+		party=customer,
 	)
+
 
 def get_price_list(cart_settings, customer=None):
 	from erpnext.accounts.party import get_default_price_list
