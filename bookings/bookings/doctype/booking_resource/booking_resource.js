@@ -97,6 +97,21 @@ const add_edit_row = ({ frm, row }) => {
 				default: row?.calendar
 			},
 			{
+				label: __("Advanced Settings"),
+				fieldname: "advanced_settings_section",
+				fieldtype: "Section Break",
+				collapsible: 1,
+			},
+			{
+				label: __("Price List"),
+				fieldname: "price_list",
+				fieldtype: "Link",
+				options: "Price List",
+				placeholder: __("Standard Selling"),
+				default: row?.price_list,
+				get_query: { selling: 1 },
+			},
+			{
 				label: __("Hide Price on Portal ?"),
 				fieldname: "hide_price",
 				fieldtype: "Check",
