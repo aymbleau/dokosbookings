@@ -72,7 +72,7 @@ const add_edit_row = ({ frm, row }) => {
 				fieldname: "rate",
 				fieldtype: "Currency",
 				placeholder: "10 €",
-				default: row?.rate
+				default: row?.rate,
 			},
 			{
 				label: __("For one"),
@@ -84,7 +84,7 @@ const add_edit_row = ({ frm, row }) => {
 				get_query: function () {
 					return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
 				},
-				default: row?.uom
+				default: row?.uom,
 			},
 			{
 				label: __("It will be available with the following calendar"),
@@ -94,26 +94,28 @@ const add_edit_row = ({ frm, row }) => {
 				options: "Item Booking Calendar",
 				placeholder: __("General - Days and Hours"),
 				description: __("This calendar will be used to display available slots on the customer portal."),
-				default: row?.calendar
+				default: row?.calendar,
 			},
 			{
 				label: __("Hide Price on Portal ?"),
 				fieldname: "hide_price",
 				fieldtype: "Check",
-				default: row?.hide_price
-			}
+				default: row?.hide_price,
+			},
 		],
 		primary_action_label: __("Add this price"),
 		primary_action: () => {
-			const values = dialog.get_values()
+			const values = dialog.get_values();
 			if (!row) {
 				frm.add_child("prices", values);
 			} else {
-				frm.doc.prices.map(price_row => {
-					if (price_row.name == row.name) {
-						Object.assign(price_row, values)
+				for (const price_row of frm.doc.prices) {
+					if (price_row.name === row.name) {
+						frappe.model.set_value(price_row.doctype, price_row.name, values);
+						// Object.assign(price_row, values)
+						break;
 					}
-				})
+				}
 				frm.dirty();
 			}
 			frm.resource_prices && frm.resource_prices.refresh();
