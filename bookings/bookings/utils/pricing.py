@@ -13,6 +13,7 @@ FILTER_MAP = {
 		"item": "item_code",
 		"rate": "price_list_rate",
 		"uom": "uom",
+		"price_list": "price_list",
 	},
 }
 
@@ -34,9 +35,7 @@ def remap_get_fields(doctype: str) -> set[str]:
 	return res
 
 
-def remap_filters(
-	doctype: str, filters: list[tuple[str, str, str, str]]
-) -> list[tuple[str, str, str, str]]:
+def remap_filters(doctype: str, filters: list[tuple[str, str, str, str]]) -> list[tuple[str, str, str, str]]:
 	"""
 	Remap filters to the correct doctype
 	"""
@@ -97,6 +96,7 @@ class BookingResourcePricingHandler(frappe._dict):
 	item: DF.Link
 	rate: DF.Currency
 	uom: DF.Link
+	price_list: DF.Link
 	name: str | None = None
 	doctype: str | None = None
 	parent: str | None = None
@@ -112,7 +112,9 @@ class BookingResourcePricingHandler(frappe._dict):
 		# Get Item Price
 		dflts = get_defaults(doc.item)
 		if item_price_name := frappe.db.get_value(
-			"Item Price", {**dflts, "item_code": doc.item, "uom": doc.uom}, "name"
+			"Item Price",
+			{**dflts, "item_code": doc.item, "uom": doc.uom, "price_list": doc.price_list},
+			"name",
 		):
 			item_price_doc = frappe.get_doc("Item Price", item_price_name)
 		else:
@@ -143,9 +145,7 @@ class BookingResourcePricingHandler(frappe._dict):
 			)
 
 	@staticmethod
-	def list_item_prices(
-		base_filters, ignore_permissions=False
-	) -> list["BookingResourcePricingHandler"]:
+	def list_item_prices(base_filters, ignore_permissions=False) -> list["BookingResourcePricingHandler"]:
 		docs_for_doctype = {}
 
 		for dt in LINKED_DOCTYPES:
@@ -162,7 +162,7 @@ class BookingResourcePricingHandler(frappe._dict):
 
 		# Merge docs by grouping by (item, uom)
 		merged = defaultdict(frappe._dict)  # (item, uom) -> [doc]
-		for dt, docs in docs_for_doctype.items():
+		for _dt, docs in docs_for_doctype.items():
 			for doc in docs:
 				key = (flt(doc.rate), frappe.cstr(doc.item), frappe.cstr(doc.uom))
 				merged[key].update(doc)

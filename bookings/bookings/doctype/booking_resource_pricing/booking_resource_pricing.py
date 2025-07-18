@@ -16,9 +16,11 @@ class BookingResourcePricing(Document):
 
 		calendar: DF.Link | None
 		hide_price: DF.Check
+		currency: DF.Link | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
+		price_list: DF.Link | None
 		rate: DF.Currency
 		uom: DF.Link
 	# end: auto-generated types
