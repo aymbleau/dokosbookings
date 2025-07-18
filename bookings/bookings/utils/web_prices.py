@@ -56,6 +56,8 @@ def get_website_prices(booking_resource: "BookingResource"):
 	for price in booking_resource.prices:
 		if price_filter(booking_resource, price):
 			price_list_rate = get_resource_price(booking_resource, cart_settings, price.uom)
+			if not price_list_rate or price.uom != price_list_rate.uom:
+				continue
 			price.rate = price_list_rate.get("price_list_rate") or price.rate
 			if details := price_mapping.get(price.uom):
 				details.formatted_rate = price_list_rate.get("formatted_price")
