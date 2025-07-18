@@ -69,6 +69,7 @@ class BookingResource(Document):
 		self.sync_item()
 		self.sync_website_item()
 		self.sync_item_prices()
+		self.validate_route()  # After sync_website_item
 		self.validate_uoms()
 
 	def validate_uoms(self):
@@ -76,6 +77,10 @@ class BookingResource(Document):
 			return
 
 		validate_uoms(self)
+
+	def validate_route(self):
+		if frappe.db.exists("Booking Resource", {"name": ("!=", self.name), "route": self.route}):
+			frappe.throw(frappe._("{0} must be unique").format(frappe._("Route")))
 
 	def bookings_validate_and_show_messages(self):
 		if not self.prices:
