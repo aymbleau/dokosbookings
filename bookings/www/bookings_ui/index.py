@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils.telemetry import capture
+from webshop.webshop.shopping_cart.cart import get_party
 
 from bookings import __version__
 
@@ -13,6 +13,7 @@ def get_context(context):
 	context.bookings_version = __version__
 	context.site_name = frappe.local.site
 	context.favicon = get_favicon()
+	get_party()
 	frappe.db.commit()
 	return context
 
