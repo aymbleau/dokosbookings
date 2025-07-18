@@ -10,7 +10,9 @@
   "rate",
   "uom",
   "calendar",
-  "hide_price"
+  "price_list",
+  "hide_price",
+  "currency"
  ],
  "fields": [
   {
@@ -23,7 +25,8 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Rate",
-   "non_negative": 1
+   "non_negative": 1,
+   "options": "currency"
   },
   {
    "fieldname": "uom",
@@ -45,12 +48,28 @@
    "fieldname": "hide_price",
    "fieldtype": "Check",
    "label": "Hide Price on Portal"
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Price List",
+   "link_filters": "[[\"Price List\",\"selling\",\"=\",1]]",
+   "options": "Price List"
+  },
+  {
+   "fetch_from": "price_list.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-21 11:13:07.436443",
+ "modified": "2025-07-17 09:47:09.326903",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource Pricing",
