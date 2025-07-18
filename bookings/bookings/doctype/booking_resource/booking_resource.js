@@ -72,7 +72,7 @@ const add_edit_row = ({ frm, row }) => {
 				fieldname: "rate",
 				fieldtype: "Currency",
 				placeholder: "10 €",
-				default: row?.rate
+				default: row?.rate,
 			},
 			{
 				label: __("For one"),
@@ -84,7 +84,7 @@ const add_edit_row = ({ frm, row }) => {
 				get_query: function () {
 					return { query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms" };
 				},
-				default: row?.uom
+				default: row?.uom,
 			},
 			{
 				label: __("It will be available with the following calendar"),
@@ -94,7 +94,7 @@ const add_edit_row = ({ frm, row }) => {
 				options: "Item Booking Calendar",
 				placeholder: __("General - Days and Hours"),
 				description: __("This calendar will be used to display available slots on the customer portal."),
-				default: row?.calendar
+				default: row?.calendar,
 			},
 			{
 				label: __("Advanced Settings"),
@@ -115,20 +115,22 @@ const add_edit_row = ({ frm, row }) => {
 				label: __("Hide Price on Portal ?"),
 				fieldname: "hide_price",
 				fieldtype: "Check",
-				default: row?.hide_price
-			}
+				default: row?.hide_price,
+			},
 		],
 		primary_action_label: __("Add this price"),
 		primary_action: () => {
-			const values = dialog.get_values()
+			const values = dialog.get_values();
 			if (!row) {
 				frm.add_child("prices", values);
 			} else {
-				frm.doc.prices.map(price_row => {
-					if (price_row.name == row.name) {
-						Object.assign(price_row, values)
+				for (const price_row of frm.doc.prices) {
+					if (price_row.name === row.name) {
+						frappe.model.set_value(price_row.doctype, price_row.name, values);
+						// Object.assign(price_row, values)
+						break;
 					}
-				})
+				}
 				frm.dirty();
 			}
 			frm.resource_prices && frm.resource_prices.refresh();
@@ -261,29 +263,49 @@ class ResourcePricingTable {
 		const rows_content = this.frm.doc.prices.map(row => {
 			const container = document.createElement("div");
 			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "booking-pricing-table-row");
-			const price = document.createElement("span");
-			price.innerHTML =
-				"<p>" +
-				frappe.utils.icon("es-line-check") +
-				"&nbsp;" +
-				__("1 <strong>{}</strong>", [row.uom]) +
-				"&nbsp;" +
-				__("costs <strong>{}</strong>", [__(format_currency(row.rate, frappe.boot.sysdefaults.currency))]) + // Handle currency directly in table fetched from price list
-				"</p>" +
-				(row.calendar ? "<p>" + __("It will be available for online bookings with the following calendar: <strong>{}</strong>", [row.calendar]) + "</p>" : "")
 
-			container.appendChild(price)
+			const iconElement = document.createElement("div");
+			iconElement.classList.add("mr-2");
+			container.append(iconElement);
+			iconElement.innerHTML = frappe.utils.icon("es-line-calender", "lg");
 
+			const mainElement = document.createElement("div");
+			container.appendChild(mainElement);
 
-			const edit_button = document.createElement("div");
-			edit_button.classList.add("ml-auto", "pricing-table-row-edit")
+			const titleTemplate = __("1 × {0} costs {1}");
+			const titleElement = document.createElement("div");
+			mainElement.append(titleElement);
+			titleElement.textContent = titleTemplate
+			titleElement.innerHTML = titleElement.innerHTML.replace("{0}", '<template class="t0"></template>')
+			titleElement.innerHTML = titleElement.innerHTML.replace("{1}", '<template class="t1"></template>')
+			const uomEl = document.createElement("strong");
+			uomEl.textContent = __(row.uom);
+			titleElement.querySelector("template.t0")?.replaceWith(uomEl);
+			const priceEl = document.createElement("strong");
+			priceEl.textContent = format_currency(row.rate, row.currency || frappe.boot.sysdefaults.currency);
+			titleElement.querySelector("template.t1")?.replaceWith(priceEl);
+
+			if (row.calendar) {
+				const bodyTemplate = __("Calendar: {0}");
+				const bodyElement = document.createElement("div");
+				mainElement.append(bodyElement);
+				bodyElement.classList.add("text-small");
+				bodyElement.textContent = bodyTemplate;
+				bodyElement.innerHTML = bodyElement.innerHTML.replace("{0}", "<template></template>")
+				const strong = document.createElement("strong");
+				strong.textContent = row.calendar;
+				bodyElement.querySelector("template")?.replaceWith(strong);
+			}
+
+			const edit_button = document.createElement("button");
+			edit_button.classList.add("btn", "btn-link", "icon-btn", "ml-auto", "pricing-table-row-edit")
 			edit_button.innerHTML = frappe.utils.icon("es-line-edit")
 			edit_button.addEventListener("click", () => {
 				this.edit_row(row)
 			})
 
-			const delete_button = document.createElement("div");
-			delete_button.classList.add("ml-2", "pricing-table-row-delete")
+			const delete_button = document.createElement("button");
+			delete_button.classList.add("btn", "btn-link", "icon-btn", "ml-1", "pricing-table-row-delete")
 			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
 			delete_button.addEventListener("click", () => {
 				const new_items = this.frm.doc.prices.filter(item => item.name != row.name);
@@ -291,11 +313,34 @@ class ResourcePricingTable {
 				new_items.forEach(new_item => {
 					this.frm.add_child("prices", new_item);
 				})
-				this.refresh()
-			})
+				this.refresh();
+			});
+
+			const upDownButtons = document.createElement("div");
+			upDownButtons.classList.add("d-flex", "flex-column", "ml-2", "-mr-1");
+			const moveUpButton = document.createElement("button");
+			upDownButtons.append(moveUpButton)
+			moveUpButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
+			moveUpButton.innerHTML = frappe.utils.icon("es-line-up");
+			moveUpButton.addEventListener("click", () => {
+				this.move_rows([row.name], row.idx - 2);
+			});
+			const moveDownButton = document.createElement("button");
+			upDownButtons.append(moveDownButton)
+			moveDownButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
+			moveDownButton.innerHTML = frappe.utils.icon("es-line-down");
+			moveDownButton.addEventListener("click", () => {
+				this.move_rows([row.name], row.idx);
+			});
+			if (row.idx == 1) {
+				moveUpButton.disabled = true;
+			} else if (row.idx == this.frm.doc.prices.length) {
+				moveDownButton.disabled = true;
+			}
 
 			container.appendChild(edit_button)
 			container.appendChild(delete_button)
+			container.appendChild(upDownButtons)
 
 			return container
 		})
@@ -355,6 +400,30 @@ class ResourcePricingTable {
 
 	edit_row(row) {
 		add_edit_row({ frm: this.frm, row: row })
+	}
+
+	move_rows(/** @type {string[]} */ names, /** @type {number} */ targetIndex) {
+		const grid = this.frm.grids.find((x) => x?.df.fieldname === "prices").grid;
+		const data = grid.get_data();
+
+		for (const name of names) {
+			const oldIndex = data.findIndex((row) => row.name == name);
+			const newIndex = Math.max(0, Math.min(data.length, targetIndex));
+			// Remove 1 row at the old index
+			const removed = data.splice(oldIndex, 1);
+			// Insert it at the new index
+			data.splice(newIndex, 0, ...removed);
+		}
+
+		// renum idx
+		for (let i = 0; i < data.length; i++) {
+			data[i].idx = i + 1;
+		}
+
+		grid.refresh();
+		this.frm.dirty();
+		// $(this.frm.wrapper).trigger("grid-move-row", [this.frm, row]);
+		this.refresh();
 	}
 }
 
