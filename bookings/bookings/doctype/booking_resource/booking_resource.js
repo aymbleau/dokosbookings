@@ -298,11 +298,34 @@ class ResourcePricingTable {
 				new_items.forEach(new_item => {
 					this.frm.add_child("prices", new_item);
 				})
-				this.refresh()
-			})
+				this.refresh();
+			});
+
+			const upDownButtons = document.createElement("div");
+			upDownButtons.classList.add("d-flex", "flex-column", "ml-2", "-mr-1");
+			const moveUpButton = document.createElement("button");
+			upDownButtons.append(moveUpButton)
+			moveUpButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
+			moveUpButton.innerHTML = frappe.utils.icon("es-line-up");
+			moveUpButton.addEventListener("click", () => {
+				this.move_rows([row.name], row.idx - 2);
+			});
+			const moveDownButton = document.createElement("button");
+			upDownButtons.append(moveDownButton)
+			moveDownButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
+			moveDownButton.innerHTML = frappe.utils.icon("es-line-down");
+			moveDownButton.addEventListener("click", () => {
+				this.move_rows([row.name], row.idx);
+			});
+			if (row.idx == 1) {
+				moveUpButton.disabled = true;
+			} else if (row.idx == this.frm.doc.prices.length) {
+				moveDownButton.disabled = true;
+			}
 
 			container.appendChild(edit_button)
 			container.appendChild(delete_button)
+			container.appendChild(upDownButtons)
 
 			return container
 		})
@@ -362,6 +385,30 @@ class ResourcePricingTable {
 
 	edit_row(row) {
 		add_edit_row({ frm: this.frm, row: row })
+	}
+
+	move_rows(/** @type {string[]} */ names, /** @type {number} */ targetIndex) {
+		const grid = this.frm.grids.find((x) => x?.df.fieldname === "prices").grid;
+		const data = grid.get_data();
+
+		for (const name of names) {
+			const oldIndex = data.findIndex((row) => row.name == name);
+			const newIndex = Math.max(0, Math.min(data.length, targetIndex));
+			// Remove 1 row at the old index
+			const removed = data.splice(oldIndex, 1);
+			// Insert it at the new index
+			data.splice(newIndex, 0, ...removed);
+		}
+
+		// renum idx
+		for (let i = 0; i < data.length; i++) {
+			data[i].idx = i + 1;
+		}
+
+		grid.refresh();
+		this.frm.dirty();
+		// $(this.frm.wrapper).trigger("grid-move-row", [this.frm, row]);
+		this.refresh();
 	}
 }
 
