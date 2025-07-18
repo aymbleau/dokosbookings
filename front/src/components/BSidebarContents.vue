@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatCurrency } from "@/composables/format";
 import { isGuest, getSessionUserInfo } from "@/composables/session";
-import { usePortalSettings, useWebsiteSettings } from "@/composables/settings";
+import { hasFeature, usePortalSettings, useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
 import { hasPermission } from "@/composables/usePermissions";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
@@ -19,10 +19,10 @@ const custom_links = computed(() => {
 
 <template>
   <BSidebarLink :to="{ name: 'Home' }" icon="home" label="Accueil" />
-  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réservations" />
-  <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" />
+  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réservations" v-if="hasFeature('bookings')" />
+  <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" v-if="hasFeature('events')" />
   <BSidebarLink
-    v-if="!isGuest()"
+    v-if="!isGuest() && hasFeature('credits')"
     :to="{ name: 'CreditsHome' }"
     icon="plus-circle"
     label="Crédits"
@@ -30,8 +30,9 @@ const custom_links = computed(() => {
 
   <hr />
 
-  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" v-if="bps?.blog_enabled"/>
-  <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="bps?.kb_enabled"/>
+  <!-- <BSidebarLink href="/forum" icon="message-circle" label="Forum" /> -->
+  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" v-if="hasFeature('blog') && bps?.blog_enabled" />
+  <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="hasFeature('knowledge-base') && bps?.kb_enabled"/>
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"
     :to="{ name: 'Published Profiles' }"

@@ -6,6 +6,7 @@ import BSeeAllRichCard from "@/components/BSeeAllRichCard.vue";
 import BBookingCard from "@/components/BBookingCard.vue";
 import BResourcePlanningCalendar from "@/components/BResourcePlanningCalendar.vue";
 import { useCachedResource } from "@/composables/resource";
+import { hasFeature } from "@/composables/settings";
 import {
   BButtonCard,
   BHeader,
@@ -55,6 +56,7 @@ const screen = useScreenSize()
         <BHeader2> Liens rapides </BHeader2>
         <BLayoutGrid child-size="280px">
           <BButtonCard
+            v-if="hasFeature('bookings')"
             :to="{ name: 'Resources' }"
             theme="white"
             icon="clock#shade.text-primary"
@@ -63,6 +65,7 @@ const screen = useScreenSize()
             Réserver des salles, du matériel
           </BButtonCard>
           <BButtonCard
+            v-if="hasFeature('events')"
             :to="{ name: 'Events' }"
             theme="white"
             icon="calendar#shade.text-primary"
@@ -71,6 +74,7 @@ const screen = useScreenSize()
             Participer à des évènements
           </BButtonCard>
           <BButtonCard
+            v-if="hasFeature('contracts')"
             :to="{ name: 'Contracts' }"
             theme="white"
             icon="pen-tool#shade.text-primary"
