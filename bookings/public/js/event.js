@@ -24,6 +24,9 @@ frappe.ui.form.on("Event", {
 		});
 	},
 	add_item_booking_details(frm) {
+		if (!frappe.model.can_read("Item Booking")) {
+			return;
+		}
 		frappe.model.with_doctype("Item Booking", () => {
 			frappe.db
 				.get_list("Item Booking", {
