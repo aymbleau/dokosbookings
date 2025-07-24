@@ -1,3 +1,4 @@
+from contextlib import suppress
 from dataclasses import dataclass
 from itertools import chain
 from typing import TYPE_CHECKING, Literal
@@ -145,11 +146,10 @@ def get_resource_price(resource, cart_settings, uom=None):
 	from erpnext.utilities.product import get_price
 	from webshop.webshop.shopping_cart.cart import get_party
 
-	customer: "Customer | None"
-	try:
-		customer = get_party()  # type: ignore
-	except frappe.Redirect:
-		customer = None  # type: ignore
+	customer: "Customer | None" = None
+	if frappe.session.user != "Guest":
+		with suppress(frappe.Redirect):
+			customer = get_party()  # type: ignore
 
 	customer_group = customer.customer_group if customer else cart_settings.default_customer_group
 
