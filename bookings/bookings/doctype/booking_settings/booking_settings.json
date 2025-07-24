@@ -10,6 +10,7 @@
   "contract_notification_template",
   "customer_portal_tab",
   "redirect_old_pages_to_new_portal",
+  "redirect_customer_group",
   "trombinoscope_section",
   "pubprofiles_enabled",
   "pubprofiles_role",
@@ -56,6 +57,14 @@
    "fieldname": "redirect_old_pages_to_new_portal",
    "fieldtype": "Check",
    "label": "Redirect old pages to new portal"
+  },
+  {
+   "depends_on": "eval:doc.redirect_old_pages_to_new_portal",
+   "description": "If specified, redirection will only apply to customers in this group (including child groups). Leave empty to apply to all customers.",
+   "fieldname": "redirect_customer_group",
+   "fieldtype": "Link",
+   "label": "Redirect Customer Group",
+   "options": "Customer Group"
   },
   {
    "collapsible": 1,
@@ -179,7 +188,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-05-07 13:56:59.995079",
+ "modified": "2025-07-24 15:28:32.998035",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
