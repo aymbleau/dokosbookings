@@ -63,16 +63,19 @@ class BookingSalesOrder(WebshopSalesOrder):
 		self.db_set("booking_contract", contract.name)
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link = False):
+		from bookings.ui.context import should_redirect_for_customer
+
 		webform_route = frappe.db.get_value("Web Form", dict(published=1, doc_type="Booking Contract"), "route")
 		redirect_old_pages_to_new_portal = frappe.db.get_single_value("Booking Settings", "redirect_old_pages_to_new_portal")
+
 		if not payment_link and self.booking_contract and webform_route:
 			if not frappe.db.get_value("Booking Contract", self.booking_contract, "status") == "Active":
-				if redirect_old_pages_to_new_portal:
+				if redirect_old_pages_to_new_portal and should_redirect_for_customer():
 					return f"/bookings-ui/contract/{squoted(self.booking_contract)}"
 				else:
 					return f"/{webform_route}/{self.booking_contract}/edit"
 
-		if redirect_old_pages_to_new_portal and not (
+		if redirect_old_pages_to_new_portal and should_redirect_for_customer() and not (
 			shopping_cart_settings.authorized_modes_of_payment
 			and not shopping_cart_settings.no_payment_gateway
 			and (flt(self.rounded_total or self.grand_total) - flt(self.advance_paid))
