@@ -8,7 +8,7 @@ const res: Resource<Record<string, any>> & { get: any } = createResource({
 })
 
 function maybeReload() {
-  if (!res.fetched && !res.loading) {
+  if (!res.fetched && !res.loading && !res.error) {
     res.reload()
   }
 }

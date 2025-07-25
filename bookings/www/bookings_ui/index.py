@@ -8,13 +8,16 @@ no_cache = 1
 
 
 def get_context(context):
-	context.csrf_token = frappe.sessions.get_csrf_token()
 	context.frappe_version = frappe.__version__
 	context.bookings_version = __version__
 	context.site_name = frappe.local.site
 	context.favicon = get_favicon()
-	get_party()
-	frappe.db.commit()
+
+	if frappe.session.user != "Guest":
+		context.csrf_token = frappe.sessions.get_csrf_token()
+		get_party()
+		frappe.db.commit()
+
 	return context
 
 
