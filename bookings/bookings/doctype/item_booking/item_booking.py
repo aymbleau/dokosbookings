@@ -379,7 +379,14 @@ class ItemBooking(Document):
 		return [{"doctype": "Subscription", "name": sub[0]} for sub in query.run()]
 
 	def set_title(self):
-		if self.meta.get_field("title").hidden or not self.title:
+		if self.meta.get_field("title").hidden:
+			return
+
+		# Preserve title of events pulled from Google Calendar
+		if getattr(self.flags, 'pulled_from_google_calendar', False) and self.title:
+			return
+
+		if not self.title:
 			self.title = self.booking_resource or ""
 			if self.user:
 				user_name = frappe.db.get_value("User", self.user, "full_name") or self.user
@@ -1702,6 +1709,7 @@ def insert_event_to_calendar(account, event, recurrence=None):
 		"doctype": "Item Booking",
 		"item": item,
 		"color": color,
+		"title": event.get("summary"),
 		"notes": event.get("description"),
 		"sync_with_google_calendar": 1,
 		"google_calendar": account.name,
@@ -1733,6 +1741,7 @@ def update_event_in_calendar(account, event, recurrence=None):
 
 	updated_event = {
 		"item": item,
+		"title": event.get("summary"),
 		"notes": event.get("description"),
 		"rrule": recurrence,
 		"starts_on": get_datetime(start.get("date"))
