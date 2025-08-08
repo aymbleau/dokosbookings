@@ -108,8 +108,8 @@ class ConversionRuleTable {
 			delete_button.classList.add("ml-auto", "conversions-table-row-delete")
 			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
 			delete_button.addEventListener("click", () => {
-				this.frm.clear_table("conversion_table");
 				const new_items = this.frm.doc.conversion_table.filter(item => item.name != row.name);
+				this.frm.clear_table("conversion_table");
 				new_items.forEach(new_item => {
 					this.frm.add_child("conversion_table", new_item);
 				})
