@@ -19,7 +19,7 @@ const custom_links = computed(() => {
 
 <template>
   <BSidebarLink :to="{ name: 'Home' }" icon="home" label="Accueil" />
-  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réservations" v-if="hasFeature('bookings')" />
+  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réserver" v-if="hasFeature('bookings')" />
   <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" v-if="hasFeature('events')" />
   <BSidebarLink
     v-if="!isGuest() && hasFeature('credits')"
