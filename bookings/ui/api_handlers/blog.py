@@ -1,5 +1,5 @@
 import frappe
-from frappe.website.doctype.blog_post.blog_post import BlogPost, get_blog_list
+from blog.blog.doctype.blog_post.blog_post import BlogPost, get_blog_list
 
 
 @frappe.whitelist(allow_guest=True)
@@ -9,7 +9,7 @@ def list_blog_posts():
 
 @frappe.whitelist(allow_guest=True)
 def get_blog_post(id: str):
-	doc: "BlogPost" = frappe.get_doc("Blog Post", {"route": id})  # type: ignore
+	doc: BlogPost = frappe.get_doc("Blog Post", {"route": id})  # type: ignore
 	ctx = frappe._dict(doc=doc)
 	doc.get_context(ctx)
 	return {
