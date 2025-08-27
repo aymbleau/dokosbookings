@@ -9,7 +9,7 @@ def update_website_context(context):
 
 	if frappe.request:
 		path = frappe.request.path
-		if path.startswith("/me"):
+		if path == "/me":
 			frappe.local.response['type'] = 'redirect'
 			frappe.local.response['location'] = "/bookings-ui/account"
 			raise frappe.Redirect
