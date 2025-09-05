@@ -52,12 +52,13 @@ export interface booking_resource_t {
   _perms?: permissions_t;
 }
 export interface booking_resource_slot_t {
-  "start": string
-  "end": string
-  "id": string
-  "status": "available" | "selected" | "confirmed"
-  "number": number
-  "total_available": number
+  start: string
+  end: string
+  id: string
+  status: "available" | "selected" | "confirmed"
+  remaining: number
+  number: number
+  total_available: number
 }
 export interface book_resource_param_t {
   start: string | Date
