@@ -151,6 +151,7 @@ class ExceptionTooManyBookings(ExceptionBookingOverlap):
 			exc=cls,
 		)
 
+
 class ItemBooking(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -383,7 +384,7 @@ class ItemBooking(Document):
 			return
 
 		# Preserve title of events pulled from Google Calendar
-		if getattr(self.flags, 'pulled_from_google_calendar', False) and self.title:
+		if getattr(self.flags, "pulled_from_google_calendar", False) and self.title:
 			return
 
 		if not self.title:
@@ -427,7 +428,7 @@ class ItemBooking(Document):
 			child.item = item
 			child.booking_resource = frappe.db.get_value("Booking Resource", dict(item=item, disabled=False))
 			child.parent_item_booking = self.name
-			child.flags.ignore_permissions = True # If user is able to registered the parent booking it should be able to register the child bookings
+			child.flags.ignore_permissions = True  # If user is able to registered the parent booking it should be able to register the child bookings
 			child.save()
 
 		if frappe.db.exists("Product Bundle", dict(new_item_code=self.item, disabled=False)):
@@ -1296,7 +1297,9 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 	subscriptions = _get_booking_subscriptions_between(
 		start, end, item=item, user=user, fields=fields, filters=filters
 	)
-	display_subscriptions = bool(frappe.db.get_single_value("Venue Settings", "display_subscriptions_in_calendar"))
+	display_subscriptions = bool(
+		frappe.db.get_single_value("Venue Settings", "display_subscriptions_in_calendar")
+	)
 
 	events = []
 	for sub in subscriptions:
@@ -1332,7 +1335,7 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 					"all_day": 1,
 					"startEditable": False,
 					"durationEditable": False,
-					"display": 'auto' if display_subscriptions else 'none'
+					"display": "auto" if display_subscriptions else "none",
 				}
 			)
 		)
@@ -1807,7 +1810,9 @@ def insert_event_in_google_calendar(doc, method=None):
 	if (
 		not doc.sync_with_google_calendar
 		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
+		or not frappe.db.exists(
+			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
+		)
 	):
 		return
 
@@ -1849,7 +1854,9 @@ def update_event_in_google_calendar(doc, method=None):
 		doc.flags.pulled_from_google_calendar
 		or doc.modified == doc.creation
 		or not doc.sync_with_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
+		or not frappe.db.exists(
+			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
+		)
 	):
 		return
 
@@ -1899,7 +1906,9 @@ def delete_event_in_google_calendar(doc, method=None):
 		not doc.google_calendar_event_id
 		or doc.flags.pulled_from_google_calendar
 		or not doc.sync_with_google_calendar
-		or not frappe.db.exists("Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1})
+		or not frappe.db.exists(
+			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
+		)
 	):
 		return
 
@@ -1955,12 +1964,13 @@ def move_booking_with_event(doc, method):
 				"server_action": "erpnext.venue.doctype.item_booking.item_booking.offset_linked_bookings",
 				"args": {"event": doc.name, "offset": days},
 				"hide_on_success": True,
-				"label": _("Offset bookings")
-			}
+				"label": _("Offset bookings"),
+			},
 		)
 
+
 def offset_linked_bookings(args):
-	parsed_args: dict = frappe.parse_json(args) # type: ignore
+	parsed_args: dict = frappe.parse_json(args)  # type: ignore
 	event = parsed_args.get("event")
 	offset = parsed_args.get("offset") or 0
 
@@ -1973,17 +1983,19 @@ def offset_linked_bookings(args):
 
 	for booking in bookings:
 		try:
-			doc: ItemBooking = frappe.get_doc("Item Booking", booking.name) # type: ignore
+			doc: ItemBooking = frappe.get_doc("Item Booking", booking.name)  # type: ignore
 			doc.starts_on = add_to_date(booking.starts_on, days=offset, as_datetime=True)
 			doc.ends_on = add_to_date(booking.ends_on, days=offset, as_datetime=True)
 			doc.flags.ignore_permissions = True
 			doc.save()
 		except ExceptionTooManyBookings:
 			frappe.msgprint(
-				msg=_("Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot").format(doc.booking_resource, doc.name),
+				msg=_(
+					"Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
+				).format(doc.booking_resource, doc.name),
 				alert=True,
 				indicator="red",
-				realtime=True
+				realtime=True,
 			)
 
 
