@@ -15,6 +15,14 @@ const userInfo = getSessionUserInfo();
 const custom_links = computed(() => {
   return (bps.value?.links || []).filter(l => !l.limit_to_role || userInfo.data?.roles.includes(l.limit_to_role))
 })
+
+const normalizeUrl = (url: string) => {
+  try {
+    return new URL(url, window.location.origin).href
+  } catch (e) {
+    return url
+  }
+}
 </script>
 
 <template>
@@ -91,7 +99,7 @@ const custom_links = computed(() => {
     v-for="it in ws?.footer_items"
     size="xs"
     variant="text"
-    :href="it.url"
+    :href="normalizeUrl(it.url)"
   >
     {{ it.label }}
   </BButton>
