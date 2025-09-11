@@ -94,14 +94,6 @@
    "non_negative": 1
   },
   {
-   "dt": "Event",
-   "fieldname": "column_break_38",
-   "fieldtype": "Column Break",
-   "insert_after": "amount",
-   "is_system_generated": 1,
-   "name": "Event-column_break_38"
-  },
-  {
    "default": null,
    "depends_on": "eval:!doc.registration_form",
    "dt": "Event",
