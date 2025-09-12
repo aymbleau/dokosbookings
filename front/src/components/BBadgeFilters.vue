@@ -14,17 +14,19 @@ const emit = defineEmits<{
 // Filter state management
 const selectedFilters = ref<string[]>([]);
 
-// Extract unique values from the specified filter key
+// Extract unique values from the specified filter key with counts
 const availableFilters = computed(() => {
   if (!props.items) return [];
-  const values = new Set<string>();
+  const counts = new Map<string, number>();
   props.items.forEach((item) => {
     const value = item[props.filterKey];
     if (value) {
-      values.add(value);
+      counts.set(value, (counts.get(value) || 0) + 1);
     }
   });
-  return Array.from(values).sort();
+  return Array.from(counts.entries())
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => a.value.localeCompare(b.value));
 });
 
 // Filter items based on selected filters
@@ -42,16 +44,16 @@ watch(filteredItems, (newItems) => {
   emit('filtered', newItems);
 }, { immediate: true });
 
-function isFilterActive(filter: string): boolean {
-  return selectedFilters.value.includes(filter);
+function isFilterActive(filterValue: string): boolean {
+  return selectedFilters.value.includes(filterValue);
 }
 
-function handleToggle(filter: string): void {
-  const index = selectedFilters.value.indexOf(filter);
+function handleToggle(filterValue: string): void {
+  const index = selectedFilters.value.indexOf(filterValue);
   if (index > -1) {
     selectedFilters.value.splice(index, 1);
   } else {
-    selectedFilters.value.push(filter);
+    selectedFilters.value.push(filterValue);
   }
 }
 </script>
@@ -60,15 +62,15 @@ function handleToggle(filter: string): void {
   <div class="flex flex-wrap gap-2 mb-4">
     <Badge
       v-for="filter in availableFilters"
-      :key="filter"
-      :variant="isFilterActive(filter) ? 'solid' : 'subtle'"
+      :key="filter.value"
+      :variant="isFilterActive(filter.value) ? 'solid' : 'subtle'"
       theme="gray"
       size="lg"
-      :label="filter"
-      @click="handleToggle(filter)"
+      :label="`${filter.value} (${filter.count})`"
+      @click="handleToggle(filter.value)"
       class="cursor-pointer hover:opacity-80 transition-opacity"
     >
-      {{ filter }}
+      {{ filter.value }} ({{ filter.count }})
     </Badge>
   </div>
 </template>
