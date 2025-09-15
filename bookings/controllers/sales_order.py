@@ -82,7 +82,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 			and not shopping_cart_settings.no_payment_gateway
 			and (flt(self.rounded_total or self.grand_total) - flt(self.advance_paid)) > 0.0
 		):
-			return "/bookings-ui/orders"
+			return "/bookings-ui/orders" if frappe.db.get_single_value("Booking Settings", "orders_enabled") else "/bookings-ui"
 
 		return super().get_redirect_url(shopping_cart_settings)
 
