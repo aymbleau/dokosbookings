@@ -1,3 +1,5 @@
+import json
+
 import frappe
 from frappe import _
 from frappe.desk.calendar import get_resource_ids
@@ -105,7 +107,34 @@ def prepared_events(events):
 
 @frappe.whitelist(allow_guest=True)
 def get_resources(doctype: str, resource: str, filters: str | None = None):
-	return get_resource_ids(doctype=doctype, resource=resource, filters=filters)
+	parsed_filters = frappe.parse_json(filters) if filters else []
+
+	# Handle item_group filtering by getting filtered booking resources first
+	item_group_filter = None
+	other_filters = []
+
+	for filter_item in parsed_filters:
+		if len(filter_item) >= 4 and filter_item[0] == "Booking Resource" and filter_item[1] == "item_group":
+			item_group_filter = filter_item[3]  # The value
+		else:
+			other_filters.append(filter_item)
+
+	if item_group_filter:
+		# Get booking resources that match the item_group filter
+		filtered_resource_names = frappe.get_all(
+			"Booking Resource",
+			filters={"item_group": item_group_filter, "disabled": 0},
+			pluck="name"
+		)
+
+		if not filtered_resource_names:
+			# No resources match the filter, return empty
+			return []
+
+		# Add filter to only include these resources
+		other_filters.append([doctype, resource, "in", filtered_resource_names])
+
+	return get_resource_ids(doctype=doctype, resource=resource, filters=json.dumps(other_filters) if other_filters else None)
 
 
 @frappe.whitelist()
