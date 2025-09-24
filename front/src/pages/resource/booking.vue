@@ -10,6 +10,7 @@ import {
   BLayout,
   BLayoutPage,
 } from "@/dokos-ui";
+import { Dialog } from "frappe-ui";
 import { computed, ref } from "vue";
 
 const props = defineProps<{
@@ -26,6 +27,8 @@ const { data: allSettings } = useCachedResource<any>(
   computed(() => ({})),
 );
 
+const showCancelDialog = ref(false);
+
 const isLargeCustomField = (fieldname: string) => {
   if (String(booking.value?.data?.[fieldname]).length > 20) {
     return true;
@@ -33,7 +36,11 @@ const isLargeCustomField = (fieldname: string) => {
   return false;
 };
 
-async function cancel() {
+function cancel() {
+  showCancelDialog.value = true;
+}
+
+async function confirmCancel() {
   await cancelBooking.fetch({ id: props.bookingId });
 
   const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
@@ -47,8 +54,40 @@ async function cancel() {
       iconClasses: "stroke-green-600",
     });
 
-  bookingRessource.value.reload()
+  bookingRessource.value.reload();
+  showCancelDialog.value = false;
 }
+
+const cancelDialogOptions = computed(() => {
+  const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
+  const creditMessage = shouldRefundCredits
+    ? "Vos crédits seront remboursés."
+    : "Vos crédits ne seront pas remboursés.";
+  const message = `Êtes vous sur de vouloir annuler cette réservation ? ${creditMessage}`;
+
+  return {
+    title: "Confirmation d'Annulation",
+    message,
+    size: 'lg',
+    icon: {
+      name: 'alert-triangle',
+      appearance: 'warning',
+    },
+    actions: [
+      {
+        label: 'Annuler la Réservation',
+        variant: 'solid',
+        theme: 'red',
+        onClick: () => confirmCancel(),
+      },
+      {
+        label: 'Garder la Réservation',
+        variant: 'ghost',
+        onClick: () => showCancelDialog.value = false,
+      },
+    ],
+  };
+});
 
 </script>
 
@@ -98,6 +137,11 @@ async function cancel() {
         </BButton>
       </div>
     </BLayoutPage>
+
+    <Dialog
+      :options="cancelDialogOptions"
+      v-model="showCancelDialog"
+    />
   </BLayout>
 </template>
 
