@@ -45,6 +45,7 @@ class VenueSettings(Document):
 		month_uom: DF.Link | None
 		no_overlap_per_item: DF.Check
 		portal_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
+		refund_credit: DF.Check
 		registration_item_code: DF.Link | None
 		role_allowed_to_skip_cart: DF.Link | None
 		sync_with_google_calendar: DF.Check

@@ -41,6 +41,7 @@ from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
 from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
+from bookings.bookings.doctype.booking_credit_usage.booking_credit_usage import cancel_booking_credit_usage
 from bookings.bookings.doctype.resource_booking_calendar.resource_booking_calendar import (
 	ResourceBookingExceptionEngine,
 )
@@ -478,7 +479,27 @@ class ResourceBooking(Document):
 				)
 			)
 
+		if self.deduct_booking_credits and frappe.db.get_single_value("Venue Settings", "refund_credit"):
+			self.refund_credit()
+
 		self.set_status("Cancelled")
+
+	def refund_credit(self):
+		user, customer, booking_credit_type = frappe.db.get_value("Booking Credit Usage", {"item_booking": self.name, "docstatus": 1}, ["user","customer", "booking_credit_type"])
+		bcu = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Usage",
+				"datetime": frappe.utils.now(),
+				"user": user,
+				"customer": customer,
+				"quantity": - self.get_deducted_credits(),
+				"booking_credit_type": booking_credit_type,
+				"item_booking": self.name
+			}
+		)
+		bcu.flags.ignore_permissions = True
+		bcu.insert()
+		bcu.submit()
 
 	@frappe.whitelist()
 	def end_now(self):
