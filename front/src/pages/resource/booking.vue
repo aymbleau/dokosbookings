@@ -21,6 +21,11 @@ const { res: bookingRessource, data: booking } = useCachedResource<any>(
   computed(() => ({ name: props.bookingId })),
 );
 
+const { data: allSettings } = useCachedResource<any>(
+  "bookings.ui.api.get_all_settings",
+  computed(() => ({})),
+);
+
 const isLargeCustomField = (fieldname: string) => {
   if (String(booking.value?.data?.[fieldname]).length > 20) {
     return true;
@@ -30,8 +35,14 @@ const isLargeCustomField = (fieldname: string) => {
 
 async function cancel() {
   await cancelBooking.fetch({ id: props.bookingId });
+
+  const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
+  const toastTitle = shouldRefundCredits
+    ? "Réservation annulée, vos crédits ont été remboursés"
+    : "Réservation annulée";
+
   createToast({
-      title: "Réservation annulée",
+      title: toastTitle,
       icon: "x-circle",
       iconClasses: "stroke-green-600",
     });
