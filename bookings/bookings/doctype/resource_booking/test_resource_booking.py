@@ -574,6 +574,150 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		frappe.set_user("Administrator")
 		frappe.db.rollback()
 
+	def _setup_credit_test(self, credit_type_label="Test Credit Type", credits_per_hour=10, initial_credits=20):
+		"""Helper to setup credit type and customer with credits"""
+		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from bookings.bookings.utils.customer import get_customer
+
+		test_customer = get_customer(TEST_USER_1) or TEST_CUSTOMER
+
+		credit_type = frappe.get_doc({
+			"doctype": "Booking Credit Type",
+			"label": credit_type_label,
+			"credits": credits_per_hour,
+			"uom": "Hour",
+			"item": self.ITEM_BOOKABLE_1.name,
+			"validity": 365
+		})
+		credit_type.insert(ignore_permissions=True)
+		self.addCleanup(credit_type.delete)
+
+		credit_doc = frappe.get_doc({
+			"doctype": "Booking Credit",
+			"customer": test_customer,
+			"booking_credit_type": credit_type.name,
+			"credits": initial_credits
+		})
+		credit_doc.insert(ignore_permissions=True)
+		credit_doc.submit()
+		self.addCleanup(credit_doc.cancel)
+		self.addCleanup(credit_doc.delete)
+
+		# Verify initial balance
+		initial_balance = get_balance(test_customer)
+		self.assertEqual(initial_balance, {credit_type.name: initial_credits})
+
+		return test_customer, credit_type
+
+	def _create_booking_with_credits(self, test_customer, credit_type, duration_hours=1):
+		"""Helper to create a booking that uses credits"""
+		from bookings.bookings.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
+		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, hours=duration_hours)
+
+		booking = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user=TEST_USER_1
+		)
+		booking.deduct_booking_credits = 1
+		booking.party_type = "Customer"
+		booking.party_name = test_customer
+		booking.save()
+
+		add_booking_credit_usage(booking, None)
+
+		# Calculate expected remaining balance
+		credits_used = credit_type.credits * duration_hours
+		expected_balance = frappe.db.get_value("Booking Credit",
+			{"customer": test_customer, "booking_credit_type": credit_type.name}, "credits") - credits_used
+
+		# Verify credits were deducted
+		balance = get_balance(test_customer)
+		self.assertEqual(balance, {credit_type.name: expected_balance})
+
+		return booking
+
+	@IntegrationTestCase.change_settings(
+		"Venue Settings", {
+			"minute_uom": "Minute",
+			"enable_simultaneous_booking": 1,
+			"allow_event_cancellation": 1,
+			"cancellation_delay": 0,
+			"refund_credit": 1
+		}
+	)
+	def test_booking_cancellation_with_credit_refund(self):
+		"""Test that credits are refunded when refund_credit setting is enabled"""
+		from contextlib import contextmanager
+		from bookings.bookings.doctype.item_booking.item_booking import cancel_appointment
+		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+
+		@contextmanager
+		def user_context(user):
+			old_user = frappe.session.user
+			frappe.set_user(user)
+			try:
+				yield
+			finally:
+				frappe.set_user(old_user)
+
+		test_customer, credit_type = self._setup_credit_test(
+			credits_per_hour=10, initial_credits=20
+		)
+		booking = self._create_booking_with_credits(test_customer, credit_type, duration_hours=1)
+
+		with user_context(TEST_USER_1):
+			cancel_appointment(booking.name)
+
+		# Verify credits were refunded (back to initial 20)
+		balance = get_balance(test_customer)
+		self.assertEqual(balance, {credit_type.name: 20})
+
+		booking.reload()
+		self.assertEqual(booking.status, "Cancelled")
+
+	@IntegrationTestCase.change_settings(
+		"Venue Settings", {
+			"minute_uom": "Minute",
+			"enable_simultaneous_booking": 1,
+			"allow_event_cancellation": 1,
+			"cancellation_delay": 0,
+			"refund_credit": 0
+		}
+	)
+	def test_booking_cancellation_without_credit_refund(self):
+		"""Test that credits are NOT refunded when refund_credit setting is disabled"""
+		from contextlib import contextmanager
+		from bookings.bookings.doctype.item_booking.item_booking import cancel_appointment
+		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+
+		@contextmanager
+		def user_context(user):
+			old_user = frappe.session.user
+			frappe.set_user(user)
+			try:
+				yield
+			finally:
+				frappe.set_user(old_user)
+
+		test_customer, credit_type = self._setup_credit_test(
+			credit_type_label="Test Credit Type No Refund",
+			credits_per_hour=10,
+			initial_credits=20
+		)
+		booking = self._create_booking_with_credits(test_customer, credit_type, duration_hours=1)
+
+		with user_context(TEST_USER_1):
+			cancel_appointment(booking.name)
+
+		# Verify credits were NOT refunded (remains at 10 after deduction)
+		balance = get_balance(test_customer)
+		self.assertEqual(balance, {credit_type.name: 10})
+
+		booking.reload()
+		self.assertEqual(booking.status, "Cancelled")
+
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@IntegrationTestCase.change_settings(
