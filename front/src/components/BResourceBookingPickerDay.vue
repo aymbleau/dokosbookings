@@ -3,16 +3,18 @@ import {
   formatDate,
   formatRangeInDays,
   midnight,
-  ymdhms
+  ymdhms,
 } from "@/composables/datetime";
 import { isGuest } from "@/composables/session";
+import { useBookingCustomForm } from "@/composables/useBookingCustomForm";
 import { refreshCart } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
+import { BButton, BDatePicker, BIconCard } from "@/dokos-ui";
 import { booking_resource_t } from "@/types";
 import { createResource } from "frappe-ui";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, toRef, watch } from "vue";
+import BResourceSlotCustomForm from "./BResourceSlotCustomForm.vue";
 import BFeatureWall from "./util/BFeatureWall.vue";
-import { BButton, BDatePicker, BIconCard } from "@/dokos-ui"
 
 const props = defineProps<{ resource: booking_resource_t }>();
 const uom = defineModel<string>("uom");
@@ -57,6 +59,8 @@ const resBook = createResource({
   url: "webshop.webshop.shopping_cart.booking.book_new_slot",
 });
 
+const customForm = useBookingCustomForm(toRef(props, "resource"));
+
 async function book() {
   await resBook.fetch({
     start: bookingStart.value,
@@ -67,17 +71,18 @@ async function book() {
     skip_cart: true, // TODO
     with_credits: false, // TODO
     customer: useSelectedCustomer().value,
+    extras: customForm.values,
   });
   vRange.value = null;
   refreshCart();
   nextTick(() => {
     justBooked.value = true;
-  })
+  });
 }
 
 watch(vRange, () => {
   justBooked.value = false;
-})
+});
 </script>
 
 <template>
@@ -90,7 +95,10 @@ watch(vRange, () => {
         v-model="vRange"
       />
     </div>
-    <BFeatureWall :enabled="isGuest()" class="basis-[400px] grow p-6 border rounded flex flex-col gap-4">
+    <BFeatureWall
+      :enabled="isGuest()"
+      class="basis-[400px] grow p-6 border rounded flex flex-col gap-4"
+    >
       <template #warning>
         <span><u>Connectez-vous</u> pour réserver ce créneau</span>
       </template>
@@ -102,15 +110,19 @@ watch(vRange, () => {
       <BIconCard v-if="vRange" icon="calendar">
         <div class="space-y-2">
           <strong> Dates sélectionnées </strong>
-          <div class=" text-2xl">
+          <div class="text-2xl">
             Du
             <span>
-              <span class="font-medium">{{ formatDate(bookingStart, { month: "long" }) }}</span>
+              <span class="font-medium">{{
+                formatDate(bookingStart, { month: "long" })
+              }}</span>
             </span>
             <br />
             au
             <span>
-              <span class="font-medium">{{ formatDate(bookingEnd, { month: "long" }) }}</span>
+              <span class="font-medium">{{
+                formatDate(bookingEnd, { month: "long" })
+              }}</span>
             </span>
             <!-- {{ formatDateTimeRange(bookingStart, bookingEnd) }} -->
           </div>
@@ -120,8 +132,10 @@ watch(vRange, () => {
         </div>
       </BIconCard>
 
+      <BResourceSlotCustomForm v-if="vRange" :customForm="customForm" />
+
       <BButton
-        v-if="vRange"
+        v-if="vRange && customForm.valid"
         @click="book"
         :loading="resBook.loading"
         size="xl"
@@ -133,7 +147,7 @@ watch(vRange, () => {
 
       <BButton
         v-if="justBooked"
-        :to="{name: 'Cart'}"
+        :to="{ name: 'Cart' }"
         size="xl"
         theme="green"
         trailing-icon="check"

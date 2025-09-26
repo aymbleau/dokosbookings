@@ -47,7 +47,9 @@
   "section_break_dakd",
   "route",
   "website_item_link_section",
-  "website_item"
+  "website_item",
+  "custom_form_section",
+  "custom_fields"
  ],
  "fields": [
   {
@@ -287,6 +289,17 @@
    "fieldname": "pricing_table_html",
    "fieldtype": "HTML",
    "label": "Pricing Table HTML"
+  },
+  {
+   "fieldname": "custom_form_section",
+   "fieldtype": "Section Break",
+   "label": "Custom Form"
+  },
+  {
+   "fieldname": "custom_fields",
+   "fieldtype": "Table",
+   "label": "Custom Fields",
+   "options": "Booking Resource Custom Form Field"
   }
  ],
  "grid_page_length": 50,
@@ -299,7 +312,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-07-08 22:01:06.084747",
+ "modified": "2025-09-25 18:45:04.958927",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

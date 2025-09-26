@@ -49,6 +49,14 @@ export interface booking_resource_t {
     name: string;
     label: string;
   }
+  custom_fields: {
+    fieldname: string;
+    label: string;
+    reqd: boolean;
+    options: string;
+    fieldtype: "Data" | "Int" | "Float" | "Currency" | "Text" | "Text Editor" | "Long Text" | "Small Text" | "Check" | "Select";
+  }[]
+  calendar_display: "Show calendar" | "Only show calendar to logged in users" | "Do not show calendar"
   _perms?: permissions_t;
 }
 export interface booking_resource_slot_t {
@@ -146,7 +154,7 @@ export interface event_capacity_info_t {
 }
 export interface event_registration_t {
   name: string;
-  docstatus: 0 | 1 |2;
+  docstatus: 0 | 1 | 2;
   first_name: string;
   last_name: string;
   payment_status: string;
