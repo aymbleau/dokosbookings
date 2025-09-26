@@ -32,6 +32,9 @@ class BookingResource(Document):
 		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
 			BookingResourceBadges,
 		)
+		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import (
+			BookingResourceCustomFormField,
+		)
 		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
 			BookingResourcePricing,
 		)
@@ -41,6 +44,7 @@ class BookingResource(Document):
 		calendar_display: DF.Literal[
 			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
 		]
+		custom_fields: DF.Table[BookingResourceCustomFormField]
 		description: DF.TextEditor | None
 		disabled: DF.Check
 		group: DF.Link | None

@@ -5,7 +5,15 @@ import BTextEditor from "@/dokos-ui/components/inputs/BTextEditor.vue";
 const props = defineProps<{
   label?: string;
   placeholder?: string;
-  type?: "text" | "date" | "textarea" | "select" | "email" | "hidden" | "texteditor";
+  type?:
+    | "text"
+    | "date"
+    | "textarea"
+    | "select"
+    | "email"
+    | "hidden"
+    | "texteditor"
+    | "number";
   options?: unknown;
   required?: boolean;
   readonly?: boolean;
@@ -19,7 +27,11 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
     <label :for="id" class="font-semibold text-sm" :class="!label && 'sr-only'">
       <span v-if="label">{{ label }}</span>
       <span v-else class="sr-only">{{ placeholder }}</span>
-      <span v-if="required" aria-label="(Requis)" class="text-red-600 select-none">
+      <span
+        v-if="required"
+        aria-label="(Requis)"
+        class="text-red-600 select-none"
+      >
         &lowast;
       </span>
     </label>
@@ -68,7 +80,7 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
     inset 0 0 36px -32px currentColor;
   box-shadow: var(--input-base-shadow) !important;
 }
-.shadow-input:is(input,button,select,textarea):read-only {
+.shadow-input:is(input, button, select, textarea):read-only {
   cursor: not-allowed;
   --input-base-shadow: inset 0 0 8px -6px currentColor;
 }

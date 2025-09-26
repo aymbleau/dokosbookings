@@ -156,7 +156,7 @@ watch(useCart(), () => {
         </BRoughNotation>.
       </div>
 
-      <BFeatureWall :enabled="isGuest() || !hasPermission('p_resources_bookings_allowed')" :redirect_to_login="isGuest()">
+      <BFeatureWall :soft="resource.calendar_display == 'Show calendar'" :enabled="isGuest() || !hasPermission('p_resources_bookings_allowed')" :redirect_to_login="isGuest()">
         <template #warning v-if="isGuest()">
           <span><u>Connectez-vous</u> pour réserver un créneau</span>
         </template>
@@ -174,6 +174,7 @@ watch(useCart(), () => {
             :isConfirmed="slot.status == 'confirmed'"
             :isInCart="slot.status == 'selected'"
             :bookingId="slot.id"
+            :bookingResource="resource"
           />
         </BLayoutGrid>
       </BFeatureWall>
