@@ -9,6 +9,7 @@ from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shoppi
 from webshop.webshop.product_data_engine.query import ProductQuery
 
 from bookings.bookings.utils.web_prices import get_resource_price
+from bookings.ui.api_handlers.book import custform_get_custom_fields
 
 if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
@@ -67,6 +68,8 @@ def get_resource(route: str):
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
 		"venue": venue,
+		"calendar_display": resource.calendar_display,
+		"custom_fields": custform_get_custom_fields(resource),
 		"badges": badges,
 		"_perms": perms,
 	}

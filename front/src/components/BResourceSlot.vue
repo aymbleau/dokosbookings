@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cancelBooking } from "@/composables/bookings";
 import {
   formatDate,
   formatDateTime,
@@ -7,12 +8,14 @@ import {
   ymd,
 } from "@/composables/datetime";
 import { enqueue } from "@/composables/requestQueue";
+import { useBookingCustomForm } from "@/composables/useBookingCustomForm";
 import { useCredits } from "@/composables/useCredits";
 import { BButton, BMicroChip, BMicroChipGroup } from "@/dokos-ui";
+import { booking_resource_t } from "@/types";
 import { createResource, Dialog as FDialog, FeatherIcon } from "frappe-ui";
-import { computed, ref, toRef } from "vue";
+import { computed, ref, toRef, watch } from "vue";
 import BFormattedSeats from "./BFormattedSeats.vue";
-import { cancelBooking } from "@/composables/bookings";
+import BResourceSlotCustomForm from "./BResourceSlotCustomForm.vue";
 
 const props = defineProps<{
   refDate?: Date;
@@ -26,10 +29,12 @@ const props = defineProps<{
   isConfirmed?: boolean;
   isInCart?: boolean;
   bookingId?: string;
+  bookingResource?: booking_resource_t;
 }>();
 
 const queued = ref(false);
 const showPopup = ref(false);
+const showCustomForm = ref(false);
 
 const emits = defineEmits<{
   done: [];
@@ -45,11 +50,13 @@ const resBook = createResource({
   url: "webshop.webshop.shopping_cart.booking.book_new_slot",
 });
 
+const customForm = useBookingCustomForm(toRef(props, "bookingResource"));
+
 const resRemoveFromCart = createResource({
   url: "bookings.ui.api.remove_booked_slot",
 });
 
-const credits = useCredits(toRef(props, "item"), toRef(props, "uom"))
+const credits = useCredits(toRef(props, "item"), toRef(props, "uom"));
 
 const availableActions = computed<action_t[]>(() => {
   const out: action_t[] = [];
@@ -77,6 +84,7 @@ async function book({ with_credits = false } = {}) {
     // quantity: (+props.quantity) || 1, // TODO
     skip_cart: true, // In the new flow, skipping the cart is not supported
     with_credits,
+    extras: customForm.values,
   });
 }
 
@@ -89,6 +97,15 @@ async function removeFromCart() {
 }
 
 async function _doAction(action?: action_t) {
+  if (
+    overrideBookWithCustomForm.value &&
+    (action == "book" || action == "credits")
+  ) {
+    showPopup.value = true;
+    showCustomForm.value = true;
+    return;
+  }
+
   if (action == "@choose") {
     showPopup.value = true;
   } else if (action == "uncart") {
@@ -121,7 +138,7 @@ async function act(action?: action_t) {
   try {
     await _doAction(_validateAction(action));
     onSuccess();
-  } catch(e) {
+  } catch (e) {
     onFailure();
   }
 }
@@ -136,6 +153,22 @@ const loading = computed(() => {
     cancelBooking.loading ||
     resRemoveFromCart.loading
   );
+});
+
+const overrideBookWithCustomForm = computed(() => {
+  if (!customForm.enabled) {
+    return false; // no need to override
+  }
+  if (showCustomForm.value && customForm.valid) {
+    return false; // it's the second/final click on the Book button
+  }
+  return true; // override
+});
+
+watch(showPopup, (shown) => {
+  if (!shown) {
+    showCustomForm.value = false;
+  }
 });
 
 type action_t = "@choose" | "book" | "uncart" | "cancel" | "credits";
@@ -216,7 +249,13 @@ function assertUnreachable(x: never): never {
         <div>
           {{ formatDateTimeRange(start, end, "no") }}
         </div>
-        <hr>
+        <hr />
+        <div
+          class="flex flex-col gap-2 w-full"
+          v-if="customForm.enabled && showCustomForm"
+        >
+          <BResourceSlotCustomForm :customForm="customForm" />
+        </div>
         <BButton
           v-if="availableActions.includes('credits')"
           @click="act('credits')"
