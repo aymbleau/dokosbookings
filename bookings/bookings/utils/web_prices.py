@@ -151,7 +151,7 @@ def get_resource_price(resource, cart_settings, uom=None):
 		with suppress(frappe.Redirect):
 			customer = get_party()  # type: ignore
 
-	customer_group = customer.customer_group if customer else cart_settings.default_customer_group
+	customer_group = customer.get("customer_group") if customer else cart_settings.default_customer_group
 
 	return get_price(
 		resource.item,
