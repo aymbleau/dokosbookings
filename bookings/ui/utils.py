@@ -5,8 +5,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils.caching import request_cache
-from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
-from pytz import timezone
+from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone, getdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	get_shopping_cart_settings as _get_shopping_cart_settings,
 )
@@ -66,10 +65,9 @@ def normalize_utc_to_system(s: datetime | str | None) -> datetime | None:
 		return None
 	if isinstance(s, datetime):
 		s = s.isoformat()
-	if s.endswith("Z") or "+" in s or "-" in s:
+	if s.endswith("Z"):
 		d = get_datetime(s.rstrip("Z"))
 		assert d
-		d = d.astimezone(timezone("UTC"))
 		d = convert_utc_to_system_timezone(d)
 		d = d.replace(tzinfo=None)
 		return d
@@ -77,6 +75,8 @@ def normalize_utc_to_system(s: datetime | str | None) -> datetime | None:
 
 
 def convert_system_time_to_utc(dt: datetime):
+	from pytz import timezone
+
 	if not dt.tzinfo:
 		tzinfo = timezone(get_system_timezone())
 		dt = tzinfo.localize(dt)
