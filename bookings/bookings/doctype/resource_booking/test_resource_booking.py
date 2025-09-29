@@ -7,11 +7,11 @@ from datetime import date, datetime
 from operator import itemgetter
 
 import frappe
+from erpnext import get_default_company
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_to_date, get_datetime, getdate
 
-from erpnext import get_default_company
-from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
+from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities, get_booking_count
 
 TEST_CUSTOMER = "_Test Customer 1"
 TEST_USER_1 = "test@example.com"
@@ -265,6 +265,22 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking1(self):
 		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)  # Create a booking
+
+	@IntegrationTestCase.change_settings(
+		"Venue Settings",
+		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "no_overlap_per_item": 0},
+	)
+	def test_booking3(self):
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
+		dt_end = add_to_date(dt_start, hours=1)  # 9:00
+
+		# Get initial booking count
+		initial_count_data = get_booking_count(
+			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+		)
+		initial_remaining = initial_count_data["remaining"]
+
 		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)  # Create a booking
 
 	@IntegrationTestCase.change_settings(
@@ -574,7 +590,33 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		check_results("test2@example.com", 0, 0)
 
 		frappe.set_user("Administrator")
-		frappe.db.rollback()
+
+	@IntegrationTestCase.change_settings(
+		"Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 0}
+	)
+	def test_unconfirmed_booking_does_not_reduce_availability_when_setting_disabled(self):
+		"""Test that 'Not confirmed' bookings don't reduce available slots when not_confirmed_bookings_block_slot=0"""
+
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
+		dt_end = add_to_date(dt_start, hours=1)  # 9:00
+
+		# Get initial booking count
+		initial_count_data = get_booking_count(
+			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+		)
+		initial_remaining = initial_count_data["remaining"]
+
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end, status="Not confirmed")
+
+
+		# Get booking count after creating "Not confirmed" booking
+		after_count_data = get_booking_count(
+			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+		)
+		after_remaining = after_count_data["remaining"]
+
+		# With setting disabled, "Not confirmed" booking should NOT reduce availability
+		self.assertEqual(initial_remaining, after_remaining)
 
 	def _setup_credit_test(self, credit_type_label="Test Credit Type", credits_per_hour=10, initial_credits=20, customer=TEST_CUSTOMER):
 		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
