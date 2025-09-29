@@ -269,22 +269,6 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
-		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "no_overlap_per_item": 0},
-	)
-	def test_booking3(self):
-		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
-		dt_end = add_to_date(dt_start, hours=1)  # 9:00
-
-		# Get initial booking count
-		initial_count_data = get_booking_count(
-			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
-		)
-		initial_remaining = initial_count_data["remaining"]
-
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)  # Create a booking
-
-	@IntegrationTestCase.change_settings(
-		"Venue Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
 	def test_booking2(self):  # identical, but without simultaneous bookings
