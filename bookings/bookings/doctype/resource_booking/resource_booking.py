@@ -294,6 +294,12 @@ class ResourceBooking(Document):
 		IB = frappe.qb.DocType("Resource Booking")
 		# https://stackoverflow.com/questions/13390333/two-rectangles-intersection
 		item_name = self.item if isinstance(self.item, str) else self.item.name
+
+		# Build status exclusion list based on setting
+		excluded_statuses = ["Cancelled"]
+		if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
+			excluded_statuses.append("Not confirmed")
+
 		query = (
 			frappe.qb.select(IB.name, IB.repeat_this_event, IB.rrule, IB.starts_on, IB.ends_on)
 			.from_(IB)
@@ -302,7 +308,7 @@ class ResourceBooking(Document):
 					[
 						IB.name != self.name,
 						IB.item == item_name,
-						IB.status != "Cancelled",
+						IB.status.notin(excluded_statuses),
 					]
 				)
 			)
@@ -1255,10 +1261,15 @@ def _get_events(
 			cond |= IB.party_name.isin(customers)
 		extra_conditions.append(cond)
 
+		# Build status exclusion list based on setting
+		excluded_statuses = ["Cancelled"]
+		if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
+			excluded_statuses.append("Not confirmed")
+
 	query = (
 		frappe.qb.get_query("Resource Booking", filters=filters)
 		.select(*all_fields)
-		.where(IB.status != "Cancelled")
+		.where(IB.status.notin(excluded_statuses))
 		.where(time_condition_1 | time_condition_2)
 		.where(Criterion.all(extra_conditions))
 	)

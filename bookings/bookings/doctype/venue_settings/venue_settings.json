@@ -11,6 +11,7 @@
   "desk_booking_confirmation_mode",
   "column_break_4",
   "enable_simultaneous_booking",
+  "not_confirmed_bookings_block_slot",
   "no_overlap_per_item",
   "sync_with_google_calendar",
   "display_subscriptions_in_calendar",
@@ -220,6 +221,12 @@
    "fieldname": "refund_credit",
    "fieldtype": "Check",
    "label": "Refund credits on cancellation"
+  },
+  {
+   "default": "1",
+   "fieldname": "not_confirmed_bookings_block_slot",
+   "fieldtype": "Check",
+   "label": "Item bookings with status \"Not confirmed\" still block a slot"
   }
  ],
  "grid_page_length": 50,
