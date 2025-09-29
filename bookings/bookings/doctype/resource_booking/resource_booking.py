@@ -1261,10 +1261,10 @@ def _get_events(
 			cond |= IB.party_name.isin(customers)
 		extra_conditions.append(cond)
 
-		# Build status exclusion list based on setting
-		excluded_statuses = ["Cancelled"]
-		if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
-			excluded_statuses.append("Not confirmed")
+	# Build status exclusion list based on setting
+	excluded_statuses = ["Cancelled"]
+	if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
+		excluded_statuses.append("Not confirmed")
 
 	query = (
 		frappe.qb.get_query("Resource Booking", filters=filters)
