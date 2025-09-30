@@ -61,8 +61,8 @@ async function confirmCancel() {
 const cancelDialogOptions = computed(() => {
   const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
   const creditMessage = shouldRefundCredits
-    ? "Vos crédits seront remboursés."
-    : "Vos crédits ne seront pas remboursés.";
+    ? "Vos crédits seront remboursés automatiquement."
+    : "Vos crédits ne seront pas remboursés automatiquement.";
   const message = `Êtes vous sur de vouloir annuler cette réservation ? ${creditMessage}`;
 
   return {
