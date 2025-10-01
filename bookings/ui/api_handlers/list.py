@@ -99,7 +99,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"docstatus": 1,
 				**extra_tx_filters,
 			},
-			"only_for": ["Customer"],
 			"order_by": "name desc",
 			"postprocess": _postprocess_add_print_url,
 		}
@@ -120,7 +119,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"docstatus": 1,
 				**extra_tx_filters,
 			},
-			"only_for": ["Customer"],
 			"order_by": "name desc",
 			"postprocess": _postprocess_add_print_url,
 		}
@@ -143,7 +141,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"status": ("in", ("Open", "Partially Ordered", "Ordered")),
 				**extra_tx_filters,
 			},
-			"only_for": ["Customer"],
 			"order_by": "name desc",
 			"postprocess": _postprocess_add_print_url,
 		}
@@ -166,7 +163,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"status": ("in", ("Pending", "Pending Signature", "Active", "Amended", "Terminated")),
 				**extra_tx_filters,
 			},
-			"only_for": ["Customer"],
 			"order_by": "name desc",
 			"postprocess": [_postprocess_add_print_url, _postprocess_add_sign_url],
 		}
@@ -177,7 +173,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				"customer": customer_name,
 				"owner": frappe.session.user,
 			},
-			"only_for": ["Customer"],
 			"order_by": "creation desc",
 		}
 	elif doctype == "Booking Document Template":
@@ -186,7 +181,6 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"filters": {
 				"published": 1,
 			},
-			"only_for": ["Customer"],
 			"order_by": "creation desc",
 			"postprocess": [_postprocess_add_status_and_due_date],
 		}
