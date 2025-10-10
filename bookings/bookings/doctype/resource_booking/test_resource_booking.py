@@ -11,7 +11,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_to_date, get_datetime, getdate
 
 from erpnext import get_default_company
-from bookings.bookings.doctype.item_booking.item_booking import get_availabilities
+from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
 
 TEST_CUSTOMER = "_Test Customer 1"
 TEST_USER_1 = "test@example.com"
@@ -36,7 +36,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_item_booking": 1,
+				"enable_resource_booking": 1,
 			}
 		)
 		cls.ITEM_BOOKABLE_1.insert()
@@ -98,7 +98,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_item_booking": 1,
+				"enable_resource_booking": 1,
 			}
 		)
 		cls.ITEM_BOOKABLE_2.insert()
@@ -157,7 +157,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_item_booking": 1,
+				"enable_resource_booking": 1,
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
@@ -224,7 +224,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 		customer: str = TEST_CUSTOMER,
 		item: dict | None = None,
 		company: str = get_default_company(),
-		item_booking: bool = True,
+		resource_booking: bool = True,
 	):
 		if isinstance(start_date, date):
 			pass  # ok
@@ -250,7 +250,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 					"item": item,
 					"qty": 1,
 					"uom": "Month",
-					"booked_item": self.ITEM_BOOKABLE_1.name if item_booking else None,
+					"booked_item": self.ITEM_BOOKABLE_1.name if resource_booking else None,
 				}
 			],
 		)
@@ -258,7 +258,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 		return subscription
 
 
-class TestItemBooking(BaseTestWithBookableItem):
+class TestResourceBooking(BaseTestWithBookableItem):
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "no_overlap_per_item": 1},
@@ -473,15 +473,15 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_booking_cancellation(self):
-		from bookings.bookings.doctype.item_booking.item_booking import cancel_appointment, end_booking_now
+		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment, end_booking_now
 
 		@contextmanager
 		def rollbacker():
-			frappe.db.savepoint("TestItemBooking_test_booking_cancellation")
+			frappe.db.savepoint("TestResourceBooking_test_booking_cancellation")
 			frappe.set_user("test@example.com")
 			yield
 			frappe.set_user("Administrator")
-			frappe.db.rollback(save_point="TestItemBooking_test_booking_cancellation")
+			frappe.db.rollback(save_point="TestResourceBooking_test_booking_cancellation")
 
 		past1 = add_to_date(getdate(), days=-4, hours=7)
 		past2 = add_to_date(past1, hours=5)
@@ -543,7 +543,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_booking_web_list(self):
-		from bookings.bookings.doctype.item_booking.item_booking import (
+		from bookings.bookings.doctype.resource_booking.resource_booking import (
 			get_bookings_list,
 			get_bookings_list_for_map,
 		)
@@ -578,7 +578,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 		frappe.db.rollback()
 
 
-class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
+class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@IntegrationTestCase.change_settings(
 		"Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
@@ -724,7 +724,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 		subscription = self.makeSubscription(
-			start_date=dt_sub_start, item=self.ITEM_SUB_1.name, item_booking=False
+			start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=False
 		)
 		self.addCleanup(subscription.delete)
 
@@ -943,7 +943,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			self.assertEqual(avail["number"], 0)
 
 
-class TestItemBookingCalendar(IntegrationTestCase):
+class TestResourceBookingCalendar(IntegrationTestCase):
 	def setUp(self) -> None:
 		for name in frappe.get_all("Item Booking Calendar", pluck="name"):
 			frappe.get_doc("Item Booking Calendar", name).delete()
@@ -951,11 +951,11 @@ class TestItemBookingCalendar(IntegrationTestCase):
 		self.itm = frappe.get_doc(
 			{
 				"doctype": "Item",
-				"item_code": "TestItemBookingCalendar",
+				"item_code": "TestResourceBookingCalendar",
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_item_booking": 1,
+				"enable_resource_booking": 1,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		).save()
@@ -1003,7 +1003,7 @@ class TestItemBookingCalendar(IntegrationTestCase):
 		return super().setUp()
 
 	def test_item_calendar_order(self):
-		from bookings.bookings.doctype.item_booking.item_booking import get_item_calendar
+		from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
 
 		current_run = None
 

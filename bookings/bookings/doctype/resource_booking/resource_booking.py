@@ -41,8 +41,8 @@ from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
 from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
-from bookings.bookings.doctype.item_booking_calendar.item_booking_calendar import (
-	ItemBookingExceptionEngine,
+from bookings.bookings.doctype.resource_booking_calendar.resource_booking_calendar import (
+	ResourceBookingExceptionEngine,
 )
 from bookings.bookings.utils.customer import get_linked_customers
 
@@ -125,11 +125,11 @@ class ExceptionBookingOverlap(BookingException):
 		return conflicts_str
 
 	@classmethod
-	def throw_website(cls, doc: "ItemBooking", overlaps: list):
+	def throw_website(cls, doc: "ResourceBooking", overlaps: list):
 		frappe.throw(_("This slot is no longer bookable."), exc=cls)
 
 	@classmethod
-	def throw_desk(cls, doc: "ItemBooking", overlaps: list):
+	def throw_desk(cls, doc: "ResourceBooking", overlaps: list):
 		msg = _(
 			"An existing item booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
 		)
@@ -140,11 +140,11 @@ class ExceptionBookingOverlap(BookingException):
 
 class ExceptionTooManyBookings(ExceptionBookingOverlap):
 	@classmethod
-	def throw_website(cls, doc: "ItemBooking", overlaps: list):
+	def throw_website(cls, doc: "ResourceBooking", overlaps: list):
 		frappe.throw(_("This slot is no longer bookable."), exc=cls)
 
 	@classmethod
-	def throw_desk(cls, doc: "ItemBooking", overlaps: list):
+	def throw_desk(cls, doc: "ResourceBooking", overlaps: list):
 		frappe.throw(
 			_("The maximum number of simultaneous bookings allowed for this item has been reached.")
 			+ cls.overlaps_to_html(overlaps),
@@ -152,7 +152,7 @@ class ExceptionTooManyBookings(ExceptionBookingOverlap):
 		)
 
 
-class ItemBooking(Document):
+class ResourceBooking(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -174,7 +174,7 @@ class ItemBooking(Document):
 		item: DF.Link | None
 		naming_series: DF.Literal["STO-BOOK-.YYYY.-"]
 		notes: DF.SmallText | None
-		parent_item_booking: DF.Link | None
+		parent_resource_booking: DF.Link | None
 		party_name: DF.DynamicLink | None
 		party_type: DF.Link | None
 		repeat_this_event: DF.Check
@@ -189,7 +189,7 @@ class ItemBooking(Document):
 	# end: auto-generated types
 
 	def before_insert(self):
-		if self.parent_item_booking:
+		if self.parent_resource_booking:
 			self.google_calendar = self.google_calendar_id = None
 
 	def validate(self):
@@ -222,7 +222,7 @@ class ItemBooking(Document):
 		if not self.item:
 			return
 
-		item_doc = frappe.get_value("Item", self.item, ["enable_item_booking"], as_dict=True)
+		item_doc = frappe.get_value("Item", self.item, ["enable_resource_booking"], as_dict=True)
 		if not item_doc:
 			return  # Link validation will catch this
 
@@ -230,7 +230,7 @@ class ItemBooking(Document):
 
 		item_link = get_link_to_form("Item", self.item)
 
-		if not item_doc["enable_item_booking"]:
+		if not item_doc["enable_resource_booking"]:
 			msg = _("Booking is not enabled for this item.")
 			msg = _("{0}: {1}").format(item_link, msg)
 			if is_desk():
@@ -406,7 +406,7 @@ class ItemBooking(Document):
 		gcalendar_method(self)
 
 		for child in frappe.get_all(
-			"Item Booking", filters=dict(parent_item_booking=self.name), pluck="name"
+			"Item Booking", filters=dict(parent_resource_booking=self.name), pluck="name"
 		):
 			child = frappe.get_doc("Item Booking", child)
 			child.set_status(status)
@@ -427,7 +427,7 @@ class ItemBooking(Document):
 			)
 			child.item = item
 			child.booking_resource = frappe.db.get_value("Booking Resource", dict(item=item, disabled=False))
-			child.parent_item_booking = self.name
+			child.parent_resource_booking = self.name
 			child.flags.ignore_permissions = True  # If user is able to registered the parent booking it should be able to register the child bookings
 			child.save()
 
@@ -435,7 +435,7 @@ class ItemBooking(Document):
 			doc = frappe.get_doc("Product Bundle", dict(new_item_code=self.item))
 			for item in doc.items:
 				childnames = frappe.db.get_all(
-					"Item Booking", dict(item=item.item_code, parent_item_booking=self.name), pluck="name"
+					"Item Booking", dict(item=item.item_code, parent_resource_booking=self.name), pluck="name"
 				)
 				for childname in childnames:
 					update_child(item.item_code, childname)
@@ -444,23 +444,23 @@ class ItemBooking(Document):
 					for _value in range(int(item.qty)):
 						update_child(item.item_code)
 
-		elif frappe.db.exists("Item Booking", dict(parent_item_booking=self.name)):
+		elif frappe.db.exists("Item Booking", dict(parent_resource_booking=self.name)):
 			for child in frappe.get_all(
-				"Item Booking", filters=dict(parent_item_booking=self.name), fields=["name", "item"]
+				"Item Booking", filters=dict(parent_resource_booking=self.name), fields=["name", "item"]
 			):
 				update_child(child.item, child.name)
 
 	def credits_have_been_deducted(self):
 		return bool(
 			frappe.db.get_all(
-				"Booking Credit Usage", filters={"item_booking": self.name, "docstatus": 1}, limit=1
+				"Booking Credit Usage", filters={"resource_booking": self.name, "docstatus": 1}, limit=1
 			)
 		)
 
 	def get_deducted_credits(self):
 		return sum(
 			frappe.db.get_all(
-				"Booking Credit Usage", filters={"item_booking": self.name, "docstatus": 1}, pluck="quantity"
+				"Booking Credit Usage", filters={"resource_booking": self.name, "docstatus": 1}, pluck="quantity"
 			)
 		)
 
@@ -541,15 +541,15 @@ def get_list_context(context=None):
 			"no_breadcrumbs": True,
 			"title": _("Bookings"),
 			"get_list": get_bookings_list,
-			"row_template": "templates/includes/item_booking/item_booking_row.html",
+			"row_template": "templates/includes/resource_booking/resource_booking_row.html",
 			"can_cancel": allow_event_cancellation,
 			"cancellation_delay": cancellation_delay,
 			"header_action": frappe.render_template(
-				"templates/includes/item_booking/item_booking_list_action.html",
+				"templates/includes/resource_booking/resource_booking_list_action.html",
 				{"can_cancel": allow_event_cancellation, "cancellation_delay": cancellation_delay},
 			),
 			"list_footer": frappe.render_template(
-				"templates/includes/item_booking/item_booking_list_footer.html", {}
+				"templates/includes/resource_booking/resource_booking_list_footer.html", {}
 			),
 		}
 	)
@@ -629,9 +629,9 @@ def get_bookings_list_for_map(start, end):
 
 
 @frappe.whitelist()
-def update_linked_transaction(transaction_type, line_item, item_booking):
-	has_booking_permission(item_booking, raise_exception=True)
-	return frappe.db.set_value(f"{transaction_type} Item", line_item, "item_booking", item_booking)
+def update_linked_transaction(transaction_type, line_item, resource_booking):
+	has_booking_permission(resource_booking, raise_exception=True)
+	return frappe.db.set_value(f"{transaction_type} Item", line_item, "resource_booking", resource_booking)
 
 
 @frappe.whitelist()
@@ -646,7 +646,7 @@ def get_transactions_items(transaction_type, transactions):
 	return output
 
 
-def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise_exception=False):
+def has_booking_permission(doc: ResourceBooking | str, ptype="write", user="", raise_exception=False):
 	from frappe.permissions import has_permission
 
 	if raise_exception:
@@ -655,7 +655,7 @@ def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise
 
 	user = user or frappe.session.user
 	if isinstance(doc, str):
-		doc: ItemBooking = frappe.get_doc("Item Booking", doc)  # type: ignore
+		doc: ResourceBooking = frappe.get_doc("Item Booking", doc)  # type: ignore
 
 	if has_permission(doc.doctype, ptype, doc=doc, print_logs=False, user=user):
 		return True
@@ -674,7 +674,7 @@ def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise
 
 @frappe.whitelist()
 def cancel_appointment(id, force=False, render_row=False):
-	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	booking: ResourceBooking = frappe.get_doc("Item Booking", id)  # type: ignore
 	has_booking_permission(booking, raise_exception=True)
 	booking.flags.ignore_permissions = True
 	booking.cancel_appointment(ignore_links=force)
@@ -685,7 +685,7 @@ def cancel_appointment(id, force=False, render_row=False):
 
 @frappe.whitelist()
 def end_booking_now(id, render_row=False):
-	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	booking: ResourceBooking = frappe.get_doc("Item Booking", id)  # type: ignore
 	has_booking_permission(booking, raise_exception=True)
 	booking.flags.ignore_permissions = True
 	booking.end_now()
@@ -694,7 +694,7 @@ def end_booking_now(id, render_row=False):
 		return do_render_row(booking)
 
 
-def do_render_row(doc: ItemBooking):
+def do_render_row(doc: ResourceBooking):
 	ctx = {"doc": doc}
 	get_list_context(ctx)
 	return frappe.render_template(ctx["row_template"], ctx)
@@ -773,12 +773,12 @@ def remove_booked_slot(name):
 	try:
 		for dt in ["Quotation", "Sales Order"]:
 			linked_docs = frappe.get_all(
-				f"{dt} Item", filters={"item_booking": name, "parenttype": dt}, fields=["name", "parent"]
+				f"{dt} Item", filters={"resource_booking": name, "parenttype": dt}, fields=["name", "parent"]
 			)
 			for d in linked_docs:
 				doc = frappe.get_doc(dt, d.get("parent"))
 				if len(doc.items) > 1:
-					doc.items = [i for i in doc.items if i.item_booking != name]
+					doc.items = [i for i in doc.items if i.resource_booking != name]
 					doc.flags.ignore_permissions = True
 					doc.save()
 				else:
@@ -793,7 +793,7 @@ def remove_booked_slot(name):
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
 def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None, limit=0):
-	return ItemBookingAvailabilities(
+	return ResourceBookingAvailabilities(
 		item=item, start=start, end=end, uom=uom, user=user, limit=limit
 	).get_available_slots()
 
@@ -813,7 +813,7 @@ def _parse_date_or_datetime(s: str):
 	return get_datetime(s)
 
 
-class ItemBookingAvailabilities:
+class ResourceBookingAvailabilities:
 	def __init__(
 		self,
 		*,
@@ -839,20 +839,20 @@ class ItemBookingAvailabilities:
 		self.item_doc = frappe.db.get_value(
 			"Item",
 			self.item,
-			["name", "sales_uom", "enable_item_booking", "simultaneous_bookings_allowed"],
+			["name", "sales_uom", "enable_resource_booking", "simultaneous_bookings_allowed"],
 			as_dict=True,
 		)
 
 		self.uom = uom or self.item_doc.sales_uom or self.item_doc.stock_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
-		if self.item_doc.enable_item_booking and self.duration == 0:
+		if self.item_doc.enable_resource_booking and self.duration == 0:
 			if not self.uom:
 				frappe.throw(_("UOM is not set for Item {0}").format(self.item))
 			frappe.throw(_("UOM {0} is not supported").format(self.uom))
 
 	def get_available_slots(self):
-		if not self.item_doc.enable_item_booking or not self.duration:
+		if not self.item_doc.enable_resource_booking or not self.duration:
 			return []
 		if not self.init or not self.finish:
 			return []
@@ -875,7 +875,7 @@ class ItemBookingAvailabilities:
 
 		# filter out exclusions
 		if cal_name := self.item_calendar.get("name"):
-			eng = ItemBookingExceptionEngine(cal_name)
+			eng = ResourceBookingExceptionEngine(cal_name)
 
 			for op in eng.get_operations():
 				if op.dt_start > self.finish or op.dt_end < self.init:
@@ -1428,7 +1428,7 @@ def _get_booking_subscriptions_between(
 
 def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	# Override the calendar with a custom one
-	for hook in frappe.get_hooks("get_item_booking_calendar"):
+	for hook in frappe.get_hooks("get_resource_booking_calendar"):
 		calendar = frappe.call(hook, item=item, uom=uom)
 		if not calendar:
 			continue
@@ -1527,10 +1527,10 @@ def reduced(timeseries):
 			yield start, end
 
 
-def delete_linked_item_bookings(doc, method):
+def delete_linked_resource_bookings(doc, method):
 	for item in doc.items:
-		if item.item_booking:
-			frappe.delete_doc("Item Booking", item.item_booking, ignore_permissions=True, force=True)
+		if item.resource_booking:
+			frappe.delete_doc("Item Booking", item.resource_booking, ignore_permissions=True, force=True)
 
 
 def clear_draft_bookings():
@@ -1538,7 +1538,7 @@ def clear_draft_bookings():
 	if not drafts:
 		return
 
-	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_item_booking_draft_duration")
+	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_resource_booking_draft_duration")
 
 	if cint(clearing_duration) <= 0:
 		return
@@ -1580,7 +1580,7 @@ def make_quotation(source_name, target_doc=None):
 				"item_code": source.item,
 				"qty": get_sales_qty(source.item, source.starts_on, source.ends_on),
 				"uom": frappe.get_cached_value("Item", source.item, "sales_uom"),
-				"item_booking": source.name,
+				"resource_booking": source.name,
 			},
 		)
 
@@ -1636,7 +1636,7 @@ def make_sales_order(source_name, target_doc=None):
 				"item_code": source.item,
 				"qty": get_sales_qty(source.item, source.starts_on, source.ends_on),
 				"uom": frappe.get_cached_value("Item", source.item, "sales_uom"),
-				"item_booking": source.name,
+				"resource_booking": source.name,
 			},
 		)
 
@@ -1961,7 +1961,7 @@ def move_booking_with_event(doc, method):
 			msg=_("Would you like to move the associated item bookings from {0} days ?").format(days),
 			title=_("Associated bookings"),
 			primary_action={
-				"server_action": "erpnext.venue.doctype.item_booking.item_booking.offset_linked_bookings",
+				"server_action": "erpnext.venue.doctype.resource_booking.resource_booking.offset_linked_bookings",
 				"args": {"event": doc.name, "offset": days},
 				"hide_on_success": True,
 				"label": _("Offset bookings"),
@@ -1983,7 +1983,7 @@ def offset_linked_bookings(args):
 
 	for booking in bookings:
 		try:
-			doc: ItemBooking = frappe.get_doc("Item Booking", booking.name)  # type: ignore
+			doc: ResourceBooking = frappe.get_doc("Item Booking", booking.name)  # type: ignore
 			doc.starts_on = add_to_date(booking.starts_on, days=offset, as_datetime=True)
 			doc.ends_on = add_to_date(booking.ends_on, days=offset, as_datetime=True)
 			doc.flags.ignore_permissions = True

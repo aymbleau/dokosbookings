@@ -1,4 +1,4 @@
-frappe.listview_settings["Item Booking"] = {
+frappe.listview_settings["Resource Booking"] = {
 	hide_name_column: true,
 	get_indicator: function (doc) {
 		if (doc.status == "Confirmed") {

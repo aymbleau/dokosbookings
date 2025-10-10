@@ -1,7 +1,7 @@
 // Copyright (c) 2019, Dokos SAS and Contributors
 // License: See license.txt
 
-frappe.views.calendar["Item Booking"] = {
+frappe.views.calendar["Resource Booking"] = {
 	field_map: {
 		start: "starts_on",
 		end: "ends_on",
@@ -21,7 +21,7 @@ frappe.views.calendar["Item Booking"] = {
 		Confirmed: "green",
 		Cancelled: "red",
 	},
-	filters: [["Item Booking", "status", "!=", "Cancelled"]],
+	filters: [["Resource Booking", "status", "!=", "Cancelled"]],
 	get_events_method: "bookings.bookings.doctype.item_booking.item_booking.get_events_for_calendar",
 	calendar_print_config: {
 		no_title: false,
@@ -34,7 +34,7 @@ frappe.views.calendar["Item Booking"] = {
 	default_resource: "booking_resource",
 	resourceView: {
 		eventDidMount: (view, info) => {
-			const doctype = info.event.extendedProps.doctype ?? "Item Booking";
+			const doctype = info.event.extendedProps.doctype ?? "Resource Booking";
 			const docname = info.event.extendedProps.name;
 			info.el.dataset.doctype = doctype;
 			info.el.dataset.name = docname;

@@ -1,7 +1,7 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Item Booking", {
+frappe.ui.form.on("Resource Booking", {
 	onload(frm) {
 		frappe.realtime.off("booking_overlap");
 		frappe.realtime.on("booking_overlap", () => {
@@ -70,7 +70,7 @@ frappe.ui.form.on("Item Booking", {
 		frm.set_query("google_calendar", function () {
 			return {
 				filters: {
-					reference_document: "Item Booking",
+					reference_document: "Resource Booking",
 				},
 			};
 		});
@@ -225,7 +225,7 @@ frappe.ui.form.on("Item Booking", {
 		if (frappe.datetime.get_minute_diff(frm.doc.ends_on) < 1) {
 			return; // Already ended
 		}
-		frm.page.add_action_item(__("Set as completed", null, "Item Booking"), async () => {
+		frm.page.add_action_item(__("Set as completed", null, "Resource Booking"), async () => {
 			await frm.call("end_now");
 			frm.save();
 		});
@@ -235,7 +235,7 @@ frappe.ui.form.on("Item Booking", {
 const add_to_transaction = (frm, transaction_type) => {
 	const d = new frappe.ui.form.MultiSelectDialog({
 		doctype: transaction_type,
-		target: "Item Booking",
+		target: "Resource Booking",
 		date_field: "transaction_date" || undefined,
 		setters: transaction_type === "Quotation" ? { party_name: "" } : { customer: "" },
 		get_query: () => {
@@ -438,7 +438,7 @@ const make_booking_credit_usage = (frm) => {
 		});
 };
 
-frappe.tour["Item Booking"] = [
+frappe.tour["Resource Booking"] = [
 	{
 		fieldname: "item",
 		title: __("Item"),
