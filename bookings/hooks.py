@@ -172,7 +172,7 @@ doc_events = {
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
 		],
-		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.delete_linked_item_bookings",
+		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.delete_linked_resource_bookings",
 	},
 	"Sales Invoice": {
 		"on_submit": [
