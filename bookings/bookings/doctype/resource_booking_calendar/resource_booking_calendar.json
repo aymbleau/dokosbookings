@@ -62,7 +62,7 @@
    "fieldname": "booking_calendar",
    "fieldtype": "Table",
    "label": "Booking Calendar",
-   "options": "Item Booking Calendars",
+   "options": "Resource Booking Calendars",
    "reqd": 1
   },
   {
@@ -75,7 +75,7 @@
    "fieldname": "exceptions",
    "fieldtype": "Table",
    "label": "Exceptions",
-   "options": "Item Booking Calendar Exception"
+   "options": "Resource Booking Calendar Exception"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -83,7 +83,7 @@
  "modified": "2025-02-17 14:42:06.195822",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Item Booking Calendar",
+ "name": "Resource Booking Calendar",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

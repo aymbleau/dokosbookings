@@ -7,7 +7,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import get_even
 @frappe.whitelist()
 def get_data(*args, **kwargs):
 	events = get_events_for_calendar(
-		doctype="Item Booking",
+		doctype="Resource Booking",
 		start=now_datetime(),
 		end=now_datetime(),
 		field_map={},

@@ -119,7 +119,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		for d in self.get("items"):
 			if d.get("resource_booking") and not d.get("delivery_date"):
 				d.delivery_date = getdate(
-					frappe.db.get_value("Item Booking", d.get("resource_booking"), "starts_on")
+					frappe.db.get_value("Resource Booking", d.get("resource_booking"), "starts_on")
 				)
 
 	def set_total_advance_paid(self):
@@ -159,11 +159,11 @@ class BookingSalesOrder(WebshopSalesOrder):
 					# Mode "Never" or any other value
 					status = "Not confirmed"
 
-				if frappe.db.get_value("Item Booking", d.resource_booking, "deduct_booking_credits"):
+				if frappe.db.get_value("Resource Booking", d.resource_booking, "deduct_booking_credits"):
 					# Check directly in booking in case the pricing rule is only associated with the quotation
 					status = "Confirmed"
 
-				frappe.db.set_value("Item Booking", d.resource_booking, "status", status)
+				frappe.db.set_value("Resource Booking", d.resource_booking, "status", status)
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
@@ -182,5 +182,5 @@ def on_transaction_validation(doc, method):
 @frappe.whitelist()
 def cancel_item_bookings(names: str, *args, **kwargs):
 	for booking in frappe.parse_json(names):
-		if frappe.has_permission("Item Booking", ptype="write", doc=booking):
-			frappe.db.set_value("Item Booking", booking, "status", "Cancelled")
+		if frappe.has_permission("Resource Booking", ptype="write", doc=booking):
+			frappe.db.set_value("Resource Booking", booking, "status", "Cancelled")

@@ -308,7 +308,7 @@
  "index_web_pages_for_search": 1,
  "links": [
   {
-   "link_doctype": "Item Booking",
+   "link_doctype": "Resource Booking",
    "link_fieldname": "booking_resource"
   }
  ],

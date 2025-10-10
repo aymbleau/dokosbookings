@@ -94,7 +94,7 @@
    "is_query_report": 0,
    "label": "Item Bookings",
    "link_count": 0,
-   "link_to": "Item Booking",
+   "link_to": "Resource Booking",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -114,9 +114,9 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Item Booking Calendars",
+   "label": "Resource Booking Calendars",
    "link_count": 0,
-   "link_to": "Item Booking Calendar",
+   "link_to": "Resource Booking Calendar",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -255,9 +255,9 @@
    "quick_list_filter": "[[\"Event\",\"starts_on\",\"Timespan\",\"this week\",false]]"
   },
   {
-   "document_type": "Item Booking",
+   "document_type": "Resource Booking",
    "label": "Today's Bookings",
-   "quick_list_filter": "[[\"Item Booking\",\"starts_on\",\"Timespan\",\"today\",false]]"
+   "quick_list_filter": "[[\"Resource Booking\",\"starts_on\",\"Timespan\",\"today\",false]]"
   }
  ],
  "roles": [],
@@ -267,8 +267,8 @@
    "color": "Gray",
    "doc_view": "Calendar",
    "label": "Item Bookings",
-   "link_to": "Item Booking",
-   "stats_filter": "[[\"Item Booking\",\"starts_on\",\"Timespan\",\"this week\",false]]",
+   "link_to": "Resource Booking",
+   "stats_filter": "[[\"Resource Booking\",\"starts_on\",\"Timespan\",\"this week\",false]]",
    "type": "DocType"
   },
   {

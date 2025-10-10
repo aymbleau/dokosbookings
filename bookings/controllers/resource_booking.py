@@ -14,4 +14,4 @@ def on_cart_item_removal(quotation, quotation_items, request_args):
 	prev = quotation.get("items", {"resource_booking": ("!=", None)})
 	for it in prev:
 		if it.name not in kept:
-			frappe.delete_doc("Item Booking", it.resource_booking, ignore_permissions=True, force=True)
+			frappe.delete_doc("Resource Booking", it.resource_booking, ignore_permissions=True, force=True)

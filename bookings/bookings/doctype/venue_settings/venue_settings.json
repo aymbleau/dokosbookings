@@ -39,7 +39,7 @@
   {
    "fieldname": "item_booking_section",
    "fieldtype": "Section Break",
-   "label": "Item Booking"
+   "label": "Resource Booking"
   },
   {
    "default": "15",

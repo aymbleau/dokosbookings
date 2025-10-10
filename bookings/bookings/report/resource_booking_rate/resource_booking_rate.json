@@ -13,11 +13,11 @@
  "modified": "2025-02-17 13:17:17.397819",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Item Booking Rate",
+ "name": "Resource Booking Rate",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Item Booking",
- "report_name": "Item Booking Rate",
+ "ref_doctype": "Resource Booking",
+ "report_name": "Resource Booking Rate",
  "report_type": "Script Report",
  "roles": [
   {

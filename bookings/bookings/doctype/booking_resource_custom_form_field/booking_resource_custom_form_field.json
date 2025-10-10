@@ -16,7 +16,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Custom Field",
-   "link_filters": "[[\"Custom Field\",\"dt\",\"=\",\"Item Booking\"],[\"Custom Field\",\"is_system_generated\",\"=\",0]]",
+   "link_filters": "[[\"Custom Field\",\"dt\",\"=\",\"Resource Booking\"],[\"Custom Field\",\"is_system_generated\",\"=\",0]]",
    "options": "Custom Field"
   },
   {

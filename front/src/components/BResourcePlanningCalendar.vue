@@ -133,7 +133,7 @@ const options = reactive<CalendarOptions>({
   resourceAreaColumns: get_resource_area_columns(),
   expandRows: true,
   resources: async function (parameters, callback) {
-    await resources.fetch({ doctype: "Item Booking", resource: RESOURCE_KEY });
+    await resources.fetch({ doctype: "Resource Booking", resource: RESOURCE_KEY });
     callback(resources.data || []);
   },
 

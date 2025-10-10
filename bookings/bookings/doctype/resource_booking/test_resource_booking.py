@@ -32,7 +32,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
-				"item_code": "Coworking space - _Test Item for Item Booking with Subscription",
+				"item_code": "Coworking space - _Test Item for Resource Booking with Subscription",
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
@@ -48,8 +48,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
-				"item": "Coworking space - _Test Item for Item Booking with Subscription",
-				"label": "Coworking space - _Test Item for Item Booking with Subscription",
+				"item": "Coworking space - _Test Item for Resource Booking with Subscription",
+				"label": "Coworking space - _Test Item for Resource Booking with Subscription",
 				"item_group": cls.ITEM_BOOKABLE_1.item_group,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
@@ -58,7 +58,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.ITEM_SUB_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
-				"item_code": "Monthly subscription coworking - _Test Item for Item Booking with Subscription",
+				"item_code": "Monthly subscription coworking - _Test Item for Resource Booking with Subscription",
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"is_stock_item": 0,
 				"sales_uom": "Unit",
@@ -71,7 +71,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 
 		# cls.ITEM_TICKET_1 = frappe.get_doc({
 		# 	"doctype": "Item",
-		# 	"item_code": "Coworking ticket - _Test Item for Item Booking with Subscription",
+		# 	"item_code": "Coworking ticket - _Test Item for Resource Booking with Subscription",
 		# 	"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 		# 	"sales_uom": "Unit",
 		# })
@@ -80,8 +80,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_1 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Item Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Item Booking with Subscription",
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
 				"uom": None,
 				"item": cls.ITEM_BOOKABLE_1.name,
 				"booking_calendar": [
@@ -116,7 +116,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Item Booking Calendar",
+				"doctype": "Resource Booking Calendar",
 				"calendar_title": "_Test Booking Calendar for Rarely available coworking space",
 				"uom": None,
 				"item": cls.ITEM_BOOKABLE_2.name,
@@ -166,8 +166,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_3 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Item Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Item Booking with Whole Slots",
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
 				"uom": None,
 				"item": cls.ITEM_BOOKABLE_3.name,
 				"booking_calendar": [
@@ -200,7 +200,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 	):
 		booking = frappe.get_doc(
 			{
-				"doctype": "Item Booking",
+				"doctype": "Resource Booking",
 				"item": booked_item,
 				"starts_on": start,
 				"ends_on": end,
@@ -551,13 +551,13 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		def check_results(user: str, n1: int, n2: int):
 			frappe.set_user(user)
 			res1 = get_bookings_list(
-				"Item Booking", "", {}, limit_start=0, limit_page_length=20, order_by=None
+				"Resource Booking", "", {}, limit_start=0, limit_page_length=20, order_by=None
 			)
 			self.assertEqual(len(res1), n1)
 			res2 = get_bookings_list_for_map(getdate(), add_to_date(getdate(), days=7))
 			self.assertEqual(len(res2), n2)
 
-		frappe.db.delete("Item Booking", {})  # Clear all bookings
+		frappe.db.delete("Resource Booking", {})  # Clear all bookings
 		check_results("Administrator", 0, 0)
 		check_results("test@example.com", 0, 0)
 
@@ -945,8 +945,8 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 
 class TestResourceBookingCalendar(IntegrationTestCase):
 	def setUp(self) -> None:
-		for name in frappe.get_all("Item Booking Calendar", pluck="name"):
-			frappe.get_doc("Item Booking Calendar", name).delete()
+		for name in frappe.get_all("Resource Booking Calendar", pluck="name"):
+			frappe.get_doc("Resource Booking Calendar", name).delete()
 
 		self.itm = frappe.get_doc(
 			{
@@ -962,7 +962,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.cal1 = frappe.get_doc(
 			{
-				"doctype": "Item Booking Calendar",
+				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal1",
 				"uom": self.itm.sales_uom,
 				"item": self.itm.name,
@@ -972,7 +972,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.cal2 = frappe.get_doc(
 			{
-				"doctype": "Item Booking Calendar",
+				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal2",
 				"uom": "",
 				"item": self.itm.name,
@@ -982,7 +982,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.cal3 = frappe.get_doc(
 			{
-				"doctype": "Item Booking Calendar",
+				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal3",
 				"uom": self.itm.sales_uom,
 				"item": "",
@@ -992,7 +992,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.cal4 = frappe.get_doc(
 			{
-				"doctype": "Item Booking Calendar",
+				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal4",
 				"uom": "",
 				"item": "",

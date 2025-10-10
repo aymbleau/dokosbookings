@@ -4,7 +4,7 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.resource_booking.resource_booking import ItemBooking, get_events_for_calendar
+from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking, get_events_for_calendar
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
 
 RESOURCE_KEY = "booking_resource"
@@ -18,7 +18,7 @@ def list_bookings(limit=0):
 
 
 def _get_bookings(limit=0):
-	resource_booking = frappe.qb.DocType("Item Booking")
+	resource_booking = frappe.qb.DocType("Resource Booking")
 	resource = frappe.qb.DocType("Booking Resource")
 	party = ui_get_party()
 	if not party:
@@ -63,7 +63,7 @@ def get_events_for_portal_calendar(start, end):
 	events = get_events_for_calendar(
 		start=normalize_utc_to_system(start),
 		end=normalize_utc_to_system(end),
-		doctype="Item Booking",
+		doctype="Resource Booking",
 		field_map={},
 		filters={"booking_resource": ("is", "set")},
 		fields=["all_day", RESOURCE_KEY, "starts_on", "ends_on", "name"],
@@ -110,7 +110,7 @@ def get_resources(doctype: str, resource: str, filters: str | None = None):
 
 @frappe.whitelist()
 def get_booking(name: str):
-	doc: "ItemBooking" = frappe.get_doc("Item Booking", name)  # type: ignore
+	doc: "ResourceBooking" = frappe.get_doc("Resource Booking", name)  # type: ignore
 	if not doc.has_website_permission("read", frappe.session.user):
 		raise frappe.DoesNotExistError
 
@@ -133,7 +133,7 @@ def get_booking(name: str):
 	return out
 
 
-def _iter_custom_fields(doc: "ItemBooking"):
+def _iter_custom_fields(doc: "ResourceBooking"):
 	try:
 		for hook in frappe.get_hooks("bookings_ui_get_extra_fields"):
 			if not hook:

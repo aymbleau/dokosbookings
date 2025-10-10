@@ -3,7 +3,7 @@ frappe.ui.form.on("Item", {
 		frm.set_query("google_calendar", function () {
 			return {
 				filters: {
-					reference_document: "Item Booking",
+					reference_document: "Resource Booking",
 				},
 			};
 		});

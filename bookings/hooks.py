@@ -51,7 +51,7 @@ doctype_js = {
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 calendars = [
-	"Item Booking",
+	"Resource Booking",
 ]
 
 # Svg Icons
@@ -180,7 +180,7 @@ doc_events = {
 			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 		],
 	},
-	"Item Booking": {
+	"Resource Booking": {
 		"validate": [
 			"bookings.controllers.resource_booking.set_link_to_resource",
 		],
@@ -315,10 +315,10 @@ export_python_type_annotations = True
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
-get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
+get_resource_booking_calendar = "bookings.bookings.utils.calendar.get_resource_booking_calendar"
 
 gcalendar_integrations = {
-	"Item Booking": {
+	"Resource Booking": {
 		"pull_insert": "bookings.bookings.doctype.resource_booking.resource_booking.insert_event_to_calendar",
 		"pull_update": "bookings.bookings.doctype.resource_booking.resource_booking.update_event_in_calendar",
 		"pull_delete": "bookings.bookings.doctype.resource_booking.resource_booking.cancel_event_in_calendar",
@@ -330,7 +330,7 @@ before_tests = "erpnext.setup.utils.before_tests"
 website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
 	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
-	{"from_route": "/bookings", "to_route": "Item Booking"},
+	{"from_route": "/bookings", "to_route": "Resource Booking"},
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"

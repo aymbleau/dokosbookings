@@ -219,14 +219,14 @@ def get_custom_fields():
 				{
 					"fieldname": "item_booking_section",
 					"fieldtype": "Section Break",
-					"label": "Item Booking",
+					"label": "Resource Booking",
 					"insert_after": "additional_notes",
 				},
 				{
 					"fieldname": "resource_booking",
 					"fieldtype": "Link",
-					"label": "Item Booking",
-					"options": "Item Booking",
+					"label": "Resource Booking",
+					"options": "Resource Booking",
 					"insert_after": "item_booking_section",
 					"print_hide": 1,
 				},
@@ -269,8 +269,8 @@ def get_custom_fields():
 		"Google Calendar": [
 			{
 				"allow_in_quick_entry": 1,
-				"depends_on": "eval:doc.reference_document=='Item Booking'&&doc.__islocal",
-				"mandatory_depends_on": "eval:doc.reference_document=='Item Booking'&&doc.__islocal",
+				"depends_on": "eval:doc.reference_document=='Resource Booking'&&doc.__islocal",
+				"mandatory_depends_on": "eval:doc.reference_document=='Resource Booking'&&doc.__islocal",
 				"fieldname": "booking_item_code",
 				"fieldtype": "Link",
 				"options": "Item",
@@ -285,7 +285,7 @@ def get_custom_fields():
 				"default": "0",
 				"fieldname": "enable_item_booking",
 				"fieldtype": "Check",
-				"label": "Enable Item Booking",
+				"label": "Enable Resource Booking",
 				"read_only": 1,
 				"insert_after": "has_variants",
 			},

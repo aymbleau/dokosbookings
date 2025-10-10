@@ -23,7 +23,7 @@ def code_reservation(doc: Any, api: NeopApi | None = None):
 		return
 	with _use_api(api) as api:
 		code = api.code_reservation(NeopReservationId.from_string(doc.get("neop_reservation_id")))
-		_set_value("Item Booking", doc.name, {"neop_access_code": code})
+		_set_value("Resource Booking", doc.name, {"neop_access_code": code})
 		return code
 
 
@@ -60,7 +60,7 @@ def new_reservation(doc: Any, api: NeopApi | None = None):
 		resa_full_id = NeopReservationId.from_reservation(resa).to_string()
 		if not resa_full_id:
 			raise Exception("Failed to insert Neop reservation")
-		_set_value("Item Booking", doc.name, {"neop_reservation_id": resa_full_id})
+		_set_value("Resource Booking", doc.name, {"neop_reservation_id": resa_full_id})
 		return resa_full_id
 
 
@@ -75,7 +75,7 @@ def delete_reservation(doc: Any, api: NeopApi | None = None):
 	with _use_api(api) as api:
 		api.delete_reservation(NeopReservationId.from_string(neop_reservation_id))
 		_set_value(
-			"Item Booking",
+			"Resource Booking",
 			doc.name,
 			{
 				# "neop_area_id": "",  # Keep the value because it's via fetch_from

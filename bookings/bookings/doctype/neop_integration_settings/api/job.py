@@ -35,7 +35,7 @@ def sync():
 	# 1. Remove all cancelled slots
 	# If a slot is cancelled and has been synced, just remove it.
 	slots_to_remove = frappe.get_all(
-		"Item Booking",
+		"Resource Booking",
 		filters={
 			"neop_reservation_id": ("is", "set"),
 			"status": "Cancelled",
@@ -53,7 +53,7 @@ def sync():
 	# previous job iteration, and after removing cancelled slots to
 	# avoid unnecessary requests.
 	slots_to_code = frappe.get_all(
-		"Item Booking",
+		"Resource Booking",
 		filters={
 			"neop_area_id": ("is", "set"),
 			"neop_reservation_id": ("is", "set"),
@@ -69,7 +69,7 @@ def sync():
 
 	# 3. Insert new slots
 	slots_to_insert = frappe.get_all(
-		"Item Booking",
+		"Resource Booking",
 		filters={
 			"neop_area_id": ("is", "set"),
 			"neop_reservation_id": ("is", "not set"),
@@ -88,7 +88,7 @@ def sync():
 
 	# 4. Update changed slots
 	slots_to_update = frappe.get_all(
-		"Item Booking",
+		"Resource Booking",
 		filters={
 			"neop_area_id": ("is", "set"),
 			"neop_reservation_id": ("is", "set"),

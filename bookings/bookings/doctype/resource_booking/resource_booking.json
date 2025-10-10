@@ -77,8 +77,8 @@
   {
    "fieldname": "parent_item_booking",
    "fieldtype": "Link",
-   "label": "Parent Item Booking",
-   "options": "Item Booking",
+   "label": "Parent Resource Booking",
+   "options": "Resource Booking",
    "search_index": 1
   },
   {
@@ -175,7 +175,7 @@
    "fieldtype": "Link",
    "label": "Amended From",
    "no_copy": 1,
-   "options": "Item Booking",
+   "options": "Resource Booking",
    "print_hide": 1,
    "read_only": 1
   },
@@ -290,7 +290,7 @@
  "links": [
   {
    "group": "Child Bookings",
-   "link_doctype": "Item Booking",
+   "link_doctype": "Resource Booking",
    "link_fieldname": "parent_item_booking"
   },
   {

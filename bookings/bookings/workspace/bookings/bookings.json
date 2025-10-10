@@ -2,12 +2,12 @@
  "app": "bookings",
  "charts": [
   {
-   "chart_name": "Item Booking Rate",
-   "label": "Item Booking Rate"
+   "chart_name": "Resource Booking Rate",
+   "label": "Resource Booking Rate"
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3 <span class=\\\"h4\\\">Vos raccourcis</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking Rate\",\"col\":4}}]",
+ "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3<span class=\\\"h2\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Resource Booking Rate\",\"col\":4}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [
   {
@@ -41,7 +41,7 @@
    "is_query_report": 0,
    "label": "Item Booking",
    "link_count": 0,
-   "link_to": "Item Booking",
+   "link_to": "Resource Booking",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -85,7 +85,7 @@
    "is_query_report": 0,
    "label": "Item Booking Calendar",
    "link_count": 0,
-   "link_to": "Item Booking Calendar",
+   "link_to": "Resource Booking Calendar",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -212,7 +212,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-07-08 21:57:18.605253",
+ "modified": "2025-10-10 14:52:11.068843",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
@@ -239,9 +239,9 @@
  "shortcuts": [
   {
    "doc_view": "List",
-   "label": "Item Booking Rate",
-   "link_to": "Item Booking Rate",
-   "report_ref_doctype": "Item Booking",
+   "label": "Resource Booking Rate",
+   "link_to": "Resource Booking Rate",
+   "report_ref_doctype": "Resource Booking",
    "type": "Report"
   }
  ],

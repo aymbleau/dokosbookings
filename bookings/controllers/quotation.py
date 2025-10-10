@@ -79,7 +79,7 @@ def on_transaction_validation(doc, method):
 def update_item_bookings(doc, method=None):
 	for item in doc.items:
 		if item.resource_booking:
-			booking = frappe.get_doc("Item Booking", item.resource_booking)
+			booking = frappe.get_doc("Resource Booking", item.resource_booking)
 			if booking.party_type != doc.quotation_to or booking.party_name != doc.party_name:
 				booking.party_type = doc.quotation_to
 				booking.party_name = doc.party_name

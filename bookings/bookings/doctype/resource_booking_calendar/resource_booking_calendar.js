@@ -1,7 +1,7 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Item Booking Calendar", {
+frappe.ui.form.on("Resource Booking Calendar", {
 	refresh(frm) {
 		const $btn = frm.fields_dict.booking_calendar_setup_button.$input;
 		$btn.removeClass("btn-default btn-primary").addClass(
@@ -74,7 +74,7 @@ frappe.ui.form.on("Item Booking Calendar", {
 	},
 });
 
-frappe.ui.form.on("Item Booking Calendar Exception", {
+frappe.ui.form.on("Resource Booking Calendar Exception", {
 	exceptions_add(frm, cdt, cdn) {
 		// https://discuss.frappe.io/t/91101
 		const row = locals[cdt][cdn];

@@ -28,7 +28,7 @@ def get_data(filters):
 	)
 
 	resource_booking = frappe.get_all(
-		"Item Booking",
+		"Resource Booking",
 		filters={
 			"starts_on": ("between", filters.get("date_range")),
 			"status": ("in", (f"{status_filter}")),
@@ -189,12 +189,12 @@ def get_item_booking_price(resource_booking):
 def get_item_calendars(item: str):
 	# Override the calendar with a custom one
 	daily_calendars = defaultdict(dict)
-	for hook in frappe.get_hooks("get_item_booking_calendar"):
+	for hook in frappe.get_hooks("get_resource_booking_calendar"):
 		calendar = frappe.call(hook, item=item)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Item Booking Calendar", calendar)
+			calendar = frappe.get_doc("Resource Booking Calendar", calendar)
 		if calendar:
 			lines = calendar.get("booking_calendar")
 			for day in ALL_DAYS:
@@ -208,14 +208,14 @@ def get_item_calendars(item: str):
 	]:
 		lines = []
 		if filtered_calendars := frappe.get_all(
-			"Item Booking Calendar",
+			"Resource Booking Calendar",
 			fields=["name", "item", "uom"],
 			filters=filters,
 			limit=1,
 		):
 			lines += frappe.get_all(
-				"Item Booking Calendars",
-				filters={"parent": filtered_calendars[0].name, "parenttype": "Item Booking Calendar"},
+				"Resource Booking Calendars",
+				filters={"parent": filtered_calendars[0].name, "parenttype": "Resource Booking Calendar"},
 				fields=["start_time", "end_time", "day", "whole"],
 			)
 		if lines:
@@ -237,10 +237,10 @@ def get_columns(filters):
 		columns.extend(
 			[
 				{
-					"label": _("Item Booking"),
+					"label": _("Resource Booking"),
 					"fieldtype": "Link",
 					"fieldname": "resource_booking",
-					"options": "Item Booking",
+					"options": "Resource Booking",
 					"width": 200,
 				},
 				{

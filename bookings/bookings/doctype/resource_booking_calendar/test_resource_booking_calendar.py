@@ -12,18 +12,18 @@ EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 
-class UnitTestItemBookingCalendar(UnitTestCase):
+class UnitTestResourceBookingCalendar(UnitTestCase):
 	"""
-	Unit tests for ItemBookingCalendar.
+	Unit tests for ResourceBookingCalendar.
 	Use this class for testing individual functions and methods.
 	"""
 
 	pass
 
 
-class IntegrationTestItemBookingCalendar(IntegrationTestCase):
+class IntegrationTestResourceBookingCalendar(IntegrationTestCase):
 	"""
-	Integration tests for ItemBookingCalendar.
+	Integration tests for ResourceBookingCalendar.
 	Use this class for testing interactions between multiple components.
 	"""
 

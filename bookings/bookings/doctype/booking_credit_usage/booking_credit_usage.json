@@ -121,7 +121,7 @@
   {
    "fieldname": "resource_booking",
    "fieldtype": "Link",
-   "label": "Item Booking",
+   "label": "Resource Booking",
    "options": "Resource Booking",
    "read_only": 1
   },
