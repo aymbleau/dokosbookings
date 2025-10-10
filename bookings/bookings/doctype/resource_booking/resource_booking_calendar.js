@@ -21,7 +21,7 @@ frappe.views.calendar["Resource Booking"] = {
 		Confirmed: "green",
 		Cancelled: "red",
 	},
-	filters: [["Resource Booking", "status", "!=", "Cancelled"]],
+	//filters: [["Resource Booking", "status", "!=", "Cancelled"]],
 	get_events_method: "bookings.bookings.doctype.resource_booking.resource_booking.get_events_for_calendar",
 	calendar_print_config: {
 		no_title: false,

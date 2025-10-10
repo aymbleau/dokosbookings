@@ -36,7 +36,6 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_resource_booking": 1,
 			}
 		)
 		cls.ITEM_BOOKABLE_1.insert()
@@ -98,7 +97,6 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_resource_booking": 1,
 			}
 		)
 		cls.ITEM_BOOKABLE_2.insert()
@@ -157,7 +155,6 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_resource_booking": 1,
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
@@ -955,7 +952,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"enable_resource_booking": 1,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		).save()

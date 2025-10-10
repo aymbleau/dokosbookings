@@ -174,7 +174,7 @@ class ResourceBooking(Document):
 		item: DF.Link | None
 		naming_series: DF.Literal["STO-BOOK-.YYYY.-"]
 		notes: DF.SmallText | None
-		parent_resource_booking: DF.Link | None
+		parent_item_booking: DF.Link | None
 		party_name: DF.DynamicLink | None
 		party_type: DF.Link | None
 		repeat_this_event: DF.Check
@@ -193,7 +193,6 @@ class ResourceBooking(Document):
 			self.google_calendar = self.google_calendar_id = None
 
 	def validate(self):
-		self.validate_linked_item()
 		self.set_title()
 
 		if self.sync_with_google_calendar and not self.google_calendar:
@@ -217,26 +216,6 @@ class ResourceBooking(Document):
 			self.party_type, self.party_name = get_corresponding_party(self.user)
 
 		self.check_overlaps()
-
-	def validate_linked_item(self):
-		if not self.item:
-			return
-
-		item_doc = frappe.get_value("Item", self.item, ["enable_resource_booking"], as_dict=True)
-		if not item_doc:
-			return  # Link validation will catch this
-
-		from frappe.utils import get_link_to_form
-
-		item_link = get_link_to_form("Item", self.item)
-
-		if not item_doc["enable_resource_booking"]:
-			msg = _("Booking is not enabled for this item.")
-			msg = _("{0}: {1}").format(item_link, msg)
-			if is_desk():
-				frappe.msgprint(msg)
-			else:
-				frappe.throw(msg)
 
 	def check_overlaps(self):
 		overlapping_bookings = self.get_overlapping_bookings()
@@ -380,7 +359,7 @@ class ResourceBooking(Document):
 		return [{"doctype": "Subscription", "name": sub[0]} for sub in query.run()]
 
 	def set_title(self):
-		if self.meta.get_field("title").hidden:
+		if not self.meta.get_field("title").hidden:
 			return
 
 		# Preserve title of events pulled from Google Calendar
@@ -839,20 +818,20 @@ class ResourceBookingAvailabilities:
 		self.item_doc = frappe.db.get_value(
 			"Item",
 			self.item,
-			["name", "sales_uom", "enable_resource_booking", "simultaneous_bookings_allowed"],
+			["name", "sales_uom", "simultaneous_bookings_allowed"],
 			as_dict=True,
 		)
 
 		self.uom = uom or self.item_doc.sales_uom or self.item_doc.stock_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
-		if self.item_doc.enable_resource_booking and self.duration == 0:
+		if self.duration == 0:
 			if not self.uom:
 				frappe.throw(_("UOM is not set for Item {0}").format(self.item))
 			frappe.throw(_("UOM {0} is not supported").format(self.uom))
 
 	def get_available_slots(self):
-		if not self.item_doc.enable_resource_booking or not self.duration:
+		if not self.duration:
 			return []
 		if not self.init or not self.finish:
 			return []
