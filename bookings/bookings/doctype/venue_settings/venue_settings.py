@@ -401,7 +401,7 @@ def create_role_profile_fields():
 
 @frappe.whitelist()
 def get_duration_for_uom(uom, minute_uom):
-	from bookings.bookings.doctype.item_booking.item_booking import get_uom_in_minutes
+	from bookings.bookings.doctype.resource_booking.resource_booking import get_uom_in_minutes
 
 	return get_uom_in_minutes(uom, minute_uom) * 60
 

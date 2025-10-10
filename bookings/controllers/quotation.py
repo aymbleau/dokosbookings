@@ -8,7 +8,7 @@ from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposi
 class BookingQuotation(WebshopQuotation):
 	def on_cancel(self):
 		super().on_cancel()
-		item_bookings = [item.item_booking for item in self.items if item.item_booking]
+		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]
 		if item_bookings:
 			frappe.msgprint(
 				_("Would you like to cancel the associated item bookings ?"),
@@ -78,8 +78,8 @@ def on_transaction_validation(doc, method):
 
 def update_item_bookings(doc, method=None):
 	for item in doc.items:
-		if item.item_booking:
-			booking = frappe.get_doc("Item Booking", item.item_booking)
+		if item.resource_booking:
+			booking = frappe.get_doc("Item Booking", item.resource_booking)
 			if booking.party_type != doc.quotation_to or booking.party_name != doc.party_name:
 				booking.party_type = doc.quotation_to
 				booking.party_name = doc.party_name

@@ -4,7 +4,7 @@ from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint
 
-from bookings.bookings.doctype.item_booking.item_booking import get_item_calendar
+from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
 
 
 def after_install():
@@ -223,7 +223,7 @@ def get_custom_fields():
 					"insert_after": "additional_notes",
 				},
 				{
-					"fieldname": "item_booking",
+					"fieldname": "resource_booking",
 					"fieldtype": "Link",
 					"label": "Item Booking",
 					"options": "Item Booking",
@@ -235,7 +235,7 @@ def get_custom_fields():
 					"fieldtype": "Link",
 					"options": "Event Registration",
 					"label": "Event Registration",
-					"insert_after": "item_booking",
+					"insert_after": "resource_booking",
 					"print_hide": 0,
 				},
 			]

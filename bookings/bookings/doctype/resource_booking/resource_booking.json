@@ -296,7 +296,7 @@
   {
    "group": "Booking Credits",
    "link_doctype": "Booking Credit Usage",
-   "link_fieldname": "item_booking"
+   "link_fieldname": "resource_booking"
   }
  ],
  "modified": "2025-07-08 21:58:23.257689",

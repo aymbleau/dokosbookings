@@ -4,7 +4,7 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.item_booking.item_booking import ItemBooking, get_events_for_calendar
+from bookings.bookings.doctype.resource_booking.resource_booking import ItemBooking, get_events_for_calendar
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
 
 RESOURCE_KEY = "booking_resource"
@@ -18,32 +18,32 @@ def list_bookings(limit=0):
 
 
 def _get_bookings(limit=0):
-	item_booking = frappe.qb.DocType("Item Booking")
+	resource_booking = frappe.qb.DocType("Item Booking")
 	resource = frappe.qb.DocType("Booking Resource")
 	party = ui_get_party()
 	if not party:
 		party = frappe._dict(doctype="_doesnotexist", name="_doesnotexist")
 
 	query = (
-		frappe.qb.from_(item_booking)
+		frappe.qb.from_(resource_booking)
 		.left_join(resource)
-		.on(item_booking.booking_resource == resource.name)
+		.on(resource_booking.booking_resource == resource.name)
 		.select(
-			item_booking.name,
-			item_booking.booking_resource,
-			item_booking.status,
-			item_booking.starts_on,
-			item_booking.ends_on,
-			item_booking.name.as_("id"),
+			resource_booking.name,
+			resource_booking.booking_resource,
+			resource_booking.status,
+			resource_booking.starts_on,
+			resource_booking.ends_on,
+			resource_booking.name.as_("id"),
 		)
 		.select(resource.label, resource.image, resource.group, resource.item_group, resource.route)
 		.where(
-			(item_booking.user == frappe.session.user)
-			| ((item_booking.party_type == party.doctype) & (item_booking.party_name == party.name))
+			(resource_booking.user == frappe.session.user)
+			| ((resource_booking.party_type == party.doctype) & (resource_booking.party_name == party.name))
 		)
-		.where(item_booking.ends_on >= now_datetime())
-		.where(item_booking.status.notin(["Cancelled", "In Cart"]))
-		.orderby(item_booking.starts_on, order=Order.desc)
+		.where(resource_booking.ends_on >= now_datetime())
+		.where(resource_booking.status.notin(["Cancelled", "In Cart"]))
+		.orderby(resource_booking.starts_on, order=Order.desc)
 	)
 
 	if limit:

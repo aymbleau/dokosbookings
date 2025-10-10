@@ -61,7 +61,7 @@ frappe.listview_settings["Resource Booking"] = {
 			() => {
 				create_transaction(
 					"Quotation",
-					"bookings.bookings.doctype.item_booking.item_booking.make_quotation"
+					"bookings.bookings.doctype.resource_booking.resource_booking.make_quotation"
 				);
 			},
 			false
@@ -72,7 +72,7 @@ frappe.listview_settings["Resource Booking"] = {
 			() => {
 				create_transaction(
 					"Sales Order",
-					"bookings.bookings.doctype.item_booking.item_booking.make_sales_order"
+					"bookings.bookings.doctype.resource_booking.resource_booking.make_sales_order"
 				);
 			},
 			false

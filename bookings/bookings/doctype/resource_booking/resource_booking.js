@@ -161,7 +161,7 @@ frappe.ui.form.on("Resource Booking", {
 	user(frm) {
 		if (frm.doc.user) {
 			frappe
-				.xcall("bookings.bookings.doctype.item_booking.item_booking.get_corresponding_party", {
+				.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_corresponding_party", {
 					user: frm.doc.user,
 				})
 				.then((r) => {
@@ -183,7 +183,7 @@ frappe.ui.form.on("Resource Booking", {
 	},
 	get_booking_count: function (frm) {
 		frappe
-			.xcall("bookings.bookings.doctype.item_booking.item_booking.get_booking_count", {
+			.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_booking_count", {
 				item: frm.doc.item,
 				starts_on: frm.doc.starts_on,
 				ends_on: frm.doc.ends_on,
@@ -265,13 +265,13 @@ class ItemSelector {
 
 	make() {
 		this.get_data().then((r) => {
-			this.items = r.filter((f) => !f.item_booking);
+			this.items = r.filter((f) => !f.resource_booking);
 			this.make_dialog();
 		});
 	}
 
 	get_data() {
-		return frappe.xcall("bookings.bookings.doctype.item_booking.item_booking.get_transactions_items", {
+		return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_transactions_items", {
 			transaction_type: this.transaction_type,
 			transactions: this.values,
 		});
@@ -287,10 +287,10 @@ class ItemSelector {
 				const value = this.get_checked_values();
 				if (value.length) {
 					frappe
-						.xcall("bookings.bookings.doctype.item_booking.item_booking.update_linked_transaction", {
+						.xcall("bookings.bookings.doctype.resource_booking.resource_booking.update_linked_transaction", {
 							transaction_type: this.transaction_type,
 							line_item: value[0],
-							item_booking: this.frm.doc.name,
+							resource_booking: this.frm.doc.name,
 						})
 						.then((r) => {
 							if (!r) {
@@ -401,7 +401,7 @@ class ItemSelector {
 
 const make_quotation = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_quotation", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_quotation", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {
@@ -414,7 +414,7 @@ const make_quotation = (frm) => {
 
 const make_sales_order = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_sales_order", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_sales_order", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {
@@ -427,7 +427,7 @@ const make_sales_order = (frm) => {
 
 const make_booking_credit_usage = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_booking_credit_usage", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_booking_credit_usage", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {

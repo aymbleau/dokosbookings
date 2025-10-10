@@ -185,7 +185,7 @@ def _get_resources(filters=None, limit=0):
 
 @frappe.whitelist(allow_guest=True)
 def get_unavailabilities_for_item(item: str, start, end, uom=None):
-	from bookings.bookings.doctype.item_booking.item_booking import _get_events, get_availabilities
+	from bookings.bookings.doctype.resource_booking.resource_booking import _get_events, get_availabilities
 
 	unavailabilities = set()
 

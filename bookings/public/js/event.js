@@ -142,7 +142,7 @@ const book_items = (frm, values) => {
 };
 
 const new_booking = (frm, value) => {
-	return frappe.xcall("bookings.bookings.doctype.item_booking.item_booking.book_new_slot_from_event", {
+	return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event", {
 		item: value,
 		start: frm.doc.starts_on,
 		end: frm.doc.ends_on,

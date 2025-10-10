@@ -74,7 +74,7 @@ class TestBookingConfirmation(IntegrationTestCase):
                 "item_code": "_Test Meeting Room (Bookings)",
                 "qty": 1,
                 "rate": 100,
-                "item_booking": booking.name
+                "resource_booking": booking.name
             }]
         })
         so.insert(ignore_permissions=True)
@@ -95,7 +95,7 @@ class TestBookingConfirmation(IntegrationTestCase):
                 "item_code": "_Test Meeting Room (Bookings)",
                 "qty": 1,
                 "rate": 100,
-                "item_booking": booking.name
+                "resource_booking": booking.name
             }]
         })
         quotation.insert(ignore_permissions=True)

@@ -27,7 +27,7 @@ def get_data(filters):
 		"Confirmed, Not confirmed" if filters.get("status") == "Confirmed and not confirmed" else "Confirmed"
 	)
 
-	item_booking = frappe.get_all(
+	resource_booking = frappe.get_all(
 		"Item Booking",
 		filters={
 			"starts_on": ("between", filters.get("date_range")),
@@ -39,7 +39,7 @@ def get_data(filters):
 	items_dict = defaultdict(dict)
 	# items_capacity = defaultdict(list)
 
-	item_list = list(set(ib.item for ib in item_booking))
+	item_list = list(set(ib.item for ib in resource_booking))
 	holidays = get_holidays(filters.get("company"), filters.get("date_range"))
 	for item in item_list:
 		capacity_per_day, total_capacity = get_calendar_capacity(
@@ -50,7 +50,7 @@ def get_data(filters):
 
 
 	# Get minutes booked
-	for ib in item_booking:
+	for ib in resource_booking:
 		if "booking_resource" not in items_dict[ib["item"]]:
 			items_dict[ib["item"]]["booking_resource"] = ib["booking_resource"]
 
@@ -116,7 +116,7 @@ def get_data(filters):
 			output.append(row)
 			for booking in row.get("bookings"):
 				booking["item"] = None
-				booking["item_booking"] = booking.name
+				booking["resource_booking"] = booking.name
 				booking["booking_dates"] = (
 					f"{format_date(booking.starts_on)} - {format_date(booking.ends_on)}"
 					if getdate(booking.starts_on) != getdate(booking.ends_on)
@@ -170,14 +170,14 @@ def get_calendar_capacity(date_range, item, holidays=None):
 	return capacity_per_day, total_capacity
 
 
-def get_item_booking_price(item_booking):
+def get_item_booking_price(resource_booking):
 	sales_order_item, sales_order = frappe.qb.DocType("Sales Order Item"), frappe.qb.DocType("Sales Order")
 	amounts = (
 		frappe.qb.from_(sales_order_item)
 		.from_(sales_order)
 		.select(Sum(sales_order_item.amount))
 		.where(
-			(sales_order_item.item_booking == item_booking)
+			(sales_order_item.resource_booking == resource_booking)
 			& (sales_order.name == sales_order_item.parent)
 			& (sales_order.docstatus == 1)
 			& (sales_order.per_billed == 100.0)
@@ -239,7 +239,7 @@ def get_columns(filters):
 				{
 					"label": _("Item Booking"),
 					"fieldtype": "Link",
-					"fieldname": "item_booking",
+					"fieldname": "resource_booking",
 					"options": "Item Booking",
 					"width": 200,
 				},

@@ -2,7 +2,7 @@ frappe.provide("bookings.ui");
 
 frappe.ui.form.on("Sales Order", {
 	setup(frm) {
-		let item_booking_field = frm.get_docfield("items", "item_booking");
+		let item_booking_field = frm.get_docfield("items", "resource_booking");
 		if (item_booking_field) {
 			item_booking_field.get_route_options_for_new_doc = function (row) {
 				return {

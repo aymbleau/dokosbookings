@@ -96,7 +96,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def on_cancel(self):
 		super().on_cancel()
-		item_bookings = [item.item_booking for item in self.items if item.item_booking]
+		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]
 		if item_bookings:
 			frappe.msgprint(
 				_("Would you like to cancel the associated item bookings ?"),
@@ -117,9 +117,9 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def set_delivery_date_for_item_bookings(self):
 		for d in self.get("items"):
-			if d.get("item_booking") and not d.get("delivery_date"):
+			if d.get("resource_booking") and not d.get("delivery_date"):
 				d.delivery_date = getdate(
-					frappe.db.get_value("Item Booking", d.get("item_booking"), "starts_on")
+					frappe.db.get_value("Item Booking", d.get("resource_booking"), "starts_on")
 				)
 
 	def set_total_advance_paid(self):
@@ -137,7 +137,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		)
 
 		for d in self.get("items"):
-			if d.get("item_booking"):
+			if d.get("resource_booking"):
 				# Check if the confirmation should be set before payment or if advance paid equals due amount
 				if confirmation_mode == "On Order" or self.grand_total == frappe.db.get_value(
 					self.doctype, self.name, "advance_paid"
@@ -159,16 +159,16 @@ class BookingSalesOrder(WebshopSalesOrder):
 					# Mode "Never" or any other value
 					status = "Not confirmed"
 
-				if frappe.db.get_value("Item Booking", d.item_booking, "deduct_booking_credits"):
+				if frappe.db.get_value("Item Booking", d.resource_booking, "deduct_booking_credits"):
 					# Check directly in booking in case the pricing rule is only associated with the quotation
 					status = "Confirmed"
 
-				frappe.db.set_value("Item Booking", d.item_booking, "status", status)
+				frappe.db.set_value("Item Booking", d.resource_booking, "status", status)
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
 			if all(
-				d.item_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
+				d.resource_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
 				for d in self.items
 			):
 				self.skip_delivery_note = 1

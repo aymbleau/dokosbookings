@@ -22,7 +22,7 @@ frappe.views.calendar["Resource Booking"] = {
 		Cancelled: "red",
 	},
 	filters: [["Resource Booking", "status", "!=", "Cancelled"]],
-	get_events_method: "bookings.bookings.doctype.item_booking.item_booking.get_events_for_calendar",
+	get_events_method: "bookings.bookings.doctype.resource_booking.resource_booking.get_events_for_calendar",
 	calendar_print_config: {
 		no_title: false,
 		shown_filter: "booking_resource",
@@ -66,7 +66,7 @@ frappe.views.calendar["Resource Booking"] = {
 				// const doc = await frappe.model.with_doc("Item", item_code);
 				const now = frappe.datetime.now_date();
 				const avails = await frappe.call(
-					"bookings.venue.bookings.item_booking.item_booking.get_availabilities",
+					"bookings.venue.bookings.resource_booking.resource_booking.get_availabilities",
 					{
 						start: now,
 						end: frappe.datetime.add_days(now, 7),
@@ -78,7 +78,7 @@ frappe.views.calendar["Resource Booking"] = {
 				);
 
 				const current = await frappe.xcall(
-					"bookings.bookings.doctype.item_booking.item_booking.get_booking_count",
+					"bookings.bookings.doctype.resource_booking.resource_booking.get_booking_count",
 					{ item: item_code }
 				);
 

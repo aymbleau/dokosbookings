@@ -22,7 +22,7 @@
   "quantity",
   "uom",
   "section_break_13",
-  "item_booking",
+  "resource_booking",
   "section_break_15",
   "amended_from"
  ],
@@ -119,7 +119,7 @@
    "fieldtype": "Section Break"
   },
   {
-   "fieldname": "item_booking",
+   "fieldname": "resource_booking",
    "fieldtype": "Link",
    "label": "Item Booking",
    "options": "Resource Booking",
