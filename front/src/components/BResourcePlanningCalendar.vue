@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocalStorage } from "@vueuse/core";
 import { createResource } from "frappe-ui";
 import { reactive, ref, toRaw, watch } from "vue";
 
@@ -23,7 +24,8 @@ const eventsRes: Resource<any[]> = createResource({
   },
 });
 
-const selectedItemGroup = ref<string>("");
+// Persisted filter selection
+const selectedItemGroup = useLocalStorage("resourcePlanningCalendar_selectedItemGroup", "");
 
 const resources: Resource<any[]> = createResource({
   url: "bookings.ui.api.get_resources",
