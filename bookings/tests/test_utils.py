@@ -2,12 +2,12 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import UnitTestCase, change_settings
+from frappe.tests.utils import FrappeTestCase, change_settings
 
 from bookings.ui.utils import convert_system_time_to_utc, normalize_utc_to_system
 
 
-class TestBookingsUtils(UnitTestCase):
+class TestBookingsUtils(FrappeTestCase):
 	@change_settings("System Settings", {"time_zone": "Europe/Paris"})
 	def test_datetime_conversion_handling(self):
 		self.assertEqual(normalize_utc_to_system("2025-01-01T12:00:00").isoformat(), "2025-01-01T12:00:00")
