@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BEventStatusBadge from "@/components/BEventStatusBadge.vue";
 import { formatDateTimeRange } from "@/composables/datetime";
 import { groupEvents } from "@/composables/events";
 import { useCachedResource } from "@/composables/resource";
@@ -56,6 +57,9 @@ const { res, data } = useCachedResource<booking_event_t[]>(
               :image="event.image"
               :to="{ name: 'Event', params: { id: event.id } }"
             >
+              <template #badges>
+                <BEventStatusBadge :status="event.status" />
+              </template>
               <template #subtitle>
                 {{
                   formatDateTimeRange(
