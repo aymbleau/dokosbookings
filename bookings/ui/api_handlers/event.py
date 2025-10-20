@@ -30,6 +30,7 @@ from bookings.ui.utils import (
 
 if TYPE_CHECKING:
 	from frappe.contacts.doctype.address.address import Address
+	from frappe.desk.doctype.event.event import Event
 
 
 KEYS = {
@@ -48,6 +49,7 @@ KEYS = {
 	"repeat_till",
 	"rrule",
 	"starts_on",
+	"status",
 	"subject",
 	"venue",
 }
@@ -62,11 +64,12 @@ def list_events(
 
 	out: list[event_t] = []
 
-	events = frappe_get_events(
+	events: "list[Event]" = frappe_get_events(
 		start=start.date(),
 		end=end.date(),
 		filters={
 			"subject": ("like", f"%{q}%"),
+			# "status": ("not in", ("Not Confirmed", "Closed", "Completed", "Cancelled"))
 		},
 		field_map={
 			"registration_item_code": "registration_item_code",
@@ -76,7 +79,7 @@ def list_events(
 		},
 		limit_page_length=limit,
 		ignore_permissions=True,  # Ignore field-level read permission
-	)
+	)  # type: ignore
 
 	item_codes = {str(e.registration_item_code) for e in events if e.registration_item_code}
 	item_infos = {item_code: ui_get_item_details(item_code) for item_code in item_codes}
@@ -101,6 +104,7 @@ def list_events(
 				"registration_item": item_infos.get(event.registration_item_code),
 				"liked_by_me": frappe.session.user in get_liked_by(event),
 				"registered_by_me": event.name in registered_events,
+				"status": event.status,
 			}
 		)
 

@@ -114,6 +114,7 @@ export interface booking_event_t {
   subject: string;
   description: string;
   starts_on: string;
+  status: "Confirmed" | "Not Confirmed" | "Open" | "Closed" | "Completed" | "Cancelled";
   ends_on: string;
   image: string;
   allow_registrations: string;
