@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, TypedDict
+from typing import Any, Literal, TypedDict
 
 
 class event_t(TypedDict):
@@ -13,6 +13,7 @@ class event_t(TypedDict):
 	registration_item: Any
 	liked_by_me: bool
 	registered_by_me: bool
+	status: Literal["Confirmed", "Not Confirmed", "Open", "Closed", "Completed", "Cancelled"]
 
 
 class credit_conversion_t(TypedDict):

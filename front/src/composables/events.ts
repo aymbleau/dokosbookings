@@ -23,6 +23,10 @@ export function makeGetGroupForEvent() {
       return "liked"
     }
 
+    // if (["Not Confirmed", "Closed", "Completed", "Cancelled"].includes(event.status)) {
+    //   return "cancelled"
+    // }
+
     const dt = new Date(event.starts_on);
 
     const isToday = dts === dt.toDateString();
