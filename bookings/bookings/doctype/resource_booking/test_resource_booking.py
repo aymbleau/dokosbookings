@@ -648,8 +648,9 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking_cancellation_with_credit_refund(self):
 		"""Test that credits are refunded when refund_credit setting is enabled"""
 		from contextlib import contextmanager
-		from bookings.bookings.doctype.item_booking.item_booking import cancel_appointment
+
 		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
@@ -698,8 +699,9 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking_cancellation_without_credit_refund(self):
 		"""Test that credits are NOT refunded when refund_credit setting is disabled"""
 		from contextlib import contextmanager
-		from bookings.bookings.doctype.item_booking.item_booking import cancel_appointment
+
 		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
