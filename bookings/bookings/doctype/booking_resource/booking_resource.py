@@ -106,7 +106,7 @@ class BookingResource(Document):
 
 		if frappe.cint(self.simultaneous_bookings_allowed) > 1:
 			if not frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
-				frappe.throw(frappe._("Please enable simultaneous item bookings in Venue Settings."))
+				frappe.throw(frappe._("Please enable simultaneous resource bookings in Venue Settings."))
 
 	def on_update(self):
 		if webitem_doc := self.get_website_item_doc():

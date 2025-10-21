@@ -97,7 +97,8 @@ class BookingSalesOrder(WebshopSalesOrder):
 		super().on_cancel()
 		item_bookings = [item.item_booking for item in self.items if item.item_booking]
 		if item_bookings:
-			frappe.msgprint(_("Would you like to cancel the associated item bookings ?"),
+			frappe.msgprint(
+				_("Would you like to cancel the associated resource bookings ?"),
 				primary_action={
 					"server_action": "bookings.controllers.sales_order.cancel_item_bookings",
 					"args": item_bookings,

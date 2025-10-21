@@ -180,7 +180,7 @@ const options = reactive<CalendarOptions>({
     }
 
     await resources.fetch({
-      doctype: "Item Booking",
+      doctype: "Resource Booking",
       resource: RESOURCE_KEY,
       filters: filters.length > 0 ? JSON.stringify(filters) : null
     });

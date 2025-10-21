@@ -92,7 +92,7 @@ def book_new_slot(
 			raise
 
 		frappe.log_error()
-		frappe.throw(frappe._("New item booking error"))
+		frappe.throw(frappe._("New resource booking error"))
 
 
 # @frappe.whitelist()
