@@ -124,7 +124,7 @@ frappe.views.calendar["Resource Booking"] = {
 frappe.realtime.off("booking_overlap");
 frappe.realtime.on("booking_overlap", () => {
 	frappe.show_alert({
-		message: __("This item booking is overlapping with another item booking for the same item"),
+		message: __("This resource booking is overlapping with another resource booking for the same item"),
 		indicator: "orange",
 	});
 });

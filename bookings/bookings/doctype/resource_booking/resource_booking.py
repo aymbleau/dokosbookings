@@ -131,7 +131,7 @@ class ExceptionBookingOverlap(BookingException):
 	@classmethod
 	def throw_desk(cls, doc: "ResourceBooking", overlaps: list):
 		msg = _(
-			"An existing item booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
+			"An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
 		)
 
 		msg = msg + cls.overlaps_to_html(overlaps)
@@ -720,7 +720,7 @@ def book_new_slot(**kwargs):
 		return doc
 	except Exception:
 		if frappe.db.get_value("User", frappe.session.user, "user_type") != "System User":
-			frappe.log_error(_("New item booking error"))
+			frappe.log_error(_("New resource booking error"))
 
 
 @frappe.whitelist()
@@ -1937,7 +1937,7 @@ def move_booking_with_event(doc, method):
 	if doc_before_save and getdate(doc_before_save.starts_on) != getdate(doc.starts_on):
 		days = date_diff(doc.starts_on, doc_before_save.starts_on)
 		frappe.msgprint(
-			msg=_("Would you like to move the associated item bookings from {0} days ?").format(days),
+			msg=_("Would you like to move the associated resource bookings from {0} days ?").format(days),
 			title=_("Associated bookings"),
 			primary_action={
 				"server_action": "erpnext.venue.doctype.resource_booking.resource_booking.offset_linked_bookings",

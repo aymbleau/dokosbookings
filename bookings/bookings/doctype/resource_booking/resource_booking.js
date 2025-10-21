@@ -6,7 +6,7 @@ frappe.ui.form.on("Resource Booking", {
 		frappe.realtime.off("booking_overlap");
 		frappe.realtime.on("booking_overlap", () => {
 			frappe.show_alert({
-				message: __("This item booking is overlapping with another item booking for the same item"),
+				message: __("This resource booking is overlapping with another booking for the same resource"),
 				indicator: "orange",
 			});
 		});
@@ -503,7 +503,7 @@ frappe.tour["Resource Booking"] = [
 		fieldname: "party_type",
 		title: __("Party type"),
 		description: __(
-			"Allows you to link this item booking with a customer or a lead. Used to select the appropriate party."
+			"Allows you to link this booking with a customer or a lead. Used to select the appropriate party."
 		),
 	},
 	{

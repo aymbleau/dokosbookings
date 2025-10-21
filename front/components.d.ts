@@ -24,6 +24,7 @@ declare module 'vue' {
     BEditInput: typeof import('./src/components/BEditInput.vue')['default']
     BEventHeader: typeof import('./src/components/BEventHeader.vue')['default']
     BEventMetaItems: typeof import('./src/components/BEventMetaItems.vue')['default']
+    BEventStatusBadge: typeof import('./src/components/BEventStatusBadge.vue')['default']
     BFeatureWall: typeof import('./src/components/util/BFeatureWall.vue')['default']
     BFormattedDate: typeof import('./src/components/BFormattedDate.vue')['default']
     BFormattedDatetime: typeof import('./src/components/BFormattedDatetime.vue')['default']

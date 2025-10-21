@@ -307,7 +307,7 @@ def get_custom_fields():
 				"insert_after": "column_break_127",
 			},
 			{
-				"description": "Used for item bookings synchronization with Google Calendar",
+				"description": "Used for bookings synchronization with Google Calendar",
 				"fieldname": "google_calendar",
 				"fieldtype": "Link",
 				"label": "Google Calendar",

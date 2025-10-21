@@ -1,7 +1,7 @@
 {
  "app": "bookings",
  "charts": [],
- "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">\u00c9v\u00e9nements &amp; R\u00e9servations de ressources</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfc3Vos raccourcis</span>\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Cr\u00e9dits de r\u00e9servation\",\"col\":4}},{\"id\":\"L30eu0NtK_\",\"type\":\"card\",\"data\":{\"card_name\":\"Badges\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"YEb_KnW10_\",\"type\":\"header\",\"data\":{\"text\":\"\ud83d\uddd3\ufe0f <span class=\\\"h4\\\">\u00c9v\u00e9nements &amp; R\u00e9servations de ressources</span>\",\"col\":12}},{\"id\":\"VlCEPAT9EY\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Current Events\",\"col\":4}},{\"id\":\"JAfAhMg7qy\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"RQIrflvM7q\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"xF7hHP9q_A\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\ud83c\udfc3Vos raccourcis</span>\",\"col\":12}},{\"id\":\"7RwgQ0GSQY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Resource Bookings\",\"col\":3}},{\"id\":\"fjuoxTtIRb\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Events\",\"col\":3}},{\"id\":\"T8OpYSQdWA\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_TtgdUVSSY\",\"type\":\"card\",\"data\":{\"card_name\":\"Events\",\"col\":4}},{\"id\":\"0Ct8fL4FVd\",\"type\":\"card\",\"data\":{\"card_name\":\"Event Slots\",\"col\":4}},{\"id\":\"1mmhotUHCz\",\"type\":\"card\",\"data\":{\"card_name\":\"Resource Bookings\",\"col\":4}},{\"id\":\"B6wuoMszcS\",\"type\":\"card\",\"data\":{\"card_name\":\"Cr\u00e9dits de r\u00e9servation\",\"col\":4}},{\"id\":\"L30eu0NtK_\",\"type\":\"card\",\"data\":{\"card_name\":\"Badges\",\"col\":4}},{\"id\":\"7KbaaEvNzp\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2024-01-24 08:02:18.462564",
  "custom_blocks": [],
  "docstatus": 0,
@@ -92,7 +92,7 @@
    "columns": 4,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Item Bookings",
+   "label": "Resource Bookings",
    "link_count": 0,
    "link_to": "Resource Booking",
    "link_type": "DocType",
@@ -240,7 +240,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-07-08 22:02:05.925216",
+ "modified": "2025-10-08 22:02:05.925216",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Events & Resources",
@@ -266,7 +266,7 @@
   {
    "color": "Gray",
    "doc_view": "Calendar",
-   "label": "Item Bookings",
+   "label": "Resource Bookings",
    "link_to": "Resource Booking",
    "stats_filter": "[[\"Resource Booking\",\"starts_on\",\"Timespan\",\"this week\",false]]",
    "type": "DocType"

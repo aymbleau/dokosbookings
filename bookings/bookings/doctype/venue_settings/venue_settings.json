@@ -75,7 +75,7 @@
    "default": "0",
    "fieldname": "allow_event_cancellation",
    "fieldtype": "Check",
-   "label": "Allow cancellation of item bookings on the portal"
+   "label": "Allow cancellation of resource bookings on the portal"
   },
   {
    "default": "86400",

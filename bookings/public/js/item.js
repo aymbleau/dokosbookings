@@ -93,7 +93,7 @@ frappe.ui.form.on("Item", {
 			</div>`;
 			field.set_description(desc);
 		} else if (state === "show-warning") {
-			const msg = __("Please enable simultaneous item bookings in Venue Settings.");
+			const msg = __("Please enable simultaneous resource bookings in Venue Settings.");
 			const href = frappe.utils.get_form_link("Venue Settings", "Venue Settings");
 			const desc = `<a class="d-block alert alert-danger" style="--icon-stroke: currentColor;" href="${href}">
 				${frappe.utils.icon("uil uil-exclamation-triangle", "sm")}
