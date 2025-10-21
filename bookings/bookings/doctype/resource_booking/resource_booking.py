@@ -174,7 +174,7 @@ class ResourceBooking(Document):
 		item: DF.Link | None
 		naming_series: DF.Literal["STO-BOOK-.YYYY.-"]
 		notes: DF.SmallText | None
-		parent_item_booking: DF.Link | None
+		parent_resource_booking: DF.Link | None
 		party_name: DF.DynamicLink | None
 		party_type: DF.Link | None
 		repeat_this_event: DF.Check

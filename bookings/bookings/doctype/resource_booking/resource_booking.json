@@ -13,7 +13,7 @@
   "item",
   "user",
   "color",
-  "parent_item_booking",
+  "parent_resource_booking",
   "column_break_2",
   "status",
   "starts_on",
@@ -75,7 +75,7 @@
    "label": "Color"
   },
   {
-   "fieldname": "parent_item_booking",
+   "fieldname": "parent_resource_booking",
    "fieldtype": "Link",
    "label": "Parent Resource Booking",
    "options": "Resource Booking",
@@ -291,7 +291,7 @@
   {
    "group": "Child Bookings",
    "link_doctype": "Resource Booking",
-   "link_fieldname": "parent_item_booking"
+   "link_fieldname": "parent_resource_booking"
   },
   {
    "group": "Booking Credits",

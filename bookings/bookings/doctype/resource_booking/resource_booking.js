@@ -31,7 +31,7 @@ frappe.ui.form.on("Resource Booking", {
 		};
 	},
 	refresh(frm) {
-		if (frm.doc.parent_item_booking) {
+		if (frm.doc.parent_resource_booking) {
 			frm.trigger("disable_form");
 		} else {
 			frm.page.clear_actions_menu();
