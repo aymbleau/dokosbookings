@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useLocalStorage } from "@vueuse/core";
 import { createResource } from "frappe-ui";
-import { reactive, ref, toRaw } from "vue";
+import { reactive, ref, toRaw, watch } from "vue";
 
 import { Resource } from "@/types";
 import type { Calendar, CalendarOptions } from "@fullcalendar/core";
@@ -23,13 +24,53 @@ const eventsRes: Resource<any[]> = createResource({
   },
 });
 
+// Persisted filter selection
+const selectedItemGroup = useLocalStorage("resourcePlanningCalendar_selectedItemGroup", "");
+
 const resources: Resource<any[]> = createResource({
   url: "bookings.ui.api.get_resources",
+});
+
+// Resource to fetch all available item groups for the dropdown
+const itemGroupsRes: Resource<any[]> = createResource({
+  url: "bookings.ui.api.list_resources",
+  auto: true,
+  onSuccess: (data) => {
+    if (data) {
+      // Extract unique item_groups from resources
+      const groupsSet = new Set<string>();
+      data.forEach((item: any) => {
+        if (item.resource?.item_group) {
+          groupsSet.add(item.resource.item_group);
+        }
+      });
+
+      itemGroupOptions.value = [
+        { label: "Tous les groupes", value: null },
+        ...Array.from(groupsSet).sort().map(group => ({ label: group, value: group }))
+      ];
+    }
+  }
 });
 
 const cal = ref<{ getApi(): Calendar }>();
 
 const viewType = ref();
+
+// Available item groups for dropdown (we'll populate this from the initial resource fetch)
+const itemGroupOptions = ref<Array<{label: string, value: string}>>([]);
+
+// Function to refresh calendar resources when filter changes
+function refreshResources() {
+  if (cal.value) {
+    cal.value.getApi().refetchResources();
+  }
+}
+
+// Watch for item group changes and refresh resources
+watch(selectedItemGroup, () => {
+  refreshResources();
+});
 
 function get_resource_area_columns() {
   return [
@@ -133,7 +174,17 @@ const options = reactive<CalendarOptions>({
   resourceAreaColumns: get_resource_area_columns(),
   expandRows: true,
   resources: async function (parameters, callback) {
-    await resources.fetch({ doctype: "Resource Booking", resource: RESOURCE_KEY });
+    const filters = [];
+    if (selectedItemGroup.value && selectedItemGroup.value !== "") {
+      filters.push(["Booking Resource", "item_group", "=", selectedItemGroup.value]);
+    }
+
+    await resources.fetch({
+      doctype: "Resource Booking",
+      resource: RESOURCE_KEY,
+      filters: filters.length > 0 ? JSON.stringify(filters) : null
+    });
+
     callback(resources.data || []);
   },
 
@@ -148,7 +199,24 @@ const options = reactive<CalendarOptions>({
 </script>
 
 <template>
-  <FullCalendar ref="cal" :options="options" class="mb-5" />
+  <div>
+    <div class="mb-4">
+      <select
+        v-model="selectedItemGroup"
+        class="w-64 p-2 border border-gray-300 rounded"
+      >
+        <option value="">Tous les groupes</option>
+        <option
+          v-for="option in itemGroupOptions.slice(1)"
+          :key="option.value"
+          :value="option.value"
+        >
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+    <FullCalendar ref="cal" :options="options" class="mb-5" />
+  </div>
 </template>
 
 <style>

@@ -48,7 +48,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         frappe.db.rollback()
 
     def create_test_booking(self):
-        """Create a test item booking"""
+        """Create a test resource booking"""
         booking = frappe.get_doc({
             "doctype": "Resource Booking",
             "starts_on": add_days(nowdate(), 1) + " 10:00:00",
@@ -60,7 +60,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         return booking
 
     def create_sales_order_with_booking(self, booking=None, type="portal"):
-        """Create sales order with item booking"""
+        """Create sales order with resource booking"""
         if not booking:
             booking = self.create_test_booking()
 
@@ -81,7 +81,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         return so, booking
 
     def create_quotation_with_booking(self, booking=None, type="portal"):
-        """Create quotation with item booking"""
+        """Create quotation with resource booking"""
         if not booking:
             booking = self.create_test_booking()
 

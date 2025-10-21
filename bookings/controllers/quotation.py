@@ -1,9 +1,13 @@
 import frappe
 from frappe import _
-from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 from webshop.webshop.doctype.override_doctype.quotation import WebshopQuotation
+from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
-from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction, remove_deposit_from_transaction
+from bookings.bookings.doctype.booking_deposit.booking_deposit import (
+	add_deposit_to_transaction,
+	remove_deposit_from_transaction,
+)
+
 
 class BookingQuotation(WebshopQuotation):
 	def on_cancel(self):
@@ -11,7 +15,7 @@ class BookingQuotation(WebshopQuotation):
 		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]
 		if item_bookings:
 			frappe.msgprint(
-				_("Would you like to cancel the associated item bookings ?"),
+				_("Would you like to cancel the associated resource bookings ?"),
 				primary_action={
 					"server_action": "bookings.controllers.sales_order.cancel_item_bookings",
 					"args": {

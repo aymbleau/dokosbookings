@@ -103,7 +103,7 @@ frappe.tour["Venue Settings"] = [
 		fieldname: "clear_item_booking_draft_duration",
 		title: __("Clear bookings in shopping cart after x minutes"),
 		description: __(
-			"Time interval between the last modification of an item booking with status 'In Cart' and its automatic deletion."
+			"Time interval between the last modification of an resource booking with status 'In Cart' and its automatic deletion."
 		),
 	},
 	{
