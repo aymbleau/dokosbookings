@@ -7,6 +7,7 @@ import BSaveButton from "./BSaveButton.vue";
 import BOpenInDeskButton from "./edit/BOpenInDeskButton.vue";
 import BXEditBoundary from "./edit/BXEditBoundary.vue";
 import BXEditModal from "./edit/BXEditModal.vue";
+import BEventStatusBadge from "./BEventStatusBadge.vue";
 
 const props = defineProps<{
   res: Resource<booking_event_t>;
@@ -27,6 +28,7 @@ const event = computed(() => props.res.data);
           <BHeader1 class="text-balance">
             {{ event.subject }}
           </BHeader1>
+          <BEventStatusBadge :status="event.status" />
           <BXEditModal
             :res="res"
             fieldname="subject"
