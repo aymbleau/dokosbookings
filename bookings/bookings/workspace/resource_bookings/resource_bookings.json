@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "is_standard": 1,
  "label": "Resource Bookings",
- "link_to": "Item Booking",
+ "link_to": "Resource Booking",
  "link_type": "DocType",
  "links": [],
  "modified": "2025-07-08 21:56:47.378908",

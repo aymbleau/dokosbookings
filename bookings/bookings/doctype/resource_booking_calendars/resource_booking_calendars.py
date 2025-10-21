@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class ItemBookingCalendarException(Document):
+class ResourceBookingCalendars(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,17 +13,13 @@ class ItemBookingCalendarException(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		end_date: DF.Date | None
-		end_time: DF.Time | None
+		day: DF.Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+		end_time: DF.Time
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		source_doctype: DF.Link | None
-		source_field: DF.Data | None
-		source_name: DF.DynamicLink | None
-		start_date: DF.Date | None
-		start_time: DF.Time | None
-		type: DF.Literal["Remove", "Add", "Remove (from a list)", "Add (from a list)"]
+		start_time: DF.Time
+		whole: DF.Check
 	# end: auto-generated types
 
 	pass

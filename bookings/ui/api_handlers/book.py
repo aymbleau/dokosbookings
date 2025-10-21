@@ -64,7 +64,7 @@ def book_new_slot(
 		party = get_party()
 
 		params = {
-			"doctype": "Item Booking",
+			"doctype": "Resource Booking",
 			"item": website_item.item_code,
 			"starts_on": start,
 			"ends_on": end,
@@ -102,7 +102,7 @@ def book_new_slot(
 # 	if not website_item.published:
 # 		frappe.throw(frappe._("Not Published"))
 
-# 	ib: "ItemBooking" = frappe.new_doc("Item Booking")  # type: ignore
+# 	ib: "ResourceBooking" = frappe.new_doc("Resource Booking")  # type: ignore
 # 	ib.item = website_item.item_code
 # 	ib.starts_on = start
 # 	ib.ends_on = end

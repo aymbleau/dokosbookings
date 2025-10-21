@@ -91,7 +91,7 @@ const add_edit_row = ({ frm, row }) => {
 				fieldname: "calendar",
 				fieldtype: "Link",
 				reqd: 1,
-				options: "Item Booking Calendar",
+				options: "Resource Booking Calendar",
 				placeholder: __("General - Days and Hours"),
 				description: __("This calendar will be used to display available slots on the customer portal."),
 				default: row?.calendar,

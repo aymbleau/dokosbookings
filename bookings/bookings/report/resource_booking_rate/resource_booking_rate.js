@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 /* eslint-disable */
 
-frappe.query_reports["Item Booking Rate"] = {
+frappe.query_reports["Resource Booking Rate"] = {
 	filters: [
 		{
 			fieldtype: 'Link',

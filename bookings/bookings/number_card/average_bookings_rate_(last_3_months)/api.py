@@ -1,6 +1,6 @@
 import frappe
 
-from bookings.bookings.report.item_booking_rate.item_booking_rate import get_data as get_report_data
+from bookings.bookings.report.resource_booking_rate.resource_booking_rate import get_data as get_report_data
 
 
 @frappe.whitelist()
@@ -18,5 +18,5 @@ def get_data(*args, **kwargs):
 	return {
 		"value": (total / capacity if capacity else 0.0) * 100.0,
 		"fieldtype": "Percent",
-		"route": ["query-report", "Item Booking Rate"],
+		"route": ["query-report", "Resource Booking Rate"],
 	}

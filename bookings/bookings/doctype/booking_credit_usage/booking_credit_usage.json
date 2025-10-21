@@ -22,7 +22,7 @@
   "quantity",
   "uom",
   "section_break_13",
-  "item_booking",
+  "resource_booking",
   "section_break_15",
   "amended_from"
  ],
@@ -119,10 +119,10 @@
    "fieldtype": "Section Break"
   },
   {
-   "fieldname": "item_booking",
+   "fieldname": "resource_booking",
    "fieldtype": "Link",
-   "label": "Item Booking",
-   "options": "Item Booking",
+   "label": "Resource Booking",
+   "options": "Resource Booking",
    "read_only": 1
   },
   {
@@ -142,7 +142,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-17 13:32:14.312849",
+ "modified": "2025-10-10 14:11:58.749847",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Credit Usage",
@@ -180,6 +180,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

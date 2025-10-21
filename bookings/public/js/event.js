@@ -1,7 +1,7 @@
 frappe.ui.form.on("Event", {
 	setup(frm) {
 		frm.custom_make_buttons = {
-			"Item Booking": "Book an item",
+			"Resource Booking": "Book an item",
 		};
 	},
 	refresh(frm) {
@@ -24,12 +24,12 @@ frappe.ui.form.on("Event", {
 		});
 	},
 	add_item_booking_details(frm) {
-		if (!frappe.model.can_read("Item Booking")) {
+		if (!frappe.model.can_read("Resource Booking")) {
 			return;
 		}
-		frappe.model.with_doctype("Item Booking", () => {
+		frappe.model.with_doctype("Resource Booking", () => {
 			frappe.db
-				.get_list("Item Booking", {
+				.get_list("Resource Booking", {
 					filters: { event: frm.doc.name },
 					fields: ["name", "booking_resource", "color", "starts_on", "status"],
 				})
@@ -62,7 +62,7 @@ frappe.ui.form.on("Event", {
 						`);
 
 							$card.on("click", () => {
-								frappe.set_route("Form", "Item Booking", d.name);
+								frappe.set_route("Form", "Resource Booking", d.name);
 							});
 
 							return $card;
@@ -103,7 +103,7 @@ frappe.ui.form.on("Event", {
 const itemBookingDialog = (frm) => {
 	const d = new frappe.ui.form.MultiSelectDialog({
 		doctype: "Item",
-		target: "Item Booking",
+		target: "Resource Booking",
 		setters: [
 			{
 				fieldname: "item_name",
@@ -142,7 +142,7 @@ const book_items = (frm, values) => {
 };
 
 const new_booking = (frm, value) => {
-	return frappe.xcall("bookings.bookings.doctype.item_booking.item_booking.book_new_slot_from_event", {
+	return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event", {
 		item: value,
 		start: frm.doc.starts_on,
 		end: frm.doc.ends_on,

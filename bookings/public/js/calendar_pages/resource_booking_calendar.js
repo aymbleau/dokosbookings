@@ -5,7 +5,7 @@ import "frappe/public/js/frappe/ui/web_calendar";
 
 frappe.provide("erpnext");
 
-erpnext.itemBookingCalendar = class ItemBookingCalendar {
+erpnext.itemBookingCalendar = class ResourceBookingCalendar {
 	constructor(opts) {
 		Object.assign(this, opts);
 		this.calendar = {};
@@ -38,7 +38,7 @@ class ItemCalendar extends frappe.ui.BaseWebCalendar {
 
 	getEvents(parameters) {
 		return frappe
-			.call("bookings.bookings.doctype.item_booking.item_booking.get_bookings_list_for_map", {
+			.call("bookings.bookings.doctype.resource_booking.resource_booking.get_bookings_list_for_map", {
 				start: this.format_ymd(parameters.start),
 				end: this.format_ymd(parameters.end),
 			})
@@ -70,7 +70,7 @@ class ItemCalendar extends frappe.ui.BaseWebCalendar {
 		frappe.confirm(__("Do you want to cancel this booking ?"), () => {
 			frappe
 				.call({
-					method: "bookings.bookings.doctype.item_booking.item_booking.cancel_appointment",
+					method: "bookings.bookings.doctype.resource_booking.resource_booking.cancel_appointment",
 					args: {
 						id: event.event.id,
 					},

@@ -73,7 +73,7 @@ class NeopIntegrationSettings(Document):
 					"module": "Bookings",
 				},
 			],
-			"Item Booking": [
+			"Resource Booking": [
 				{
 					"fieldname": "neop_integration_tab",
 					"fieldtype": "Tab Break",
@@ -151,7 +151,7 @@ def list_areas(txt="", *args, **kwargs):
 
 
 def bookings_ui_get_extra_fields(doc: Document):
-	if doc.doctype != "Item Booking":
+	if doc.doctype != "Resource Booking":
 		return
 	if not doc.get("neop_area_id"):
 		return  # Not synced anyways

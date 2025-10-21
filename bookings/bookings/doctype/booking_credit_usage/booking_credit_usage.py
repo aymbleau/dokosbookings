@@ -29,7 +29,7 @@ class BookingCreditUsage(Document):
 		customer_name: DF.Data | None
 		datetime: DF.Datetime
 		item: DF.Link | None
-		item_booking: DF.Link | None
+		resource_booking: DF.Link | None
 		naming_series: DF.Literal["BOOK-CREDIT-USAGE-"]
 		quantity: DF.Float
 		uom: DF.Link | None
@@ -76,7 +76,7 @@ def add_booking_credit_usage(doc, method):
 	if not doc.deduct_booking_credits:
 		return
 
-	if frappe.db.exists("Booking Credit Usage", {"item_booking": doc.name, "docstatus": 1}):
+	if frappe.db.exists("Booking Credit Usage", {"resource_booking": doc.name, "docstatus": 1}):
 		return
 
 	bct = get_booking_credit_types_for_item(doc.item, doc.uom)
@@ -92,7 +92,7 @@ def add_booking_credit_usage(doc, method):
 					"quantity": quantity,
 					"user": doc.user,
 					"booking_credit_type": bc,
-					"item_booking": doc.name,
+					"resource_booking": doc.name,
 				}
 			).insert(ignore_permissions=True)
 			break
@@ -103,7 +103,7 @@ def add_booking_credit_usage(doc, method):
 def cancel_booking_credit_usage(doc, method):
 	for bcu in frappe.get_all(
 		"Booking Credit Usage",
-		filters={"item_booking": doc.name},
+		filters={"resource_booking": doc.name},
 		pluck="name",
 	):
 		bcu_doc = frappe.get_doc("Booking Credit Usage", bcu)

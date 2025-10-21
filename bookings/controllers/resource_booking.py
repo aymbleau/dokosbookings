@@ -11,7 +11,7 @@ def set_link_to_resource(doc, *args, **kwargs):
 
 def on_cart_item_removal(quotation, quotation_items, request_args):
 	kept = set(it.name for it in quotation_items)
-	prev = quotation.get("items", {"item_booking": ("!=", None)})
+	prev = quotation.get("items", {"resource_booking": ("!=", None)})
 	for it in prev:
 		if it.name not in kept:
-			frappe.delete_doc("Item Booking", it.item_booking, ignore_permissions=True, force=True)
+			frappe.delete_doc("Resource Booking", it.resource_booking, ignore_permissions=True, force=True)

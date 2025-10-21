@@ -51,7 +51,7 @@ doctype_js = {
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 calendars = [
-	"Item Booking",
+	"Resource Booking",
 ]
 
 # Svg Icons
@@ -172,7 +172,7 @@ doc_events = {
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
 		],
-		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.delete_linked_item_bookings",
+		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.delete_linked_resource_bookings",
 	},
 	"Sales Invoice": {
 		"on_submit": [
@@ -180,30 +180,30 @@ doc_events = {
 			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 		],
 	},
-	"Item Booking": {
+	"Resource Booking": {
 		"validate": [
-			"bookings.controllers.item_booking.set_link_to_resource",
+			"bookings.controllers.resource_booking.set_link_to_resource",
 		],
-		"after_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_in_google_calendar",
+		"after_insert": "bookings.bookings.doctype.resource_booking.resource_booking.insert_event_in_google_calendar",
 		"on_update": [
-			"bookings.bookings.doctype.item_booking.item_booking.update_event_in_google_calendar",
+			"bookings.bookings.doctype.resource_booking.resource_booking.update_event_in_google_calendar",
 			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
 			"bookings.bookings.doctype.neop_integration_settings.neop_integration_settings.item_booking_on_update",
 		],
 		"on_trash": [
-			"bookings.bookings.doctype.item_booking.item_booking.delete_event_in_google_calendar",
+			"bookings.bookings.doctype.resource_booking.resource_booking.delete_event_in_google_calendar",
 			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
 		],
 	},
 	"Event": {
 		"on_update": [
 			"bookings.controllers.event.on_event_update",
-			"bookings.bookings.doctype.item_booking.item_booking.move_booking_with_event",
+			"bookings.bookings.doctype.resource_booking.resource_booking.move_booking_with_event",
 		]
 	},
 	"Google Calendar": {
-		"on_update": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
-		"on_trash": "bookings.bookings.doctype.item_booking.item_booking.register_google_calendar_item",
+		"on_update": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_item",
+		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_item",
 	},
 }
 
@@ -212,7 +212,7 @@ doc_events = {
 
 scheduler_events = {
 	"all": [
-		"bookings.bookings.doctype.item_booking.item_booking.clear_draft_bookings",
+		"bookings.bookings.doctype.resource_booking.resource_booking.clear_draft_bookings",
 	],
 	"hourly": [
 		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
@@ -252,7 +252,7 @@ override_cart_quotation_context = "bookings.controllers.cart.override_cart_quota
 on_cart_item_removal = [
 	"bookings.controllers.quotation.on_cart_item_removal",
 	"bookings.controllers.event_registration.on_cart_item_removal",
-	"bookings.controllers.item_booking.on_cart_item_removal",
+	"bookings.controllers.resource_booking.on_cart_item_removal",
 ]
 on_cart_item_update = [
 	"bookings.controllers.quotation.on_cart_item_update",
@@ -315,13 +315,13 @@ export_python_type_annotations = True
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
-get_item_booking_calendar = "bookings.bookings.utils.calendar.get_item_booking_calendar"
+get_resource_booking_calendar = "bookings.bookings.utils.calendar.get_resource_booking_calendar"
 
 gcalendar_integrations = {
-	"Item Booking": {
-		"pull_insert": "bookings.bookings.doctype.item_booking.item_booking.insert_event_to_calendar",
-		"pull_update": "bookings.bookings.doctype.item_booking.item_booking.update_event_in_calendar",
-		"pull_delete": "bookings.bookings.doctype.item_booking.item_booking.cancel_event_in_calendar",
+	"Resource Booking": {
+		"pull_insert": "bookings.bookings.doctype.resource_booking.resource_booking.insert_event_to_calendar",
+		"pull_update": "bookings.bookings.doctype.resource_booking.resource_booking.update_event_in_calendar",
+		"pull_delete": "bookings.bookings.doctype.resource_booking.resource_booking.cancel_event_in_calendar",
 	}
 }
 
@@ -330,7 +330,7 @@ before_tests = "erpnext.setup.utils.before_tests"
 website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},
 	{"from_route": "/bookings-ui/<path:app_path>", "to_route": "bookings_ui"},
-	{"from_route": "/bookings", "to_route": "Item Booking"},
+	{"from_route": "/bookings", "to_route": "Resource Booking"},
 ]
 
 update_website_context = "bookings.ui.context.update_website_context"

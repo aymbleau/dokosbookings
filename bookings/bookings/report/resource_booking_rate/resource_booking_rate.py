@@ -27,8 +27,8 @@ def get_data(filters):
 		"Confirmed, Not confirmed" if filters.get("status") == "Confirmed and not confirmed" else "Confirmed"
 	)
 
-	item_booking = frappe.get_all(
-		"Item Booking",
+	resource_booking = frappe.get_all(
+		"Resource Booking",
 		filters={
 			"starts_on": ("between", filters.get("date_range")),
 			"status": ("in", (f"{status_filter}")),
@@ -39,7 +39,7 @@ def get_data(filters):
 	items_dict = defaultdict(dict)
 	# items_capacity = defaultdict(list)
 
-	item_list = list(set(ib.item for ib in item_booking))
+	item_list = list(set(ib.item for ib in resource_booking))
 	holidays = get_holidays(filters.get("company"), filters.get("date_range"))
 	for item in item_list:
 		capacity_per_day, total_capacity = get_calendar_capacity(
@@ -50,7 +50,7 @@ def get_data(filters):
 
 
 	# Get minutes booked
-	for ib in item_booking:
+	for ib in resource_booking:
 		if "booking_resource" not in items_dict[ib["item"]]:
 			items_dict[ib["item"]]["booking_resource"] = ib["booking_resource"]
 
@@ -116,7 +116,7 @@ def get_data(filters):
 			output.append(row)
 			for booking in row.get("bookings"):
 				booking["item"] = None
-				booking["item_booking"] = booking.name
+				booking["resource_booking"] = booking.name
 				booking["booking_dates"] = (
 					f"{format_date(booking.starts_on)} - {format_date(booking.ends_on)}"
 					if getdate(booking.starts_on) != getdate(booking.ends_on)
@@ -170,14 +170,14 @@ def get_calendar_capacity(date_range, item, holidays=None):
 	return capacity_per_day, total_capacity
 
 
-def get_item_booking_price(item_booking):
+def get_item_booking_price(resource_booking):
 	sales_order_item, sales_order = frappe.qb.DocType("Sales Order Item"), frappe.qb.DocType("Sales Order")
 	amounts = (
 		frappe.qb.from_(sales_order_item)
 		.from_(sales_order)
 		.select(Sum(sales_order_item.amount))
 		.where(
-			(sales_order_item.item_booking == item_booking)
+			(sales_order_item.resource_booking == resource_booking)
 			& (sales_order.name == sales_order_item.parent)
 			& (sales_order.docstatus == 1)
 			& (sales_order.per_billed == 100.0)
@@ -189,12 +189,12 @@ def get_item_booking_price(item_booking):
 def get_item_calendars(item: str):
 	# Override the calendar with a custom one
 	daily_calendars = defaultdict(dict)
-	for hook in frappe.get_hooks("get_item_booking_calendar"):
+	for hook in frappe.get_hooks("get_resource_booking_calendar"):
 		calendar = frappe.call(hook, item=item)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Item Booking Calendar", calendar)
+			calendar = frappe.get_doc("Resource Booking Calendar", calendar)
 		if calendar:
 			lines = calendar.get("booking_calendar")
 			for day in ALL_DAYS:
@@ -208,14 +208,14 @@ def get_item_calendars(item: str):
 	]:
 		lines = []
 		if filtered_calendars := frappe.get_all(
-			"Item Booking Calendar",
+			"Resource Booking Calendar",
 			fields=["name", "item", "uom"],
 			filters=filters,
 			limit=1,
 		):
 			lines += frappe.get_all(
-				"Item Booking Calendars",
-				filters={"parent": filtered_calendars[0].name, "parenttype": "Item Booking Calendar"},
+				"Resource Booking Calendars",
+				filters={"parent": filtered_calendars[0].name, "parenttype": "Resource Booking Calendar"},
 				fields=["start_time", "end_time", "day", "whole"],
 			)
 		if lines:
@@ -237,10 +237,10 @@ def get_columns(filters):
 		columns.extend(
 			[
 				{
-					"label": _("Item Booking"),
+					"label": _("Resource Booking"),
 					"fieldtype": "Link",
-					"fieldname": "item_booking",
-					"options": "Item Booking",
+					"fieldname": "resource_booking",
+					"options": "Resource Booking",
 					"width": 200,
 				},
 				{

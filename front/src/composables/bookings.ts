@@ -2,5 +2,5 @@ import { createResource } from "frappe-ui";
 
 
 export const cancelBooking = createResource({
-  url: "bookings.bookings.doctype.item_booking.item_booking.cancel_appointment",
+  url: "bookings.bookings.doctype.resource_booking.resource_booking.cancel_appointment",
 });

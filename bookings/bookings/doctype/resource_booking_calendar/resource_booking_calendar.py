@@ -11,12 +11,12 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime, get_time, getdate
 
 if TYPE_CHECKING:
-	from bookings.bookings.doctype.item_booking_calendar_exception.item_booking_calendar_exception import (
-		ItemBookingCalendarException,
+	from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import (
+		ResourceBookingCalendarException,
 	)
 
 
-class ItemBookingCalendar(Document):
+class ResourceBookingCalendar(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -25,16 +25,16 @@ class ItemBookingCalendar(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.item_booking_calendar_exception.item_booking_calendar_exception import (
-			ItemBookingCalendarException,
+		from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import (
+			ResourceBookingCalendarException,
 		)
-		from bookings.bookings.doctype.item_booking_calendars.item_booking_calendars import (
-			ItemBookingCalendars,
+		from bookings.bookings.doctype.resource_booking_calendars.resource_booking_calendars import (
+			ResourceBookingCalendars,
 		)
 
-		booking_calendar: DF.Table[ItemBookingCalendars]
+		booking_calendar: DF.Table[ResourceBookingCalendars]
 		calendar_title: DF.Data
-		exceptions: DF.Table[ItemBookingCalendarException]
+		exceptions: DF.Table[ResourceBookingCalendarException]
 		item: DF.Link | None
 		uom: DF.Link | None
 	# end: auto-generated types
@@ -44,7 +44,7 @@ class ItemBookingCalendar(Document):
 		frappe.cache.hdel("item_booking_exceptions", self.name)
 
 
-class ItemBookingExceptionEngine:
+class ResourceBookingExceptionEngine:
 	class ParsedEx(NamedTuple):
 		type: Literal["+", "-"]
 		dt_start: datetime.datetime
@@ -60,10 +60,10 @@ class ItemBookingExceptionEngine:
 		self.cal_name = cal_name
 
 	@cached_property
-	def cal(self) -> "ItemBookingCalendar":
-		return frappe.get_doc("Item Booking Calendar", self.cal_name)  # type: ignore
+	def cal(self) -> "ResourceBookingCalendar":
+		return frappe.get_doc("Resource Booking Calendar", self.cal_name)  # type: ignore
 
-	def parse_to_time_tuple(self, row: "ItemBookingCalendarException"):
+	def parse_to_time_tuple(self, row: "ResourceBookingCalendarException"):
 		if not row.start_date:
 			return None
 
@@ -83,7 +83,7 @@ class ItemBookingExceptionEngine:
 		start_time = start_time or datetime.time.min
 		end_time = end_time or datetime.time.max
 
-		return ItemBookingExceptionEngine.ExDateTimeTuple(start_date, end_date, start_time, end_time)
+		return ResourceBookingExceptionEngine.ExDateTimeTuple(start_date, end_date, start_time, end_time)
 
 	def transform_inclusive_to_exclusive_end(self, tup: ExDateTimeTuple) -> ExDateTimeTuple:
 		"""
@@ -91,13 +91,13 @@ class ItemBookingExceptionEngine:
 		Examples: (2021-01-01, 2021-01-01, 00:00:00, 23:59:59) -> (2021-01-01, 2021-01-02, 00:00:00, 00:00:00)
 		"""
 		if tup.end_time == datetime.time.max:
-			return ItemBookingExceptionEngine.ExDateTimeTuple(
+			return ResourceBookingExceptionEngine.ExDateTimeTuple(
 				tup.start_date, tup.end_date + datetime.timedelta(days=1), tup.start_time, datetime.time.min
 			)
 		return tup
 
 	def convert_tup_to_parsed_ex(self, op: Literal["+", "-"], tup: ExDateTimeTuple) -> ParsedEx:
-		return ItemBookingExceptionEngine.ParsedEx(
+		return ResourceBookingExceptionEngine.ParsedEx(
 			op,
 			datetime.datetime.combine(tup.start_date, tup.start_time),
 			datetime.datetime.combine(tup.end_date, tup.end_time),
@@ -124,7 +124,7 @@ class ItemBookingExceptionEngine:
 			start = item.get(start_field)
 			if not start:
 				continue
-			tup = ItemBookingExceptionEngine.ExDateTimeTuple(
+			tup = ResourceBookingExceptionEngine.ExDateTimeTuple(
 				getdate(start),  # type: ignore
 				getdate(start),  # type: ignore
 				datetime.time.min,
@@ -145,7 +145,7 @@ class ItemBookingExceptionEngine:
 		if not self.cal.get("exceptions"):
 			return []
 
-		out: list[ItemBookingExceptionEngine.ParsedEx] = []
+		out: list[ResourceBookingExceptionEngine.ParsedEx] = []
 		for row in self.cal.exceptions:
 			op = "+" if row.type.startswith("Add") else "-"
 

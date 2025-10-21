@@ -1,7 +1,7 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Item Booking", {
+frappe.ui.form.on("Resource Booking", {
 	onload(frm) {
 		frappe.realtime.off("booking_overlap");
 		frappe.realtime.on("booking_overlap", () => {
@@ -31,7 +31,7 @@ frappe.ui.form.on("Item Booking", {
 		};
 	},
 	refresh(frm) {
-		if (frm.doc.parent_item_booking) {
+		if (frm.doc.parent_resource_booking) {
 			frm.trigger("disable_form");
 		} else {
 			frm.page.clear_actions_menu();
@@ -70,7 +70,7 @@ frappe.ui.form.on("Item Booking", {
 		frm.set_query("google_calendar", function () {
 			return {
 				filters: {
-					reference_document: "Item Booking",
+					reference_document: "Resource Booking",
 				},
 			};
 		});
@@ -161,7 +161,7 @@ frappe.ui.form.on("Item Booking", {
 	user(frm) {
 		if (frm.doc.user) {
 			frappe
-				.xcall("bookings.bookings.doctype.item_booking.item_booking.get_corresponding_party", {
+				.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_corresponding_party", {
 					user: frm.doc.user,
 				})
 				.then((r) => {
@@ -183,7 +183,7 @@ frappe.ui.form.on("Item Booking", {
 	},
 	get_booking_count: function (frm) {
 		frappe
-			.xcall("bookings.bookings.doctype.item_booking.item_booking.get_booking_count", {
+			.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_booking_count", {
 				item: frm.doc.item,
 				starts_on: frm.doc.starts_on,
 				ends_on: frm.doc.ends_on,
@@ -225,7 +225,7 @@ frappe.ui.form.on("Item Booking", {
 		if (frappe.datetime.get_minute_diff(frm.doc.ends_on) < 1) {
 			return; // Already ended
 		}
-		frm.page.add_action_item(__("Set as completed", null, "Item Booking"), async () => {
+		frm.page.add_action_item(__("Set as completed", null, "Resource Booking"), async () => {
 			await frm.call("end_now");
 			frm.save();
 		});
@@ -235,7 +235,7 @@ frappe.ui.form.on("Item Booking", {
 const add_to_transaction = (frm, transaction_type) => {
 	const d = new frappe.ui.form.MultiSelectDialog({
 		doctype: transaction_type,
-		target: "Item Booking",
+		target: "Resource Booking",
 		date_field: "transaction_date" || undefined,
 		setters: transaction_type === "Quotation" ? { party_name: "" } : { customer: "" },
 		get_query: () => {
@@ -265,13 +265,13 @@ class ItemSelector {
 
 	make() {
 		this.get_data().then((r) => {
-			this.items = r.filter((f) => !f.item_booking);
+			this.items = r.filter((f) => !f.resource_booking);
 			this.make_dialog();
 		});
 	}
 
 	get_data() {
-		return frappe.xcall("bookings.bookings.doctype.item_booking.item_booking.get_transactions_items", {
+		return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_transactions_items", {
 			transaction_type: this.transaction_type,
 			transactions: this.values,
 		});
@@ -287,10 +287,10 @@ class ItemSelector {
 				const value = this.get_checked_values();
 				if (value.length) {
 					frappe
-						.xcall("bookings.bookings.doctype.item_booking.item_booking.update_linked_transaction", {
+						.xcall("bookings.bookings.doctype.resource_booking.resource_booking.update_linked_transaction", {
 							transaction_type: this.transaction_type,
 							line_item: value[0],
-							item_booking: this.frm.doc.name,
+							resource_booking: this.frm.doc.name,
 						})
 						.then((r) => {
 							if (!r) {
@@ -401,7 +401,7 @@ class ItemSelector {
 
 const make_quotation = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_quotation", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_quotation", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {
@@ -414,7 +414,7 @@ const make_quotation = (frm) => {
 
 const make_sales_order = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_sales_order", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_sales_order", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {
@@ -427,7 +427,7 @@ const make_sales_order = (frm) => {
 
 const make_booking_credit_usage = (frm) => {
 	frappe
-		.xcall("bookings.bookings.doctype.item_booking.item_booking.make_booking_credit_usage", {
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_booking_credit_usage", {
 			source_name: frm.doc.name,
 		})
 		.then((r) => {
@@ -438,7 +438,7 @@ const make_booking_credit_usage = (frm) => {
 		});
 };
 
-frappe.tour["Item Booking"] = [
+frappe.tour["Resource Booking"] = [
 	{
 		fieldname: "item",
 		title: __("Item"),

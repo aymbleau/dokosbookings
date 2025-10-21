@@ -57,8 +57,8 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 
 	getEvents(parameters) {
 		return frappe
-			.call("bookings.bookings.doctype.item_booking.item_booking.get_events_for_calendar", {
-				doctype: "Item Booking",
+			.call("bookings.bookings.doctype.resource_booking.resource_booking.get_events_for_calendar", {
+				doctype: "Resource Booking",
 				field_map: this.field_map,
 				start: this.format_ymd(parameters.start),
 				end: this.format_ymd(parameters.end),
@@ -97,7 +97,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	onEventClick(info) {
-		const doctype = info.event.doctype || info.event.extendedProps.doctype || "Item Booking";
+		const doctype = info.event.doctype || info.event.extendedProps.doctype || "Resource Booking";
 		if (frappe.model.can_read(doctype)) {
 			frappe.set_route("Form", doctype, info.event.id);
 		}
@@ -117,7 +117,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 			resources: function (parameters, callback) {
 				return frappe
 					.xcall("frappe.desk.calendar.get_resource_ids", {
-						doctype: "Item Booking",
+						doctype: "Resource Booking",
 						resource: RESOURCE_KEY,
 					})
 					.then((r) => {

@@ -2,7 +2,7 @@ import frappe
 from pypika.functions import Coalesce
 
 
-def get_item_booking_calendar(item: str | None = None, uom: str | None = None):
+def get_resource_booking_calendar(item: str | None = None, uom: str | None = None):
 	# Find Booking Resource for the item
 	if item and uom:
 		BR = frappe.qb.DocType("Booking Resource")

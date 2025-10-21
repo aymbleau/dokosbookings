@@ -1,4 +1,4 @@
-from bookings.bookings.doctype.item_booking.item_booking import remove_booked_slot
+from bookings.bookings.doctype.resource_booking.resource_booking import remove_booked_slot
 from bookings.ui.api_handlers.account import get_contact_details, set_contact_details
 from bookings.ui.api_handlers.articles import get_help_article, get_help_articles
 from bookings.ui.api_handlers.blog import get_blog_post, list_blog_posts
