@@ -73,6 +73,7 @@ def get_all_settings():
 		"website_settings": get_website_settings(),
 		"cart_settings": get_cart_settings(),
 		"bookings_portal_settings": get_bookings_portal_settings(),
+		"venue_settings": get_venue_settings(),
 		"enabled_features": get_enabled_features(),
 	}
 
@@ -84,6 +85,10 @@ def _can_read_doctype(doctype: str):
 		return False
 	return True
 
+
+def get_venue_settings():
+	vs = frappe.get_single("Venue Settings")
+	return pick(vs.as_dict(), {"refund_credit"})
 
 def get_enabled_features():
 	enabled: set[str] = set()
