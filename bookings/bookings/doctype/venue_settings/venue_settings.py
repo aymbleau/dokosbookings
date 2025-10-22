@@ -44,6 +44,7 @@ class VenueSettings(Document):
 		minute_uom: DF.Link | None
 		month_uom: DF.Link | None
 		no_overlap_per_item: DF.Check
+		not_confirmed_bookings_block_slot: DF.Check
 		portal_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
 		refund_credit: DF.Check
 		registration_item_code: DF.Link | None
