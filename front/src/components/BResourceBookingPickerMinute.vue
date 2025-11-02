@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { addDays, midnight, ymdhms } from "@/composables/datetime";
+import { addDays, midnight, ymd } from "@/composables/datetime";
 import { isGuest } from "@/composables/session";
 import { hasPermission } from "@/composables/usePermissions";
 import { refreshCart, useCart } from "@/composables/useCart";
@@ -37,8 +37,8 @@ const params = computed(() => {
     return false;
   }
   return {
-    start: ymdhms(midnight(dateRangeStart.value)),
-    end: ymdhms(addDays(midnight(dateRangeEnd.value), 1)),
+    start: ymd(dateRangeStart.value),
+    end: ymd(addDays(dateRangeStart.value, 1)),
     item: props.resource.item_code,
     uom: uom.value,
     // party: ["Customer", useSelectedCustomer().value], // TODO: Make it work correctly
@@ -58,8 +58,8 @@ const unavailabilitiesRes: Resource<booking_resource_slot_t[]> = createResource(
 
 const unavailabilitiesResParams = computed(() => {
   return {
-    start: ymdhms(midnight(calendarBoundaries.value.start)),
-    end: ymdhms(addDays(midnight(calendarBoundaries.value.end), 1)),
+    start: ymd(calendarBoundaries.value.start),
+    end: ymd(addDays(calendarBoundaries.value.end, 1)),
     item: props.resource.item_code,
     uom: uom.value
   };
