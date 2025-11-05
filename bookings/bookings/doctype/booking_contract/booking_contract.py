@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 import frappe
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from frappe import _
-from frappe.contacts.doctype.contact.contact import Contact
 from frappe.model.docstatus import DocStatus
 from frappe.model.naming import append_number_if_name_exists
 from frappe.utils import (
@@ -26,6 +25,7 @@ if TYPE_CHECKING:
 	from erpnext.selling.doctype.customer.customer import Customer
 	from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 	from frappe.core.doctype.user.user import User
+	from frappe.contacts.doctype.contact.contact import Contact
 
 	from bookings.bookings.doctype.booking_contract_type.booking_contract_type import BookingContractType
 	from bookings.bookings.doctype.booking_deposit.booking_deposit import BookingDeposit
@@ -226,6 +226,7 @@ class BookingContract(WebsiteGenerator):
 			sales_order.booking_deposit = self.create_deposit() # type: ignore
 
 		sales_order.flags.ignore_permissions = True
+		sales_order.flags.trigger_sales_invoice_generation = True
 		sales_order.run_method("set_missing_values")
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
