@@ -1,5 +1,5 @@
 
-frappe.ui.form.on("Company", {
+frappe.ui.form.on("Customer", {
 	refresh(frm) {
 		frm.trigger("booking_credits_dashboard");
 	},
