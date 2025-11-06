@@ -184,7 +184,7 @@ def _get_resources(filters=None, limit=0):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_unavailabilities_for_item(item: str, start, end, uom=None):
+def get_unavailabilities_for_resource(resource: str, start, end, uom=None):
 	from bookings.bookings.doctype.resource_booking.resource_booking import _get_events, get_availabilities
 
 	unavailabilities = set()
@@ -193,7 +193,7 @@ def get_unavailabilities_for_item(item: str, start, end, uom=None):
 	end = max(start, getdate(end))
 
 	if uom:
-		availabilities = get_availabilities(item=item, start=start, end=end, uom=uom)
+		availabilities = get_availabilities(resource=resource, start=start, end=end, uom=uom)
 		date_map = {date: 0 for date in daterange(start, end)}
 		for d in availabilities:
 			if "remaining" in d and d.get("remaining") > 0:
@@ -205,7 +205,7 @@ def get_unavailabilities_for_item(item: str, start, end, uom=None):
 				unavailabilities.add(day)
 
 	else:
-		for event in _get_events(start=start, end=end, item=item):
+		for event in _get_events(start=start, end=end, resource=resource):
 			for date in daterange(event["starts_on"], event["ends_on"]):
 				unavailabilities.add(getdate(date))
 

@@ -100,7 +100,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 {% if not hide_booking_calendar %}
 <script>
 function bookings_showNextAvailability() {
-	const ITEM_CODE = {{ booking_resource_doc.get("item") | json }};
+	const RESOURCE = {{ booking_resource_doc.get("name") | json }};
 	refreshAll();
 
 	function format_ymd(date) {
@@ -110,10 +110,10 @@ function bookings_showNextAvailability() {
 	async function refreshOne(element) {
 		const uom = element.dataset.uom;
 		const today = frappe.datetime.now_date();
-		const result = await frappe.call("webshop.templates.pages.cart.get_availabilities_for_cart", {
+		const result = await frappe.call("bookings.ui.api.get_availabilities_for_cart", {
 			start: format_ymd(today),
 			end: format_ymd(frappe.datetime.add_days(today, 7)),
-			item: ITEM_CODE,
+			resource: RESOURCE,
 			uom: uom,
 		});
 

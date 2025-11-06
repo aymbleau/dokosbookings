@@ -7,6 +7,7 @@ from bookings.ui.api_handlers.booking import (
 	get_events_for_portal_calendar,
 	get_resources,
 	list_bookings,
+    get_availabilities_for_cart
 )
 from bookings.ui.api_handlers.contract import get_contract, sign_contract
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types

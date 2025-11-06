@@ -38,14 +38,14 @@ const disabledDates = computed(() => {
 });
 
 const slotsRes: Resource<booking_resource_slot_t[]> = createResource({
-  url: "bookings.ui.api_handlers.resource.get_unavailabilities_for_item",
+  url: "bookings.ui.api_handlers.resource.get_unavailabilities_for_resource",
 });
 
 const slotsResParams = computed(() => {
   return {
     start: ymdhms(midnight(calendarBoundaries.value.start)),
     end: ymdhms(addDays(midnight(calendarBoundaries.value.end), 1)),
-    item: props.resource.item_code,
+    resource: props.resource.name,
   };
 });
 slotsRes.fetch(slotsResParams.value);

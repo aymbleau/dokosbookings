@@ -184,7 +184,7 @@ frappe.ui.form.on("Resource Booking", {
 	get_booking_count: function (frm) {
 		frappe
 			.xcall("bookings.bookings.doctype.resource_booking.resource_booking.get_booking_count", {
-				item: frm.doc.item,
+				resource: frm.doc.booking_resource,
 				starts_on: frm.doc.starts_on,
 				ends_on: frm.doc.ends_on,
 			})

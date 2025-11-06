@@ -27,23 +27,14 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
+		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import BookingResourceCustomFormField
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
-			BookingResourceBadges,
-		)
-		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import (
-			BookingResourceCustomFormField,
-		)
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
-			BookingResourcePricing,
-		)
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
-
 		badges: DF.Table[BookingResourceBadges]
-		calendar_display: DF.Literal[
-			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
-		]
+		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
 		description: DF.TextEditor | None
 		disabled: DF.Check
@@ -56,6 +47,7 @@ class BookingResource(Document):
 		prices: DF.Table[BookingResourcePricing]
 		published: DF.Check
 		route: DF.SmallText | None
+		sales_uom: DF.Link | None
 		services: DF.Table[BookingServices]
 		simultaneous_bookings_allowed: DF.Int
 		slideshow: DF.Link | None
@@ -66,6 +58,12 @@ class BookingResource(Document):
 	@staticmethod
 	def pricing_unique_key(pricing: "BookingResourcePricing") -> tuple:
 		return (pricing.uom, pricing.price_list)
+
+	@property
+	def sales_uom(self):
+		if self.prices:
+			return self.prices[0].uom
+		return ""
 
 	def validate(self):
 		if self.disabled:

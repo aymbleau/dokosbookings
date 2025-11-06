@@ -51,6 +51,7 @@ if TYPE_CHECKING:
 	from typing import TypeVar
 
 	from erpnext.selling.doctype.quotation.quotation import Quotation
+	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 
 	class schedule_line_t(TypedDict):
 		start_time: str
@@ -587,7 +588,7 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 
 @frappe.whitelist(allow_guest=True)
 def get_bookings_list_for_map(start, end):
-	bookings_list = _get_events(getdate(start), getdate(end), item=None, user=frappe.session.user)
+	bookings_list = _get_events(getdate(start), getdate(end), resource=None, user=frappe.session.user)
 
 	def get_title(x):
 		return x.get("title", x.get("booking_resource", x.name))
@@ -786,9 +787,9 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None, limit=0):
+def get_availabilities(resource: str, start, end, uom: str | None = None, user: str | None = None, limit=0):
 	return ResourceBookingAvailabilities(
-		item=item, start=start, end=end, uom=uom, user=user, limit=limit
+		resource=resource, start=start, end=end, uom=uom, user=user, limit=limit
 	).get_available_slots()
 
 
@@ -811,7 +812,7 @@ class ResourceBookingAvailabilities:
 	def __init__(
 		self,
 		*,
-		item: str,
+		resource: str,
 		start: str | datetime.datetime | None,
 		end: str | datetime.datetime | None,
 		uom: str | None = None,
@@ -819,7 +820,7 @@ class ResourceBookingAvailabilities:
 		limit: int = 0,  # does NOT work well with exceptions
 		**kwargs,
 	):
-		self.item = item
+		self.resource = resource
 		self.start = start
 		self.end = end
 		self.limit = int(limit)
@@ -830,14 +831,9 @@ class ResourceBookingAvailabilities:
 		if user == "*" and not frappe.has_permission("Resource Booking", "read"):
 			user = frappe.session.user
 
-		self.item_doc = frappe.db.get_value(
-			"Item",
-			self.item,
-			["name", "sales_uom", "simultaneous_bookings_allowed"],
-			as_dict=True,
-		)
+		self.resource_doc: BookingResource = frappe.get_cached_doc("Booking Resource", self.resource) # type: ignore
 
-		self.uom = uom or self.item_doc.sales_uom or self.item_doc.stock_uom
+		self.uom = uom or (self.resource_doc.prices and self.resource_doc.prices[0].uom)
 		self.duration = get_uom_in_minutes(self.uom)
 
 		if self.duration == 0:
@@ -893,7 +889,7 @@ class ResourceBookingAvailabilities:
 
 	@cached_property
 	def item_calendar(self):
-		return get_item_calendar(self.item, self.uom)
+		return get_item_calendar(self.resource, self.uom)
 
 	@cached_property
 	def minimum_duration_in_seconds(self):
@@ -997,7 +993,7 @@ class ResourceBookingAvailabilities:
 		line_end: datetime.datetime,
 		current_schedule: list[tuple[datetime.datetime, datetime.datetime]],
 	):
-		simultaneous_bookings_allowed = self.item_doc.get("simultaneous_bookings_allowed") or 1
+		simultaneous_bookings_allowed = self.resource_doc.get("simultaneous_bookings_allowed") or 1
 		n_overlaps = 1  # Offset by 1 because we take into account the future slot that can be booked
 		for start, end in current_schedule:
 			if line_start <= end and start <= line_end:
@@ -1038,7 +1034,7 @@ class ResourceBookingAvailabilities:
 		for slot in slots:
 			out = self.get_available_dict(slot)
 			try:
-				count = get_booking_count(self.item, out.get("start"), out.get("end"))
+				count = get_booking_count(self.resource, out.get("start"), out.get("end"))
 				out.remaining = count.get("remaining")
 			except Exception:
 				pass
@@ -1080,7 +1076,7 @@ class ResourceBookingAvailabilities:
 		import itertools
 		from operator import itemgetter
 
-		simultaneous_bookings = self.item_doc.get("simultaneous_bookings_allowed") or 1
+		simultaneous_bookings = self.resource_doc.get("simultaneous_bookings_allowed") or 1
 		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))  # always sort
 		for _key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
 			grouped_sch = [x.get("name") for x in list(group)]
@@ -1168,7 +1164,7 @@ class ResourceBookingAvailabilities:
 				"id": slot.get("name") or frappe.generate_hash(length=8),
 				"status": status or "available",
 				"number": 0,
-				"total_available": self.item_doc.get("simultaneous_bookings_allowed"),
+				"total_available": self.resource_doc.get("simultaneous_bookings_allowed"),
 				# "display": "background",
 				# "color": None,
 				# "allDay": 1,
@@ -1209,12 +1205,12 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 					f = [doctype, f[0], f[1], f[2]]
 				filters[i] = f
 
-	events: list = _get_events(start, end, item=None, user=None, filters=filters, fields=fields)
+	events: list = _get_events(start, end, resource=None, user=None, filters=filters, fields=fields)
 	return events
 
 
 def _get_events(
-	start, end, item=None, user=None, filters: list | dict | None = None, fields: list | None = None
+	start, end, resource=None, user=None, filters: list | dict | None = None, fields: list | None = None
 ):
 	from pypika import Criterion
 	from pypika import functions as fn
@@ -1233,7 +1229,7 @@ def _get_events(
 			"starts_on",
 			"ends_on",
 			"all_day",
-			IB.item.as_("item_name"),
+			IB.booking_resource.as_("resource_name"),
 			"name",
 			"repeat_this_event",
 			"rrule",
@@ -1251,9 +1247,9 @@ def _get_events(
 	)
 
 	extra_conditions = []
-	if item:
-		item_name = item if isinstance(item, str) else item.name
-		extra_conditions.append(IB.item == item_name)
+	if resource:
+		resource_name = resource if isinstance(resource, str) else resource.name
+		extra_conditions.append(IB.booking_resource == resource_name)
 	if user:
 		customers, _ = get_customers_suppliers("Customer", user)
 		cond = IB.user == user
@@ -1277,7 +1273,7 @@ def _get_events(
 
 	# Note: do not forward the fields/filters arguments to _get_subscriptions_as_events
 	subscriptions_as_events = _get_subscriptions_as_events(
-		start, end, item=item, user=user, fields=None, filters=None
+		start, end, resource=resource, user=user, fields=None, filters=None
 	)
 	events += subscriptions_as_events
 
@@ -1292,9 +1288,9 @@ def _get_events(
 	return result
 
 
-def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, filters=None):
+def _get_subscriptions_as_events(start, end, resource=None, user=None, fields=None, filters=None):
 	subscriptions = _get_booking_subscriptions_between(
-		start, end, item=item, user=user, fields=fields, filters=filters
+		start, end, resource=resource, user=user, fields=fields, filters=filters
 	)
 	display_subscriptions = bool(
 		frappe.db.get_single_value("Venue Settings", "display_subscriptions_in_calendar")
@@ -1344,7 +1340,7 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 def _get_booking_subscriptions_between(
 	after_date,
 	before_date,
-	item: str | None = None,
+	resource: str | None = None,
 	user: str | None = None,
 	fields: list | None = None,
 	filters: list | dict | None = None,
@@ -1374,11 +1370,11 @@ def _get_booking_subscriptions_between(
 		start_field < before_date,
 		end_field > after_date,
 	]
-	if item:
-		item_name = item if isinstance(item, str) else item.name
-		all_filters.append(item_field == item_name)  # Must book this exact item
+	if resource:
+		resource_name = resource if isinstance(resource, str) else resource.name
+		all_filters.append(booking_resource_field == resource_name)  # Must book this exact item
 	else:
-		all_filters.append(item_field.isnotnull())  # Must be a booking subscription
+		all_filters.append(booking_resource_field.isnotnull())  # Must be a booking subscription
 
 	if user:
 		customers, _ = get_customers_suppliers("Customer", user)
@@ -1425,10 +1421,10 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
+def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	# Override the calendar with a custom one
 	for hook in frappe.get_hooks("get_resource_booking_calendar"):
-		calendar = frappe.call(hook, item=item, uom=uom)
+		calendar = frappe.call(hook, resource=resource, uom=uom)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
@@ -1443,17 +1439,17 @@ def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_
 				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
 			}
 
-	if item and not uom:
-		uom = frappe.get_cached_value("Item", item, "sales_uom")
+	if resource and not uom:
+		uom = frappe.get_cached_value("Booking Resource", resource, "sales_uom")
 
-	item = item or ""
+	resource = resource or ""
 	uom = uom or ""
 
 	for filters in [
-		dict(item=item, uom=uom),
-		dict(item=item, uom=""),
-		dict(item="", uom=uom),
-		dict(item="", uom=""),
+		dict(resource=resource, uom=uom),
+		dict(resource=resource, uom=""),
+		dict(resource="", uom=uom),
+		dict(resource="", uom=""),
 	]:
 		filtered_calendars = frappe.get_all(
 			"Resource Booking Calendar",
@@ -1999,8 +1995,8 @@ def offset_linked_bookings(args):
 
 
 @frappe.whitelist()
-def get_booking_count(item=None, starts_on=None, ends_on=None):
-	if not item:
+def get_booking_count(resource=None, starts_on=None, ends_on=None):
+	if not resource:
 		return
 
 	if not starts_on:
@@ -2014,10 +2010,10 @@ def get_booking_count(item=None, starts_on=None, ends_on=None):
 	simultaneous_bookings_enabled = frappe.db.get_single_value(
 		"Venue Settings", "enable_simultaneous_booking"
 	)
-	item_doc = frappe.get_doc("Item", item)
+	booking_resource = frappe.get_doc("Booking Resource", resource)
 
 	if simultaneous_bookings_enabled:
-		capacity = cint(item_doc.get("simultaneous_bookings_allowed"))  # type: ignore
+		capacity = cint(booking_resource.get("simultaneous_bookings_allowed"))  # type: ignore
 	else:
 		capacity = 1
 
@@ -2025,7 +2021,7 @@ def get_booking_count(item=None, starts_on=None, ends_on=None):
 	# - ends on the start of the range
 	# - starts on the end of the range
 	one_sec = timedelta(seconds=1)
-	events = _get_events(starts_on + one_sec, ends_on - one_sec, item=item_doc)
+	events = _get_events(starts_on + one_sec, ends_on - one_sec, resource=booking_resource)
 	current = len(events)
 
 	return {"capacity": capacity, "current": current, "remaining": capacity - current}

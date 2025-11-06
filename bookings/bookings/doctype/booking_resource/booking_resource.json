@@ -22,6 +22,7 @@
   "section_break_vwcq",
   "pricing_table_html",
   "prices",
+  "sales_uom",
   "necessary_badges_section",
   "badges_html",
   "badges",
@@ -300,6 +301,13 @@
    "fieldtype": "Table",
    "label": "Custom Fields",
    "options": "Booking Resource Custom Form Field"
+  },
+  {
+   "fieldname": "sales_uom",
+   "fieldtype": "Link",
+   "is_virtual": 1,
+   "label": "Sales UOM",
+   "options": "UOM"
   }
  ],
  "grid_page_length": 50,
@@ -312,7 +320,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-09-25 18:45:04.958927",
+ "modified": "2025-11-05 18:47:00.960997",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
