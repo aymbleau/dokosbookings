@@ -592,7 +592,8 @@ def get_contracts_list(doctype, txt, filters, limit_start, limit_page_length=20,
 def update_contracts_status():
 	for contract in frappe.get_all(
 		"Booking Contract",
-		filters={"status": ("not in", ["Terminated", "Cancelled"]), "contract_end_date": ("<", nowdate())},
+		filters={"status": ("not in", ["Terminated", "Cancelled"]), "contract_end_date": ("<", nowdate()),
+		 "fixed_duration": 1},
 	):
 		frappe.db.set_value("Booking Contract", contract.name, "status", "Terminated")
 		for amemdment in frappe.get_all(
