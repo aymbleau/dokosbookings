@@ -1447,10 +1447,10 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 	uom = uom or ""
 
 	for filters in [
-		dict(resource=resource, uom=uom),
-		dict(resource=resource, uom=""),
-		dict(resource="", uom=uom),
-		dict(resource="", uom=""),
+		dict(booking_resource=resource, uom=uom),
+		dict(booking_resource=resource, uom=""),
+		dict(booking_resource="", uom=uom),
+		dict(booking_resource="", uom=""),
 	]:
 		filtered_calendars = frappe.get_all(
 			"Resource Booking Calendar",
