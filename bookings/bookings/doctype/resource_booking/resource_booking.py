@@ -52,6 +52,7 @@ if TYPE_CHECKING:
 
 	from erpnext.selling.doctype.quotation.quotation import Quotation
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
+	from frappe.contacts.doctype.contact.contact import Contact
 
 	class schedule_line_t(TypedDict):
 		start_time: str
@@ -197,21 +198,21 @@ class ResourceBooking(Document):
 		self.set_title()
 
 		if self.sync_with_google_calendar and not self.google_calendar:
-			self.google_calendar = frappe.db.get_value("Item", self.item, "google_calendar")
+			self.google_calendar = frappe.db.get_value("Booking Resource", self.booking_resource, "google_calendar") # type: ignore
 
 		if self.google_calendar and not self.google_calendar_id:
 			self.google_calendar_id = frappe.db.get_value(
 				"Google Calendar", self.google_calendar, "google_calendar_id"
-			)
+			) # type: ignore
 
-		if isinstance(self.rrule, list) and self.rrule > 1:
+		if isinstance(self.rrule, list) and len(self.rrule) > 1:
 			self.rrule = self.rrule[0]
 
-		if get_datetime(self.starts_on) > get_datetime(self.ends_on):
+		if get_datetime(self.starts_on) > get_datetime(self.ends_on): # type: ignore
 			frappe.throw(_("Please make sure the end time is greater than the start time"))
 
 		if not self.color:
-			self.color = frappe.db.get_value("Item", self.item, "calendar_color")
+			self.color = frappe.db.get_value("Booking Resource", self.booking_resource, "calendar_color") # type: ignore
 
 		if not (self.party_type and self.party_name) and self.user:
 			self.party_type, self.party_name = get_corresponding_party(self.user)
@@ -265,7 +266,7 @@ class ResourceBooking(Document):
 		if frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
 			# If simultaneous bookings are enabled, get the number of simultaneous bookings allowed for this item.
 			simultaneous_bookings_allowed = cint(
-				frappe.db.get_value("Item", self.item, "simultaneous_bookings_allowed")  # type: ignore
+				frappe.db.get_value("Booking Resource", self.booking_resource, "simultaneous_bookings_allowed")  # type: ignore
 			)
 
 		# Get if overlaps are disallowed for desk users
@@ -289,12 +290,12 @@ class ResourceBooking(Document):
 		from pypika import Criterion
 		from pypika import functions as fn
 
-		if not self.item:
+		if not self.booking_resource:
 			return []
 
 		IB = frappe.qb.DocType("Resource Booking")
 		# https://stackoverflow.com/questions/13390333/two-rectangles-intersection
-		item_name = self.item if isinstance(self.item, str) else self.item.name
+		booking_resource = self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
 
 		# Build status exclusion list based on setting
 		excluded_statuses = ["Cancelled"]
@@ -308,7 +309,7 @@ class ResourceBooking(Document):
 				Criterion.all(
 					[
 						IB.name != self.name,
-						IB.item == item_name,
+						IB.booking_resource == booking_resource,
 						IB.status.notin(excluded_statuses),
 					]
 				)
@@ -332,14 +333,14 @@ class ResourceBooking(Document):
 		from pypika import Criterion
 		from pypika import functions as fn
 
-		if not self.item:
+		if not self.booking_resource:
 			return []
 
 		Subscription = frappe.qb.DocType("Subscription")
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
 		start_field = fn.Coalesce(SubscriptionPlanDetail.from_date, Subscription.start, "0000-00-00")
 		end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
-		item_name = self.item if isinstance(self.item, str) else self.item.name
+		booking_resource = self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
 		query = (
 			frappe.qb.select(Subscription.name)
 			.from_(Subscription)
@@ -357,7 +358,7 @@ class ResourceBooking(Document):
 					[
 						start_field < self.ends_on,
 						end_field > self.starts_on,
-						SubscriptionPlanDetail.booked_item == item_name,
+						SubscriptionPlanDetail.booked_item == booking_resource,
 					]
 				)
 			)
@@ -402,7 +403,7 @@ class ResourceBooking(Document):
 		self.synchronize_child_bookings()
 
 	def synchronize_child_bookings(self):
-		def update_child(item, childname=None):
+		def update_child(item, childname=None): # TODO: Add sub-resources in Booking resources directly
 			child = frappe.get_doc("Resource Booking", childname) if childname else frappe.new_doc("Resource Booking")
 			child.update(
 				{
@@ -525,7 +526,7 @@ def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value("Venue Settings", "allow_event_cancellation")
 
 	cancellation_delay = (
-		cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
+		cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60 # type: ignore
 		if allow_event_cancellation
 		else 0
 	)
@@ -561,9 +562,9 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 	customers = set()
 	or_filters = []
 
-	contact = frappe.db.get_value("Contact", {"user": user}, "name")
+	contact: str | None = frappe.db.get_value("Contact", {"user": user}, "name") # type: ignore
 	if contact:
-		contact_doc = frappe.get_doc("Contact", contact)
+		contact_doc: Contact = frappe.get_doc("Contact", contact) # type: ignore
 		if customer := contact_doc.get_link_for("Customer"):
 			customers.add(customer)
 
@@ -833,12 +834,12 @@ class ResourceBookingAvailabilities:
 
 		self.resource_doc: BookingResource = frappe.get_cached_doc("Booking Resource", self.resource) # type: ignore
 
-		self.uom = uom or (self.resource_doc.prices and self.resource_doc.prices[0].uom)
+		self.uom = uom or self.resource_doc.sales_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
 		if self.duration == 0:
 			if not self.uom:
-				frappe.throw(_("UOM is not set for Item {0}").format(self.item))
+				frappe.throw(_("UOM is not set for resource {0}").format(self.resource))
 			frappe.throw(_("UOM {0} is not supported").format(self.uom))
 
 	def get_available_slots(self):
@@ -976,7 +977,7 @@ class ResourceBookingAvailabilities:
 		for line in schedules:
 			# We try to get all the events between line.base_start (start of day) and line.end (end of day).
 			# The base_start is the specified start date in the booking calendar, regardless of the current time.
-			booked_items = _get_events(line.get("base_start"), line.get("end"), item=self.item_doc)
+			booked_items = _get_events(line.get("base_start"), line.get("end"), resource=self.resource_doc)
 			scheduled_items = []
 			for event in booked_items:
 				e_start = get_datetime(event.get("starts_on"))
@@ -1466,9 +1467,9 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 					fields=["start_time", "end_time", "day", "whole"],
 				),
 				"name": filtered_calendars[0].name,
-			}
+			} # type: ignore
 
-	return {"type": "Daily", "calendar": [], "name": None}
+	return {"type": "Daily", "calendar": [], "name": None} # type: ignore
 
 
 def get_uom_in_minutes(uom=None, minute_uom=None):
@@ -1494,7 +1495,7 @@ def get_sales_qty(item, start, end):
 		or 1
 	)
 
-	return flt(duration) / flt(conversion_factor)
+	return flt(duration) / flt(conversion_factor) # type: ignore
 
 
 def daterange(start_date, end_date):
@@ -1533,9 +1534,9 @@ def clear_draft_bookings():
 	if not drafts:
 		return
 
-	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_resource_booking_draft_duration")
+	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_resource_booking_draft_duration") or 0
 
-	if cint(clearing_duration) <= 0:
+	if cint(clearing_duration) <= 0: # type: ignore
 		return
 
 	for draft in drafts:
@@ -1546,7 +1547,7 @@ def clear_draft_bookings():
 @frappe.whitelist()
 def make_quotation(source_name, target_doc=None):
 	def set_missing_values(source, target):
-		quotation: "Quotation" = frappe.get_doc(target)
+		quotation: "Quotation" = frappe.get_doc(target) # type: ignore
 		quotation.order_type = "Maintenance"
 		company_currency = frappe.get_cached_value("Company", quotation.company, "default_currency")
 
@@ -1605,7 +1606,7 @@ def make_sales_order(source_name, target_doc=None):
 	def set_missing_values(source, target):
 		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
-		sales_order = frappe.get_doc(target)
+		sales_order: "SalesOrder" = frappe.get_doc(target)
 		sales_order.order_type = "Maintenance"
 		company_currency = frappe.get_cached_value("Company", sales_order.company, "default_currency")
 
