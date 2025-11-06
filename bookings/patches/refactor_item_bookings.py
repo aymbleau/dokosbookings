@@ -17,6 +17,7 @@ def execute():
 	rename_field("Sales Order Item", "item_booking", "resource_booking")
 	rename_field("Sales Invoice Item", "item_booking", "resource_booking")
 	rename_field("Booking Credit Usage", "item_booking", "resource_booking")
+	rename_field("Resource Booking Calendar", "item", "booking_resource")
 
 
 	frappe.reload_doc("Bookings", "Booking Resource")
@@ -46,3 +47,11 @@ def execute():
 			calendar_color = frappe.db.get_value("Item", br.item, "calendar_color")
 			frappe.db.set_value("Booking Resource", br.name, "calendar_color", calendar_color)
 			frappe.delete_doc("Custom Field", custom_field)
+
+
+	frappe.reload_doc("Bookings", "Resource Booking Calendar")
+	for booking_calendar in frappe.get_all("Resource Booking Calendar"):
+		item = frappe.get_all("Resource Booking Calendar", booking_calendar.name, "item")
+		resource = frappe.db.get_value("Booking Resource", dict(item=item))
+		if resource:
+			frappe.db.set_value("Resource Booking Calendar", booking_calendar.name, "booking_resource", resource)
