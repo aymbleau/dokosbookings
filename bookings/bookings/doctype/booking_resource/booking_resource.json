@@ -50,7 +50,10 @@
   "website_item_link_section",
   "website_item",
   "custom_form_section",
-  "custom_fields"
+  "custom_fields",
+  "calendars_tab",
+  "calendar_color",
+  "google_calendar"
  ],
  "fields": [
   {
@@ -308,6 +311,22 @@
    "is_virtual": 1,
    "label": "Sales UOM",
    "options": "UOM"
+  },
+  {
+   "fieldname": "calendars_tab",
+   "fieldtype": "Tab Break",
+   "label": "Calendars"
+  },
+  {
+   "fieldname": "calendar_color",
+   "fieldtype": "Color",
+   "label": "Calendar Color"
+  },
+  {
+   "fieldname": "google_calendar",
+   "fieldtype": "Link",
+   "label": "Google Calendar",
+   "options": "Google Calendar"
   }
  ],
  "grid_page_length": 50,
@@ -320,7 +339,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-11-05 18:47:00.960997",
+ "modified": "2025-11-06 09:45:57.731414",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",

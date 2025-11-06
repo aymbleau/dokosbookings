@@ -34,10 +34,12 @@ class BookingResource(Document):
 		from frappe.types import DF
 
 		badges: DF.Table[BookingResourceBadges]
+		calendar_color: DF.Color | None
 		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
 		description: DF.TextEditor | None
 		disabled: DF.Check
+		google_calendar: DF.Link | None
 		group: DF.Link | None
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None

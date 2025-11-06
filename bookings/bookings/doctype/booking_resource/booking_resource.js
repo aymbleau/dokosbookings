@@ -6,6 +6,15 @@
 frappe.provide("bookings");
 
 frappe.ui.form.on("Booking Resource", {
+	setup(frm) {
+		frm.set_query("google_calendar", function () {
+			return {
+				filters: {
+					reference_document: "Resource Booking",
+				},
+			};
+		});
+	},
 	refresh(frm) {
 		frappe.require('bookings.bundle.js', function() {
 			if (!frm.services_editor) {
