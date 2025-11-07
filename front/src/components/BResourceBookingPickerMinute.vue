@@ -78,7 +78,13 @@ const handleMonthChange = (params) => {
 }
 
 const disabledDates = computed(() => {
-  return unavailabilitiesRes.data
+  // Parse date strings as local dates to avoid timezone shifts
+  // "2025-11-08" should block Nov 8 in all timezones
+  return unavailabilitiesRes.data?.map((dateItem: any) => {
+    const dateStr = typeof dateItem === 'string' ? dateItem : String(dateItem)
+    const [year, month, day] = dateStr.split('-').map(Number)
+    return new Date(year, month - 1, day) // month is 0-indexed
+  })
 })
 
 
