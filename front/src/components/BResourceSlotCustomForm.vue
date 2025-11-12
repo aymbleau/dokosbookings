@@ -2,8 +2,9 @@
 import { booking_custom_form_t } from "@/composables/useBookingCustomForm";
 import { BAlert, BInput } from "@/dokos-ui";
 import BCheckbox from "@/dokos-ui/components/inputs/BCheckbox.vue";
+import { watchImmediate } from "@vueuse/core";
 
-defineProps<{ customForm: booking_custom_form_t }>();
+const props = defineProps<{ customForm: booking_custom_form_t }>();
 
 function basicInputSetup(df: booking_custom_form_t["fields"][number]) {
   if (df.fieldtype == "Select") {
@@ -31,6 +32,41 @@ function basicInputSetup(df: booking_custom_form_t["fields"][number]) {
     return { type: "text" } as const;
   }
 }
+
+watchImmediate(
+  () => props.customForm.enabled && props.customForm.fields,
+  (e) => {
+    if (!e) return;
+
+    for (const df of props.customForm.fields) {
+      const key = `bookings-ui:resourceCustomForm:${df.fieldname}`;
+      const serialized = localStorage.getItem(key);
+      if (serialized) {
+        try {
+          const value = JSON.parse(serialized);
+          props.customForm.values[df.fieldname] = value;
+        } catch (e) {
+          // pass
+        }
+      }
+    }
+  },
+);
+
+watchImmediate(
+  () => Object.entries(props.customForm.values),
+  () => {
+    for (const df of props.customForm.fields) {
+      const key = `bookings-ui:resourceCustomForm:${df.fieldname}`;
+      const value = props.customForm.values[df.fieldname];
+      if (value == null) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+    }
+  },
+);
 </script>
 
 <template>
