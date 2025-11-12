@@ -44,7 +44,7 @@ let frappeRequestWithHeader = options => {
 
   const customer = useSelectedCustomer().value;
   if (customer) {
-    newOptions.headers["X-Webshop-Customer"] = customer;
+    newOptions.headers["X-Webshop-Customer"] = encodeURIComponent(customer);
   }
 
   return frappeRequest(newOptions);
