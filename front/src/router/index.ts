@@ -209,6 +209,11 @@ const routes = [
     name: "Event Slots",
     component: () => import("@/pages/event-slots/event-slots.vue"),
   },
+  {
+    path: "/:pathMatch(.*)*",
+    name: "404",
+    component: () => import("@/pages/404.vue"),
+  },
 ] as Readonly<RouteRecordRaw[]>;
 
 export const router = createRouter({
