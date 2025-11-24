@@ -13,3 +13,7 @@ def execute():
 	):
 		frappe.rename_doc("Dashboard Chart", "Item Booking Rate", "Resource Booking Rate")
 	rename_field("Resource Booking", "parent_item_booking", "parent_resource_booking")
+	rename_field("Quotation Item", "item_booking", "resource_booking")
+	rename_field("Sales Order Item", "item_booking", "resource_booking")
+	rename_field("Sales Invoice Item", "item_booking", "resource_booking")
+	rename_field("Booking Credit Usage", "item_booking", "resource_booking")
