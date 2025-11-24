@@ -39,7 +39,7 @@ const normalizeUrl = (url: string) => {
   <hr />
 
   <!-- <BSidebarLink href="/forum" icon="message-circle" label="Forum" /> -->
-  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" label="Actualités" v-if="hasFeature('blog') && bps?.blog_enabled" />
+  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" :label="bps?.blog_title || 'Actualités'" v-if="hasFeature('blog') && bps?.blog_enabled" />
   <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="hasFeature('knowledge-base') && bps?.kb_enabled"/>
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"

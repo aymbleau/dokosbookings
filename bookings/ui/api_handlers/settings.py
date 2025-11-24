@@ -63,6 +63,8 @@ def get_bookings_portal_settings():
 
 	out["blog_enabled"] = bool(frappe.db.get_value("Blog Post", filters={"published": 1}))
 
+	out["blog_title"] = frappe.get_single_value("Blog Settings", "blog_title") or "Blog"
+
 	return out
 
 
