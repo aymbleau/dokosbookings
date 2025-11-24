@@ -33,7 +33,7 @@ def _get_permission_specs():
 	return [
 		perm_spec_t("p_manage_members"),
 		perm_spec_t("p_read_all_invoices"),
-		perm_spec_t("p_resources_bookings_allowed")
+		perm_spec_t("p_resources_bookings_allowed"),
 	]
 
 
@@ -84,7 +84,7 @@ def _list_org_members(filters=None) -> list[dict]:
 	bpps = frappe.get_all(
 		"Bookings Portal Permission",
 		filters={"reference_doctype": customer.doctype, "reference_name": customer.name, **filters},
-		fields=fields,
+		fields=list(fields),
 	)
 	for bpp in bpps:
 		u: str = bpp.user  # type: ignore
