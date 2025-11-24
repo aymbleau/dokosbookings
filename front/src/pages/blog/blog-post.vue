@@ -55,7 +55,7 @@ function* _buildToc() {
         <main class="flex-1 max-w-[70ch]">
           <div class="ql-editor" v-if="post.intro" v-html="post.intro" />
           <div
-            class="ql-editor"
+            class="ql-editor prose-f"
             v-if="post.content"
             v-html="post.content"
             ref="div"
