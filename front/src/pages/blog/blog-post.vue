@@ -52,7 +52,7 @@ function* _buildToc() {
       </section>
 
       <div class="flex flex-wrap-reverse relative">
-        <main class="flex-1 max-w-[70ch]">
+        <main class="flex-1 max-w-[65ch] mr-auto">
           <div class="ql-editor" v-if="post.intro" v-html="post.intro" />
           <div
             class="ql-editor prose-f"
@@ -63,7 +63,7 @@ function* _buildToc() {
         </main>
         <nav
           v-if="toc?.length"
-          class="flex flex-col items-center max-lg:hidden"
+          class="flex flex-col items-center max-xl:hidden"
         >
           <div class="sticky top-0">
             <div class="font-semibold">Table des matières</div>
