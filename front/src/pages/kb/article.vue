@@ -54,7 +54,7 @@ function getStatusColor(status: string) {
 <template>
   <BLayout>
     <BLayoutPage v-if="article" as="article">
-      <BHeader :title="article.title">
+      <BHeader :title="article.title" :back-to="{name: 'Articles'}">
         <BRichCardBadge :class="getStatusColor(article.level_class_color)">
           {{ article.level }}
         </BRichCardBadge>
