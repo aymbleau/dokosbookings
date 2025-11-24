@@ -2,6 +2,7 @@
 import BCustomerDetailsForm from "@/components/BCustomerDetailsForm.vue";
 import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
+import BUserProfilePictureForm from "@/components/BUserProfilePictureForm.vue";
 import { hasPermission } from "@/composables/usePermissions";
 import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
 </script>
@@ -11,6 +12,7 @@ import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
     <BLayoutPage>
       <BHeader title="Mon compte" />
       <main>
+        <BUserProfilePictureForm />
         <BUserDetailsForm>
           <template #actions>
             <BButton

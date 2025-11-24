@@ -6,9 +6,7 @@ from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badge
 @frappe.whitelist(allow_guest=True)
 def get_user_info():
 	user = frappe.session.user
-	info = {
-		"badges": []
-	}
+	info = {"badges": []}
 
 	if user == "Guest":
 		return info
@@ -17,5 +15,8 @@ def get_user_info():
 	info["roles"] = frappe.get_roles(user)
 
 	frappe.utils.add_user_info(user, info)
+
+	# This is not a typo
+	info["user"] = info[user]  # type: ignore
 
 	return info
