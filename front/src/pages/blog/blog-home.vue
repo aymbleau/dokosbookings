@@ -2,7 +2,9 @@
 import BProfileMeta from "@/components/widgets/BProfileMeta.vue";
 import { formatDate } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
-import { BCoverButton, BHeader, BLayout, BLayoutGrid, BLayoutPage, BRichCard, BRichCardBadge } from "@/dokos-ui";
+import { usePortalSettings } from "@/composables/settings";
+
+const bps = usePortalSettings()
 
 const { data: posts } = useCachedResource<any[]>(
   "bookings.ui.api.list_blog_posts",
@@ -12,7 +14,7 @@ const { data: posts } = useCachedResource<any[]>(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Blog" />
+      <BHeader :title="bps?.blog_title || 'Actualités'" />
 
       <article v-if="posts?.[0]" class="grid grid-cols-12 gap-6 items-center group relative">
         <div v-if="posts[0].cover_image" class="w-full h-full aspect-[2] col-span-5">
