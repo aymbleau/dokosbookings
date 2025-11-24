@@ -41,7 +41,7 @@ function* _buildToc() {
 <template>
   <BLayout>
     <BLayoutPage v-if="post" as="article">
-      <BHeader :title="post.title"></BHeader>
+      <BHeader :title="post.title" :back-to="{name: 'Blog Posts'}"></BHeader>
 
       <template v-if="post.image" #intro>
         <img class="object-cover md:hidden max-h-[30vh] w-full" :src="post.image" />
