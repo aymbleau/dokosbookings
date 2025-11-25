@@ -49,6 +49,7 @@ function* _buildToc() {
 
       <section v-if="post.image" class="max-md:hidden">
         <img class="rounded object-cover max-h-[50vh] w-full" :src="post.image" />
+        <hr class="mt-8 border-b-4" />
       </section>
 
       <div class="flex relative">
