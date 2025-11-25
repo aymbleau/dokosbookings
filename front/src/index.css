@@ -37,6 +37,11 @@
 }
 
 .prose-f {
+	img {
+		@apply rounded-sm shadow-lg;
+		max-height: 70vh;
+	}
+
 	pre {
 		background-color: color-mix(in lab, var(--theme-primary) 25%, var(--theme-foreground));
 		color: var(--theme-background);
