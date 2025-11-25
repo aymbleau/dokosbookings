@@ -51,8 +51,8 @@ function* _buildToc() {
         <img class="rounded object-cover max-h-[50vh] w-full" :src="post.image" />
       </section>
 
-      <div class="flex flex-wrap-reverse relative">
-        <main class="flex-1 max-w-[65ch] mr-auto">
+      <div class="flex relative">
+        <main class="flex-1">
           <div class="ql-editor" v-if="post.intro" v-html="post.intro" />
           <div
             class="ql-editor prose-f"
@@ -63,7 +63,7 @@ function* _buildToc() {
         </main>
         <nav
           v-if="toc?.length"
-          class="flex flex-col items-center max-xl:hidden"
+          class="flex flex-col items-center max-xl:hidden w-64"
         >
           <div class="sticky top-0">
             <div class="font-semibold">Table des matières</div>
