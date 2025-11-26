@@ -5,6 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 import frappe
+from frappe.query_builder.functions import IfNull
 from frappe.types import DF
 from frappe.utils import flt
 
@@ -149,10 +150,11 @@ class BookingResourcePricingHandler(frappe._dict):
 		docs_for_doctype = {}
 
 		for dt in LINKED_DOCTYPES:
+			DT = frappe.qb.DocType(dt)
 			filters = remap_filters(dt, base_filters)
 			filters += [
 				[dt, "valid_from", "<=", frappe.utils.getdate()],
-				[dt, "ifnull(valid_upto, '9999-12-31')", ">=", frappe.utils.getdate()],
+				[dt, IfNull(DT.valid_upto, "9999-12-31"), ">=", frappe.utils.getdate()],
 				[dt, "price_list", "=", get_default_price_list()],
 			]
 			fields = remap_get_fields(dt)
