@@ -45,10 +45,13 @@ class BookingBadge(Document):
 
 
 def set_status_for_badges():
+	from frappe.query_builder.functions import IfNull
+	BB = frappe.qb.DocType("Booking Badge")
+
 	for badge in frappe.get_all("Booking Badge", filters={
 		"status": ("!=", "Expired"),
 		"docstatus": 1,
-		"ifnull(expiration_date, '9999-12-31')": ("<", nowdate())
+		IfNull(BB.expiration_date, "9999-12-31"): ("<", nowdate())
 	}, pluck="name"):
 		frappe.db.set_value("Booking Badge", badge, "status", "Expired")
 
