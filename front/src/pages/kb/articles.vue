@@ -26,15 +26,16 @@ function getStatusColor(status: string) {
       <BHeader title="Questions Fréquentes" />
 
       <div v-for="category in categories" class="mb-10">
-        <article class="grid grid-cols-12 gap-6 items-center group relative mb-5">
-          <div v-if="category.cover_image" class="w-full h-full aspect-[2] col-span-5">
+        <article class="flex gap-0 items-stretch group relative mb-4">
+          <div v-if="category.cover_image" class="w-32 h-24">
             <img
-              class="w-full h-full rounded shadow-lg object-cover object-top transform transition-transform duration-200 group-hover:scale-105"
-              :src="category.cover_image" />
+              class="w-full h-full rounded object-contain object-top"
+              :src="category.cover_image"
+            />
           </div>
 
-          <div class="flex flex-col px-4 py-1 col-span-7">
-            <div class="font-semibold text-xl truncate mb-1">
+          <div class="flex flex-col px-2 py-1 col-span-7 border-l-4">
+            <div class="font-bold text-2xl truncate mb-1">
               {{ category.category_name }}
             </div>
             <p v-if="category.category_description" v-html="category.category_description"></p>
