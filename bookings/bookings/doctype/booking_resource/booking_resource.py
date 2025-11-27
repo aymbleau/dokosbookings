@@ -131,7 +131,6 @@ class BookingResource(Document):
 			{
 				"description": self.description or item_doc.description,
 				"disabled": self.disabled,
-				"enable_item_booking": 1,
 				"image": self.image,
 				"is_sales_item": 1,
 				"item_name": self.label,
@@ -155,11 +154,10 @@ class BookingResource(Document):
 		self.item = item_doc.name
 		self.description = item_doc.description
 
-	def sync_website_item(self):
+	def sync_website_item(self): # TODO: remove relation with website item
 		webitem_doc = self.get_website_item_doc()
 		webitem_doc.update(
 			{
-				"enable_item_booking": 1,
 				"website_image": self.image,
 				"is_recurring_item": 0,
 				"item_code": self.item,

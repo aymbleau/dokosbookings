@@ -124,7 +124,5 @@ def get_enabled_features():
 
 	if frappe.db.exists("Booking Resource", {"published": 1}):
 		enabled.add("bookings")
-	elif frappe.db.exists("Website Item", {"published": 1, "enable_item_booking": 1}):
-		enabled.add("bookings")
 
 	return {k: True for k in enabled}

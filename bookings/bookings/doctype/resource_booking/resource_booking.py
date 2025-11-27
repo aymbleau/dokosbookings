@@ -746,7 +746,7 @@ def book_new_slot_from_event(**kwargs):
 	doc = frappe.new_doc("Resource Booking")
 	doc.update(
 		{
-			"item": kwargs.get("item"),
+			"booking_resource": kwargs.get("booking_resource"),
 			"starts_on": kwargs.get("start"),
 			"ends_on": kwargs.get("end"),
 			"user": kwargs.get("user"),
@@ -1454,7 +1454,7 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 	]:
 		filtered_calendars = frappe.get_all(
 			"Resource Booking Calendar",
-			fields=["name", "item", "uom"],
+			fields=["name", "booking_resource", "uom"],
 			filters=filters,
 			limit=1,
 		)

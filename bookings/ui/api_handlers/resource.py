@@ -142,7 +142,6 @@ def _get_resources(filters=None, limit=0):
 	)
 
 	query_filters = [
-		# ["enable_item_booking", "=", 1],
 		["item_code", "in", item_codes],
 		["published", "=", 1],
 	]

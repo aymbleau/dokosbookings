@@ -106,14 +106,8 @@ const itemBookingDialog = (frm) => {
 		target: "Resource Booking",
 		setters: [
 			{
-				fieldname: "item_name",
+				fieldname: "booking_resource",
 				fieldtype: "Data",
-				hidden: 1,
-			},
-			{
-				fieldname: "enable_item_booking",
-				fieldtype: "Check",
-				value: 1,
 				hidden: 1,
 			},
 		],
@@ -143,7 +137,7 @@ const book_items = (frm, values) => {
 
 const new_booking = (frm, value) => {
 	return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event", {
-		item: value,
+		booking_resource: value,
 		start: frm.doc.starts_on,
 		end: frm.doc.ends_on,
 		status: "Not confirmed",

@@ -13,7 +13,6 @@ export interface website_item_t {
   website_warehouse: string | null
   ranking: number
   on_backorder: 0 | 1
-  enable_item_booking: 0 | 1
   no_add_to_cart: 0 | 1
   is_recurring_item: 0 | 1
   in_stock: 0 | 1

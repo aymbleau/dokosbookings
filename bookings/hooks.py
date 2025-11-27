@@ -39,7 +39,6 @@ web_include_js = "portal.bundle.js"
 # include js in doctype views
 doctype_js = {
 	"Company": "public/js/company.js",
-	"Item": "public/js/item.js",
 	"Event": "public/js/event.js",
 	"Google Calendar": "public/js/google_calendar.js",
 	"Quotation": "public/js/quotation.js",

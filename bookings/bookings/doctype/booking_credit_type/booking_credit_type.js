@@ -8,14 +8,6 @@ frappe.ui.form.on("Booking Credit Type", {
 				query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms",
 			};
 		});
-
-		frm.set_query("item", "conversion_table", function (doc) {
-			return {
-				filters: {
-					enable_item_booking: 1,
-				},
-			};
-		});
 	},
 
 	refresh(frm) {
@@ -55,13 +47,6 @@ frappe.ui.form.on("Booking Credit Type", {
 					options: "Item",
 					placeholder: __("20 coworking days ticket"),
 					required: true,
-					get_query: function () {
-						return {
-							filters: {
-								enable_item_booking: 1,
-							},
-						};
-					}
 				}
 			],
 			primary_action_label: __("Add this rule"),
