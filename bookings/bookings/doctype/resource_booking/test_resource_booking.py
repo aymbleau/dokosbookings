@@ -1188,17 +1188,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			}
 		).save()
 
-		self.res = frappe.get_doc(
-			{
-				"doctype": "Booking Resource",
-				"label": "TestResourceBookingCalendar",
-				"item": self.itm.name,
-				"item_group": self.itm.item_group,
-				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
-			}
-		)
-		self.res.save()
-
 		self.cal1 = frappe.get_doc(
 			{
 				"doctype": "Resource Booking Calendar",
@@ -1213,8 +1202,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal2",
-				"uom": "",
-				"item": self.itm.name,
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
@@ -1223,8 +1210,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal3",
-				"uom": self.itm.sales_uom,
-				"item": "",
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
@@ -1233,18 +1218,49 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal4",
-				"uom": "",
-				"item": "",
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
+
+		self.res = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "TestResourceBookingCalendar",
+				"item": self.itm.name,
+				"item_group": self.itm.item_group,
+				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
+			}
+		)
+
+		self.res.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": self.cal1.name
+		})
+
+		self.res.append("prices", {
+			"rate": 50.0,
+			"uom": "Half-day",
+			"calendar": self.cal2.name
+		})
+
+		self.res.append("prices", {
+			"rate": 100.0,
+			"uom": "Day",
+			"calendar": self.cal3.name
+		})
+
+		self.res.append("prices", {
+			"rate": 600.0,
+			"uom": "Mois",
+			"calendar": self.cal4.name
+		})
+		self.res.save()
 
 		return super().setUp()
 
 	def test_item_calendar_order(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
-
-		current_run = None
 
 		def check(expected, booking_resource, uom):
 			actual = get_item_calendar(booking_resource, uom)["name"]
@@ -1252,39 +1268,9 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 				self.assertEqual(actual, expected)
 			except AssertionError:
 				print(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})")
-				print("current_run =", list(map(lambda x: x.name, current_run)))
 				raise
 
-		def check_run(run):
-			nonlocal current_run
-			current_run = run
-			for doc in run:
-				doc.save()  # update modified timestamp
-
-			check("cal1", self.res.name, self.res.sales_uom)  # perfect match
-			check("cal2", self.res.name, "Ipsum")  # fallback to cal2 (item)
-			check("cal1", self.res.name, "")  # defaults to sales_uom, perfect match
-
-			# Weird cases
-			check("cal3", "Lorem", self.res.sales_uom)  # fallback to cal3 (uom)
-			check("cal4", "Lorem", "Ipsum")  # catch-all
-			check("cal4", "Lorem", "")  # catch-all
-
-			# Not relevant
-			check("cal3", "", self.res.sales_uom)  # weird case
-			check("cal4", "", "Ipsum")  # catch-all
-			check("cal4", "", "")
-
-		runs = [
-			(self.cal1, self.cal2, self.cal3, self.cal4),
-			(self.cal2, self.cal3, self.cal4, self.cal1),
-			(self.cal3, self.cal4, self.cal1, self.cal2),
-			(self.cal4, self.cal1, self.cal2, self.cal3),
-			(self.cal4, self.cal3, self.cal2, self.cal1),
-			(self.cal1, self.cal4, self.cal3, self.cal2),
-			(self.cal2, self.cal1, self.cal4, self.cal3),
-			(self.cal3, self.cal2, self.cal1, self.cal4),
-		]
-
-		for run in runs:
-			check_run(run)
+		check("cal1", self.res.name, "Hour") 
+		check("cal2", self.res.name, "Half-day")
+		check("cal3", self.res.name, "Day")
+		check("cal4", self.res.name, "Mois")

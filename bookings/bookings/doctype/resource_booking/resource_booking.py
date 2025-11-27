@@ -1440,35 +1440,6 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
 			}
 
-	if resource and not uom:
-		uom = frappe.get_cached_value("Booking Resource", resource, "sales_uom")
-
-	resource = resource or ""
-	uom = uom or ""
-
-	for filters in [
-		dict(booking_resource=resource, uom=uom),
-		dict(booking_resource=resource, uom=""),
-		dict(booking_resource="", uom=uom),
-		dict(booking_resource="", uom=""),
-	]:
-		filtered_calendars = frappe.get_all(
-			"Resource Booking Calendar",
-			fields=["name", "booking_resource", "uom"],
-			filters=filters,
-			limit=1,
-		)
-		if filtered_calendars:
-			return {
-				"type": "Daily",
-				"calendar": frappe.get_all(
-					"Resource Booking Calendars",
-					filters={"parent": filtered_calendars[0].name, "parenttype": "Resource Booking Calendar"},
-					fields=["start_time", "end_time", "day", "whole"],
-				),
-				"name": filtered_calendars[0].name,
-			} # type: ignore
-
 	return {"type": "Daily", "calendar": [], "name": None} # type: ignore
 
 

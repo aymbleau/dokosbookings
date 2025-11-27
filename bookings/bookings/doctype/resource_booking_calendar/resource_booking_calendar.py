@@ -28,10 +28,8 @@ class ResourceBookingCalendar(Document):
 		from frappe.types import DF
 
 		booking_calendar: DF.Table[ResourceBookingCalendars]
-		booking_resource: DF.Link | None
 		calendar_title: DF.Data
 		exceptions: DF.Table[ResourceBookingCalendarException]
-		uom: DF.Link | None
 	# end: auto-generated types
 
 	def clear_cache(self):

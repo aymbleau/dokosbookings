@@ -8,10 +8,6 @@
  "engine": "InnoDB",
  "field_order": [
   "calendar_title",
-  "section_break_2",
-  "uom",
-  "column_break_4",
-  "booking_resource",
   "booking_calendar_section",
   "booking_calendar_setup_button",
   "booking_calendar",
@@ -22,24 +18,10 @@
   {
    "fieldname": "calendar_title",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Calendar Title",
    "reqd": 1,
    "unique": 1
-  },
-  {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "uom",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Unit of Measure",
-   "options": "UOM"
-  },
-  {
-   "fieldname": "column_break_4",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "booking_calendar_section",
@@ -69,17 +51,11 @@
    "fieldtype": "Table",
    "label": "Exceptions",
    "options": "Resource Booking Calendar Exception"
-  },
-  {
-   "fieldname": "booking_resource",
-   "fieldtype": "Link",
-   "label": "Resource",
-   "options": "Booking Resource"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-06 11:33:19.662683",
+ "modified": "2025-11-27 15:45:45.069262",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Resource Booking Calendar",
