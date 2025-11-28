@@ -3,7 +3,6 @@ import frappe
 
 @frappe.whitelist()
 def upload_file():
-
 	from frappe.handler import upload_file as _upload_file
 
 	file_name: str = frappe.form_dict.file_name or ""  # type: ignore
@@ -18,3 +17,12 @@ def upload_file():
 		frappe.request.files["file"].filename = file_name
 
 	return _upload_file()
+
+
+@frappe.whitelist()
+def upload_profile_picture():
+	from frappe.handler import upload_file as _upload_file
+
+	doc = _upload_file()
+	frappe.db.set_value("User", frappe.session.user, "user_image", doc.file_url)
+	return doc
