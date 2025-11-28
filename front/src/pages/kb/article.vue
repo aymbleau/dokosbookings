@@ -54,7 +54,7 @@ function getStatusColor(status: string) {
 <template>
   <BLayout>
     <BLayoutPage v-if="article" as="article">
-      <BHeader :title="article.title">
+      <BHeader :title="article.title" :back-to="{name: 'Articles'}">
         <BRichCardBadge :class="getStatusColor(article.level_class_color)">
           {{ article.level }}
         </BRichCardBadge>
@@ -63,7 +63,7 @@ function getStatusColor(status: string) {
 
       <div class="flex flex-wrap-reverse relative">
         <main class="flex-1 max-w-[70ch]">
-          <div class="ql-editor" v-if="article.content" v-html="article.content" ref="div" />
+          <div class="ql-editor prose-f" v-if="article.content" v-html="article.content" ref="div" />
         </main>
         <nav v-if="toc?.length" class="flex flex-col items-center max-lg:hidden">
           <div class="sticky top-0">

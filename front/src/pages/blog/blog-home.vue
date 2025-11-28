@@ -2,7 +2,10 @@
 import BProfileMeta from "@/components/widgets/BProfileMeta.vue";
 import { formatDate } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
-import { BCoverButton, BHeader, BLayout, BLayoutGrid, BLayoutPage, BRichCard, BRichCardBadge } from "@/dokos-ui";
+import { usePortalSettings } from "@/composables/settings";
+import { BBadge, BCoverButton, BHeader, BLayout, BLayoutGrid, BLayoutPage, BRichCard, BRichCardBadge } from "@/dokos-ui";
+
+const bps = usePortalSettings()
 
 const { data: posts } = useCachedResource<any[]>(
   "bookings.ui.api.list_blog_posts",
@@ -12,26 +15,33 @@ const { data: posts } = useCachedResource<any[]>(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Blog" />
+      <BHeader :title="bps?.blog_title || 'Actualités'" />
 
       <article v-if="posts?.[0]" class="grid grid-cols-12 gap-6 items-center group relative">
         <div v-if="posts[0].cover_image" class="w-full h-full aspect-[2] col-span-5">
           <img
-            class="w-full h-full rounded shadow-lg object-cover object-top transform transition-transform duration-200 group-hover:scale-105"
+            class="w-full h-full rounded shadow-lg object-contain p-2 object-top transform transition-transform duration-200 group-hover:scale-105"
             :src="posts[0].cover_image"
           />
         </div>
 
         <div class="flex flex-col px-4 py-1 col-span-7">
-          <div class="font-semibold text-xl truncate mb-1">
+          <div class="mb-2">
+            <BBadge theme="primary" size="sm">
+              Article à la une
+            </BBadge>
+          </div>
+          <div class="font-bold text-3xl truncate mb-1">
             {{ posts[0].title }}
           </div>
           <BProfileMeta
+            class="!text-lg"
             label="Author"
             icon="user"
             :value="posts[0].full_name"
           />
           <BProfileMeta
+            class="!text-lg"
             label="Published On"
             icon="calendar"
             :value="formatDate(new Date(posts[0].published_on))"
@@ -40,6 +50,8 @@ const { data: posts } = useCachedResource<any[]>(
 
         <BCoverButton :to="{ name: 'Blog Post', params: { postId: posts[0].route } }" />
       </article>
+
+      <hr>
 
       <BLayoutGrid v-if="posts?.length > 1">
         <BRichCard

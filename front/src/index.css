@@ -35,3 +35,43 @@
 		shadow-2xl
 	}
 }
+
+.prose-f {
+	img {
+		@apply rounded-sm shadow-lg;
+		max-height: 70vh;
+	}
+
+	pre {
+		background-color: color-mix(in lab, var(--theme-primary) 25%, var(--theme-foreground));
+		color: var(--theme-background);
+		overflow: auto;
+	}
+
+	strong, em {
+		color: color-mix(in lab, var(--theme-primary) 50%, var(--theme-foreground));
+	}
+
+	ul, ol {
+		::marker {
+			@apply font-bold;
+			color: color-mix(in lab, var(--theme-primary) 75%, var(--theme-foreground));
+		}
+	}
+
+	ol {
+		list-style-type: decimal;
+	}
+
+	ul {
+		list-style-type: disc;
+
+		ul {
+			list-style-type: circle;
+
+			ul {
+				list-style-type: square;
+			}
+		}
+	}
+}

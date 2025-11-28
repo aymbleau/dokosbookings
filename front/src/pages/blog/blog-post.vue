@@ -41,7 +41,7 @@ function* _buildToc() {
 <template>
   <BLayout>
     <BLayoutPage v-if="post" as="article">
-      <BHeader :title="post.title"></BHeader>
+      <BHeader :title="post.title" :back-to="{name: 'Blog Posts'}"></BHeader>
 
       <template v-if="post.image" #intro>
         <img class="object-cover md:hidden max-h-[30vh] w-full" :src="post.image" />
@@ -49,13 +49,14 @@ function* _buildToc() {
 
       <section v-if="post.image" class="max-md:hidden">
         <img class="rounded object-cover max-h-[50vh] w-full" :src="post.image" />
+        <hr class="mt-8 border-b-4" />
       </section>
 
-      <div class="flex flex-wrap-reverse relative">
-        <main class="flex-1 max-w-[70ch]">
+      <div class="flex relative">
+        <main class="flex-1">
           <div class="ql-editor" v-if="post.intro" v-html="post.intro" />
           <div
-            class="ql-editor"
+            class="ql-editor prose-f"
             v-if="post.content"
             v-html="post.content"
             ref="div"
@@ -63,7 +64,7 @@ function* _buildToc() {
         </main>
         <nav
           v-if="toc?.length"
-          class="flex flex-col items-center max-lg:hidden"
+          class="flex flex-col items-center max-xl:hidden w-64"
         >
           <div class="sticky top-0">
             <div class="font-semibold">Table des matières</div>
