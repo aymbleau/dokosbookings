@@ -65,9 +65,13 @@ class BookingCreditLedger(Document):
 		)
 
 		if self.user:
-			query = query.where(booking_credit.user.isnull() | (booking_credit.user == self.user))
+			query = query.where(
+				booking_credit.user.isnull()
+				| (booking_credit.user == "")
+				| (booking_credit.user == self.user)
+			)
 		else:
-			query = query.where(booking_credit.user == "")
+			query = query.where(booking_credit.user.isnull() | (booking_credit.user == ""))
 
 		booking_credits = query.run(as_dict=True)
 
