@@ -57,7 +57,6 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.CALENDAR_1.insert()
 
-		frappe.db.set_single_value("Venue Settings", "enable_simultaneous_booking", 1)
 		# TODO: create resource first and use it in tests
 		cls.RESOURCE_1 = frappe.get_doc(
 			{
@@ -1299,6 +1298,7 @@ def setup_venue_settings():
 	venue_settings.minute_uom = "Minute"
 	venue_settings.month_uom = "Month"
 	venue_settings.venue_units_of_measure = []
+	venue_settings.enable_simultaneous_booking = 1
 	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
 	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
 	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
