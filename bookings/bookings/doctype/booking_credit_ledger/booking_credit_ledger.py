@@ -79,13 +79,17 @@ class BookingCreditLedger(Document):
 			frappe.throw(_("Please add some booking credits before making a deduction"))
 
 		total_credits = cint(self.credits) * -1
+		remaining = total_credits
 		for bc in booking_credits:
-			remaining = self.set_fifo_balance(bc, total_credits)
+			remaining = self.set_fifo_balance(bc, remaining)
 			if not remaining:
 				break
 
-	def set_fifo_balance(self, booking_credit, total_credits):
-		usable_balance = min(cint(booking_credit.balance), total_credits)
+		if remaining:
+			frappe.throw(_("Please add some booking credits before making a deduction"))
+
+	def set_fifo_balance(self, booking_credit, credits_needed):
+		usable_balance = min(cint(booking_credit.balance), credits_needed)
 
 		doc = frappe.get_doc("Booking Credit", booking_credit.name)
 		doc.append(
@@ -97,8 +101,7 @@ class BookingCreditLedger(Document):
 		doc.flags.ignore_mandatory = True
 		doc.save()
 
-		total_credits -= usable_balance
-		return total_credits
+		return credits_needed - usable_balance
 
 
 def create_ledger_entry(**kwargs):
