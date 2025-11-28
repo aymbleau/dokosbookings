@@ -25,6 +25,7 @@ class TestBookingResource(IntegrationTestCase):
 	def test_website_prices(self):
 		# Create a "3 months" UOM
 		frappe.new_doc("UOM", uom_name="3 months").insert()
+		frappe.new_doc("UOM", uom_name="Half-day").insert(ignore_if_duplicate=True)
 
 		# Add conversion factors to Venue Settings
 		venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
@@ -32,6 +33,7 @@ class TestBookingResource(IntegrationTestCase):
 		venue_settings.month_uom = "Month"
 		venue_settings.venue_units_of_measure = []
 		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
+		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
 		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
 		venue_settings.venue_long_uoms = []
 		venue_settings.append(

@@ -32,6 +32,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls._old_curr_date = frappe.flags.current_date
 		frappe.flags.current_date = None
 
+		setup_venue_settings()
+
 		cls.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -43,6 +45,18 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.ITEM_BOOKABLE_1.insert()
 
+		cls.CALENDAR_1 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
+				],
+			}
+		)
+		cls.CALENDAR_1.insert()
+
 		frappe.db.set_single_value("Venue Settings", "enable_simultaneous_booking", 1)
 		# TODO: create resource first and use it in tests
 		cls.RESOURCE_1 = frappe.get_doc(
@@ -53,7 +67,13 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": cls.ITEM_BOOKABLE_1.item_group,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
-		).insert()
+		)
+		cls.RESOURCE_1.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_1.name
+		})
+		cls.RESOURCE_1.insert()
 
 		cls.ITEM_SUB_1 = frappe.get_doc(
 			{
@@ -77,48 +97,11 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		# })
 		# cls.ITEM_TICKET_1.insert()
 
-		cls.CALENDAR_1 = frappe.get_doc(
-			{
-				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
-				"uom": None,
-				"booking_resource": cls.RESOURCE_1.name,
-				"booking_calendar": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
-				],
-			}
-		)
-		cls.CALENDAR_1.insert()
-
-		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
-			{
-				"doctype": "Item",
-				"item_code": "Rarely available coworking space",
-				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
-				"sales_uom": "Hour",
-				"is_stock_item": 0,
-			}
-		)
-		cls.ITEM_BOOKABLE_2.insert()
-
-		cls.RESOURCE_2 = frappe.get_doc(
-			{
-				"doctype": "Booking Resource",
-				"item": "Rarely available coworking space",
-				"label": "Rarely available coworking space",
-				"item_group": cls.ITEM_BOOKABLE_2.item_group,
-				"simultaneous_bookings_allowed": 1,
-			}
-		).insert()
-
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "_Test Booking Calendar for Rarely available coworking space",
-				"uom": None,
-				"booking_resource": cls.RESOURCE_2.name,
 				"booking_calendar": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
 				],
@@ -149,6 +132,46 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.CALENDAR_2.insert()
 
+		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "Rarely available coworking space",
+				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+			}
+		)
+		cls.ITEM_BOOKABLE_2.insert()
+
+		cls.RESOURCE_2 = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"item": "Rarely available coworking space",
+				"label": "Rarely available coworking space",
+				"item_group": cls.ITEM_BOOKABLE_2.item_group,
+				"simultaneous_bookings_allowed": 1,
+			}
+		)
+		cls.RESOURCE_2.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_2.name
+		})
+		cls.RESOURCE_2.insert()
+
+		cls.CALENDAR_3 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
+					for d in ALL_DAYS
+				],
+			}
+		)
+		cls.CALENDAR_3.insert()
+
 		cls.ITEM_BOOKABLE_3 = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -169,22 +192,13 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": cls.ITEM_BOOKABLE_3.item_group,
 				"simultaneous_bookings_allowed": 1,
 			}
-		).insert()
-
-		cls.CALENDAR_3 = frappe.get_doc(
-			{
-				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
-				"uom": None,
-				"booking_resource": cls.RESOURCE_3.name,
-				"booking_calendar": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
-					for d in ALL_DAYS
-				],
-			}
 		)
-		cls.CALENDAR_3.insert()
+		cls.RESOURCE_3.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_3.name
+		})
+		cls.RESOURCE_3.insert()
 
 	@classmethod
 	def tearDownClass(cls) -> None:
@@ -260,7 +274,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 					"item": item,
 					"qty": 1,
 					"uom": "Month",
-					"booked_resource": self.RESOURCE_1.name if resource_booking else None, # type: ignore
+					"booking_resource": self.RESOURCE_1.name if resource_booking else None, # type: ignore
 				}
 			],
 		)
@@ -810,7 +824,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability1(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, )
 		self.addCleanup(subscription.delete)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
@@ -824,8 +838,8 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability2(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
-		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
+		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
+		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription1.delete)
 		self.addCleanup(subscription2.delete)
 
@@ -848,7 +862,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_mid = add_to_date(dt_start, days=1)
 		dt_end = add_to_date(dt_start, days=2)
 
-		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
@@ -875,7 +889,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
@@ -1173,6 +1187,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
+		setup_venue_settings()
 
 	def setUp(self) -> None:
 		for name in frappe.get_all("Resource Booking Calendar", pluck="name"):
@@ -1252,7 +1267,7 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.res.append("prices", {
 			"rate": 600.0,
-			"uom": "Mois",
+			"uom": "Month",
 			"calendar": self.cal4.name
 		})
 		self.res.save()
@@ -1273,4 +1288,18 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 		check("cal1", self.res.name, "Hour") 
 		check("cal2", self.res.name, "Half-day")
 		check("cal3", self.res.name, "Day")
-		check("cal4", self.res.name, "Mois")
+		check("cal4", self.res.name, "Month")
+
+def setup_venue_settings():
+	# Add missing UOM
+	frappe.new_doc("UOM", uom_name="Half-day").insert(ignore_if_duplicate=True)
+
+	# Add conversion factors to Venue Settings
+	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
+	venue_settings.minute_uom = "Minute"
+	venue_settings.month_uom = "Month"
+	venue_settings.venue_units_of_measure = []
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
+	venue_settings.save()
