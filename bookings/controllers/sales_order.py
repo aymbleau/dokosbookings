@@ -167,10 +167,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
-			if all(
-				d.resource_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
-				for d in self.items
-			):
+			if all(d.resource_booking for d in self.items):
 				self.skip_delivery_note = 1
 
 

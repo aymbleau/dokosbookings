@@ -2,9 +2,9 @@ import frappe
 from pypika.functions import Coalesce
 
 
-def get_resource_booking_calendar(item: str | None = None, uom: str | None = None):
+def get_resource_booking_calendar(resource: str | None = None, uom: str | None = None):
 	# Find Booking Resource for the item
-	if item and uom:
+	if resource and uom:
 		BR = frappe.qb.DocType("Booking Resource")
 		BRP = frappe.qb.DocType("Booking Resource Pricing")
 
@@ -15,7 +15,7 @@ def get_resource_booking_calendar(item: str | None = None, uom: str | None = Non
 			.left_join(BRP)
 			.on((BR.name == BRP.parent) & (BRP.parenttype == "Booking Resource") & (BRP.uom == uom))
 			.select(BRP.calendar)
-			.where(BR.item == item)
+			.where(BR.name == resource)
 			.limit(1)
 		)
 

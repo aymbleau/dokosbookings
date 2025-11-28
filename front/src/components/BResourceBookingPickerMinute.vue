@@ -24,7 +24,7 @@ const dateRangeStart = defineModel<Date>("dateRangeStart", {
 const dateRangeEnd = computed(() => dateRangeStart.value);
 
 const slotsRes: Resource<booking_resource_slot_t[]> = createResource({
-  url: "webshop.templates.pages.cart.get_availabilities_for_cart",
+  url: "bookings.ui.api.get_availabilities_for_cart",
 });
 const slots = computed(() => {
   const slots = slotsRes.data ?? [];
@@ -39,7 +39,7 @@ const params = computed(() => {
   return {
     start: ymd(dateRangeStart.value),
     end: ymd(addDays(dateRangeStart.value, 1)),
-    item: props.resource.item_code,
+    resource: props.resource.name,
     uom: uom.value,
     // party: ["Customer", useSelectedCustomer().value], // TODO: Make it work correctly
   };
@@ -53,14 +53,14 @@ const calendarBoundaries = ref({
 })
 
 const unavailabilitiesRes: Resource<booking_resource_slot_t[]> = createResource({
-  url: "bookings.ui.api_handlers.resource.get_unavailabilities_for_item",
+  url: "bookings.ui.api_handlers.resource.get_unavailabilities_for_resource",
 });
 
 const unavailabilitiesResParams = computed(() => {
   return {
     start: ymd(calendarBoundaries.value.start),
     end: ymd(addDays(calendarBoundaries.value.end, 1)),
-    item: props.resource.item_code,
+    resource: props.resource.name,
     uom: uom.value
   };
 });

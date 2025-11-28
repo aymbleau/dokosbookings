@@ -23,20 +23,13 @@ class ResourceBookingCalendar(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import ResourceBookingCalendarException
+		from bookings.bookings.doctype.resource_booking_calendars.resource_booking_calendars import ResourceBookingCalendars
 		from frappe.types import DF
-
-		from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import (
-			ResourceBookingCalendarException,
-		)
-		from bookings.bookings.doctype.resource_booking_calendars.resource_booking_calendars import (
-			ResourceBookingCalendars,
-		)
 
 		booking_calendar: DF.Table[ResourceBookingCalendars]
 		calendar_title: DF.Data
 		exceptions: DF.Table[ResourceBookingCalendarException]
-		item: DF.Link | None
-		uom: DF.Link | None
 	# end: auto-generated types
 
 	def clear_cache(self):

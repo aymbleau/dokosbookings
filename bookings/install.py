@@ -10,7 +10,6 @@ from bookings.bookings.doctype.resource_booking.resource_booking import get_item
 def after_install():
 	add_custom_fields()
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
-	convert_items_to_resources()
 	set_venue_settings_defaults()
 	add_website_navbar_link()
 
@@ -282,45 +281,6 @@ def get_custom_fields():
 		],
 		"Item": [
 			{
-				"default": "0",
-				"fieldname": "enable_item_booking",
-				"fieldtype": "Check",
-				"label": "Enable Resource Booking",
-				"read_only": 1,
-				"insert_after": "has_variants",
-			},
-			{
-				"default": "1",
-				"depends_on": "eval:doc.enable_item_booking",
-				"fieldname": "simultaneous_bookings_allowed",
-				"fieldtype": "Int",
-				"label": "Simultaneous bookings allowed",
-				"print_hide": 1,
-				"insert_after": "enable_item_booking",
-			},
-			{
-				"collapsible": 1,
-				"depends_on": "eval:doc.enable_item_booking",
-				"fieldname": "calendar_section",
-				"fieldtype": "Tab Break",
-				"label": "Calendar",
-				"insert_after": "column_break_127",
-			},
-			{
-				"description": "Used for bookings synchronization with Google Calendar",
-				"fieldname": "google_calendar",
-				"fieldtype": "Link",
-				"label": "Google Calendar",
-				"options": "Google Calendar",
-				"insert_after": "calendar_section",
-			},
-			{
-				"fieldname": "calendar_color",
-				"fieldtype": "Color",
-				"label": "Calendar color",
-				"insert_after": "google_calendar",
-			},
-			{
 				"depends_on": "eval:doc.is_recurring_item",
 				"fieldname": "venue_management_section",
 				"fieldtype": "Section Break",
@@ -340,20 +300,6 @@ def get_custom_fields():
 
 
 def add_property_setters():
-	for fieldname in ["enable_item_booking", "simultaneous_bookings_allowed"]:
-		frappe.make_property_setter(
-			dict(
-				doctype="Item",
-				doctype_or_field="DocField",
-				fieldname=fieldname,
-				property="read_only",
-				value=1,
-				property_type="Check",
-			),
-			validate_fields_for_doctype=False,
-			is_system_generated=True,
-		)
-
 	for ps in PROPERTY_SETTERS:
 		assert ps["name"], "Property Setter name is required"
 		frappe.delete_doc_if_exists("Property Setter", ps["name"])
@@ -363,63 +309,6 @@ def add_property_setters():
 		doc.module = "Bookings"
 		doc.update(ps)
 		doc.insert()
-
-
-def convert_items_to_resources():
-	if frappe.get_all("Booking Resource"):
-		return
-
-	webshop_settings = frappe.get_single("Webshop Settings")
-	webshop_settings.flags.ignore_mandatory = True
-	webshop_settings.save()
-
-	resource_names = []
-	for item in frappe.get_all(
-		"Item",
-		filters={"enable_item_booking": 1, "disabled": 0},
-		fields=["name", "item_name", "item_group", "description", "stock_uom"],
-	):
-		booking_resource = frappe.new_doc("Booking Resource")
-		booking_resource.item = item.name
-		booking_resource.item_group = item.item_group
-		booking_resource.description = item.description
-		booking_resource.label = item.item_name if item.item_name.lower() not in resource_names else item.name
-		booking_resource.simultaneous_bookings_allowed = cint(item.simultaneous_bookings_allowed) or 1
-
-		if website_item_name := frappe.db.get_value("Website Item", dict(item_code=item.name)):
-			website_item = frappe.get_doc("Website Item", website_item_name)
-			booking_resource.website_item = website_item_name
-			booking_resource.published = website_item.published
-			booking_resource.image = website_item.website_image
-			booking_resource.slideshow = website_item.slideshow
-			booking_resource.label = website_item.web_item_name
-			booking_resource.calendar_display = website_item.calendar_display
-			booking_resource.html_description = website_item.web_long_description
-			booking_resource.route = website_item.route
-
-		booking_resource.grab_prices_from_price_list()
-		for price in booking_resource.prices:
-			if not price.uom:
-				price.uom = website_item.stock_uom if website_item_name else item.stock_uom
-
-		for price in booking_resource.prices:
-			calendar = get_item_calendar(item.name, price.uom)
-			if calendar.get("name"):
-				price.calendar = calendar.get("name")
-
-		if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
-			for price in booking_resource.prices:
-				if price.uom not in enabled_uoms:
-					booking_resource.remove(price)
-
-		try:
-			frappe.flags.no_uom_validation = True
-			booking_resource.insert()
-			resource_names.append(booking_resource.name.lower())
-			frappe.flags.no_uom_validation = False
-		except Exception:
-			print(f"Item: {item.name}")
-			print(frappe.get_traceback())
 
 
 def set_venue_settings_defaults():

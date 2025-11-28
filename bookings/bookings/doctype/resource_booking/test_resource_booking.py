@@ -8,6 +8,7 @@ from operator import itemgetter
 
 import frappe
 from erpnext import get_default_company
+from frappe.test_runner import make_test_records_for_doctype
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_to_date, get_datetime, getdate
 
@@ -20,14 +21,18 @@ ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 
 MAX_SIMULTANEOUS_BOOKINGS_1 = 2
 
-
 class BaseTestWithBookableItem(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
+		make_test_records_for_doctype("Resource Booking", force=True)
+		make_test_records_for_doctype("Subscription", force=True)
+		make_test_records_for_doctype("Customer", force=True)
 		super().setUpClass()
 
 		cls._old_curr_date = frappe.flags.current_date
 		frappe.flags.current_date = None
+
+		setup_venue_settings()
 
 		cls.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
@@ -40,11 +45,20 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.ITEM_BOOKABLE_1.insert()
 
-		print(get_default_company())
+		cls.CALENDAR_1 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
+				],
+			}
+		)
+		cls.CALENDAR_1.insert()
 
-		frappe.db.set_single_value("Venue Settings", "enable_simultaneous_booking", 1)
 		# TODO: create resource first and use it in tests
-		frappe.get_doc(
+		cls.RESOURCE_1 = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": "Coworking space - _Test Item for Resource Booking with Subscription",
@@ -52,7 +66,13 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": cls.ITEM_BOOKABLE_1.item_group,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
-		).insert()
+		)
+		cls.RESOURCE_1.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_1.name
+		})
+		cls.RESOURCE_1.insert()
 
 		cls.ITEM_SUB_1 = frappe.get_doc(
 			{
@@ -61,7 +81,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"is_stock_item": 0,
 				"sales_uom": "Unit",
-				"booked_item": cls.ITEM_BOOKABLE_1.name,
+				"booked_resource": cls.RESOURCE_1.name,
 				"is_recurring_item": 1,
 				"recurrence_periods": [{"recurrence_period": "Monthly"}],
 			}
@@ -76,48 +96,11 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		# })
 		# cls.ITEM_TICKET_1.insert()
 
-		cls.CALENDAR_1 = frappe.get_doc(
-			{
-				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
-				"uom": None,
-				"item": cls.ITEM_BOOKABLE_1.name,
-				"booking_calendar": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
-				],
-			}
-		)
-		cls.CALENDAR_1.insert()
-
-		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
-			{
-				"doctype": "Item",
-				"item_code": "Rarely available coworking space",
-				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
-				"sales_uom": "Hour",
-				"is_stock_item": 0,
-			}
-		)
-		cls.ITEM_BOOKABLE_2.insert()
-
-		frappe.get_doc(
-			{
-				"doctype": "Booking Resource",
-				"item": "Rarely available coworking space",
-				"label": "Rarely available coworking space",
-				"item_group": cls.ITEM_BOOKABLE_2.item_group,
-				"simultaneous_bookings_allowed": 1,
-			}
-		).insert()
-
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "_Test Booking Calendar for Rarely available coworking space",
-				"uom": None,
-				"item": cls.ITEM_BOOKABLE_2.name,
 				"booking_calendar": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
 				],
@@ -148,6 +131,46 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.CALENDAR_2.insert()
 
+		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "Rarely available coworking space",
+				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+			}
+		)
+		cls.ITEM_BOOKABLE_2.insert()
+
+		cls.RESOURCE_2 = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"item": "Rarely available coworking space",
+				"label": "Rarely available coworking space",
+				"item_group": cls.ITEM_BOOKABLE_2.item_group,
+				"simultaneous_bookings_allowed": 1,
+			}
+		)
+		cls.RESOURCE_2.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_2.name
+		})
+		cls.RESOURCE_2.insert()
+
+		cls.CALENDAR_3 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Resource Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
+					for d in ALL_DAYS
+				],
+			}
+		)
+		cls.CALENDAR_3.insert()
+
 		cls.ITEM_BOOKABLE_3 = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -160,20 +183,21 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		)
 		cls.ITEM_BOOKABLE_3.insert()
 
-		cls.CALENDAR_3 = frappe.get_doc(
+		cls.RESOURCE_3 = frappe.get_doc(
 			{
-				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
-				"uom": None,
+				"doctype": "Booking Resource",
 				"item": cls.ITEM_BOOKABLE_3.name,
-				"booking_calendar": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
-					for d in ALL_DAYS
-				],
+				"label": "Coworking space with whole slots",
+				"item_group": cls.ITEM_BOOKABLE_3.item_group,
+				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.CALENDAR_3.insert()
+		cls.RESOURCE_3.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": cls.CALENDAR_3.name
+		})
+		cls.RESOURCE_3.insert()
 
 	@classmethod
 	def tearDownClass(cls) -> None:
@@ -187,7 +211,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 
 	def makeBooking(
 		self,
-		booked_item: str,
+		booked_resource: str,
 		start: datetime,
 		end: datetime,
 		user: str | None = None,
@@ -199,7 +223,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		booking = frappe.get_doc(
 			{
 				"doctype": "Resource Booking",
-				"item": booked_item,
+				"booking_resource": booked_resource,
 				"starts_on": start,
 				"ends_on": end,
 				"user": user,
@@ -249,7 +273,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 					"item": item,
 					"qty": 1,
 					"uom": "Month",
-					"booked_item": self.ITEM_BOOKABLE_1.name if resource_booking else None,
+					"booking_resource": self.RESOURCE_1.name if resource_booking else None, # type: ignore
 				}
 			],
 		)
@@ -265,7 +289,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking1(self):
 		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)  # Create a booking
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)  # Create a booking
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -274,7 +298,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking2(self):  # identical, but without simultaneous bookings
 		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -283,11 +307,11 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking_overlap_exact_same_dt(self):
 		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)  # 8:00
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
 		with self.assertRaises(frappe.ValidationError):
 			# Here we try to book on the exact same slot: this should raise an exception.
-			self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -298,11 +322,11 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_start1 = add_to_date(dt_start2, hours=1)  # 9:00
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 10:00
 		dt_end2 = add_to_date(dt_end1, hours=1)  # 11:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start1, dt_end1)
 
 		with self.assertRaises(frappe.ValidationError):
 			# Here we try to book "around" the existing booking.
-			self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
+			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -313,8 +337,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 9:00
 		dt_start2 = dt_end1  # 9:00
 		dt_end2 = add_to_date(dt_start2, hours=1)  # 10:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -325,8 +349,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 9:00
 		dt_start2 = dt_end1  # 9:00
 		dt_end2 = add_to_date(dt_start2, hours=1)  # 10:00
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)  # order is reversed
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)  # order is reversed
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start1, dt_end1)
 
 	@IntegrationTestCase.change_settings(
 		"Venue Settings",
@@ -337,7 +361,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		@contextmanager
 		def make(dt_start, dt_end):
-			booking = self.makeBooking(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)  # Create a booking
+			booking = self.makeBooking(self.RESOURCE_1.name, dt_start, dt_end)  # Create a booking
 			yield booking
 			booking.delete()
 
@@ -379,7 +403,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			try:
 				with make(t(start), t(end)):
 					availabilities = get_availabilities(
-						self.ITEM_BOOKABLE_1.name, start=dt_now, end=add_to_date(dt_now, days=1), uom="Hour"
+						self.RESOURCE_1.name, start=dt_now, end=add_to_date(dt_now, days=1), uom="Hour"
 					)
 					self.assertEqual(len(availabilities), expected)  # 10 hours between 8:00-18:00
 					break
@@ -395,7 +419,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, days=1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name,
+			self.RESOURCE_1.name,
 			start=dt_start,  # NOTE: Only the date is taken into account
 			end=dt_end,
 			uom="Hour",
@@ -419,7 +443,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@IntegrationTestCase.change_settings(
@@ -437,34 +461,34 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	)
 	def test_availabilities_exceptional_closing_opening(self):
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="2777-01-01", end="2777-01-02", uom="Hour"
+			self.RESOURCE_2.name, start="2777-01-01", end="2777-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, before
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="2900-01-01", end="2900-01-02", uom="Hour"
+			self.RESOURCE_2.name, start="2900-01-01", end="2900-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 0)  # 0 hours because of exceptional closing
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="2901-01-01", end="2901-01-02", uom="Hour"
+			self.RESOURCE_2.name, start="2901-01-01", end="2901-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 2)  # 2 hours between 10:00-12:00, exceptional opening
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="2901-01-02", end="2902-01-03", uom="Hour"
+			self.RESOURCE_2.name, start="2901-01-02", end="2902-01-03", uom="Hour"
 		)
 		# TODO: exceptional opening should follow the normal calendar
 		self.assertEqual(len(availabilities), 24)
 		# self.assertEqual(len(availabilities), 10)  # 10 hours between 08:00-18:00
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="2903-01-01", end="2903-01-02", uom="Hour"
+			self.RESOURCE_2.name, start="2903-01-01", end="2903-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 0)  # 0 hours because of exceptional closing
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_2.name, start="4000-01-01", end="4000-01-02", uom="Hour"
+			self.RESOURCE_2.name, start="4000-01-01", end="4000-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, after
 
@@ -491,13 +515,13 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		frappe.set_user("Administrator")
 		past = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, past1, past2, user="test@example.com"
+			self.RESOURCE_1.name, past1, past2, user="test@example.com"
 		)
 		present = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, present1, present2, user="test@example.com"
+			self.RESOURCE_1.name, present1, present2, user="test@example.com"
 		)
 		future = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, future1, future2, user="test@example.com"
+			self.RESOURCE_1.name, future1, future2, user="test@example.com"
 		)
 
 		with rollbacker():
@@ -564,9 +588,9 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, hours=5)
 		# Can be seen in the web list, only by test@example.com
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user="test@example.com")
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, user="test@example.com")
 		# Cannot be seen in the web list
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
 		check_results("Administrator", 0, 0)  # Even Administrator cannot see these results
 		check_results("Guest", 0, 0)
@@ -586,16 +610,16 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		# Get initial booking count
 		initial_count_data = get_booking_count(
-			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+			resource=self.RESOURCE_1.name, starts_on=dt_start, ends_on=dt_end
 		)
 		initial_remaining = initial_count_data["remaining"]
 
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end, status="Not confirmed")
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, status="Not confirmed")
 
 
 		# Get booking count after creating "Not confirmed" booking
 		after_count_data = get_booking_count(
-			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+			resource=self.RESOURCE_1.name, starts_on=dt_start, ends_on=dt_end
 		)
 		after_remaining = after_count_data["remaining"]
 
@@ -613,15 +637,15 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		# Get initial booking count
 		initial_count_data = get_booking_count(
-			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+			resource=self.RESOURCE_1.name, starts_on=dt_start, ends_on=dt_end
 		)
 		initial_remaining = initial_count_data["remaining"]
 
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end, status="Not confirmed")
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, status="Not confirmed")
 
 		# Get booking count after creating "Not confirmed" booking
 		after_count_data = get_booking_count(
-			item=self.ITEM_BOOKABLE_1.name, starts_on=dt_start, ends_on=dt_end
+			resource=self.RESOURCE_1.name, starts_on=dt_start, ends_on=dt_end
 		)
 		after_remaining = after_count_data["remaining"]
 
@@ -669,7 +693,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, hours=duration_hours)
 
 		booking = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user=TEST_USER_1, deduct_booking_credits=1
+			self.RESOURCE_1.name, dt_start, dt_end, user=TEST_USER_1, deduct_booking_credits=1
 		)
 		booking.party_type = "Customer"
 		booking.party_name = customer
@@ -799,13 +823,13 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability1(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, )
 		self.addCleanup(subscription.delete)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@IntegrationTestCase.change_settings(
@@ -813,15 +837,15 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability2(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
-		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
+		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
+		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription1.delete)
 		self.addCleanup(subscription2.delete)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 0)
 
 	@IntegrationTestCase.change_settings(
@@ -837,19 +861,19 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_mid = add_to_date(dt_start, days=1)
 		dt_end = add_to_date(dt_start, days=2)
 
-		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_mid, uom="Hour"
+			self.RESOURCE_1.name, start=dt_start, end=dt_mid, uom="Hour"
 		)
 		self.assertEqual(len(availabilities1), 10)  # 10 hours between 8:00-18:00
 
-		availabilities2 = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_mid, end=dt_end, uom="Hour")
+		availabilities2 = get_availabilities(self.RESOURCE_1.name, start=dt_mid, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities2), 0)  # subscription started
 
 		availabilities_full = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
 		)
 		self.assertEqual(len(availabilities_full), 10)  # 10 hours of the first period
 
@@ -864,18 +888,18 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name)
+		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
 		)
 		self.assertEqual(len(availabilities1), 0)  # The subscription is active
 
 		subscription.cancel_subscription(cancellation_date=dt_start.date())
 
 		availabilities2 = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
 		)
 		self.assertEqual(len(availabilities2), 10)  # The subscription was cancelled
 
@@ -902,7 +926,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 
 		n_slots1 = count_slots(dt_base, dt_sub_start)
 		availabilities1 = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_base, end=dt_sub_start, uom="Hour"
+			self.RESOURCE_1.name, start=dt_base, end=dt_sub_start, uom="Hour"
 		)
 		self.assertEqual(len(availabilities1), n_slots1)  # subscription does not even exist
 
@@ -911,19 +935,19 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		subscription.cancel_subscription(cancellation_date=dt_sub_end.date())
 
 		self.assertEqual(
-			len(get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_base, end=dt_sub_start, uom="Hour")),
+			len(get_availabilities(self.RESOURCE_1.name, start=dt_base, end=dt_sub_start, uom="Hour")),
 			count_slots(dt_base, dt_sub_start),
 		)  # subscription not started yet
 
 		self.assertEqual(
 			len(
-				get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_sub_start, end=dt_sub_end, uom="Hour")
+				get_availabilities(self.RESOURCE_1.name, start=dt_sub_start, end=dt_sub_end, uom="Hour")
 			),
 			0,
 		)  # subscription just started and ended
 
 		self.assertEqual(
-			len(get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_sub_end, end=dt_end, uom="Hour")),
+			len(get_availabilities(self.RESOURCE_1.name, start=dt_sub_end, end=dt_end, uom="Hour")),
 			count_slots(dt_sub_end, dt_end),
 		)  # subscription already ended
 
@@ -935,7 +959,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_start = add_to_date(dt_sub_start, days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 		subscription = self.makeSubscription(
@@ -943,7 +967,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		)
 		self.addCleanup(subscription.delete)
 
-		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@IntegrationTestCase.change_settings(
@@ -956,17 +980,17 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_end = add_to_date(dt_start, days=1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
 		self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1, status="In cart"
+			self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1, status="In cart"
 		)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 9 + [1])
@@ -982,7 +1006,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 				self.assertEqual(avail["number"], 0)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 9)  # a spot is taken by TEST_USER_1
@@ -1001,15 +1025,15 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_end = add_to_date(dt_start, days=1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 9 + [1])
@@ -1025,7 +1049,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 				self.assertEqual(avail["number"], 0)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 9)  # a spot is taken by TEST_USER_1
@@ -1047,15 +1071,15 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		self.assertEqual(n_hours_taken, 3, "invariant failed: date difference is not correct")
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(Counter(numbers), {0: 10 - n_hours_taken, 1: 1})
@@ -1071,7 +1095,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 				self.assertEqual(avail["number"], 0)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * (10 - n_hours_taken))
@@ -1093,15 +1117,15 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		self.assertEqual(n_hours_taken, 1, "invariant failed: date difference is not correct")
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 4 + [1] + [0] * 5)  # 5 free before, 1 taken, 4 free after
@@ -1117,7 +1141,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 				self.assertEqual(avail["number"], 0)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
@@ -1128,11 +1152,11 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 
 		for _i in range(MAX_SIMULTANEOUS_BOOKINGS_1 - 1):
 			self.makeBookingWithAutocleanup(
-				self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1
+				self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1
 			)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(Counter(numbers), Counter({0: 9, 2: 1}))  # 9 free total, 1 taken twice
@@ -1148,7 +1172,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 				self.assertEqual(avail["number"], 0)
 
 		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
 		)
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 9)
@@ -1159,6 +1183,11 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 
 
 class TestResourceBookingCalendar(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls) -> None:
+		make_test_records_for_doctype("Resource Booking", force=True)
+		setup_venue_settings()
+
 	def setUp(self) -> None:
 		for name in frappe.get_all("Resource Booking Calendar", pluck="name"):
 			frappe.get_doc("Resource Booking Calendar", name).delete()
@@ -1170,7 +1199,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
-				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		).save()
 
@@ -1188,8 +1216,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal2",
-				"uom": "",
-				"item": self.itm.name,
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
@@ -1198,8 +1224,6 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal3",
-				"uom": self.itm.sales_uom,
-				"item": "",
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
@@ -1208,58 +1232,74 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			{
 				"doctype": "Resource Booking Calendar",
 				"calendar_title": "cal4",
-				"uom": "",
-				"item": "",
 				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
+
+		self.res = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "TestResourceBookingCalendar",
+				"item": self.itm.name,
+				"item_group": self.itm.item_group,
+				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
+			}
+		)
+
+		self.res.append("prices", {
+			"rate": 10.0,
+			"uom": "Hour",
+			"calendar": self.cal1.name
+		})
+
+		self.res.append("prices", {
+			"rate": 50.0,
+			"uom": "Half-day",
+			"calendar": self.cal2.name
+		})
+
+		self.res.append("prices", {
+			"rate": 100.0,
+			"uom": "Day",
+			"calendar": self.cal3.name
+		})
+
+		self.res.append("prices", {
+			"rate": 600.0,
+			"uom": "Month",
+			"calendar": self.cal4.name
+		})
+		self.res.save()
 
 		return super().setUp()
 
 	def test_item_calendar_order(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
 
-		current_run = None
-
-		def check(expected, item, uom):
-			actual = get_item_calendar(item, uom)["name"]
+		def check(expected, booking_resource, uom):
+			actual = get_item_calendar(booking_resource, uom)["name"]
 			try:
 				self.assertEqual(actual, expected)
 			except AssertionError:
-				print(f"({item=}, {uom=}) -> {actual} ({expected=})")
-				print("current_run =", list(map(lambda x: x.name, current_run)))
+				print(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})")
 				raise
 
-		def check_run(run):
-			nonlocal current_run
-			current_run = run
-			for doc in run:
-				doc.save()  # update modified timestamp
+		check("cal1", self.res.name, "Hour") 
+		check("cal2", self.res.name, "Half-day")
+		check("cal3", self.res.name, "Day")
+		check("cal4", self.res.name, "Month")
 
-			check("cal1", self.itm.name, self.itm.sales_uom)  # perfect match
-			check("cal2", self.itm.name, "Ipsum")  # fallback to cal2 (item)
-			check("cal1", self.itm.name, "")  # defaults to sales_uom, perfect match
+def setup_venue_settings():
+	# Add missing UOM
+	frappe.new_doc("UOM", uom_name="Half-day").insert(ignore_if_duplicate=True)
 
-			# Weird cases
-			check("cal3", "Lorem", self.itm.sales_uom)  # fallback to cal3 (uom)
-			check("cal4", "Lorem", "Ipsum")  # catch-all
-			check("cal4", "Lorem", "")  # catch-all
-
-			# Not relevant
-			check("cal3", "", self.itm.sales_uom)  # weird case
-			check("cal4", "", "Ipsum")  # catch-all
-			check("cal4", "", "")
-
-		runs = [
-			(self.cal1, self.cal2, self.cal3, self.cal4),
-			(self.cal2, self.cal3, self.cal4, self.cal1),
-			(self.cal3, self.cal4, self.cal1, self.cal2),
-			(self.cal4, self.cal1, self.cal2, self.cal3),
-			(self.cal4, self.cal3, self.cal2, self.cal1),
-			(self.cal1, self.cal4, self.cal3, self.cal2),
-			(self.cal2, self.cal1, self.cal4, self.cal3),
-			(self.cal3, self.cal2, self.cal1, self.cal4),
-		]
-
-		for run in runs:
-			check_run(run)
+	# Add conversion factors to Venue Settings
+	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
+	venue_settings.minute_uom = "Minute"
+	venue_settings.month_uom = "Month"
+	venue_settings.venue_units_of_measure = []
+	venue_settings.enable_simultaneous_booking = 1
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
+	venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
+	venue_settings.save()

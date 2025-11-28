@@ -1,4 +1,5 @@
 import json
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
@@ -8,6 +9,11 @@ from frappe.utils import get_datetime, get_fullname, now_datetime
 
 from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking, get_events_for_calendar
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
+
+
+if TYPE_CHECKING:
+	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
+
 
 RESOURCE_KEY = "booking_resource"
 
@@ -175,3 +181,27 @@ def _iter_custom_fields(doc: "ResourceBooking"):
 		if frappe.conf.developer_mode:
 			raise
 		frappe.log_error()
+
+
+@frappe.whitelist(allow_guest=True)
+def get_availabilities_for_cart(resource: str, start, end, uom: str | None = None):
+	from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
+
+	resource_doc: BookingResource = frappe.db.get_value(
+		"Booking Resource",
+		resource,
+		["published", "disabled", "calendar_display"],
+		as_dict=True,
+	) # type: ignore
+
+	if not (resource_doc and resource_doc.published and not resource_doc.disabled):
+		return frappe.throw(frappe._("Unavailable"))
+
+	# Check that the item is bookable and not hidden to Guest
+	if (
+		frappe.session.user == "Guest"
+		and resource_doc.calendar_display == "Only show calendar to logged in users"
+	):
+		return []
+
+	return get_availabilities(resource=resource, start=start, end=end, uom=uom)

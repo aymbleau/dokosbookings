@@ -27,26 +27,19 @@ class BookingResource(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
+		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import BookingResourceCustomFormField
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
-			BookingResourceBadges,
-		)
-		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import (
-			BookingResourceCustomFormField,
-		)
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
-			BookingResourcePricing,
-		)
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
-
 		badges: DF.Table[BookingResourceBadges]
-		calendar_display: DF.Literal[
-			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
-		]
+		calendar_color: DF.Color | None
+		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
 		description: DF.TextEditor | None
 		disabled: DF.Check
+		google_calendar: DF.Link | None
 		group: DF.Link | None
 		html_description: DF.TextEditor | None
 		image: DF.AttachImage | None
@@ -56,6 +49,7 @@ class BookingResource(Document):
 		prices: DF.Table[BookingResourcePricing]
 		published: DF.Check
 		route: DF.SmallText | None
+		sales_uom: DF.Link | None
 		services: DF.Table[BookingServices]
 		simultaneous_bookings_allowed: DF.Int
 		slideshow: DF.Link | None
@@ -66,6 +60,12 @@ class BookingResource(Document):
 	@staticmethod
 	def pricing_unique_key(pricing: "BookingResourcePricing") -> tuple:
 		return (pricing.uom, pricing.price_list)
+
+	@property
+	def sales_uom(self):
+		if self.prices:
+			return self.prices[0].uom
+		return ""
 
 	def validate(self):
 		if self.disabled:
@@ -131,7 +131,6 @@ class BookingResource(Document):
 			{
 				"description": self.description or item_doc.description,
 				"disabled": self.disabled,
-				"enable_item_booking": 1,
 				"image": self.image,
 				"is_sales_item": 1,
 				"item_name": self.label,
@@ -155,11 +154,10 @@ class BookingResource(Document):
 		self.item = item_doc.name
 		self.description = item_doc.description
 
-	def sync_website_item(self):
+	def sync_website_item(self): # TODO: remove relation with website item
 		webitem_doc = self.get_website_item_doc()
 		webitem_doc.update(
 			{
-				"enable_item_booking": 1,
 				"website_image": self.image,
 				"is_recurring_item": 0,
 				"item_code": self.item,

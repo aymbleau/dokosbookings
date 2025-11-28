@@ -59,8 +59,8 @@ frappe.views.calendar["Resource Booking"] = {
 			};
 
 			const load = async () => {
-				const item_code = arg.resource.id;
-				if (item_code === "null") {
+				const resource = arg.resource.id;
+				if (resource === "null") {
 					return clear();
 				}
 				// const doc = await frappe.model.with_doc("Item", item_code);
@@ -70,7 +70,7 @@ frappe.views.calendar["Resource Booking"] = {
 					{
 						start: now,
 						end: frappe.datetime.add_days(now, 7),
-						item: item_code,
+						resource: resource,
 						uom: "",
 						user: "*",
 						limit: 24,
@@ -79,7 +79,7 @@ frappe.views.calendar["Resource Booking"] = {
 
 				const current = await frappe.xcall(
 					"bookings.bookings.doctype.resource_booking.resource_booking.get_booking_count",
-					{ item: item_code }
+					{ resource: resource }
 				);
 
 				clear();
