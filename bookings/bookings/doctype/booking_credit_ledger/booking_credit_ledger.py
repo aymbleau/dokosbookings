@@ -60,6 +60,7 @@ class BookingCreditLedger(Document):
 			.where(booking_credit.status == "Active")
 			.where(booking_credit.docstatus == 1)
 			.where(booking_credit.date <= getdate(self.date))
+			.where(booking_credit.expiration_date >= getdate(self.date))
 			.orderby(booking_credit.expiration_date)
 			.orderby(booking_credit.date)
 		)
