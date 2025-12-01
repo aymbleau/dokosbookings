@@ -17,6 +17,7 @@
   "display_subscriptions_in_calendar",
   "allow_event_cancellation",
   "refund_credit",
+  "check_credits_valid_at_booking_date",
   "cancellation_delay",
   "role_allowed_to_skip_cart",
   "event_registration_section",
@@ -227,12 +228,18 @@
    "fieldname": "not_confirmed_bookings_block_slot",
    "fieldtype": "Check",
    "label": "Item bookings with status \"Not confirmed\" still block a slot"
+  },
+  {
+   "default": "0",
+   "fieldname": "check_credits_valid_at_booking_date",
+   "fieldtype": "Check",
+   "label": "Credits must be valid on booking start date"
   }
  ],
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-21 15:46:50.479056",
+ "modified": "2025-11-28 18:35:36.379817",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Venue Settings",

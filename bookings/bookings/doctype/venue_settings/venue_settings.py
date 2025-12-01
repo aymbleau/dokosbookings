@@ -35,6 +35,7 @@ class VenueSettings(Document):
 		allow_event_cancellation: DF.Check
 		cancellation_delay: DF.Duration | None
 		cart_settings_overrides: DF.Table[VenueCartSettings]
+		check_credits_valid_at_booking_date: DF.Check
 		clear_item_booking_draft_duration: DF.Int
 		day_uom: DF.Link | None
 		desk_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
