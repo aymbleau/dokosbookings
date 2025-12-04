@@ -3,7 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import now_datetime
+from frappe.utils import get_datetime
 
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	get_booking_credit_types_for_item,
@@ -82,6 +82,18 @@ def add_booking_credit_usage(doc, method):
 	if frappe.db.exists("Booking Credit Usage", {"resource_booking": doc.name, "docstatus": 1}):
 		return
 
+	# If the credits must be valid on the purchase date, so set the usage to today.
+	used_on_datetime = get_datetime()
+	assert used_on_datetime
+	check_credits_valid_at_booking_date = frappe.db.get_single_value(
+		"Venue Settings", "check_credits_valid_at_booking_date"
+	)
+	if check_credits_valid_at_booking_date:
+		# If the credits must be valid at the date of the booking, set the date of the usage to the booking's start datetime.
+		booking_start = get_datetime(doc.starts_on)
+		assert booking_start
+		used_on_datetime = booking_start
+
 	bct = get_booking_credit_types_for_item(doc.item, doc.uom)
 	usage = None
 	for bc in bct:
@@ -91,7 +103,7 @@ def add_booking_credit_usage(doc, method):
 			usage = frappe.get_doc(
 				{
 					"doctype": "Booking Credit Usage",
-					"datetime": now_datetime(),
+					"datetime": used_on_datetime,
 					"customer": doc.party_name,
 					"quantity": quantity,
 					"user": doc.user,
