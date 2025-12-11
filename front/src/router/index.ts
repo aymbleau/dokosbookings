@@ -53,6 +53,12 @@ const routes = [
     component: () => import("@/pages/resource/booking.vue"),
   },
   {
+    path: "/my-bookings",
+    alias: "/booking",
+    name: "My Bookings",
+    component: () => import("@/pages/resource/my-bookings.vue"),
+  },
+  {
     path: "/book",
     name: "Book",
     props: (route) => ({ u: route.query.u, r: route.query.r }),
@@ -107,6 +113,11 @@ const routes = [
     name: "EventRegister",
     props: true,
     component: () => import("@/pages/events/event-register.vue"),
+  },
+  {
+    path: "/my-event-registrations",
+    name: "My Event Registrations",
+    component: () => import("@/pages/events/my-event-registrations.vue"),
   },
   {
     path: "/credits",

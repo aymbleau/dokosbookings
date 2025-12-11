@@ -25,8 +25,15 @@ const { res, data } = useCachedResource<booking_event_t[]>(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Évènements">
+      <BHeader title="Évènements" :back-to="{ name: 'Home' }">
         <BHeaderActions>
+          <BButton
+            theme="primary"
+            leading-icon="calendar"
+            :to="{ name: 'My Event Registrations' }"
+          >
+            Voir mes inscriptions
+          </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
         </BHeaderActions>
       </BHeader>

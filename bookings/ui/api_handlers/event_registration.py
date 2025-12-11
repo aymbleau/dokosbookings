@@ -1,3 +1,5 @@
+import base64
+import json
 from dataclasses import dataclass
 from operator import itemgetter
 
@@ -16,7 +18,7 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	register_to_event as _register_to_event,
 )
 from bookings.ui.types import form_field_t, form_t
-from bookings.ui.utils import ui_get_event
+from bookings.ui.utils import ui_get_event, ui_get_party
 
 
 @dataclass
@@ -76,8 +78,46 @@ def register_to_event(**data):
 
 
 @frappe.whitelist()
-def list_event_registrations():
-	return []
+def list_event_registrations(_party: str = "", after: str | int = ""):
+	ER = frappe.qb.DocType("Event Registration")
+
+	conditions = ER.user == frappe.session.user
+	if p := ui_get_party():
+		if p.doctype == "Customer":
+			# conditions |= ((ER.party == p.name) & (ER.party_type == p.doctype))
+			conditions |= ER.customer == p.name
+
+	limit = 25
+	if after:
+		limit += int(after)
+
+	query = (
+		frappe.qb.from_(ER)
+		.select(
+			ER.name,
+			ER.docstatus,
+			ER.amount,
+			ER.first_name,
+			ER.last_name,
+			ER.payment_status,
+			ER.event,
+			ER.creation,
+		)
+		.where(conditions)
+		.orderby(ER.creation, ER.name, order=frappe.qb.desc)
+		.orderby(ER.name, order=frappe.qb.desc)
+		.limit(limit)
+	)
+
+	# if after:
+	# 	query = query.offset(int(after))
+
+	results = query.run(as_dict=True)
+	next_page = None if len(results) < limit else int(after or 0) + len(results)
+	return {
+		"results": results,
+		"next": next_page,
+	}
 
 
 EXTRAS = {

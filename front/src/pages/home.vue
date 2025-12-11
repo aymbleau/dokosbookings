@@ -50,9 +50,6 @@ const screen = useScreenSize()
       <BHeader title="Accueil" />
 
       <section>
-        <BHeader2 v-if="!screen.isMobileView.value"> Calendrier </BHeader2>
-        <BResourcePlanningCalendar v-if="!screen.isMobileView.value"/>
-
         <BHeader2> Liens rapides </BHeader2>
         <BLayoutGrid child-size="280px">
           <BButtonCard
@@ -83,6 +80,13 @@ const screen = useScreenSize()
             Signer ou résilier des contrats
           </BButtonCard>
         </BLayoutGrid>
+      </section>
+
+      <section>
+        <template v-if="!screen.isMobileView.value">
+          <BHeader2> Calendrier </BHeader2>
+          <BResourcePlanningCalendar/>
+        </template>
       </section>
 
       <section>

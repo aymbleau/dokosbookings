@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { BHeader, BLayout, BLayoutGrid, BLayoutPage } from "@/dokos-ui";
+import {
+  BHeader,
+  BHeaderActions,
+  BLayout,
+  BLayoutGrid,
+  BLayoutPage,
+} from "@/dokos-ui";
 import BResourceCard from "@/components/BResourceCard.vue";
 import BBadgeFilters from "@/components/BBadgeFilters.vue";
 import { useCachedResource } from "@/composables/resource";
@@ -21,8 +27,18 @@ function handleFiltered(items: website_item_t[]) {
 <template>
   <BLayout>
     <BLayoutPage v-if="data">
-      <BHeader title="Réserver" :back-to="{ name: 'Home' }" />
-      <BBadgeFilters 
+      <BHeader title="Réserver" :back-to="{ name: 'Home' }">
+        <BHeaderActions>
+          <BButton
+            theme="primary"
+            leading-icon="calendar"
+            :to="{ name: 'My Bookings' }"
+          >
+            Voir mes réservations
+          </BButton>
+        </BHeaderActions>
+      </BHeader>
+      <BBadgeFilters
         :items="data"
         filter-key="item_group"
         @filtered="handleFiltered"
