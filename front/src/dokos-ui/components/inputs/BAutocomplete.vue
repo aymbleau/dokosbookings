@@ -152,9 +152,19 @@ watch(vModel, close);
 const groups = computed(() => {
   if (!props.options || props.options.length == 0) return [];
 
-  let groups = props.options[0]?.group
-    ? props.options
-    : [{ group: "", items: props.options }];
+  // Handle case where props.options is a string
+  let options = props.options;
+  if (typeof props.options === 'string') {
+    options = props.options
+      .split('\n')
+      .map(item => item.trim())
+      .filter(item => item !== '')
+      .map(item => ({ label: item, value: item }));
+  }
+
+  let groups = options[0]?.group
+    ? options
+    : [{ group: "", items: options }];
 
   return groups
     .map((group, i) => {
