@@ -162,7 +162,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BXEditBoundary>
       </section>
 
-      <section v-if="res.data?.badges?.length">
+      <section v-if="missing_badges?.length">
         <BHeader2 class="mb-1">{{ "Badges nécessaires" }}</BHeader2>
         <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource :</div>
         <BLayoutGrid>
