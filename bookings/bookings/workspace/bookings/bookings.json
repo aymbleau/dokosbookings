@@ -7,7 +7,7 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"\ud83c\udfc3<span class=\\\"h2\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Resource Booking Rate\",\"col\":4}}]",
+ "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [
   {
@@ -212,7 +212,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-10-10 14:52:11.068843",
+ "modified": "2026-01-18 10:48:29.381347",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
@@ -236,15 +236,7 @@
  "quick_lists": [],
  "roles": [],
  "sequence_id": 1.0,
- "shortcuts": [
-  {
-   "doc_view": "List",
-   "label": "Resource Booking Rate",
-   "link_to": "Resource Booking Rate",
-   "report_ref_doctype": "Resource Booking",
-   "type": "Report"
-  }
- ],
+ "shortcuts": [],
  "title": "Dashboard",
  "type": "Workspace"
 }

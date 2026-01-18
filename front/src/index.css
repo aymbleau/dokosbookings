@@ -37,7 +37,7 @@
 }
 
 .prose-f {
-	img {
+	:is(img) {
 		@apply rounded-sm shadow-lg;
 		max-height: 70vh;
 	}
