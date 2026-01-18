@@ -40,7 +40,9 @@ class BookingBadge(Document):
 		return frappe.db.exists("Booking Badge", {
 			"user": self.user,
 			"badge_type": self.badge_type,
-			"status": "Active"
+			"name": ("!=", self.name),
+			"status": "Active",
+			"docstatus": 1
 		})
 
 
