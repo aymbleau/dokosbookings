@@ -1,7 +1,7 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
 from frappe.model.document import Document
 
 class BookingBadgeType(Document):
@@ -18,4 +18,11 @@ class BookingBadgeType(Document):
 		disabled: DF.Check
 	# end: auto-generated types
 
-	pass
+	def validate(self):
+		self.remove_disabled_badges()
+
+	def remove_disabled_badges(self):
+		if not self.is_new() and self.disabled:
+			resources = frappe.get_all("Booking Resource Badges", filters={"badge_type": self.name}, pluck="name")
+			for resource in resources:
+				frappe.delete_doc("Booking Resource Badges", resource)
