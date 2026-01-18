@@ -1,0 +1,20 @@
+{
+ "app": "bookings",
+ "creation": "2025-12-12 17:48:55.986249",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "Bookings",
+ "link": "/app/bookings",
+ "link_type": "External",
+ "logo_url": "/assets/bookings/images/logo_bookings.svg",
+ "modified": "2026-01-18 10:24:53.896496",
+ "modified_by": "Administrator",
+ "name": "Bookings",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
