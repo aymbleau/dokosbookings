@@ -76,6 +76,7 @@ declare module 'vue' {
     BTopBarContents: typeof import('./src/components/BTopBarContents.vue')['default']
     BUploadDocumentButton: typeof import('./src/components/list/BUploadDocumentButton.vue')['default']
     BUserDetailsForm: typeof import('./src/components/BUserDetailsForm.vue')['default']
+    BUserProfilePictureForm: typeof import('./src/components/BUserProfilePictureForm.vue')['default']
     BWithPriceDisplaySuffix: typeof import('./src/components/BWithPriceDisplaySuffix.vue')['default']
     BXButtons: typeof import('./src/components/edit/BXButtons.vue')['default']
     BXCancelButton: typeof import('./src/components/edit/BXCancelButton.vue')['default']
