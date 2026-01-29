@@ -431,7 +431,8 @@ class BookingContract(WebsiteGenerator):
 		for subscription in frappe.get_all(
 			"Subscription", filters={"booking_contract": self.name}, fields=["name", "cancellation_date"]
 		):
-			if getdate(subscription.cancellation_date) > getdate(termination_date):
+			# Non-fixed-duration subscriptions have no cancellation_date and must also be cancelled
+			if not subscription.cancellation_date or getdate(subscription.cancellation_date) > getdate(termination_date):
 				subscription_doc = frappe.get_doc("Subscription", subscription.name)
 				subscription_doc.cancel_subscription(
 					**{"cancellation_date": termination_date, "ignore_permissions": True}
