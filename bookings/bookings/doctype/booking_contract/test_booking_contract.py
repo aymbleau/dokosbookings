@@ -118,6 +118,48 @@ class TestBookingContract(IntegrationTestCase):
 			getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15))
 		)
 
+	def test_non_fixed_duration_contract_termination(self):
+		"""Terminating a non-fixed-duration contract should cancel linked subscriptions."""
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Non-Fixed Duration Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"fixed_duration": 0,
+				"minimum_duration": 3,
+				"prior_notice": 1,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Booking Item",
+				"qty": 1,
+				"uom": "Unit",
+				"description": "Test Item",
+			},
+		)
+		sales_order.insert()
+		sales_order.submit()
+
+		sales_order.reload()
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+
+		# Non-fixed-duration subscriptions have no cancellation_date
+		self.assertIsNone(subscription.cancellation_date)
+
+		termination_date = add_days(nowdate(), 30)
+		contract.terminate_contract(termination_date)
+
+		subscription.reload()
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(termination_date))
 
 
 ADDRESS_RECORDS = [
