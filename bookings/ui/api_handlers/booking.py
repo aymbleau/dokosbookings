@@ -51,7 +51,7 @@ def _get_bookings(limit=0):
 		)
 		.where(resource_booking.ends_on >= now_datetime())
 		.where(resource_booking.status.notin(["Cancelled", "In Cart"]))
-		.orderby(resource_booking.starts_on, order=Order.desc)
+		.orderby(resource_booking.starts_on, order=Order.asc)
 	)
 
 	if limit:
