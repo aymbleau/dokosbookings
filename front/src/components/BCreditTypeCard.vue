@@ -36,7 +36,7 @@ const shared = computed(() => ({
 </script>
 
 <template>
-  <BRichCard :title="creditType.label" static class="flex flex-col">
+  <BRichCard :title="creditType.label" :image="creditType.image" static class="flex flex-col">
     <template #badges>
       <BRichCardBadge v-if="creditType.formatted_price">
         {{ creditType.formatted_price }}
