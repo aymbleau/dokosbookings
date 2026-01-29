@@ -168,6 +168,7 @@ export interface credit_type_t {
   id: string
   conversion_table: credit_conversion_t[]
   credits: number
+  image: string
   item: string
   label: string
   uom: string

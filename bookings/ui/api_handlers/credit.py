@@ -35,7 +35,7 @@ def _get_credit_type(id: str) -> credit_type_t | None:
 	website_item = frappe.db.get_value(
 		"Website Item",
 		filters={"item_code": doc.item, "published": True},
-		fieldname=["name", "route"],
+		fieldname=["name", "route", "website_image"],
 		as_dict=True,
 	)
 	if not website_item:
@@ -50,6 +50,7 @@ def _get_credit_type(id: str) -> credit_type_t | None:
 		"id": doc.name,
 		"conversion_table": doc.conversion_table,  # type: ignore
 		"credits": doc.credits,
+		"image": website_item.website_image or "",
 		"item": doc.item,
 		"label": doc.label,
 		"uom": doc.uom,

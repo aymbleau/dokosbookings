@@ -26,6 +26,7 @@ class credit_type_t(TypedDict):
 	id: str
 	conversion_table: list[credit_conversion_t]
 	credits: int
+	image: str
 	item: str
 	label: str
 	uom: str
