@@ -7,8 +7,6 @@ import frappe
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 if TYPE_CHECKING:
-	from erpnext.selling.doctype.customer.customer import Customer
-
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 	from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
 		BookingResourcePricing,
@@ -48,27 +46,26 @@ class price_details_t:
 		raise AttributeError("rate (not available without price_doc)")
 
 
-def price_filter(booking_resource: "BookingResource", price: "BookingResourcePricing"):
-	return True
-
-
 def get_website_prices(booking_resource: "BookingResource"):
 	price_mapping = {x.from_uom: x for x in get_uom_details(booking_resource)}
 	cart_settings = get_shopping_cart_settings()
+	customer = _resolve_customer()
+	selling_price_list = get_price_list(cart_settings, customer)
 
 	for price in booking_resource.prices:
-		if price_filter(booking_resource, price):
-			price_list_rate = get_resource_price(booking_resource, cart_settings, price.uom)
-			if not price_list_rate or price.uom != price_list_rate.uom:
-				continue
-			price.rate = price_list_rate.get("price_list_rate") or price.rate
-			if details := price_mapping.get(price.uom):
-				details.formatted_rate = price_list_rate.get("formatted_price")
-				details.price_doc = price.as_dict(
-					no_default_fields=True,
-					no_child_table_fields=True,
-				)  # type: ignore
-				yield details
+		if price.price_list and price.price_list != selling_price_list:
+			continue
+		price_list_rate = get_resource_price(booking_resource, cart_settings, price.uom, customer=customer)
+		if not price_list_rate or price.uom != price_list_rate.uom:
+			continue
+		price.rate = price_list_rate.get("price_list_rate") or price.rate
+		if details := price_mapping.get(price.uom):
+			details.formatted_rate = price_list_rate.get("formatted_price")
+			details.price_doc = price.as_dict(
+				no_default_fields=True,
+				no_child_table_fields=True,
+			)  # type: ignore
+			yield details
 
 
 def validate_uoms(booking_resource: "BookingResource"):
@@ -142,14 +139,11 @@ def get_conversion_factor(from_uom, to_uom):
 	)
 
 
-def get_resource_price(resource, cart_settings, uom=None):
+def get_resource_price(resource, cart_settings, uom=None, customer=None):
 	from erpnext.utilities.product import get_price
-	from webshop.webshop.shopping_cart.cart import get_party
 
-	customer: "Customer | None" = None
-	if frappe.session.user != "Guest":
-		with suppress(frappe.Redirect):
-			customer = get_party()  # type: ignore
+	if customer is None:
+		customer = _resolve_customer()
 
 	customer_group = customer.get("customer_group") if customer else cart_settings.default_customer_group
 
@@ -161,6 +155,17 @@ def get_resource_price(resource, cart_settings, uom=None):
 		uom=uom,
 		party=customer,
 	)
+
+
+def _resolve_customer():
+	"""Resolve the current session's customer record, or None for guests."""
+	if frappe.session.user == "Guest":
+		return None
+	from webshop.webshop.shopping_cart.cart import get_party
+
+	with suppress(frappe.Redirect):
+		return get_party()
+	return None
 
 
 def get_price_list(cart_settings, customer=None):
