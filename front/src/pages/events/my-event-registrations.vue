@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import { formatDateTimeRange } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
-import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BButton, BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
-import { ListView } from "frappe-ui";
+import { Badge, ListView, Tabs } from "frappe-ui";
 import { event_registration_t } from "@/types";
-import { computed, ref } from "vue";
+import { computed, h, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 const nextPage = ref("");
+const activeTab = ref(0);
+const TABS = [
+  { label: "À venir", value: "upcoming" },
+  { label: "Passées", value: "past" },
+];
+const filterType = computed(() => TABS[activeTab.value]?.value ?? "upcoming");
 
 const { res: resource } = useCachedResource<{
   results: event_registration_t[];
@@ -15,43 +21,51 @@ const { res: resource } = useCachedResource<{
 }>(
   "bookings.ui.api.list_event_registrations",
   computed(() => ({
-    _party: useSelectedCustomer().value,
     after: nextPage.value,
+    filter_type: filterType.value,
   })),
 );
 
+watch(activeTab, () => {
+  nextPage.value = "";
+});
+
+function getStatusInfo(docstatus: number): { label: string; theme: string } {
+  if (docstatus === 0) return { label: "Brouillon", theme: "orange" };
+  if (docstatus === 1) return { label: "Confirmée", theme: "green" };
+  if (docstatus === 2) return { label: "Annulée", theme: "red" };
+  return { label: String(docstatus), theme: "gray" };
+}
+
 const COLUMNS = [
   {
-    label: "Nom",
-    getLabel: ({ row }) => row.name,
-  },
-  {
-    label: "Statut du document",
-    getLabel: ({ row }) => row.docstatus,
-  },
-  {
-    label: "Montant",
-    getLabel: ({ row }) => row.amount,
-  },
-  {
-    label: "Prénom",
-    getLabel: ({ row }) => row.first_name,
-  },
-  {
-    label: "Nom de famille",
-    getLabel: ({ row }) => row.last_name,
-  },
-  {
-    label: "Statut du paiement",
-    getLabel: ({ row }) => row.payment_status,
-  },
-  {
     label: "Événement",
-    getLabel: ({ row }) => row.event,
+    getLabel: ({ row }) => row.event_subject || row.event,
   },
   {
-    label: "Création",
-    getLabel: ({ row }) => row.creation,
+    label: "Date",
+    getLabel: ({ row }) =>
+      row.event_starts_on
+        ? formatDateTimeRange(
+            new Date(row.event_starts_on),
+            row.event_ends_on ? new Date(row.event_ends_on) : undefined,
+          )
+        : "",
+  },
+  {
+    label: "Inscrit",
+    getLabel: ({ row }) => `${row.first_name} ${row.last_name}`,
+  },
+  {
+    label: "Statut",
+    prefix: ({ row }) => {
+      const { label, theme } = getStatusInfo(row.docstatus);
+      return h(Badge, { label, theme, variant: "subtle" });
+    },
+  },
+  {
+    label: "Paiement",
+    getLabel: ({ row }) => row.payment_status || "-",
   },
 ];
 
@@ -62,7 +76,8 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "La liste est vide",
+    title: "Aucune inscription",
+    description: "Vous n'avez pas encore d'inscription à un événement.",
   },
   onRowClick: (row) => {
     router.push({
@@ -79,12 +94,11 @@ const options = {
   <BLayout>
     <BLayoutPage>
       <BHeader title="Mes inscriptions" :back-to="{ name: 'Events' }" />
+      <Tabs v-model="activeTab" :tabs="TABS" />
       <div v-if="resource?.data">
-        <!-- <ListLoading :resource="resource" /> -->
         <ListView
-          v-if="resource.data.results"
           :columns="COLUMNS"
-          :rows="resource.data.results"
+          :rows="resource.data.results ?? []"
           :options="options"
           row-key="name"
         />
