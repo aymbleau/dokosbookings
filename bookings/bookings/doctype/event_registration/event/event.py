@@ -1,9 +1,14 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # License: MIT. See LICENSE
 
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe import _
 from frappe.desk.doctype.event.event import Event
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.file.file import File
 
 
 class EventIsFull(frappe.ValidationError):
@@ -36,13 +41,16 @@ class DokosEvent(Event):
 
 	def validate_image_is_public(self):
 		if str(self.image or "").startswith("/private/"):
-			file_name = frappe.get_value("File", {"is_private": True, "file_url": self.image})
-			file = frappe.get_doc("File", file_name)
-			file.is_private = False
-			file.save()
-			self.image = file.file_url
-			msg = _("The image of this event was made public to be displayed correctly on the website.")
-			frappe.msgprint(msg, alert=True, indicator="green")
+			try:
+				file_name = frappe.get_value("File", {"is_private": True, "file_url": self.image})
+				file: File = frappe.get_doc("File", file_name)
+				file.is_private = False
+				file.save()
+				self.image = file.file_url
+				msg = _("The image of this event was made public to be displayed correctly on the website.")
+				frappe.msgprint(msg, alert=True, indicator="green")
+			except FileExistsError:
+				raise
 
 	def validate_remaining_capacity(self):
 		capacity_info = get_capacity_info(self)
