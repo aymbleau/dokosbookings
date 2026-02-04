@@ -1,5 +1,3 @@
-import base64
-import json
 from dataclasses import dataclass
 from operator import itemgetter
 
@@ -8,7 +6,9 @@ from frappe import _
 from frappe.core.doctype.docfield.docfield import DocField
 from frappe.desk.doctype.event.event import Event
 from frappe.model import data_fieldtypes
-from frappe.utils.data import sbool
+from frappe.query_builder import Order
+from frappe.query_builder.functions import Coalesce
+from frappe.utils.data import now_datetime, sbool
 from frappe.website.doctype.web_form.web_form import WebForm
 from frappe.website.doctype.web_form.web_form import accept as _webform_accept
 from frappe.website.doctype.web_form_field.web_form_field import WebFormField
@@ -78,21 +78,22 @@ def register_to_event(**data):
 
 
 @frappe.whitelist()
-def list_event_registrations(_party: str = "", after: str | int = ""):
+def list_event_registrations(after: str | int = "", filter_type: str = "upcoming"):
 	ER = frappe.qb.DocType("Event Registration")
+	Evt = frappe.qb.DocType("Event")
 
 	conditions = ER.user == frappe.session.user
 	if p := ui_get_party():
 		if p.doctype == "Customer":
-			# conditions |= ((ER.party == p.name) & (ER.party_type == p.doctype))
 			conditions |= ER.customer == p.name
 
 	limit = 25
-	if after:
-		limit += int(after)
+	offset = int(after) if after else 0
 
 	query = (
 		frappe.qb.from_(ER)
+		.left_join(Evt)
+		.on(ER.event == Evt.name)
 		.select(
 			ER.name,
 			ER.docstatus,
@@ -102,18 +103,27 @@ def list_event_registrations(_party: str = "", after: str | int = ""):
 			ER.payment_status,
 			ER.event,
 			ER.creation,
+			Evt.subject.as_("event_subject"),
+			Evt.starts_on.as_("event_starts_on"),
+			Evt.ends_on.as_("event_ends_on"),
 		)
 		.where(conditions)
-		.orderby(ER.creation, ER.name, order=frappe.qb.desc)
-		.orderby(ER.name, order=frappe.qb.desc)
-		.limit(limit)
 	)
 
-	# if after:
-	# 	query = query.offset(int(after))
+	event_end = Coalesce(Evt.ends_on, Evt.starts_on)
+
+	if filter_type == "past":
+		query = query.where(event_end < now_datetime())
+		query = query.orderby(Evt.starts_on, order=Order.desc)
+	else:
+		query = query.where(event_end >= now_datetime())
+		query = query.where(ER.docstatus != 2)
+		query = query.orderby(Evt.starts_on, order=Order.asc)
+
+	query = query.orderby(ER.name, order=Order.desc).limit(limit).offset(offset)
 
 	results = query.run(as_dict=True)
-	next_page = None if len(results) < limit else int(after or 0) + len(results)
+	next_page = None if len(results) < limit else offset + len(results)
 	return {
 		"results": results,
 		"next": next_page,
