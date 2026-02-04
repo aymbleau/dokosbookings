@@ -3,15 +3,15 @@ from frappe.model.utils.rename_field import rename_field
 
 
 def execute():
-	frappe.rename_doc("DocType", "Item Booking Calendars", "Resource Booking Calendars")
-	frappe.rename_doc("DocType", "Item Booking Calendar", "Resource Booking Calendar")
-	frappe.rename_doc("DocType", "Item Booking", "Resource Booking")
+	frappe.rename_doc("DocType", "Item Booking Calendars", "Resource Booking Calendars", ignore_if_exists=True)
+	frappe.rename_doc("DocType", "Item Booking Calendar", "Resource Booking Calendar", ignore_if_exists=True)
+	frappe.rename_doc("DocType", "Item Booking", "Resource Booking", ignore_if_exists=True)
 	if frappe.db.exists("Report", "Item Booking Rate"):
 		frappe.db.set_value("Report", "Item Booking Rate", "disabled", True)
 	if frappe.db.exists("Dashboard Chart", "Item Booking Rate") and not frappe.db.exists(
 		"Dashboard Chart", "Resource Booking Rate"
 	):
-		frappe.rename_doc("Dashboard Chart", "Item Booking Rate", "Resource Booking Rate")
+		frappe.rename_doc("Dashboard Chart", "Item Booking Rate", "Resource Booking Rate", ignore_if_exists=True)
 	rename_field("Resource Booking", "parent_item_booking", "parent_resource_booking")
 	rename_field("Quotation Item", "item_booking", "resource_booking")
 	rename_field("Sales Order Item", "item_booking", "resource_booking")
@@ -20,7 +20,7 @@ def execute():
 	rename_field("Resource Booking Calendar", "item", "booking_resource")
 
 
-	frappe.reload_doc("Bookings", "Booking Resource")
+	frappe.reload_doc("bookings", "doctype", "Booking Resource")
 
 	# Move item fields to Booking Resource
 	for field in ["calendar_section"]:
@@ -49,9 +49,9 @@ def execute():
 			frappe.delete_doc("Custom Field", custom_field)
 
 
-	frappe.reload_doc("Bookings", "Resource Booking Calendar")
+	frappe.reload_doc("bookings", "doctype", "Resource Booking Calendar")
 	for booking_calendar in frappe.get_all("Resource Booking Calendar"):
-		item = frappe.get_all("Resource Booking Calendar", booking_calendar.name, "item")
+		item = frappe.get_value("Resource Booking Calendar", booking_calendar.name, "item")
 		resource = frappe.db.get_value("Booking Resource", dict(item=item))
 		if resource:
 			frappe.db.set_value("Resource Booking Calendar", booking_calendar.name, "booking_resource", resource)
