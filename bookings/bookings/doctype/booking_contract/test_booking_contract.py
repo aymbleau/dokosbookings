@@ -57,7 +57,8 @@ class TestBookingContract(IntegrationTestCase):
 
 		super().setUp()
 
-	def test_contract_creation_from_sales_order(self):
+	def _create_booking_sales_order(self):
+		"""Create and submit a sales order with a recurring booking item."""
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
 		sales_order.delivery_date = add_days(nowdate(), 10)
@@ -72,8 +73,12 @@ class TestBookingContract(IntegrationTestCase):
 		)
 		sales_order.insert()
 		sales_order.submit()
-
 		sales_order.reload()
+		return sales_order
+
+	def test_contract_creation_from_sales_order(self):
+		sales_order = self._create_booking_sales_order()
+
 		self.assertTrue(sales_order.subscription)
 		self.assertTrue(sales_order.booking_contract)
 
@@ -86,22 +91,8 @@ class TestBookingContract(IntegrationTestCase):
 		)
 
 	def test_contract_termination(self):
-		sales_order = make_sales_order(do_not_save=True)
-		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(nowdate(), 10)
-		sales_order.append(
-			"items",
-			{
-				"item_code": "_Test Booking Item",
-				"qty": 1,
-				"uom": "Unit",
-				"description": "Test Item",
-			},
-		)
-		sales_order.insert()
-		sales_order.submit()
+		sales_order = self._create_booking_sales_order()
 
-		sales_order.reload()
 		self.assertTrue(sales_order.subscription)
 		self.assertTrue(sales_order.booking_contract)
 
@@ -119,7 +110,12 @@ class TestBookingContract(IntegrationTestCase):
 		)
 
 	def test_non_fixed_duration_contract_termination(self):
-		"""Terminating a non-fixed-duration contract should cancel linked subscriptions."""
+		"""
+		Issue #100: Terminating a non-fixed-duration contract should cancel
+		linked subscriptions even when subscription.cancellation_date is None.
+		"""
+		# Must be created here, not in setUp: validate_subscription_creation picks
+		# the first matching contract type, and this would shadow "Monthly Office Booking"
 		frappe.get_doc(
 			{
 				"doctype": "Booking Contract Type",
@@ -133,28 +129,16 @@ class TestBookingContract(IntegrationTestCase):
 			}
 		).insert(ignore_if_duplicate=True)
 
-		sales_order = make_sales_order(do_not_save=True)
-		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(nowdate(), 10)
-		sales_order.append(
-			"items",
-			{
-				"item_code": "_Test Booking Item",
-				"qty": 1,
-				"uom": "Unit",
-				"description": "Test Item",
-			},
-		)
-		sales_order.insert()
-		sales_order.submit()
+		sales_order = self._create_booking_sales_order()
 
-		sales_order.reload()
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
 		subscription = frappe.get_doc("Subscription", sales_order.subscription)
 
 		# Non-fixed-duration subscriptions have no cancellation_date
 		self.assertIsNone(subscription.cancellation_date)
 
+		# Termination date must be in the future; otherwise getdate(None) > getdate(past_date)
+		# would be True and the old buggy code would accidentally work
 		termination_date = add_days(nowdate(), 30)
 		contract.terminate_contract(termination_date)
 
