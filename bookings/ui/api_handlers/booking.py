@@ -19,13 +19,13 @@ RESOURCE_KEY = "booking_resource"
 
 
 @frappe.whitelist(allow_guest=True)
-def list_bookings(limit=0):
+def list_bookings(limit=0, filter_type="upcoming"):
 	if frappe.session.user == "Guest":
 		return []
-	return _get_bookings(limit=limit)
+	return _get_bookings(limit=limit, filter_type=filter_type)
 
 
-def _get_bookings(limit=0):
+def _get_bookings(limit=0, filter_type="upcoming"):
 	resource_booking = frappe.qb.DocType("Resource Booking")
 	resource = frappe.qb.DocType("Booking Resource")
 	party = ui_get_party()
@@ -49,10 +49,16 @@ def _get_bookings(limit=0):
 			(resource_booking.user == frappe.session.user)
 			| ((resource_booking.party_type == party.doctype) & (resource_booking.party_name == party.name))
 		)
-		.where(resource_booking.ends_on >= now_datetime())
-		.where(resource_booking.status.notin(["Cancelled", "In Cart"]))
-		.orderby(resource_booking.starts_on, order=Order.asc)
+		.where(resource_booking.status != "In Cart")
 	)
+
+	if filter_type == "past":
+		query = query.where(resource_booking.ends_on < now_datetime())
+		query = query.orderby(resource_booking.starts_on, order=Order.desc)
+	else:
+		query = query.where(resource_booking.ends_on >= now_datetime())
+		query = query.where(resource_booking.status != "Cancelled")
+		query = query.orderby(resource_booking.starts_on, order=Order.asc)
 
 	if limit:
 		query = query.limit(limit)
