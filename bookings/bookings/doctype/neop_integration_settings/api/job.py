@@ -58,6 +58,7 @@ def sync():
 			"neop_area_id": ("is", "set"),
 			"neop_reservation_id": ("is", "set"),
 			"neop_access_code": ("is", "not set"),
+			"ends_on": (">", now()),  # Only get codes for reservations that have not yet ended
 		},
 		fields=["name", "neop_reservation_id"],
 	)
