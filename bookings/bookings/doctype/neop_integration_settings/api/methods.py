@@ -21,6 +21,8 @@ def code_reservation(doc: Any, api: NeopApi | None = None):
 		doc = frappe.get_doc(*doc)
 	if not doc.get("neop_reservation_id"):
 		return
+	if known_code := doc.get("neop_access_code"):
+		return known_code
 	with _use_api(api) as api:
 		code = api.code_reservation(NeopReservationId.from_string(doc.get("neop_reservation_id")))
 		_set_value("Item Booking", doc.name, {"neop_access_code": code})
