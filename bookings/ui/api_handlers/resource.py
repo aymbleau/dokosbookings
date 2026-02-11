@@ -66,7 +66,10 @@ def get_resource(route: str):
 		"website_item_data": website_item_data,
 		"can_write": can_write,
 		"services": resource.render_services(),
-		"prices": [x.__dict__ for x in resource.get_website_prices()],
+		"prices": sorted(
+			[x.__dict__ for x in resource.get_website_prices()],
+			key=lambda p: (p.get("price_doc") or {}).get("rate") or 0,
+		),
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
 		"venue": venue,
@@ -165,14 +168,12 @@ def _get_resources(filters=None, limit=0):
 			item["resource"] = doc.as_dict(
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
-			if price := get_resource_price(
-				doc, data["settings"], (doc.prices and doc.prices[0] and doc.prices[0].uom)
-			):  # Handle None return in rare cases
-				item.update(price)
+			if cheapest := _get_cheapest_price(doc, data["settings"]):
+				item.update(cheapest)
 				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
-					price.get("formatted_price"),
+					cheapest.get("formatted_price"),
 					suffix,
-					frappe._(price.get("uom")),
+					frappe._(cheapest.get("uom")),
 				)
 			if n_seats := doc.simultaneous_bookings_allowed:
 				item["formatted_number_of_seats"] = frappe._("{0} seats").format(n_seats)
@@ -209,6 +210,18 @@ def get_unavailabilities_for_resource(resource: str, start, end, uom=None):
 				unavailabilities.add(getdate(date))
 
 	return list(unavailabilities)
+
+
+def _get_cheapest_price(doc, settings):
+	"""Return the price with the lowest rate across all configured UOMs."""
+	cheapest = None
+	for pricing in (doc.prices or []):
+		price = get_resource_price(doc, settings, pricing.uom)
+		if not price:
+			continue
+		if cheapest is None or price.get("price_list_rate", 0) < cheapest.get("price_list_rate", 0):
+			cheapest = price
+	return cheapest
 
 
 def daterange(start_date, end_date):
