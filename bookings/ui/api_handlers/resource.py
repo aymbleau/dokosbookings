@@ -66,7 +66,10 @@ def get_resource(route: str):
 		"website_item_data": website_item_data,
 		"can_write": can_write,
 		"services": resource.render_services(),
-		"prices": [x.__dict__ for x in resource.get_website_prices()],
+		"prices": sorted(
+			[x.__dict__ for x in resource.get_website_prices()],
+			key=lambda p: (p.get("price_doc") or {}).get("rate") or 0,
+		),
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
 		"venue": venue,
