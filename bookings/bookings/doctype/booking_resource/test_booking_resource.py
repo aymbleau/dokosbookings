@@ -17,17 +17,21 @@ if TYPE_CHECKING:
 
 
 class TestBookingResource(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls) -> None:
+		# Skip automatic test record loading (ERPNext fixture cascade).
+		# Each test creates its own data and rolls back in tearDown.
+		frappe.local.test_objects.setdefault("Booking Resource", [])
+		super().setUpClass()
+
 	def tearDown(self) -> None:
 		frappe.db.rollback()
 		return super().tearDown()
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
-	def test_website_prices(self):
-		# Create a "3 months" UOM
-		frappe.new_doc("UOM", uom_name="3 months").insert()
+	def _setup_venue_settings(self):
+		frappe.new_doc("UOM", uom_name="3 months").insert(ignore_if_duplicate=True)
 		frappe.new_doc("UOM", uom_name="Half-day").insert(ignore_if_duplicate=True)
 
-		# Add conversion factors to Venue Settings
 		venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
 		venue_settings.minute_uom = "Minute"
 		venue_settings.month_uom = "Month"
@@ -41,18 +45,28 @@ class TestBookingResource(IntegrationTestCase):
 		)
 		venue_settings.save()
 
-		# Create a Booking Resource
+	def _make_resource(self, label, prices) -> "BookingResource":
 		resource: "BookingResource" = frappe.new_doc("Booking Resource")  # type: ignore
 		resource.disabled = 0
 		resource.item_group = "Services"
-		resource.label = "Test"
+		resource.label = label
 		resource.published = 1
 		resource.simultaneous_bookings_allowed = 1
-		resource.append("prices", {"uom": "Month", "rate": 2000})
-		resource.append("prices", {"uom": "Hour", "rate": 25})
-		resource.append("prices", {"uom": "Day", "rate": 150})
-		resource.append("prices", {"uom": "3 months", "rate": 5000})
+		for price in prices:
+			resource.append("prices", price)
 		resource.save()
+		return resource
+
+	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	def test_website_prices(self):
+		self._setup_venue_settings()
+
+		resource = self._make_resource("Test", [
+			{"uom": "Month", "rate": 2000},
+			{"uom": "Hour", "rate": 25},
+			{"uom": "Day", "rate": 150},
+			{"uom": "3 months", "rate": 5000},
+		])
 
 		# Basic checks
 		self.assertEqual(resource.item, "Test (Bookings)")
@@ -87,3 +101,36 @@ class TestBookingResource(IntegrationTestCase):
 				f"{price.from_uom} = {price.conversion_factor:g} x {price.to_uom} ({price.target_type}) ${price.rate:g} #{price.selector or 'short'}"
 			)
 		self.assertSetEqual(set(prices), expected_prices)
+
+	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	def test_website_prices_filters_by_price_list(self):
+		self._setup_venue_settings()
+
+		other_price_list = frappe.get_doc({
+			"doctype": "Price List",
+			"price_list_name": "_Test Buying List",
+			"buying": 1,
+			"selling": 0,
+		}).insert(ignore_if_duplicate=True)
+
+		resource = self._make_resource("Test PL Filter", [
+			{"uom": "Hour", "rate": 25, "price_list": "Standard Selling"},
+			{"uom": "Hour", "rate": 99, "price_list": other_price_list.name},
+			{"uom": "Day", "rate": 150, "price_list": "Standard Selling"},
+		])
+
+		uoms = [p.uom for p in resource.get_website_prices()]
+		self.assertEqual(uoms, ["Hour", "Day"])
+
+	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	def test_website_prices_deduplicates_by_uom(self):
+		self._setup_venue_settings()
+
+		resource = self._make_resource("Test UOM Dedup", [
+			{"uom": "Day", "rate": 238},
+			{"uom": "Hour", "rate": 20},
+			{"uom": "Day", "rate": 150},
+		])
+
+		uoms = [p.uom for p in resource.get_website_prices()]
+		self.assertEqual(uoms.count("Day"), 1)
