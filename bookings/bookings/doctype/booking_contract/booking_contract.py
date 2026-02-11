@@ -412,7 +412,7 @@ class BookingContract(WebsiteGenerator):
 		return minimum_termination_date
 
 	@frappe.whitelist()
-	def terminate_contract(self, termination_date):
+	def terminate_contract(self, termination_date: str):
 		if not termination_date:
 			return
 
