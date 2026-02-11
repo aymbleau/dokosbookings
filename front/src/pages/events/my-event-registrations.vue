@@ -2,7 +2,8 @@
 import { formatDateTimeRange } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
 import { BButton, BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
-import { Badge, ListView, Tabs } from "frappe-ui";
+import StatusBadge from "@/components/list/StatusBadge.vue";
+import { ListView, Tabs } from "frappe-ui";
 import { event_registration_t } from "@/types";
 import { computed, h, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -30,11 +31,14 @@ watch(activeTab, () => {
   nextPage.value = "";
 });
 
-function getStatusInfo(docstatus: number): { label: string; theme: string } {
-  if (docstatus === 0) return { label: "Brouillon", theme: "orange" };
-  if (docstatus === 1) return { label: "Confirmée", theme: "green" };
-  if (docstatus === 2) return { label: "Annulée", theme: "red" };
-  return { label: String(docstatus), theme: "gray" };
+const DOCSTATUS_MAP: Record<number, "Draft" | "Confirmed" | "Cancelled"> = {
+  0: "Draft",
+  1: "Confirmed",
+  2: "Cancelled",
+};
+
+function docstatusToStatus(docstatus: number) {
+  return DOCSTATUS_MAP[docstatus] ?? "Draft";
 }
 
 const COLUMNS = [
@@ -58,10 +62,7 @@ const COLUMNS = [
   },
   {
     label: "Statut",
-    prefix: ({ row }) => {
-      const { label, theme } = getStatusInfo(row.docstatus);
-      return h(Badge, { label, theme, variant: "subtle" });
-    },
+    prefix: ({ row }) => h(StatusBadge, { status: docstatusToStatus(row.docstatus), variant: "subtle" }),
   },
   {
     label: "Paiement",

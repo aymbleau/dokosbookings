@@ -2,7 +2,8 @@
 import { formatDateTimeRange } from "@/composables/datetime";
 import { useCachedResource } from "@/composables/resource";
 import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
-import { Badge, ListView, Tabs } from "frappe-ui";
+import StatusBadge from "@/components/list/StatusBadge.vue";
+import { ListView, Tabs } from "frappe-ui";
 import { item_booking_t } from "@/types";
 import { computed, h, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -19,23 +20,6 @@ const { res: resource } = useCachedResource<item_booking_t[]>(
   computed(() => ({ filter_type: filterType.value })),
 );
 
-function getStatusTheme(status: string): string {
-  switch (status) {
-    case "Not Confirmed":
-    case "Non confirmé":
-      return "orange";
-    case "Confirmed":
-    case "Confirmé":
-      return "green";
-    case "In Cart":
-    case "Dans le panier":
-    case "Cancelled":
-      return "red";
-    default:
-      return "gray";
-  }
-}
-
 const COLUMNS = [
   {
     label: "Ressource",
@@ -51,8 +35,7 @@ const COLUMNS = [
   },
   {
     label: "Statut",
-    prefix: ({ row }) =>
-      h(Badge, { label: row.status, theme: getStatusTheme(row.status), variant: "subtle" }),
+    prefix: ({ row }) => h(StatusBadge, { status: row.status, variant: "subtle" }),
   },
   {
     label: "Référence",

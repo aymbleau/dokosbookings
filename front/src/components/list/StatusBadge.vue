@@ -120,6 +120,18 @@ const STATUSES = {
     label: "En attente",
     theme: "orange",
   },
+  "Not Confirmed": {
+    label: "Non confirmé",
+    theme: "orange",
+  },
+  Confirmed: {
+    label: "Confirmé",
+    theme: "green",
+  },
+  Draft: {
+    label: "Brouillon",
+    theme: "orange",
+  },
 } as const
 
 const props = defineProps<{

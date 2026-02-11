@@ -65,10 +65,6 @@ def _get_bookings(limit=0, filter_type="upcoming"):
 
 	bookings = query.run(as_dict=True)
 
-	# Temporary solution pending translations on client side
-	for booking in bookings:
-		booking.status = _(booking.status)
-
 	return bookings
 
 
