@@ -78,7 +78,24 @@ def register_to_event(**data):
 
 
 @frappe.whitelist()
-def list_event_registrations(after: str | int = "", filter_type: str = "upcoming"):
+def list_event_registrations(
+	doctype=None,
+	fields=None,
+	filters=None,
+	limit_start=0,
+	limit_page_length=25,
+	**kwargs,
+):
+	"""List event registrations for the current user.
+
+	Compatible with createListResource. Accepts a ``filter_type`` key
+	inside ``filters`` ("upcoming" or "past") to split by event date.
+	"""
+	if isinstance(filters, str):
+		filters = frappe.parse_json(filters)
+	filters = dict(filters or {})
+	filter_type = filters.pop("filter_type", "upcoming")
+
 	ER = frappe.qb.DocType("Event Registration")
 	Evt = frappe.qb.DocType("Event")
 
@@ -86,9 +103,6 @@ def list_event_registrations(after: str | int = "", filter_type: str = "upcoming
 	if p := ui_get_party():
 		if p.doctype == "Customer":
 			conditions |= ER.customer == p.name
-
-	limit = 25
-	offset = int(after) if after else 0
 
 	query = (
 		frappe.qb.from_(ER)
@@ -120,14 +134,12 @@ def list_event_registrations(after: str | int = "", filter_type: str = "upcoming
 		query = query.where(ER.docstatus != 2)
 		query = query.orderby(Evt.starts_on, order=Order.asc)
 
+	offset = int(limit_start) if limit_start else 0
+	limit = int(limit_page_length) if limit_page_length else 25
+
 	query = query.orderby(ER.name, order=Order.desc).limit(limit).offset(offset)
 
-	results = query.run(as_dict=True)
-	next_page = None if len(results) < limit else offset + len(results)
-	return {
-		"results": results,
-		"next": next_page,
-	}
+	return query.run(as_dict=True)
 
 
 EXTRAS = {

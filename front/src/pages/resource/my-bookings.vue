@@ -1,24 +1,16 @@
 <script setup lang="ts">
 import { formatDateTimeRange } from "@/composables/datetime";
-import { useCachedResource } from "@/composables/resource";
+import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import StatusBadge from "@/components/list/StatusBadge.vue";
-import { ListView, Tabs } from "frappe-ui";
-import { item_booking_t } from "@/types";
-import { computed, h, ref } from "vue";
+import ListFilters from "@/components/list/ListFilters.vue";
+import ListLoadMore from "@/components/list/ListLoadMore.vue";
+import ListLoading from "@/components/list/ListLoading.vue";
+import { ListView, createListResource } from "frappe-ui";
+import { h, watch } from "vue";
 import { useRouter } from "vue-router";
 
-const activeTab = ref(0);
-const TABS = [
-  { label: "À venir", value: "upcoming" },
-  { label: "Passées", value: "past" },
-];
-const filterType = computed(() => TABS[activeTab.value]?.value ?? "upcoming");
-
-const { res: resource } = useCachedResource<item_booking_t[]>(
-  "bookings.ui.api.list_bookings",
-  computed(() => ({ filter_type: filterType.value })),
-);
+const nowDate = new Date().toISOString().slice(0, 10);
 
 const COLUMNS = [
   {
@@ -43,6 +35,23 @@ const COLUMNS = [
   },
 ];
 
+const FILTERS = [
+  {
+    label: "À venir",
+    filters: {
+      ends_on: [">=", nowDate],
+      status: ["not in", ["In cart", "Cancelled"]],
+    },
+  },
+  {
+    label: "Passées",
+    filters: {
+      ends_on: ["<", nowDate],
+      status: ["not in", ["In cart"]],
+    },
+  },
+];
+
 const router = useRouter();
 
 const options = {
@@ -56,26 +65,36 @@ const options = {
   onRowClick: (row) => {
     router.push({
       name: "Booking",
-      params: {
-        bookingId: row.name,
-      },
+      params: { bookingId: row.name },
     });
   },
 };
+
+const resource = createListResource({
+  url: "bookings.ui.api.get_list",
+  cache: ["bookings.ui.api.get_list", "Resource Booking"],
+  doctype: "Resource Booking",
+  fields: "*",
+  pageLength: 25,
+});
+
+watch(useSelectedCustomer(), () => resource.reload());
 </script>
 
 <template>
   <BLayout>
     <BLayoutPage>
       <BHeader title="Mes réservations" :back-to="{ name: 'Resources' }" />
-      <Tabs v-model="activeTab" :tabs="TABS" />
+      <ListFilters :resource="resource" :filters="FILTERS" class="mb-4" />
+      <ListLoading :resource="resource" />
       <ListView
-        v-if="resource?.data"
+        v-if="resource.data"
         :columns="COLUMNS"
         :rows="resource.data"
         :options="options"
         row-key="name"
       />
+      <ListLoadMore :resource="resource" />
     </BLayoutPage>
   </BLayout>
 </template>

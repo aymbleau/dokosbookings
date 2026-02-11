@@ -97,6 +97,7 @@ const screen = useScreenSize()
               v-for="bkg in bookings"
               :booking="bkg"
             />
+            <BSeeAllRichCard :to="{ name: 'My Bookings' }" />
           </BLayoutGrid>
         </template>
         <template v-else-if="resources?.length">

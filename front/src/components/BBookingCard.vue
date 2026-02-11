@@ -15,17 +15,15 @@ function getTitleText(bkg?: item_booking_t) {
   return bkg.label || bkg.booking_resource;
 }
 
-function getStatusColor(status: string) {
-  switch (status) {
-    case "Non confirmé":
-      return "bg-orange-600"
-    case "Confirmé":
-      return "bg-green-600"
-    case "Dans le panier":
-      return "bg-red-600"
-    default:
-      return "bg-gray-600"
-  }
+const STATUS_STYLES: Record<string, { label: string; color: string }> = {
+  "Not confirmed": { label: "Non confirmé", color: "bg-orange-600" },
+  Confirmed: { label: "Confirmé", color: "bg-green-600" },
+  "In cart": { label: "Dans le panier", color: "bg-red-600" },
+  Cancelled: { label: "Annulé", color: "bg-red-600" },
+};
+
+function getStatus(status: string) {
+  return STATUS_STYLES[status] ?? { label: status, color: "bg-gray-600" };
 }
 </script>
 
@@ -46,9 +44,9 @@ function getStatusColor(status: string) {
 
     <template #badges>
       <BRichCardBadge
-        :class="getStatusColor(booking.status)"
+        :class="getStatus(booking.status).color"
       >
-        {{ booking.status }}
+        {{ getStatus(booking.status).label }}
       </BRichCardBadge>
     </template>
 

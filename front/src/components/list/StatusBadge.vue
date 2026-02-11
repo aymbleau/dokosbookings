@@ -120,7 +120,7 @@ const STATUSES = {
     label: "En attente",
     theme: "orange",
   },
-  "Not Confirmed": {
+  "Not confirmed": {
     label: "Non confirmé",
     theme: "orange",
   },

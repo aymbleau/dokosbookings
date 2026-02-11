@@ -49,7 +49,7 @@ def _get_bookings(limit=0, filter_type="upcoming"):
 			(resource_booking.user == frappe.session.user)
 			| ((resource_booking.party_type == party.doctype) & (resource_booking.party_name == party.name))
 		)
-		.where(resource_booking.status != "In Cart")
+		.where(resource_booking.status != "In cart")
 	)
 
 	if filter_type == "past":

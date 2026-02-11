@@ -1,35 +1,14 @@
 <script setup lang="ts">
 import { formatDateTimeRange } from "@/composables/datetime";
-import { useCachedResource } from "@/composables/resource";
-import { BButton, BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
+import { useSelectedCustomer } from "@/composables/useCustomer";
+import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import StatusBadge from "@/components/list/StatusBadge.vue";
-import { ListView, Tabs } from "frappe-ui";
-import { event_registration_t } from "@/types";
-import { computed, h, ref, watch } from "vue";
+import ListFilters from "@/components/list/ListFilters.vue";
+import ListLoadMore from "@/components/list/ListLoadMore.vue";
+import ListLoading from "@/components/list/ListLoading.vue";
+import { ListView, createListResource } from "frappe-ui";
+import { h, watch } from "vue";
 import { useRouter } from "vue-router";
-
-const nextPage = ref("");
-const activeTab = ref(0);
-const TABS = [
-  { label: "À venir", value: "upcoming" },
-  { label: "Passées", value: "past" },
-];
-const filterType = computed(() => TABS[activeTab.value]?.value ?? "upcoming");
-
-const { res: resource } = useCachedResource<{
-  results: event_registration_t[];
-  next: string;
-}>(
-  "bookings.ui.api.list_event_registrations",
-  computed(() => ({
-    after: nextPage.value,
-    filter_type: filterType.value,
-  })),
-);
-
-watch(activeTab, () => {
-  nextPage.value = "";
-});
 
 const DOCSTATUS_MAP: Record<number, "Draft" | "Confirmed" | "Cancelled"> = {
   0: "Draft",
@@ -70,6 +49,17 @@ const COLUMNS = [
   },
 ];
 
+const FILTERS = [
+  {
+    label: "À venir",
+    filters: { filter_type: "upcoming" },
+  },
+  {
+    label: "Passées",
+    filters: { filter_type: "past" },
+  },
+];
+
 const router = useRouter();
 
 const options = {
@@ -83,30 +73,36 @@ const options = {
   onRowClick: (row) => {
     router.push({
       name: "Event",
-      params: {
-        id: row.event,
-      },
+      params: { id: row.event },
     });
   },
 };
+
+const resource = createListResource({
+  url: "bookings.ui.api.list_event_registrations",
+  cache: ["bookings.ui.api.list_event_registrations", "Event Registration"],
+  doctype: "Event Registration",
+  fields: "*",
+  pageLength: 25,
+});
+
+watch(useSelectedCustomer(), () => resource.reload());
 </script>
 
 <template>
   <BLayout>
     <BLayoutPage>
       <BHeader title="Mes inscriptions" :back-to="{ name: 'Events' }" />
-      <Tabs v-model="activeTab" :tabs="TABS" />
-      <div v-if="resource?.data">
-        <ListView
-          :columns="COLUMNS"
-          :rows="resource.data.results ?? []"
-          :options="options"
-          row-key="name"
-        />
-        <div class="text-center" v-if="resource.data.next">
-          <BButton @click="nextPage = resource.data.next"> Afficher plus </BButton>
-        </div>
-      </div>
+      <ListFilters :resource="resource" :filters="FILTERS" class="mb-4" />
+      <ListLoading :resource="resource" />
+      <ListView
+        v-if="resource.data"
+        :columns="COLUMNS"
+        :rows="resource.data"
+        :options="options"
+        row-key="name"
+      />
+      <ListLoadMore :resource="resource" />
     </BLayoutPage>
   </BLayout>
 </template>
