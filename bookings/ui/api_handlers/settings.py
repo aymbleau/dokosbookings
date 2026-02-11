@@ -119,7 +119,10 @@ def get_enabled_features():
 	if frappe.db.exists("Booking Credit Type", {"disabled": 0}):
 		enabled.add("credits")
 
-	if frappe.db.exists("Booking Contract Type", {"disabled": 0}):
+	if (
+		frappe.db.exists("Booking Contract Type", {"disabled": 0})
+		and frappe.get_single_value("Booking Settings", "contracts_enabled")
+	):
 		enabled.add("contracts")
 
 	if frappe.db.exists("Booking Resource", {"published": 1}):
