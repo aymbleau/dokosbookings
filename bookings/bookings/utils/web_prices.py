@@ -52,8 +52,11 @@ def get_website_prices(booking_resource: "BookingResource"):
 	customer = _resolve_customer()
 	selling_price_list = get_price_list(cart_settings, customer)
 
+	seen_uoms = set()
 	for price in booking_resource.prices:
 		if price.price_list and price.price_list != selling_price_list:
+			continue
+		if price.uom in seen_uoms:
 			continue
 		price_list_rate = get_resource_price(booking_resource, cart_settings, price.uom, customer=customer)
 		if not price_list_rate or price.uom != price_list_rate.uom:
@@ -65,6 +68,7 @@ def get_website_prices(booking_resource: "BookingResource"):
 				no_default_fields=True,
 				no_child_table_fields=True,
 			)  # type: ignore
+			seen_uoms.add(price.uom)
 			yield details
 
 
