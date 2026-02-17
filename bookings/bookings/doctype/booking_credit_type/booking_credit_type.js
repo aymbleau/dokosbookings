@@ -5,7 +5,7 @@ frappe.ui.form.on("Booking Credit Type", {
 	setup(frm) {
 		frm.set_query("uom", "conversion_table", function (doc) {
 			return {
-				query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms",
+				query: "bookings.bookings.doctype.booking_settings.booking_settings.get_booking_uoms",
 			};
 		});
 	},
@@ -37,7 +37,7 @@ frappe.ui.form.on("Booking Credit Type", {
 					placeholder: "Unit",
 					required: true,
 					get_query: function () {
-						return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+						return { query: "bookings.bookings.doctype.booking_settings.booking_settings.get_booking_uoms" };
 					}
 				},
 				{

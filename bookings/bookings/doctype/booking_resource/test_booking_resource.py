@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
-	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
 class TestBookingResource(IntegrationTestCase):
@@ -28,22 +28,22 @@ class TestBookingResource(IntegrationTestCase):
 		frappe.db.rollback()
 		return super().tearDown()
 
-	def _setup_venue_settings(self):
+	def _setup_booking_settings(self):
 		frappe.new_doc("UOM", uom_name="3 months").insert(ignore_if_duplicate=True)
 		frappe.new_doc("UOM", uom_name="Half-day").insert(ignore_if_duplicate=True)
 
-		venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
-		venue_settings.minute_uom = "Minute"
-		venue_settings.month_uom = "Month"
-		venue_settings.venue_units_of_measure = []
-		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
-		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
-		venue_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
-		venue_settings.venue_long_uoms = []
-		venue_settings.append(
+		booking_settings: "BookingSettings" = frappe.get_single("Booking Settings")  # type: ignore
+		booking_settings.minute_uom = "Minute"
+		booking_settings.month_uom = "Month"
+		booking_settings.venue_units_of_measure = []
+		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
+		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
+		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
+		booking_settings.venue_long_uoms = []
+		booking_settings.append(
 			"venue_long_uoms", {"from_uom": "3 months", "target_type": "Month", "value": 3}
 		)
-		venue_settings.save()
+		booking_settings.save()
 
 	def _make_resource(self, label, prices) -> "BookingResource":
 		resource: "BookingResource" = frappe.new_doc("Booking Resource")  # type: ignore
@@ -59,7 +59,7 @@ class TestBookingResource(IntegrationTestCase):
 
 	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices(self):
-		self._setup_venue_settings()
+		self._setup_booking_settings()
 
 		resource = self._make_resource("Test", [
 			{"uom": "Month", "rate": 2000},
@@ -104,7 +104,7 @@ class TestBookingResource(IntegrationTestCase):
 
 	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices_filters_by_price_list(self):
-		self._setup_venue_settings()
+		self._setup_booking_settings()
 
 		other_price_list = frappe.get_doc({
 			"doctype": "Price List",
@@ -124,7 +124,7 @@ class TestBookingResource(IntegrationTestCase):
 
 	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices_deduplicates_by_uom(self):
-		self._setup_venue_settings()
+		self._setup_booking_settings()
 
 		resource = self._make_resource("Test UOM Dedup", [
 			{"uom": "Day", "rate": 238},

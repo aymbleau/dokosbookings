@@ -133,7 +133,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 	def update_item_bookings(self):
 		order_type = "portal" if self.order_type=="Shopping Cart" else "desk"
 		confirmation_mode = frappe.db.get_single_value(
-			"Venue Settings", f"{order_type}_booking_confirmation_mode"
+			"Booking Settings", f"{order_type}_booking_confirmation_mode"
 		)
 
 		for d in self.get("items"):

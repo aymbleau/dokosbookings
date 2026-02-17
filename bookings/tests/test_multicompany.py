@@ -92,26 +92,26 @@ class BaseTestVenueCartSettings(IntegrationTestCase):
 		)
 		webshop_settings.save()
 
-		venue = frappe.get_single("Venue Settings")
-		venue.enable_multi_companies = True
+		booking_settings = frappe.get_single("Booking Settings")
+		booking_settings.enable_multi_companies = True
 
 		# NOTE: The overrides are cached for the full runtime.
-		venue.cart_settings_overrides = []  # do not forget to clear the list
-		venue.append(
+		booking_settings.cart_settings_overrides = []  # do not forget to clear the list
+		booking_settings.append(
 			"cart_settings_overrides",
 			{
 				"company": DEFAULT_COMPANY,
 				"price_list": OVERRIDDEN_PRICE_LIST,  # override the default price list
 			},
 		)
-		venue.append(
+		booking_settings.append(
 			"cart_settings_overrides",
 			{
 				"company": ALT_COMPANY_1,
 				"price_list": ALT_PRICE_LIST_1,
 			},
 		)
-		venue.append(
+		booking_settings.append(
 			"cart_settings_overrides",
 			{
 				"company": ALT_COMPANY_2,
@@ -119,7 +119,7 @@ class BaseTestVenueCartSettings(IntegrationTestCase):
 			},
 		)
 
-		venue.save()
+		booking_settings.save()
 
 	def setUp(self) -> None:
 		super().setUp()
@@ -133,12 +133,12 @@ class TestVenueCartSettings(BaseTestVenueCartSettings):
 	def assertShoppingCartSettings(self, expected: dict):
 		self.assertDocumentEqual(expected, get_shopping_cart_settings())
 
-	@IntegrationTestCase.change_settings("Venue Settings", {"enable_multi_companies": False})
+	@IntegrationTestCase.change_settings("Booking Settings", {"enable_multi_companies": False})
 	@with_cookies({})  # no cookie
 	def test_no_override_if_disabled(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
 
-	@IntegrationTestCase.change_settings("Venue Settings", {"enable_multi_companies": False})
+	@IntegrationTestCase.change_settings("Booking Settings", {"enable_multi_companies": False})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	def test_no_override_if_disabled_even_with_cookie(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
@@ -165,8 +165,8 @@ class TestVenueCartSettings(BaseTestVenueCartSettings):
 
 	@with_cookies({})  # no cookie
 	def test_company_must_be_none_if_no_cookie(self):
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		company = venue_settings.multicompany_get_current_company()
+		booking_settings = frappe.get_cached_doc("Booking Settings")
+		company = booking_settings.multicompany_get_current_company()
 		self.assertIsNone(company)
 
 
@@ -211,8 +211,8 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 			debtor = get_debtors_account(get_shopping_cart_settings())
 		except frappe.ValidationError:
 			# probably a missing parent account
-			venue_settings = frappe.get_cached_doc("Venue Settings")
-			company = venue_settings.multicompany_get_current_company()
+			booking_settings = frappe.get_cached_doc("Booking Settings")
+			company = booking_settings.multicompany_get_current_company()
 			debtors_account = frappe.get_doc(
 				{
 					"doctype": "Account",
@@ -253,7 +253,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 		self.assertEqual(len(quotation.items), len(items_code_and_qty))
 
 	@IntegrationTestCase.change_settings(
-		"Venue Settings", {"enable_multi_companies": False}
+		"Booking Settings", {"enable_multi_companies": False}
 	)  # call this first because of permissions
 	@with_cookies({})  # no cookie
 	@with_user(TEST_USER)
@@ -321,8 +321,8 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	@with_user(TEST_USER)
 	def test_company_must_be_the_same_as_cookie_if_valid(self):
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		company = venue_settings.multicompany_get_current_company()
+		booking_settings = frappe.get_cached_doc("Booking Settings")
+		company = booking_settings.multicompany_get_current_company()
 		if company:
 			self.assertEqual(company, ALT_COMPANY_1)
 		else:
@@ -332,8 +332,8 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	@with_user(TEST_USER)
 	def test_cart_company_must_be_the_same_as_cookie(self):
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		company = venue_settings.multicompany_get_current_company()
+		booking_settings = frappe.get_cached_doc("Booking Settings")
+		company = booking_settings.multicompany_get_current_company()
 		if company:
 			self.assertEqual(company, ALT_COMPANY_1)
 		else:

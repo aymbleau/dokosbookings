@@ -43,7 +43,7 @@ function cancel() {
 async function confirmCancel() {
   await cancelBooking.fetch({ id: props.bookingId });
 
-  const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
+  const shouldRefundCredits = allSettings.value?.booking_settings?.refund_credit;
   const toastTitle = shouldRefundCredits
     ? "Réservation annulée, vos crédits ont été remboursés"
     : "Réservation annulée";
@@ -59,7 +59,7 @@ async function confirmCancel() {
 }
 
 const cancelDialogOptions = computed(() => {
-  const shouldRefundCredits = allSettings.value?.venue_settings?.refund_credit;
+  const shouldRefundCredits = allSettings.value?.booking_settings?.refund_credit;
   const creditMessage = shouldRefundCredits
     ? "Vos crédits seront remboursés automatiquement."
     : "Vos crédits ne seront pas remboursés automatiquement.";

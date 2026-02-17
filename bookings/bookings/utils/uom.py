@@ -27,7 +27,7 @@ def bookings_generate_uom(label: str, duration_in_minutes: int, only_generate_uo
 		category.category_name = "Time (Booking)"
 		category.save()
 
-	minute_uom_name = frappe.db.get_single_value("Venue Settings", "minute_uom")
+	minute_uom_name = frappe.db.get_single_value("Booking Settings", "minute_uom")
 
 	if not frappe.db.exists(
 		"UOM Conversion Factor",

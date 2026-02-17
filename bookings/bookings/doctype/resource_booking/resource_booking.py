@@ -133,7 +133,7 @@ class ExceptionBookingOverlap(BookingException):
 	@classmethod
 	def throw_desk(cls, doc: "ResourceBooking", overlaps: list):
 		msg = _(
-			"An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
+			"An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Booking Settings."
 		)
 
 		msg = msg + cls.overlaps_to_html(overlaps)
@@ -263,14 +263,14 @@ class ResourceBooking(Document):
 
 		# Get the number of simultaneous bookings allowed for this item.
 		simultaneous_bookings_allowed = 0
-		if frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"):
+		if frappe.db.get_single_value("Booking Settings", "enable_simultaneous_booking"):
 			# If simultaneous bookings are enabled, get the number of simultaneous bookings allowed for this item.
 			simultaneous_bookings_allowed = cint(
 				frappe.db.get_value("Booking Resource", self.booking_resource, "simultaneous_bookings_allowed")  # type: ignore
 			)
 
 		# Get if overlaps are disallowed for desk users
-		no_overlap_per_item = frappe.db.get_single_value("Venue Settings", "no_overlap_per_item")
+		no_overlap_per_item = frappe.db.get_single_value("Booking Settings", "no_overlap_per_item")
 
 		# At this point, there are overlaps, so we need to check if there are too many bookings.
 
@@ -299,7 +299,7 @@ class ResourceBooking(Document):
 
 		# Build status exclusion list based on setting
 		excluded_statuses = ["Cancelled"]
-		if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
+		if not frappe.db.get_single_value("Booking Settings", "not_confirmed_bookings_block_slot"):
 			excluded_statuses.append("Not confirmed")
 
 		query = (
@@ -455,10 +455,10 @@ class ResourceBooking(Document):
 		if self.status == "Cancelled":
 			return False
 
-		if not frappe.db.get_single_value("Venue Settings", "allow_event_cancellation"):
+		if not frappe.db.get_single_value("Booking Settings", "allow_event_cancellation"):
 			return False
 
-		cancellation_delay = cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay"))
+		cancellation_delay = cint(frappe.db.get_single_value("Booking Settings", "cancellation_delay"))
 		if time_diff_in_minutes(self.starts_on, now_datetime()) < (cancellation_delay / 60):
 			return False
 
@@ -469,7 +469,7 @@ class ResourceBooking(Document):
 			self.flags.ignore_links = True
 
 		# Check that the user is allowed to cancel the appointment
-		allow_event_cancellation = frappe.db.get_single_value("Venue Settings", "allow_event_cancellation")
+		allow_event_cancellation = frappe.db.get_single_value("Booking Settings", "allow_event_cancellation")
 		if not allow_event_cancellation:
 			return frappe.throw("Resource Booking cancellation is not allowed")
 
@@ -477,7 +477,7 @@ class ResourceBooking(Document):
 			return frappe.throw("Resource Booking already cancelled")
 
 		# Cancellation delay is in seconds
-		cancellation_delay = cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay"))
+		cancellation_delay = cint(frappe.db.get_single_value("Booking Settings", "cancellation_delay"))
 		if time_diff_in_minutes(self.starts_on, now_datetime()) < (cancellation_delay / 60):
 			formatted_duration = frappe.format(cancellation_delay, "Duration")
 			return frappe.throw(
@@ -486,7 +486,7 @@ class ResourceBooking(Document):
 				)
 			)
 
-		if self.deduct_booking_credits and frappe.db.get_single_value("Venue Settings", "refund_credit"):
+		if self.deduct_booking_credits and frappe.db.get_single_value("Booking Settings", "refund_credit"):
 			self.refund_credit()
 
 		self.set_status("Cancelled")
@@ -523,10 +523,10 @@ class ResourceBooking(Document):
 
 
 def get_list_context(context=None):
-	allow_event_cancellation = frappe.db.get_single_value("Venue Settings", "allow_event_cancellation")
+	allow_event_cancellation = frappe.db.get_single_value("Booking Settings", "allow_event_cancellation")
 
 	cancellation_delay = (
-		cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60 # type: ignore
+		cint(frappe.db.get_single_value("Booking Settings", "cancellation_delay")) / 60 # type: ignore
 		if allow_event_cancellation
 		else 0
 	)
@@ -729,7 +729,7 @@ def book_new_slot(**kwargs):
 				"all_day": kwargs.get("all_day") or 0,
 				"uom": kwargs.get("uom"),
 				"sync_with_google_calendar": kwargs.get("sync_with_google_calendar")
-				or frappe.db.get_single_value("Venue Settings", "sync_with_google_calendar"),
+				or frappe.db.get_single_value("Booking Settings", "sync_with_google_calendar"),
 				"deduct_booking_credits": sbool(kwargs.get("with_credits")),
 			}
 		).insert(ignore_permissions=True)
@@ -755,7 +755,7 @@ def book_new_slot_from_event(**kwargs):
 			"all_day": kwargs.get("all_day") or 0,
 			"uom": kwargs.get("uom"),
 			"sync_with_google_calendar": kwargs.get("sync_with_google_calendar")
-			or frappe.db.get_single_value("Venue Settings", "sync_with_google_calendar"),
+			or frappe.db.get_single_value("Booking Settings", "sync_with_google_calendar"),
 			"deduct_booking_credits": sbool(kwargs.get("with_credits")),
 		}
 	)
@@ -1006,7 +1006,7 @@ class ResourceBookingAvailabilities:
 
 	@cached_property
 	def simultaneous_booking_allowed(self):
-		return frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking")
+		return frappe.db.get_single_value("Booking Settings", "enable_simultaneous_booking")
 
 	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items):
 		slots = []
@@ -1260,7 +1260,7 @@ def _get_events(
 
 	# Build status exclusion list based on setting
 	excluded_statuses = ["Cancelled"]
-	if not frappe.db.get_single_value("Venue Settings", "not_confirmed_bookings_block_slot"):
+	if not frappe.db.get_single_value("Booking Settings", "not_confirmed_bookings_block_slot"):
 		excluded_statuses.append("Not confirmed")
 
 	query = (
@@ -1294,7 +1294,7 @@ def _get_subscriptions_as_events(start, end, resource=None, user=None, fields=No
 		start, end, resource=resource, user=user, fields=fields, filters=filters
 	)
 	display_subscriptions = bool(
-		frappe.db.get_single_value("Venue Settings", "display_subscriptions_in_calendar")
+		frappe.db.get_single_value("Booking Settings", "display_subscriptions_in_calendar")
 	)
 
 	events = []
@@ -1447,7 +1447,7 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 
 
 def get_uom_in_minutes(uom=None, minute_uom=None):
-	minute_uom = minute_uom or frappe.db.get_single_value("Venue Settings", "minute_uom")
+	minute_uom = minute_uom or frappe.db.get_single_value("Booking Settings", "minute_uom")
 	if uom == minute_uom:
 		return 1
 
@@ -1455,7 +1455,7 @@ def get_uom_in_minutes(uom=None, minute_uom=None):
 
 
 def get_sales_qty(item, start, end):
-	minute_uom = frappe.db.get_single_value("Venue Settings", "minute_uom")
+	minute_uom = frappe.db.get_single_value("Booking Settings", "minute_uom")
 	sales_uom = frappe.get_cached_value("Item", item, "sales_uom") or frappe.get_cached_value(
 		"Item", item, "stock_uom"
 	)
@@ -1508,7 +1508,7 @@ def clear_draft_bookings():
 	if not drafts:
 		return
 
-	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_resource_booking_draft_duration") or 0
+	clearing_duration = frappe.db.get_value("Booking Settings", None, "clear_resource_booking_draft_duration") or 0
 
 	if cint(clearing_duration) <= 0: # type: ignore
 		return
@@ -1983,7 +1983,7 @@ def get_booking_count(resource=None, starts_on=None, ends_on=None):
 	assert starts_on and ends_on
 
 	simultaneous_bookings_enabled = frappe.db.get_single_value(
-		"Venue Settings", "enable_simultaneous_booking"
+		"Booking Settings", "enable_simultaneous_booking"
 	)
 	booking_resource = frappe.get_doc("Booking Resource", resource)
 

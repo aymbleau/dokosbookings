@@ -161,18 +161,6 @@
    "icon": "settings",
    "indent": 0,
    "keep_closed": 0,
-   "label": "Venue Settings",
-   "link_to": "Venue Settings",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "icon": "settings",
-   "indent": 0,
-   "keep_closed": 0,
    "label": "Booking Settings",
    "link_to": "Booking Settings",
    "link_type": "DocType",
