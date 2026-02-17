@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class VenueUnitsofMeasure(Document):
+class BookingSelectedCompany(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,11 +13,10 @@ class VenueUnitsofMeasure(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		duration: DF.Duration
+		company: DF.Link
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		unit_of_measure: DF.Link
 	# end: auto-generated types
 
 	pass

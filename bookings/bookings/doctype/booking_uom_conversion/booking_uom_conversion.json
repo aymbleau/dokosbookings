@@ -52,7 +52,7 @@
  "modified": "2025-02-17 15:08:27.413912",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Venue UOM Conversion",
+ "name": "Booking UOM Conversion",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

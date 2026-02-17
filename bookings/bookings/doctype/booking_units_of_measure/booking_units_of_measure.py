@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class VenueUOMConversion(Document):
+class BookingUnitsofMeasure(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,13 +13,11 @@ class VenueUOMConversion(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from_uom: DF.Link
+		duration: DF.Duration
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		target_type: DF.Literal["Month", "Week", "Day"]
-		to_uom: DF.Link | None
-		value: DF.Int
+		unit_of_measure: DF.Link
 	# end: auto-generated types
 
 	pass
