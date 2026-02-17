@@ -3,7 +3,7 @@ from contextlib import contextmanager
 import frappe
 from frappe.auth import CookieManager
 from frappe.tests import IntegrationTestCase
-from webshop.webshop.doctype.override_doctype.venue_settings import (
+from webshop.webshop.doctype.override_doctype.booking_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
@@ -73,7 +73,7 @@ TEST_ITEM_ALL = {
 TEST_USER = "test@example.com"
 
 
-class BaseTestVenueCartSettings(IntegrationTestCase):
+class BaseTestBookingCartSettings(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()  # note: call super first for rollback to work
@@ -129,7 +129,7 @@ class BaseTestVenueCartSettings(IntegrationTestCase):
 		frappe.local.cookie_manager = CookieManager()
 
 
-class TestVenueCartSettings(BaseTestVenueCartSettings):
+class TestBookingCartSettings(BaseTestBookingCartSettings):
 	def assertShoppingCartSettings(self, expected: dict):
 		self.assertDocumentEqual(expected, get_shopping_cart_settings())
 
@@ -170,7 +170,7 @@ class TestVenueCartSettings(BaseTestVenueCartSettings):
 		self.assertIsNone(company)
 
 
-class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
+class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()
