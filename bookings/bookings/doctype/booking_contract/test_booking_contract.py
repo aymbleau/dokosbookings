@@ -7,6 +7,8 @@ from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, getdate, nowdate
 
+from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
+
 test_dependencies = ["Item", "Customer"]
 
 
@@ -76,6 +78,25 @@ class TestBookingContract(IntegrationTestCase):
 		sales_order.reload()
 		return sales_order
 
+	def _create_contract_directly(self, **kwargs):
+		"""Create a Booking Contract directly (without sales order chain)."""
+		defaults = {
+			"doctype": "Booking Contract",
+			"customer": "_Test Customer",
+			"customer_address": "_Test Billing Address Title-Billing",
+			"company": frappe.defaults.get_defaults().company,
+			"contract_type": "Monthly Office Booking",
+			"contract_start_date": add_months(nowdate(), -12),
+			"fixed_duration": 1,
+			"minimum_duration": 6,
+			"prior_notice": 1,
+			"email": "jean@dupond.com",
+		}
+		defaults.update(kwargs)
+		contract = frappe.get_doc(defaults)
+		contract.insert(ignore_permissions=True)
+		return contract
+
 	def test_contract_creation_from_sales_order(self):
 		sales_order = self._create_booking_sales_order()
 
@@ -144,6 +165,71 @@ class TestBookingContract(IntegrationTestCase):
 
 		subscription.reload()
 		self.assertEqual(getdate(subscription.cancellation_date), getdate(termination_date))
+
+	# --- Contract status scheduler tests ---
+
+	def test_contract_not_terminated_before_end_date(self):
+		contract = self._create_contract_directly(
+			contract_end_date=add_days(nowdate(), 1),
+		)
+		contract.submit()
+		frappe.db.set_value("Booking Contract", contract.name, "status", "Active")
+
+		update_contracts_status()
+
+		status = frappe.db.get_value("Booking Contract", contract.name, "status")
+		self.assertEqual(status, "Active")
+
+	def test_contract_terminated_after_end_date(self):
+		contract = self._create_contract_directly(
+			contract_end_date=add_days(nowdate(), -1),
+		)
+		contract.submit()
+		frappe.db.set_value("Booking Contract", contract.name, "status", "Active")
+
+		update_contracts_status()
+
+		status = frappe.db.get_value("Booking Contract", contract.name, "status")
+		self.assertEqual(status, "Terminated")
+
+	def test_contract_termination_scheduler_idempotent(self):
+		contract = self._create_contract_directly(
+			contract_end_date=add_days(nowdate(), -1),
+		)
+		contract.submit()
+		frappe.db.set_value("Booking Contract", contract.name, "status", "Active")
+
+		update_contracts_status()
+		update_contracts_status()
+
+		status = frappe.db.get_value("Booking Contract", contract.name, "status")
+		self.assertEqual(status, "Terminated")
+
+	# --- Minimum termination date tests ---
+
+	def test_min_termination_date_within_minimum_duration(self):
+		start = add_months(nowdate(), -3)
+		contract = self._create_contract_directly(
+			contract_start_date=start,
+			contract_end_date=None,
+			fixed_duration=0,
+		)
+
+		min_date = contract.get_minimum_termination_date()
+		# minimum_duration=6, so min date >= start + 6 months
+		self.assertGreaterEqual(getdate(min_date), getdate(add_months(start, 6)))
+
+	def test_min_termination_date_notice_applies_after_minimum(self):
+		start = add_months(nowdate(), -7)
+		contract = self._create_contract_directly(
+			contract_start_date=start,
+			contract_end_date=None,
+			fixed_duration=0,
+		)
+
+		min_date = contract.get_minimum_termination_date()
+		# We're past minimum_duration (7 > 6), so prior_notice (1 month) applies from today
+		self.assertGreaterEqual(getdate(min_date), getdate(add_months(nowdate(), 1)))
 
 
 ADDRESS_RECORDS = [
