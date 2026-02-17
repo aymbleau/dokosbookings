@@ -134,12 +134,27 @@ def _get_booking_resources(parsed_filters: list) -> list[dict]:
 		if len(filter_item) >= 4 and filter_item[0] == "Booking Resource" and filter_item[1] == "item_group":
 			resource_filters["item_group"] = filter_item[3]
 
-	return frappe.get_all(
+	resources = frappe.get_all(
 		"Booking Resource",
 		filters=resource_filters,
 		fields=["name as id", "label as title", "route"],
 		order_by="label",
 	)
+
+	# First price row's UOM is the default (per Booking Resource doctype convention)
+	if resources:
+		default_uoms = dict(
+			frappe.get_all(
+				"Booking Resource Pricing",
+				filters={"parent": ("in", [r["id"] for r in resources]), "idx": 1},
+				fields=["parent", "uom"],
+				as_list=True,
+			)
+		)
+		for r in resources:
+			r["default_uom"] = default_uoms.get(r["id"])
+
+	return resources
 
 
 @frappe.whitelist()

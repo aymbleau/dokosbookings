@@ -5,12 +5,14 @@ import { reactive, ref, toRaw, watch } from "vue";
 
 import { Resource } from "@/types";
 import type { Calendar, CalendarOptions } from "@fullcalendar/core";
+import { useRouter } from "vue-router";
 import frFrLocale from "@fullcalendar/core/locales/fr";
 import interactionPlugin from "@fullcalendar/interaction";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import FullCalendar from "@fullcalendar/vue3";
 
 const RESOURCE_KEY = "booking_resource";
+const router = useRouter();
 
 const eventsRes: Resource<any[]> = createResource({
   url: "bookings.ui.api.get_events_for_portal_calendar",
@@ -78,7 +80,17 @@ function get_resource_area_columns() {
       headerContent: "Ressources Réservables",
       field: "title",
       cellContent: (arg) => {
-        return arg.resource.title;
+        const props = arg.resource.extendedProps;
+        const route = props.route || arg.resource.id;
+        const a = document.createElement("a");
+        a.textContent = arg.resource.title;
+        a.href = `/bookings-ui/resource/${route}`;
+        a.className = "fc-resource-link";
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          router.push({ name: "Resource", params: { resourceId: route } });
+        });
+        return { domNodes: [a] };
       },
     },
   ];
@@ -164,7 +176,17 @@ const options = reactive<CalendarOptions>({
   validRange: () => {
     return { start: new Date().toISOString().split("T")[0] };
   },
-  // dateClick:
+  dateClick: (arg) => {
+    if (!arg.resource) return;
+    const props = arg.resource.extendedProps;
+    const route = props.route || arg.resource.id;
+    const dateStr = arg.date.toISOString().split("T")[0];
+    const query: Record<string, string> = { r: route, d: dateStr };
+    if (props.default_uom) {
+      query.u = props.default_uom;
+    }
+    router.push({ name: "Book", query });
+  },
   // eventClick:
   // datesSet:
   // eventClassNames: "",
@@ -262,5 +284,24 @@ const options = reactive<CalendarOptions>({
 .fc-button.fc-button-active,
 .fc-button:hover {
   color: #fff !important;
+}
+
+/* Resource label: fill entire cell, show pointer */
+.fc-datagrid-cell .fc-resource-link {
+  display: block;
+  padding: 8px;
+  margin: -8px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fc-datagrid-cell .fc-resource-link:hover {
+  text-decoration: underline;
+}
+
+/* Pointer cursor on timeline date cells */
+.fc-timeline-slot-frame {
+  cursor: pointer;
 }
 </style>
