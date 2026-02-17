@@ -1,30 +1,113 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # For license information, please see license.txt
 
-# import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import nowdate
+
+CUSTOMER = "_Test BC Customer"
+ITEM = "_Test BC Item"
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+def _ensure_fixtures():
+	if not frappe.db.exists("Item", ITEM):
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": ITEM,
+				"item_name": ITEM,
+				"item_group": frappe.get_all("Item Group", limit=1, pluck="name")[0],
+				"is_stock_item": 0,
+			}
+		).insert(ignore_permissions=True)
+
+	if not frappe.db.exists("Customer", CUSTOMER):
+		frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": CUSTOMER,
+				"customer_group": frappe.get_all("Customer Group", limit=1, pluck="name")[0],
+				"territory": frappe.get_all("Territory", limit=1, pluck="name")[0],
+			}
+		).insert(ignore_permissions=True)
 
 
-class UnitTestBookingCreditAllocationRule(UnitTestCase):
-	"""
-	Unit tests for BookingCreditAllocationRule.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
+def _ensure_credit_type(name):
+	if frappe.db.exists("Booking Credit Type", name):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "Booking Credit Type",
+			"label": name,
+			"item": ITEM,
+			"uom": "Unit",
+			"credits": 1,
+		}
+	).insert(ignore_permissions=True)
 
 
 class IntegrationTestBookingCreditAllocationRule(IntegrationTestCase):
-	"""
-	Integration tests for BookingCreditAllocationRule.
-	Use this class for testing interactions between multiple components.
-	"""
 
-	pass
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		_ensure_fixtures()
+
+	def _fresh_credit_type(self):
+		name = f"_Test Credit Alloc {frappe.generate_hash(length=6)}"
+		_ensure_credit_type(name)
+		return name
+
+	def test_once_rule_generates_credits_on_submit(self):
+		ct = self._fresh_credit_type()
+		rule = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Allocation Rule",
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"recurrence": "Once",
+				"quantity": 5,
+				"start_date": nowdate(),
+			}
+		)
+		rule.insert(ignore_permissions=True)
+		rule.submit()
+
+		credits = frappe.get_all(
+			"Booking Credit",
+			filters={
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"docstatus": 1,
+			},
+			fields=["quantity"],
+		)
+		self.assertEqual(len(credits), 1)
+		self.assertEqual(credits[0].quantity, 5)
+
+	def test_once_rule_does_not_duplicate_on_reprocess(self):
+		ct = self._fresh_credit_type()
+		rule = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Allocation Rule",
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"recurrence": "Once",
+				"quantity": 3,
+				"start_date": nowdate(),
+			}
+		)
+		rule.insert(ignore_permissions=True)
+		rule.submit()
+
+		rule.process()
+
+		credits = frappe.get_all(
+			"Booking Credit",
+			filters={
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"docstatus": 1,
+			},
+		)
+		self.assertEqual(len(credits), 1)

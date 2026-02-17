@@ -59,9 +59,9 @@ class BookingCreditAllocationRule(Document):
 				"customer": self.customer,
 				"quantity": cint(self.quantity),
 				"subscription": self.subscription,
-				"expiration": add_days(nowdate(), self.expiration_days),
+				"expiration_date": add_days(nowdate(), self.expiration_days) if self.expiration_days else None,
 				"booking_credit_type": self.booking_credit_type,
-				"booking_credit_rule": self.name
+				"allocation_rule": self.name
 			}
 		)
 		booking_credit.flags.ignore_permissions = True
