@@ -1508,7 +1508,7 @@ def clear_draft_bookings():
 	if not drafts:
 		return
 
-	clearing_duration = frappe.db.get_value("Booking Settings", None, "clear_resource_booking_draft_duration") or 0
+	clearing_duration = frappe.db.get_value("Booking Settings", None, "clear_item_booking_draft_duration") or 0
 
 	if cint(clearing_duration) <= 0: # type: ignore
 		return
