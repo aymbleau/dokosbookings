@@ -86,7 +86,7 @@ def get_events_for_portal_calendar(start: str, end: str) -> list[dict]:
 	return prepared_events(events)
 
 
-def prepared_events(events):
+def prepared_events(events: list[dict]) -> list[dict]:
 	customer = ui_get_party()
 
 	for event in events:
@@ -118,7 +118,7 @@ def prepared_events(events):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_resources(doctype: str, resource: str, filters: str | None = None):
+def get_resources(doctype: str, resource: str, filters: str | None = None) -> list:
 	parsed_filters = frappe.parse_json(filters) if filters else []
 
 	# For booking resources, query directly to include all active resources (not just those with bookings)
@@ -128,7 +128,7 @@ def get_resources(doctype: str, resource: str, filters: str | None = None):
 	return get_resource_ids(doctype=doctype, resource=resource, filters=json.dumps(parsed_filters) if parsed_filters else None)
 
 
-def _get_booking_resources(parsed_filters: list):
+def _get_booking_resources(parsed_filters: list) -> list[dict]:
 	resource_filters = {"disabled": 0}
 	for filter_item in parsed_filters:
 		if len(filter_item) >= 4 and filter_item[0] == "Booking Resource" and filter_item[1] == "item_group":
@@ -143,8 +143,8 @@ def _get_booking_resources(parsed_filters: list):
 
 
 @frappe.whitelist()
-def get_booking(name: str):
-	doc: "ResourceBooking" = frappe.get_doc("Resource Booking", name)  # type: ignore
+def get_booking(name: str) -> dict:
+	doc: ResourceBooking = frappe.get_doc("Resource Booking", name)  # type: ignore
 	if not doc.has_website_permission("read", frappe.session.user):
 		raise frappe.DoesNotExistError
 
@@ -167,7 +167,7 @@ def get_booking(name: str):
 	return out
 
 
-def _iter_custom_fields(doc: "ResourceBooking"):
+def _iter_custom_fields(doc: ResourceBooking) -> Iterable[dict]:
 	try:
 		for hook in frappe.get_hooks("bookings_ui_get_extra_fields"):
 			if not hook:
@@ -183,15 +183,17 @@ def _iter_custom_fields(doc: "ResourceBooking"):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_availabilities_for_cart(resource: str, start, end, uom: str | None = None):
+def get_availabilities_for_cart(
+	resource: str, start: str, end: str, uom: str | None = None
+) -> list[dict]:
 	from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
 
-	resource_doc: BookingResource = frappe.db.get_value(
+	resource_doc: frappe._dict | None = frappe.db.get_value(
 		"Booking Resource",
 		resource,
 		["published", "disabled", "calendar_display"],
 		as_dict=True,
-	) # type: ignore
+	)  # type: ignore
 
 	if not (resource_doc and resource_doc.published and not resource_doc.disabled):
 		return frappe.throw(frappe._("Unavailable"))
