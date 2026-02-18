@@ -1,5 +1,5 @@
 import json
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterable, Literal
 
 import frappe
 from frappe import _
@@ -19,13 +19,17 @@ RESOURCE_KEY = "booking_resource"
 
 
 @frappe.whitelist(allow_guest=True)
-def list_bookings(limit=0, filter_type="upcoming"):
+def list_bookings(
+	limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming"
+) -> list[dict]:
 	if frappe.session.user == "Guest":
 		return []
 	return _get_bookings(limit=limit, filter_type=filter_type)
 
 
-def _get_bookings(limit=0, filter_type="upcoming"):
+def _get_bookings(
+	limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming"
+) -> list[dict]:
 	resource_booking = frappe.qb.DocType("Resource Booking")
 	resource = frappe.qb.DocType("Booking Resource")
 	party = ui_get_party()
@@ -69,7 +73,7 @@ def _get_bookings(limit=0, filter_type="upcoming"):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_events_for_portal_calendar(start, end):
+def get_events_for_portal_calendar(start: str, end: str) -> list[dict]:
 	events = get_events_for_calendar(
 		start=normalize_utc_to_system(start),
 		end=normalize_utc_to_system(end),
