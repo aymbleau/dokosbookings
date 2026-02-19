@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class VenueCartSettings(Document):
+class BookingUOMConversion(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,14 +13,13 @@ class VenueCartSettings(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		_label: DF.Data | None
-		company: DF.Link
-		default_customer_group: DF.Link | None
+		from_uom: DF.Link
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		price_list: DF.Link | None
-		quotation_series: DF.Literal[None]
+		target_type: DF.Literal["Month", "Week", "Day"]
+		to_uom: DF.Link | None
+		value: DF.Int
 	# end: auto-generated types
 
 	pass

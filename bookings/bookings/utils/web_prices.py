@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
 		BookingResourcePricing,
 	)
-	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
 class BookingsUnsupportedUOM(frappe.ValidationError):
@@ -83,8 +83,8 @@ def validate_uoms(booking_resource: "BookingResource"):
 
 
 def get_uom_details(booking_resource: "BookingResource"):
-	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-	uom_infos = venue_settings.get_uom_infos()
+	booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
+	uom_infos = booking_settings.get_uom_infos()
 
 	source_uoms = {price.uom for price in booking_resource.prices}
 	target_uoms = set(uom_infos.keys())
@@ -117,7 +117,7 @@ def get_uom_details(booking_resource: "BookingResource"):
 		if src_uom not in source_uoms:
 			continue  # NEVER raise an exception here
 
-		# The price can't be handled by the booking system (not in Venue Settings)
+		# The price can't be handled by the booking system (not in Booking Settings)
 		if tgt_uom not in target_uoms:
 			continue  # NEVER raise an exception here
 

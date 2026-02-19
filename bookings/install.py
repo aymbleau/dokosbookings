@@ -10,7 +10,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import get_item
 def after_install():
 	add_custom_fields()
 	frappe.db.set_value("Workspace", "Venue", "is_hidden", 1)
-	set_venue_settings_defaults()
+	set_booking_settings_defaults()
 	add_website_navbar_link()
 
 
@@ -311,11 +311,11 @@ def add_property_setters():
 		doc.insert()
 
 
-def set_venue_settings_defaults():
+def set_booking_settings_defaults():
 	try:
-		venue_settings = frappe.get_single("Venue Settings")
-		if not venue_settings.get("minute_uom") and frappe.db.exists("UOM", "Minute"):
-			venue_settings.db_set("minute_uom", "Minute")
+		booking_settings = frappe.get_single("Booking Settings")
+		if not booking_settings.get("minute_uom") and frappe.db.exists("UOM", "Minute"):
+			booking_settings.db_set("minute_uom", "Minute")
 	except Exception:
 		frappe.log_error()
 

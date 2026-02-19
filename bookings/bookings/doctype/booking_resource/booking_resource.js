@@ -91,7 +91,7 @@ const add_edit_row = ({ frm, row }) => {
 				placeholder: __("Hour"),
 				reqd: 1,
 				get_query: function () {
-					return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+					return { query: "bookings.bookings.doctype.booking_settings.booking_settings.get_booking_uoms" };
 				},
 				default: row?.uom,
 			},
@@ -190,7 +190,7 @@ async function setupPriceTable(frm) {
 	frm.resource_prices.refresh()
 
 	frm.set_query("uom", "prices", () => ({
-		query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms"
+		query: "bookings.bookings.doctype.booking_settings.booking_settings.get_booking_uoms"
 	}));
 
 	// frm.get_field("prices").grid.add_custom_button(label1, cb1);

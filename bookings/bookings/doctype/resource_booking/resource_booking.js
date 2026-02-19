@@ -99,7 +99,7 @@ frappe.ui.form.on("Resource Booking", {
 		}
 	},
 	set_cart_countdown(frm) {
-		frappe.db.get_single_value("Venue Settings", "clear_item_booking_draft_duration").then((r) => {
+		frappe.db.get_single_value("Booking Settings", "clear_item_booking_draft_duration").then((r) => {
 			frm.delayInfo && clearInterval(frm.delayInfo);
 
 			if (r && r > 0 && !frm.delayInfo) {

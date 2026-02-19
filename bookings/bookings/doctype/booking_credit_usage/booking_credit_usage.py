@@ -86,7 +86,7 @@ def add_booking_credit_usage(doc, method):
 	used_on_datetime = get_datetime()
 	assert used_on_datetime
 	check_credits_valid_at_booking_date = frappe.db.get_single_value(
-		"Venue Settings", "check_credits_valid_at_booking_date"
+		"Booking Settings", "check_credits_valid_at_booking_date"
 	)
 	if check_credits_valid_at_booking_date:
 		# If the credits must be valid at the date of the booking, set the date of the usage to the booking's start datetime.

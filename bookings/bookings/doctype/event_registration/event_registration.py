@@ -285,14 +285,14 @@ class EventRegistration(Document):
 
 	def get_item_code(self):
 		"""Returns the item_code of the Item used for the invoicing.
-		The Item is fetched, in order, from the Event Registration, Event, Venue Settings.
+		The Item is fetched, in order, from the Event Registration, Event, Booking Settings.
 		"""
 		if item_code := self.get("item_code", None):
 			return str(item_code)
 		elif item_code := frappe.get_cached_value("Event", self.event, "registration_item_code"):
 			return str(item_code)
 		elif item_code := frappe.get_cached_value(
-			"Venue Settings", "Venue Settings", "registration_item_code"
+			"Booking Settings", "Booking Settings", "registration_item_code"
 		):
 			return str(item_code)
 		frappe.throw(_("Item code not specified for Event Registration"))

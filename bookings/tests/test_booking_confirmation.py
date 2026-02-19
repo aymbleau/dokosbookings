@@ -18,13 +18,13 @@ class TestBookingConfirmation(IntegrationTestCase):
         super().setUpClass()
         frappe.set_user("Administrator")
 
-        # Store original venue settings
-        venue = frappe.get_single("Venue Settings")
-        cls.original_desk_mode = venue.desk_booking_confirmation_mode
-        cls.original_portal_mode = venue.portal_booking_confirmation_mode
+        # Store original booking settings
+        booking_settings = frappe.get_single("Booking Settings")
+        cls.original_desk_mode = booking_settings.desk_booking_confirmation_mode
+        cls.original_portal_mode = booking_settings.portal_booking_confirmation_mode
 
-        venue.enable_simultaneous_booking = True
-        venue.save()
+        booking_settings.enable_simultaneous_booking = True
+        booking_settings.save()
 
         # Create test objects (Item will be auto-created by Booking Resource)
         frappe.get_doc(BOOKING_RESOURCE).insert()
@@ -32,11 +32,11 @@ class TestBookingConfirmation(IntegrationTestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
-        # Restore original venue settings
-        venue = frappe.get_single("Venue Settings")
-        venue.desk_booking_confirmation_mode = cls.original_desk_mode
-        venue.portal_booking_confirmation_mode = cls.original_portal_mode
-        venue.save()
+        # Restore original booking settings
+        booking_settings = frappe.get_single("Booking Settings")
+        booking_settings.desk_booking_confirmation_mode = cls.original_desk_mode
+        booking_settings.portal_booking_confirmation_mode = cls.original_portal_mode
+        booking_settings.save()
 
         super().tearDownClass()
 
@@ -101,7 +101,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         quotation.insert(ignore_permissions=True)
         return quotation, booking
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "On Order"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Order"})
     def test_desk_on_order_mode_confirms_immediately(self):
         """Test that 'On Order' mode confirms bookings when SO is submitted"""
         so, booking = self.create_sales_order_with_booking(type="desk")
@@ -116,7 +116,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "Never"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "Never"})
     def test_desk_never_mode_keeps_bookings_unconfirmed(self):
         """Test that 'Never' mode keeps bookings unconfirmed"""
         qtn, booking = self.create_quotation_with_booking(type="desk")
@@ -139,7 +139,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Not confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "On Payment"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
     def test_desk_on_payment_mode_with_full_advance(self):
         """Test 'On Payment' mode with full advance payment"""
         so, booking = self.create_sales_order_with_booking(type="desk")
@@ -152,7 +152,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "On Payment"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
     def test_on_payment_mode_without_advance(self):
         """Test 'On Payment' mode without advance payment"""
         so, booking = self.create_sales_order_with_booking(type="desk")
@@ -164,7 +164,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Not confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"desk_booking_confirmation_mode": "Never"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "Never"})
     def test_booking_credits_override_never_mode(self):
         """Test that booking credits override 'Never' mode"""
         booking = self.create_test_booking()
@@ -179,7 +179,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "On Order"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"portal_booking_confirmation_mode": "On Order"})
     def test_portal_on_order_mode(self):
         """Test that portal 'On Order' mode confirms bookings on quotation submit"""
         so, booking = self.create_sales_order_with_booking(type="portal")
@@ -195,7 +195,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "Never"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"portal_booking_confirmation_mode": "Never"})
     def test_portal_never_mode(self):
         """Test that portal 'Never' mode keeps bookings unconfirmed"""
         qtn, booking = self.create_quotation_with_booking(type="portal")
@@ -218,7 +218,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Not confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {"portal_booking_confirmation_mode": "On Payment"})
+    @IntegrationTestCase.change_settings("Booking Settings", {"portal_booking_confirmation_mode": "On Payment"})
     def test_portal_on_payment_mode(self):
         """Test that portal 'On Payment' mode keeps bookings unconfirmed on quotation submit"""
         qtn, booking = self.create_quotation_with_booking(type="portal")
@@ -230,7 +230,7 @@ class TestBookingConfirmation(IntegrationTestCase):
         booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
         self.assertEqual(booking_status, "Not confirmed")
 
-    @IntegrationTestCase.change_settings("Venue Settings", {
+    @IntegrationTestCase.change_settings("Booking Settings", {
         "portal_booking_confirmation_mode": "On Payment",
         "desk_booking_confirmation_mode": "On Order"
     })
