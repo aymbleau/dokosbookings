@@ -175,6 +175,16 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			},
 			"order_by": "creation desc",
 		}
+	elif doctype == "Resource Booking":
+		or_filters = {"user": frappe.session.user}
+		if customer_name:
+			or_filters["party_name"] = customer_name
+		return {
+			"fields": ["name", "booking_resource", "status", "starts_on", "ends_on"],
+			"or_filters": or_filters,
+			"order_by": "starts_on desc",
+			"postprocess": _postprocess_add_resource_label,
+		}
 	elif doctype == "Booking Document Template":
 		return {
 			"fields": ["template_title", "description", "name"],
@@ -203,6 +213,22 @@ def _postprocess_add_sign_url(doctype: str, docs: list[dict]):
 
 		redirect_url = get_url(f"/{webform_route}/{doc['name']}/edit")
 		doc["sign_url"] = redirect_url
+
+
+def _postprocess_add_resource_label(doctype: str, docs: list[dict]):
+	resource_names = {doc.get("booking_resource") for doc in docs if doc.get("booking_resource")}
+	if not resource_names:
+		return
+	labels = {
+		r["name"]: r["label"]
+		for r in frappe.get_all(
+			"Booking Resource",
+			filters={"name": ["in", list(resource_names)]},
+			fields=["name", "label"],
+		)
+	}
+	for doc in docs:
+		doc["label"] = labels.get(doc.get("booking_resource"), "")
 
 
 def _postprocess_add_status_and_due_date(doctype: str, docs: list[dict]):

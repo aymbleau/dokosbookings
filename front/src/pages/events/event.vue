@@ -36,6 +36,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
       </template>
 
       <BEventHeader :res="res" />
+      <BEventMyRegistrations :res="res" />
 
       <main>
         <div class="grid grid-cols-12 max-md:flex flex-col gap-5">

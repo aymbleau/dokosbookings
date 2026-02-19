@@ -158,6 +158,12 @@ export interface event_registration_t {
   first_name: string;
   last_name: string;
   payment_status: string;
+  amount?: number;
+  event: string;
+  creation: string;
+  event_subject: string;
+  event_starts_on: string;
+  event_ends_on: string | null;
 }
 export interface credit_conversion_t {
   item: string

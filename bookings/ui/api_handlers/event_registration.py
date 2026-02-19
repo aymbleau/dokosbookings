@@ -1,12 +1,15 @@
 from dataclasses import dataclass
 from operator import itemgetter
+from typing import Any
 
 import frappe
 from frappe import _
 from frappe.core.doctype.docfield.docfield import DocField
 from frappe.desk.doctype.event.event import Event
 from frappe.model import data_fieldtypes
-from frappe.utils.data import sbool
+from frappe.query_builder import Order
+from frappe.query_builder.functions import Coalesce
+from frappe.utils.data import now_datetime, sbool
 from frappe.website.doctype.web_form.web_form import WebForm
 from frappe.website.doctype.web_form.web_form import accept as _webform_accept
 from frappe.website.doctype.web_form_field.web_form_field import WebFormField
@@ -16,7 +19,7 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	register_to_event as _register_to_event,
 )
 from bookings.ui.types import form_field_t, form_t
-from bookings.ui.utils import ui_get_event
+from bookings.ui.utils import ui_get_event, ui_get_party
 
 
 @dataclass
@@ -76,8 +79,68 @@ def register_to_event(**data):
 
 
 @frappe.whitelist()
-def list_event_registrations():
-	return []
+def list_event_registrations(
+	doctype: str | None = None,
+	fields: str | list | None = None,
+	filters: str | dict | None = None,
+	limit_start: int | str | None = 0,
+	limit_page_length: int | str | None = 25,
+	**kwargs,
+) -> list[dict[str, Any]]:
+	"""List event registrations for the current user.
+
+	Compatible with createListResource. Accepts a ``filter_type`` key
+	inside ``filters`` ("upcoming" or "past") to split by event date.
+	"""
+	if isinstance(filters, str):
+		filters = frappe.parse_json(filters)
+	filters = dict(filters or {}) # type: ignore
+	filter_type = filters.pop("filter_type", "upcoming")
+
+	ER = frappe.qb.DocType("Event Registration")
+	Evt = frappe.qb.DocType("Event")
+
+	conditions = ER.user == frappe.session.user
+	if p := ui_get_party():
+		if p.doctype == "Customer":
+			conditions |= ER.customer == p.name
+
+	query = (
+		frappe.qb.from_(ER)
+		.left_join(Evt)
+		.on(ER.event == Evt.name)
+		.select(
+			ER.name,
+			ER.docstatus,
+			ER.amount,
+			ER.first_name,
+			ER.last_name,
+			ER.payment_status,
+			ER.event,
+			ER.creation,
+			Evt.subject.as_("event_subject"),
+			Evt.starts_on.as_("event_starts_on"),
+			Evt.ends_on.as_("event_ends_on"),
+		)
+		.where(conditions)
+	)
+
+	event_end = Coalesce(Evt.ends_on, Evt.starts_on)
+
+	if filter_type == "past":
+		query = query.where(event_end < now_datetime())
+		query = query.orderby(Evt.starts_on, order=Order.desc)
+	else:
+		query = query.where(event_end >= now_datetime())
+		query = query.where(ER.docstatus != 2)
+		query = query.orderby(Evt.starts_on, order=Order.asc)
+
+	offset = int(limit_start) if limit_start else 0
+	limit = int(limit_page_length) if limit_page_length else 25
+
+	query = query.orderby(ER.name, order=Order.desc).limit(limit).offset(offset)
+
+	return query.run(as_dict=True)
 
 
 EXTRAS = {

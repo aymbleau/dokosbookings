@@ -50,9 +50,6 @@ const screen = useScreenSize()
       <BHeader title="Accueil" />
 
       <section>
-        <BHeader2 v-if="!screen.isMobileView.value"> Calendrier </BHeader2>
-        <BResourcePlanningCalendar v-if="!screen.isMobileView.value"/>
-
         <BHeader2> Liens rapides </BHeader2>
         <BLayoutGrid child-size="280px">
           <BButtonCard
@@ -86,6 +83,13 @@ const screen = useScreenSize()
       </section>
 
       <section>
+        <template v-if="!screen.isMobileView.value">
+          <BHeader2> Calendrier </BHeader2>
+          <BResourcePlanningCalendar/>
+        </template>
+      </section>
+
+      <section>
         <template v-if="bookings?.length">
           <BHeader2> Mes réservations </BHeader2>
           <BLayoutGrid>
@@ -93,6 +97,7 @@ const screen = useScreenSize()
               v-for="bkg in bookings"
               :booking="bkg"
             />
+            <BSeeAllRichCard :to="{ name: 'My Bookings' }" />
           </BLayoutGrid>
         </template>
         <template v-else-if="resources?.length">
