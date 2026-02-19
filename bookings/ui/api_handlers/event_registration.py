@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from operator import itemgetter
+from typing import Any
 
 import frappe
 from frappe import _
@@ -79,13 +80,13 @@ def register_to_event(**data):
 
 @frappe.whitelist()
 def list_event_registrations(
-	doctype=None,
-	fields=None,
-	filters=None,
-	limit_start=0,
-	limit_page_length=25,
+	doctype: str | None = None,
+	fields: str | list | None = None,
+	filters: str | dict | None = None,
+	limit_start: int | str | None = 0,
+	limit_page_length: int | str | None = 25,
 	**kwargs,
-):
+) -> list[dict[str, Any]]:
 	"""List event registrations for the current user.
 
 	Compatible with createListResource. Accepts a ``filter_type`` key
@@ -93,7 +94,7 @@ def list_event_registrations(
 	"""
 	if isinstance(filters, str):
 		filters = frappe.parse_json(filters)
-	filters = dict(filters or {})
+	filters = dict(filters or {}) # type: ignore
 	filter_type = filters.pop("filter_type", "upcoming")
 
 	ER = frappe.qb.DocType("Event Registration")
