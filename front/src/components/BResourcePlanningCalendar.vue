@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { useLocalStorage } from "@vueuse/core";
 import { createResource } from "frappe-ui";
-import { reactive, ref, toRaw, watch } from "vue";
+import { onBeforeUnmount, reactive, ref, toRaw, watch } from "vue";
 
 import { Resource } from "@/types";
 import type { Calendar, CalendarOptions } from "@fullcalendar/core";
+import { useRouter } from "vue-router";
 import frFrLocale from "@fullcalendar/core/locales/fr";
 import interactionPlugin from "@fullcalendar/interaction";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import FullCalendar from "@fullcalendar/vue3";
 
 const RESOURCE_KEY = "booking_resource";
+const router = useRouter();
 
 const eventsRes: Resource<any[]> = createResource({
   url: "bookings.ui.api.get_events_for_portal_calendar",
@@ -45,10 +47,7 @@ const itemGroupsRes: Resource<any[]> = createResource({
         }
       });
 
-      itemGroupOptions.value = [
-        { label: "Tous les groupes", value: null },
-        ...Array.from(groupsSet).sort().map(group => ({ label: group, value: group }))
-      ];
+      itemGroupOptions.value = Array.from(groupsSet).sort().map(group => ({ label: group, value: group }));
     }
   }
 });
@@ -57,19 +56,10 @@ const cal = ref<{ getApi(): Calendar }>();
 
 const viewType = ref();
 
-// Available item groups for dropdown (we'll populate this from the initial resource fetch)
-const itemGroupOptions = ref<Array<{label: string, value: string}>>([]);
+const itemGroupOptions = ref<Array<{ label: string; value: string }>>([]);
 
-// Function to refresh calendar resources when filter changes
-function refreshResources() {
-  if (cal.value) {
-    cal.value.getApi().refetchResources();
-  }
-}
-
-// Watch for item group changes and refresh resources
 watch(selectedItemGroup, () => {
-  refreshResources();
+  cal.value?.getApi().refetchResources();
 });
 
 function get_resource_area_columns() {
@@ -78,7 +68,17 @@ function get_resource_area_columns() {
       headerContent: "Ressources Réservables",
       field: "title",
       cellContent: (arg) => {
-        return arg.resource.title;
+        const props = arg.resource.extendedProps;
+        const route = props.route || arg.resource.id;
+        const a = document.createElement("a");
+        a.textContent = arg.resource.title;
+        a.href = `/bookings-ui/resource/${route}`;
+        a.className = "fc-resource-link";
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          router.push({ name: "Resource", params: { resourceId: route } });
+        });
+        return { domNodes: [a] };
       },
     },
   ];
@@ -164,7 +164,17 @@ const options = reactive<CalendarOptions>({
   validRange: () => {
     return { start: new Date().toISOString().split("T")[0] };
   },
-  // dateClick:
+  dateClick: (arg) => {
+    if (!arg.resource) return;
+    const props = arg.resource.extendedProps;
+    const route = props.route || arg.resource.id;
+    const dateStr = arg.date.toISOString().split("T")[0];
+    const query: Record<string, string> = { r: route, d: dateStr };
+    if (props.default_uom) {
+      query.u = props.default_uom;
+    }
+    router.push({ name: "Book", query });
+  },
   // eventClick:
   // datesSet:
   // eventClassNames: "",
@@ -182,13 +192,19 @@ const options = reactive<CalendarOptions>({
     await resources.fetch({
       doctype: "Resource Booking",
       resource: RESOURCE_KEY,
-      filters: filters.length > 0 ? JSON.stringify(filters) : null
+      filters: filters.length ? JSON.stringify(filters) : null
     });
 
     callback(resources.data || []);
   },
 
-  viewDidMount: (arg) => (viewType.value = arg.view.type),
+  viewDidMount: (arg) => {
+    viewType.value = arg.view.type;
+    const fcEl = arg.el.closest(".fc") as HTMLElement | null;
+    if (fcEl && !cleanupDayHover) {
+      cleanupDayHover = setupDayHover(fcEl);
+    }
+  },
   datesSet: (arg) => {
     eventsRes.fetch({
       start: arg.startStr,
@@ -196,6 +212,118 @@ const options = reactive<CalendarOptions>({
     });
   },
 });
+
+// Highlight the day column under the cursor.
+// The .fc-timeline-slots overlay intercepts pointer events, so we listen on
+// the calendar root and position a floating div over the matching day column.
+const hoverDay = ref<HTMLElement>();
+let cleanupDayHover: (() => void) | null = null;
+
+function setupDayHover(calEl: HTMLElement): () => void {
+  let ticking = false;
+  let currentKey = "";
+
+  const onMouseMove = (e: MouseEvent) => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const el = hoverDay.value;
+      if (!el) return;
+
+      const target = e.target as HTMLElement;
+      if (!target.closest(".fc-timeline-slots, .fc-timeline-lane")) {
+        el.style.opacity = "0";
+        currentKey = "";
+        return;
+      }
+
+      // Find the lane row under the cursor
+      const lanes = calEl.querySelectorAll<HTMLElement>("td.fc-timeline-lane");
+      let lane: HTMLElement | null = null;
+      for (const l of lanes) {
+        const r = l.getBoundingClientRect();
+        if (e.clientY >= r.top && e.clientY < r.bottom) {
+          lane = l;
+          break;
+        }
+      }
+      if (!lane) {
+        el.style.opacity = "0";
+        currentKey = "";
+        return;
+      }
+
+      // Find which day column the cursor is in
+      const dayHeaders = calEl.querySelectorAll<HTMLElement>(
+        "th.fc-timeline-slot.fc-day"
+      );
+      let dayCol: HTMLElement | null = null;
+      for (const th of dayHeaders) {
+        const r = th.getBoundingClientRect();
+        if (r.left <= e.clientX && e.clientX < r.right) {
+          dayCol = th;
+          break;
+        }
+      }
+      if (!dayCol) {
+        el.style.opacity = "0";
+        currentKey = "";
+        return;
+      }
+
+      const key = `${lane.getAttribute("data-resource-id")}|${dayCol.getAttribute("data-date")}`;
+      if (key === currentKey) return;
+      currentKey = key;
+
+      // Highlight the intersection: day column width, single lane height,
+      // clamped to the visible timeline area.
+      const col = dayCol.getBoundingClientRect();
+      const row = lane.getBoundingClientRect();
+      const scroller = lane.closest(".fc-scroller") as HTMLElement | null;
+      const clip = scroller?.getBoundingClientRect();
+
+      let left = col.left;
+      let width = col.width;
+      if (clip) {
+        const right = Math.min(col.right, clip.right);
+        left = Math.max(left, clip.left);
+        width = right - left;
+        if (width <= 0) { el.style.opacity = "0"; currentKey = ""; return; }
+      }
+
+      el.style.left = `${left}px`;
+      el.style.top = `${row.top}px`;
+      el.style.width = `${width}px`;
+      el.style.height = `${row.height}px`;
+      el.style.opacity = "1";
+    });
+  };
+
+  const onMouseLeave = () => {
+    const el = hoverDay.value;
+    if (el) {
+      el.style.opacity = "0";
+      currentKey = "";
+    }
+  };
+
+  calEl.addEventListener("mousemove", onMouseMove);
+  calEl.addEventListener("mouseleave", onMouseLeave);
+
+  return () => {
+    calEl.removeEventListener("mousemove", onMouseMove);
+    calEl.removeEventListener("mouseleave", onMouseLeave);
+    onMouseLeave();
+  };
+}
+
+onBeforeUnmount(() => {
+  cleanupDayHover?.();
+  cleanupDayHover = null;
+});
+
+
 </script>
 
 <template>
@@ -207,7 +335,7 @@ const options = reactive<CalendarOptions>({
       >
         <option value="">Tous les groupes</option>
         <option
-          v-for="option in itemGroupOptions.slice(1)"
+          v-for="option in itemGroupOptions"
           :key="option.value"
           :value="option.value"
         >
@@ -216,6 +344,7 @@ const options = reactive<CalendarOptions>({
       </select>
     </div>
     <FullCalendar ref="cal" :options="options" class="mb-5" />
+    <div ref="hoverDay" class="fc-day-hover" />
   </div>
 </template>
 
@@ -262,5 +391,44 @@ const options = reactive<CalendarOptions>({
 .fc-button.fc-button-active,
 .fc-button:hover {
   color: #fff !important;
+}
+
+/* Resource cell: highlight entire cell on hover */
+.fc-datagrid-body .fc-datagrid-cell-frame {
+  transition: background-color 0.15s ease;
+}
+
+.fc-datagrid-body .fc-datagrid-cell-frame:hover {
+  background-color: var(--gray-200);
+}
+
+/* Resource label: fill entire cell, show pointer */
+.fc-datagrid-cell .fc-resource-link {
+  display: block;
+  padding: 8px;
+  margin: -8px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Pointer cursor on the slot overlay (clicking navigates to the booking page) */
+.fc-timeline-slots {
+  cursor: pointer;
+}
+
+/* Day-column hover highlight — positioned via JS */
+.fc-day-hover {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.04);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 4;
+}
+
+/* Existing events keep a normal cursor */
+td.fc-timeline-lane .fc-event {
+  cursor: default;
 }
 </style>

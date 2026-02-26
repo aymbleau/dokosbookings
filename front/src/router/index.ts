@@ -61,7 +61,7 @@ const routes = [
   {
     path: "/book",
     name: "Book",
-    props: (route) => ({ u: route.query.u, r: route.query.r }),
+    props: (route) => ({ u: route.query.u, r: route.query.r, d: route.query.d }),
     component: () => import("@/pages/resource/book.vue"),
   },
   {

@@ -134,12 +134,42 @@ def _get_booking_resources(parsed_filters: list) -> list[dict]:
 		if len(filter_item) >= 4 and filter_item[0] == "Booking Resource" and filter_item[1] == "item_group":
 			resource_filters["item_group"] = filter_item[3]
 
-	return frappe.get_all(
+	resources = frappe.get_all(
 		"Booking Resource",
 		filters=resource_filters,
 		fields=["name as id", "label as title", "route"],
 		order_by="label",
 	)
+
+	# First price row's UOM is the default (per Booking Resource doctype convention)
+	if resources:
+		default_uoms = dict(
+			frappe.get_all(
+				"Booking Resource Pricing",
+				filters={"parent": ("in", [r["id"] for r in resources]), "idx": 1},
+				fields=["parent", "uom"],
+				as_list=True,
+			)
+		)
+		# UOM → duration in seconds via UOM Conversion Factor (UOM → minutes → seconds)
+		unique_uoms = {u for u in default_uoms.values() if u}
+		minute_uom = frappe.db.get_single_value("Booking Settings", "minute_uom")
+		uom_minutes = {}
+		if unique_uoms and minute_uom:
+			uom_minutes = dict(
+				frappe.get_all(
+					"UOM Conversion Factor",
+					filters={"from_uom": ("in", list(unique_uoms)), "to_uom": minute_uom},
+					fields=["from_uom", "value"],
+					as_list=True,
+				)
+			)
+		for r in resources:
+			uom = default_uoms.get(r["id"])
+			r["default_uom"] = uom
+			r["default_uom_duration"] = int(uom_minutes.get(uom, 0) * 60) if uom else 0
+
+	return resources
 
 
 @frappe.whitelist()
