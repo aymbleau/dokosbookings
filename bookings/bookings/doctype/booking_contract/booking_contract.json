@@ -429,6 +429,11 @@
    "link_fieldname": "booking_contract"
   },
   {
+   "group": "Deposit",
+   "link_doctype": "Booking Deposit",
+   "link_fieldname": "booking_contract"
+  },
+  {
    "group": "Amendments",
    "link_doctype": "Booking Contract",
    "link_fieldname": "amended_contract"
