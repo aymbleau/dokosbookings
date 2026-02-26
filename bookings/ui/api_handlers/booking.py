@@ -151,8 +151,23 @@ def _get_booking_resources(parsed_filters: list) -> list[dict]:
 				as_list=True,
 			)
 		)
+		# UOM → duration in seconds via UOM Conversion Factor (UOM → minutes → seconds)
+		unique_uoms = {u for u in default_uoms.values() if u}
+		minute_uom = frappe.db.get_single_value("Booking Settings", "minute_uom")
+		uom_minutes = {}
+		if unique_uoms and minute_uom:
+			uom_minutes = dict(
+				frappe.get_all(
+					"UOM Conversion Factor",
+					filters={"from_uom": ("in", list(unique_uoms)), "to_uom": minute_uom},
+					fields=["from_uom", "value"],
+					as_list=True,
+				)
+			)
 		for r in resources:
-			r["default_uom"] = default_uoms.get(r["id"])
+			uom = default_uoms.get(r["id"])
+			r["default_uom"] = uom
+			r["default_uom_duration"] = int(uom_minutes.get(uom, 0) * 60) if uom else 0
 
 	return resources
 
