@@ -203,6 +203,7 @@ class BookingContract(WebsiteGenerator):
 
 		sales_order: SalesOrder = frappe.new_doc("Sales Order") # type: ignore
 		sales_order.customer = self.customer
+		sales_order.contact_person = self.contact_person
 		sales_order.delivery_date = self.amendment_start_date or self.contract_start_date
 		sales_order.recurrence_period = contract_type.billing_recurrence
 		sales_order.skip_delivery_note = True

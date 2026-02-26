@@ -205,6 +205,44 @@ class TestBookingContract(IntegrationTestCase):
 		status = frappe.db.get_value("Booking Contract", contract.name, "status")
 		self.assertEqual(status, "Terminated")
 
+	# --- Contact person propagation tests ---
+
+	def test_contract_contact_person_propagated_to_sales_order(self):
+		"""
+		Issue #99: When a contract specifies a contact_person, the generated
+		sales order must keep that contact — not replace it with the customer's
+		default (primary/billing) contact via set_missing_values.
+		"""
+		secondary_contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Pierre",
+				"last_name": "Martin",
+				"email_ids": [
+					{"email_id": "pierre@martin.example", "is_primary": 1, "doctype": "Contact Email"}
+				],
+				"is_primary_contact": 0,
+				"links": [
+					{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
+				],
+			}
+		)
+		secondary_contact.insert(ignore_if_duplicate=True)
+
+		contract = self._create_contract_directly(
+			contact_person=secondary_contact.name,
+			email="pierre@martin.example",
+			recurring_rate=100,
+			contract_start_date=nowdate(),
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		contact_person = frappe.db.get_value(
+			"Sales Order", {"booking_contract": contract.name}, "contact_person"
+		)
+		self.assertEqual(contact_person, secondary_contact.name)
+
 	# --- Minimum termination date tests ---
 
 	def test_min_termination_date_within_minimum_duration(self):
