@@ -8,8 +8,8 @@ from frappe.utils import now_datetime, nowdate
 from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
 from bookings.bookings.doctype.booking_credit.test_booking_credit import (
 	CUSTOMER,
-	_ensure_credit_type,
-	_ensure_fixtures,
+	_make_credit_type,
+	_make_test_fixtures,
 )
 
 
@@ -18,11 +18,11 @@ class IntegrationTestBookingCreditUsage(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		_ensure_fixtures()
+		_make_test_fixtures()
 
 	def _fresh_credit_type(self):
 		name = f"_Test Credit Usage {frappe.generate_hash(length=6)}"
-		_ensure_credit_type(name)
+		_make_credit_type(name)
 		return name
 
 	def _create_and_submit_credit(self, credit_type, qty=10):

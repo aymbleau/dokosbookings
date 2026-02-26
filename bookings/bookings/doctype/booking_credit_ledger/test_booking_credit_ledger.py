@@ -8,8 +8,8 @@ from frappe.utils import add_days, nowdate
 from bookings.bookings.doctype.booking_credit.test_booking_credit import (
 	CREDIT_TYPE,
 	CUSTOMER,
-	_ensure_credit_type,
-	_ensure_fixtures,
+	_make_credit_type,
+	_make_test_fixtures,
 )
 from bookings.bookings.doctype.booking_credit_ledger.booking_credit_ledger import (
 	create_ledger_entry,
@@ -23,8 +23,8 @@ class IntegrationTestBookingCreditLedger(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		_ensure_fixtures()
-		_ensure_credit_type(LEDGER_CREDIT_TYPE)
+		_make_test_fixtures()
+		_make_credit_type(LEDGER_CREDIT_TYPE)
 
 	def _create_and_submit_credit(self, qty=10, date=None):
 		credit = frappe.get_doc(
