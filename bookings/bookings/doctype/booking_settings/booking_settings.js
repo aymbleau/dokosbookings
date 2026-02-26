@@ -1,6 +1,32 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
+function render_weekly_digest_banner(frm) {
+	const field = frm.fields_dict.weekly_digest_banner_html;
+	if (!field) return;
+
+	const enabled = !!frm.doc.weekly_digest_enabled;
+	const indicatorColor = enabled ? "green" : "gray";
+	const statusLabel = enabled ? __("Active") : __("Inactive");
+
+	field.$wrapper.html(`
+		<div class="weekly-digest-banner">
+			<div class="weekly-digest-banner__icon">
+				${frappe.utils.icon("mail", "md")}
+			</div>
+			<div class="weekly-digest-banner__body">
+				<div class="weekly-digest-banner__title">
+					${__("Automated weekly summary")}
+				</div>
+				<div class="weekly-digest-banner__desc">
+					${__("Sends a consolidated list of upcoming public events every week to the configured role or email group.")}
+				</div>
+				<span class="indicator-pill ${indicatorColor}">${statusLabel}</span>
+			</div>
+		</div>
+	`);
+}
+
 frappe.ui.form.on("Booking Settings", {
 	refresh: function (frm) {
 		if (!frappe?.boot?.versions?.bookings) {
@@ -30,7 +56,7 @@ frappe.ui.form.on("Booking Settings", {
 						.call({
 							method: "bookings.bookings.doctype.booking_settings.booking_settings.create_role_profile_fields",
 						})
-						.then((r) => {
+						.then(() => {
 							frappe.show_alert({
 								message: __(
 									"A field called role_profile_name has been created in the Customer and Subscription document types"
@@ -40,7 +66,66 @@ frappe.ui.form.on("Booking Settings", {
 						});
 				}
 			);
+
+			if (frappe.user_roles.includes("System Manager")) {
+				frm.add_custom_button(
+					__("Preview"),
+					() => {
+						frappe
+							.call({
+								method: "bookings.bookings.doctype.booking_settings.booking_settings.get_weekly_event_digest_preview",
+								freeze: true,
+								freeze_message: __("Loading preview…"),
+							})
+							.then((r) => {
+								if (!r.message) {
+									frappe.msgprint(__("No upcoming public events to preview."));
+									return;
+								}
+								const d = new frappe.ui.Dialog({
+									title: __("Weekly Digest Preview"),
+									size: "large",
+								});
+								d.$body
+									.css({ padding: "0", background: "#f5f5f5" })
+									.html(`<div style="padding: 24px;">${r.message}</div>`);
+								d.show();
+							});
+					},
+					__("Weekly Digest")
+				);
+
+				if (frm.doc.weekly_digest_enabled) {
+					frm.add_custom_button(
+						__("Send Now"),
+						() => {
+							frappe.confirm(
+								__("Send the weekly digest email now to all configured recipients?"),
+								() => {
+									frappe
+										.call({
+											method: "bookings.bookings.doctype.booking_settings.booking_settings.test_weekly_event_digest",
+										})
+										.then(() => {
+											frappe.show_alert({
+												message: __("Weekly digest sent successfully"),
+												indicator: "green",
+											});
+										});
+								}
+							);
+						},
+						__("Weekly Digest")
+					);
+				}
+			}
 		}
+
+		render_weekly_digest_banner(frm);
+	},
+
+	weekly_digest_enabled(frm) {
+		render_weekly_digest_banner(frm);
 	},
 });
 
