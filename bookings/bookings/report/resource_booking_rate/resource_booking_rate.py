@@ -33,41 +33,37 @@ def get_data(filters):
 			"starts_on": ("between", filters.get("date_range")),
 			"status": ("in", (f"{status_filter}")),
 		},
-		fields=["status", "name", "item", "booking_resource", "starts_on", "ends_on"],
+		fields=["status", "name", "booking_resource", "starts_on", "ends_on"],
 	)
 
-	items_dict = defaultdict(dict)
-	# items_capacity = defaultdict(list)
+	resources_dict = defaultdict(dict)
 
-	item_list = list(set(ib.item for ib in resource_booking))
+	resource_list = list(set(ib.booking_resource for ib in resource_booking))
 	holidays = get_holidays(filters.get("company"), filters.get("date_range"))
-	for item in item_list:
+	for resource in resource_list:
 		capacity_per_day, total_capacity = get_calendar_capacity(
-			filters.get("date_range"), item, holidays
+			filters.get("date_range"), resource, holidays
 		)
-		# items_capacity[item]["capacity_per_day"] = capacity_per_day
-		items_dict[item]["capacity"] = total_capacity
+		resources_dict[resource]["capacity"] = total_capacity
 
-
-	# Get minutes booked
+	# Get hours booked per resource
 	for ib in resource_booking:
-		if "booking_resource" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["booking_resource"] = ib["booking_resource"]
+		resource = ib["booking_resource"]
 
-		if "total" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["total"] = 0.0
+		if "total" not in resources_dict[resource]:
+			resources_dict[resource]["total"] = 0.0
 
-		if "bookings" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["bookings"] = []
+		if "bookings" not in resources_dict[resource]:
+			resources_dict[resource]["bookings"] = []
 
-		if "free_hours" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["free_hours"] = 0.0
+		if "free_hours" not in resources_dict[resource]:
+			resources_dict[resource]["free_hours"] = 0.0
 
-		if "billed_hours" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["billed_hours"] = 0.0
+		if "billed_hours" not in resources_dict[resource]:
+			resources_dict[resource]["billed_hours"] = 0.0
 
-		if "average_price" not in items_dict[ib["item"]]:
-			items_dict[ib["item"]]["average_price"] = 0.0
+		if "average_price" not in resources_dict[resource]:
+			resources_dict[resource]["average_price"] = 0.0
 
 		if filters.show_billing:
 			ib["total_price"] = get_item_booking_price(ib.name)
@@ -90,23 +86,24 @@ def get_data(filters):
 			ib["free_hours"] = ib["total"] if ib["total_price"] == 0 else 0.0
 			ib["billed_hours"] = ib["total"] if ib["total_price"] > 0 else 0.0
 
-		items_dict[ib["item"]]["total"] += ib["total"]
-		items_dict[ib["item"]]["bookings"].append(ib)
+		resources_dict[resource]["total"] += ib["total"]
+		resources_dict[resource]["bookings"].append(ib)
 		if filters.show_billing:
-			items_dict[ib["item"]]["free_hours"] += ib["free_hours"]
-			items_dict[ib["item"]]["billed_hours"] += ib["billed_hours"]
+			resources_dict[resource]["free_hours"] += ib["free_hours"]
+			resources_dict[resource]["billed_hours"] += ib["billed_hours"]
 
 	if filters.show_billing:
-		for item in items_dict:
-			items_dict[item]["average_price"] = sum(
-				x["total_price"] for x in items_dict[item]["bookings"]
-			) / (items_dict[item]["total"] or 1)
+		for resource in resources_dict:
+			resources_dict[resource]["average_price"] = sum(
+				x["total_price"] for x in resources_dict[resource]["bookings"]
+			) / (resources_dict[resource]["total"] or 1)
 
-	for item in items_dict:
-		items_dict[item]["percent"] = (items_dict[item]["total"] / items_dict[item]["capacity"] if items_dict[item]["capacity"] else 1.0) *100.0
+	for resource in resources_dict:
+		capacity = resources_dict[resource]["capacity"]
+		resources_dict[resource]["percent"] = (resources_dict[resource]["total"] / capacity if capacity else 1.0) * 100.0
 
 	sorted_list = sorted(
-		[{"item": f"{x}: {items_dict[x]['booking_resource']}", **items_dict[x]} for x in items_dict],
+		[{"item": resource, "booking_resource": resource, **resources_dict[resource]} for resource in resources_dict],
 		key=lambda x: x["item"].lower(),
 	)
 
@@ -145,12 +142,11 @@ def get_holidays(company, date_range):
 	return holidays
 
 
-def get_calendar_capacity(date_range, item, holidays=None):
+def get_calendar_capacity(date_range, resource, holidays=None):
 	if not holidays:
 		holidays = []
 
-	calendars = get_item_calendars(item)
-
+	calendars = get_resource_calendars(resource)
 
 	for day in calendars:
 		start_time = calendars[day].get("start_time") or timedelta()
@@ -186,11 +182,15 @@ def get_item_booking_price(resource_booking):
 
 	return flt(amounts[0][0])
 
-def get_item_calendars(item: str):
-	# Override the calendar with a custom one
+def get_resource_calendars(resource: str):
+	"""Return daily start/end times for a Booking Resource's calendar.
+
+	Resolves the calendar via the ``get_resource_booking_calendar`` hook, which
+	looks up the calendar linked in the resource's pricing table.
+	"""
 	daily_calendars = defaultdict(dict)
 	for hook in frappe.get_hooks("get_resource_booking_calendar"):
-		calendar = frappe.call(hook, item=item)
+		calendar = frappe.call(hook, resource=resource)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
@@ -198,39 +198,18 @@ def get_item_calendars(item: str):
 		if calendar:
 			lines = calendar.get("booking_calendar")
 			for day in ALL_DAYS:
-				daily_calendars[day]["start_time"] = min(l.start_time for l in lines if l.day == day)
-				daily_calendars[day]["end_time"] = max(l.end_time for l in lines if l.day == day)
-			return daily_calendars
-
-	for filters in [
-		dict(item=item),
-		dict(uom=""),
-	]:
-		lines = []
-		if filtered_calendars := frappe.get_all(
-			"Resource Booking Calendar",
-			fields=["name", "item", "uom"],
-			filters=filters,
-			limit=1,
-		):
-			lines += frappe.get_all(
-				"Resource Booking Calendars",
-				filters={"parent": filtered_calendars[0].name, "parenttype": "Resource Booking Calendar"},
-				fields=["start_time", "end_time", "day", "whole"],
-			)
-		if lines:
-			for day in ALL_DAYS:
 				start_times = [l.start_time for l in lines if l.day == day]
 				daily_calendars[day]["start_time"] = min(start_times) if start_times else None
 				end_times = [l.end_time for l in lines if l.day == day]
 				daily_calendars[day]["end_time"] = max(end_times) if end_times else None
+			return daily_calendars
 
 	return daily_calendars
 
 
 def get_columns(filters):
 	columns = [
-		{"label": _("Item"), "fieldtype": "Data", "fieldname": "item", "width": 300},
+		{"label": _("Booking Resource"), "fieldtype": "Data", "fieldname": "item", "width": 300},
 	]
 
 	if filters.show_bookings:
