@@ -46,7 +46,9 @@ doctype_js = {
 	"Sales Order": "public/js/sales_order.js",
     "Customer": "public/js/customer.js",
 }
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {
+	"Event": "public/js/event_list.js",
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -222,6 +224,9 @@ scheduler_events = {
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
+	],
+	"weekly": [
+		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 }
 
