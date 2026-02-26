@@ -15,7 +15,7 @@ CUSTOMER = "_Test BC Customer"
 ITEM = "_Test BC Item"
 
 
-def _ensure_credit_type(name, validity=None):
+def _make_credit_type(name, validity=None):
 	if frappe.db.exists("Booking Credit Type", name):
 		return
 	doc = {
@@ -30,7 +30,7 @@ def _ensure_credit_type(name, validity=None):
 	frappe.get_doc(doc).insert(ignore_permissions=True)
 
 
-def _ensure_fixtures():
+def _make_test_fixtures():
 	if not frappe.db.exists("Item", ITEM):
 		frappe.get_doc(
 			{
@@ -52,7 +52,7 @@ def _ensure_fixtures():
 			}
 		).insert(ignore_permissions=True)
 
-	_ensure_credit_type(CREDIT_TYPE, validity="86400")
+	_make_credit_type(CREDIT_TYPE, validity="86400")
 
 
 class IntegrationTestBookingCredit(IntegrationTestCase):
@@ -60,11 +60,11 @@ class IntegrationTestBookingCredit(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		_ensure_fixtures()
+		_make_test_fixtures()
 
 	def _fresh_credit_type(self):
 		name = f"_Test Credit {frappe.generate_hash(length=6)}"
-		_ensure_credit_type(name, validity="86400")
+		_make_credit_type(name, validity="86400")
 		return name
 
 	def _create_credit(self, qty=10, date=None, credit_type=None):
