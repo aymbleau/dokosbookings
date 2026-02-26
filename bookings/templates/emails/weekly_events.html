@@ -1,0 +1,91 @@
+<div style="background-color: #F7F7F8; padding: 36px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+	<div style="max-width: 560px; margin: 0 auto;">
+
+		<!-- Header -->
+		<div style="background-color: #1E2128; border-radius: 10px 10px 0 0; padding: 28px 36px; text-align: center;">
+			<svg width="28" height="28" viewBox="0 0 16 16" fill="#ffffff" style="display: inline-block; margin-bottom: 12px; opacity: 0.75;">
+				<path fill-rule="evenodd" d="M4.5 1a.5.5 0 0 1 .5.5v1h6v-1a.5.5 0 0 1 1 0v1.024c.49.03.838.097 1.135.248a2.5 2.5 0 0 1 1.092 1.093C14.5 4.4 14.5 5.1 14.5 6.5v4c0 1.4 0 2.1-.273 2.635a2.5 2.5 0 0 1-1.092 1.092c-.535.273-1.235.273-2.635.273h-5c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.093-1.092C1.5 12.6 1.5 11.9 1.5 10.5v-4c0-1.4 0-2.1.272-2.635a2.5 2.5 0 0 1 1.093-1.093c.297-.15.645-.218 1.136-.248L4 2.5v-1a.5.5 0 0 1 .5-.5Zm1 2.5h5c.717 0 1.194 0 1.56.03.356.03.518.081.621.133a1.5 1.5 0 0 1 .655.656c.053.103.104.265.133.62.023.274.029.61.03 1.061H2.501c.001-.451.007-.787.03-1.06.029-.356.08-.518.132-.621a1.5 1.5 0 0 1 .656-.656c.103-.052.265-.103.62-.132.367-.03.844-.031 1.561-.031ZM2.5 7v3.5c0 .717 0 1.194.03 1.56.03.356.081.518.133.621a1.5 1.5 0 0 0 .656.655c.103.053.265.104.62.133.367.03.844.031 1.561.031h5c.717 0 1.194 0 1.56-.03.356-.03.518-.081.621-.134a1.5 1.5 0 0 0 .655-.655c.053-.103.104-.265.133-.62.03-.367.031-.844.031-1.561V7h-11Z" clip-rule="evenodd"/>
+			</svg>
+			<h1 style="margin: 0 0 6px; color: #ffffff; font-size: 20px; font-weight: 600; letter-spacing: -0.2px;">
+				{{ _("Weekly Events Digest") }}
+			</h1>
+			<p style="margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 12px; letter-spacing: 0.1px;">
+				{{ frappe.utils.format_date(today) }} &ndash; {{ frappe.utils.format_date(next_week) }}
+			</p>
+		</div>
+
+		<!-- Body -->
+		<div style="background-color: #ffffff; border-radius: 0 0 10px 10px; border: 1px solid #E2E6EF; border-top: none; padding: 24px 36px 28px;">
+
+			{% if events %}
+			<p style="margin: 0 0 4px; font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600;">
+				{{ events|length }} {{ _("upcoming event(s)") }}
+			</p>
+
+			{% for event in events %}
+			<div style="border-top: 1px solid #F3F4F6; padding: 18px 0;">
+
+				<!-- Date & time -->
+				<div style="margin-bottom: 7px;">
+					<svg width="13" height="13" viewBox="0 0 16 16" fill="#9CA3AF" style="display: inline-block; vertical-align: middle; margin-right: 5px; margin-top: -1px;">
+						<path fill-rule="evenodd" d="M4.5 1a.5.5 0 0 1 .5.5v1h6v-1a.5.5 0 0 1 1 0v1.024c.49.03.838.097 1.135.248a2.5 2.5 0 0 1 1.092 1.093C14.5 4.4 14.5 5.1 14.5 6.5v4c0 1.4 0 2.1-.273 2.635a2.5 2.5 0 0 1-1.092 1.092c-.535.273-1.235.273-2.635.273h-5c-1.4 0-2.1 0-2.635-.273a2.5 2.5 0 0 1-1.093-1.092C1.5 12.6 1.5 11.9 1.5 10.5v-4c0-1.4 0-2.1.272-2.635a2.5 2.5 0 0 1 1.093-1.093c.297-.15.645-.218 1.136-.248L4 2.5v-1a.5.5 0 0 1 .5-.5Zm1 2.5h5c.717 0 1.194 0 1.56.03.356.03.518.081.621.133a1.5 1.5 0 0 1 .655.656c.053.103.104.265.133.62.023.274.029.61.03 1.061H2.501c.001-.451.007-.787.03-1.06.029-.356.08-.518.132-.621a1.5 1.5 0 0 1 .656-.656c.103-.052.265-.103.62-.132.367-.03.844-.031 1.561-.031ZM2.5 7v3.5c0 .717 0 1.194.03 1.56.03.356.081.518.133.621a1.5 1.5 0 0 0 .656.655c.103.053.265.104.62.133.367.03.844.031 1.561.031h5c.717 0 1.194 0 1.56-.03.356-.03.518-.081.621-.134a1.5 1.5 0 0 0 .655-.655c.053-.103.104-.265.133-.62.03-.367.031-.844.031-1.561V7h-11Z" clip-rule="evenodd"/>
+					</svg>
+					<span style="font-size: 12px; color: #6B7B8D; font-weight: 500; vertical-align: middle;">
+						{% if event.all_day %}
+							{{ frappe.utils.format_datetime(event.starts_on, "EEE, d MMM") }} &middot; {{ _("All Day") }}
+						{% else %}
+							{{ frappe.utils.format_datetime(event.starts_on, "EEE, d MMM") }} &middot; {{ frappe.utils.format_datetime(event.starts_on, "HH:mm") }} &ndash; {{ frappe.utils.format_datetime(event.ends_on, "HH:mm") }}
+						{% endif %}
+					</span>
+				</div>
+
+				<!-- Title -->
+				<h2 style="margin: 0 0 7px; font-size: 15px; font-weight: 600; color: #1C2126; line-height: 1.4; letter-spacing: -0.1px;">{{ event.subject }}</h2>
+
+				<!-- Location -->
+				{% if event.location %}
+				<div style="margin-bottom: 7px;">
+					<svg width="12" height="12" viewBox="0 0 16 16" fill="#9CA3AF" style="display: inline-block; vertical-align: middle; margin-right: 4px; margin-top: -1px;">
+						<path fill-rule="evenodd" d="m4.16 11.012.013.013.006.006.598.542L6.1 12.768l.205.185c.724.653 1.44 1.3 1.7 1.538l.78-.693 1.163-1.034a150.846 150.846 0 0 0 1.596-1.442v-.026l.32-.296c1.085-1.008 1.646-2.417 1.646-3.948v-.025C13.59 3.953 11.155 1.5 8.051 1.5A5.512 5.512 0 0 0 2.5 7.052c0 1.531.56 2.94 1.646 3.948l.014.012Zm3.747 3.57Zm-.51.707a415.59 415.59 0 0 0-1.966-1.778c-.959-.866-1.919-1.732-1.965-1.779C2.156 10.516 1.5 8.831 1.5 7.052A6.512 6.512 0 0 1 8.052.5c3.65 0 6.553 2.902 6.459 6.552 0 1.779-.655 3.464-1.966 4.68 0 .07-2.146 1.973-3.268 2.967-.378.335-.64.567-.663.59-.28.281-.843.281-1.217 0Zm.655-5.365A2.878 2.878 0 0 1 5.18 7.052 2.878 2.878 0 0 1 8.052 4.18a2.878 2.878 0 0 1 2.872 2.872 2.878 2.878 0 0 1-2.872 2.872ZM6.18 7.052c0 1.03.843 1.872 1.872 1.872 1.03 0 1.872-.842 1.872-1.872 0-1.03-.842-1.872-1.872-1.872-1.03 0-1.872.843-1.872 1.872Z" clip-rule="evenodd"/>
+					</svg>
+					<span style="font-size: 12px; color: #9CA3AF; vertical-align: middle;">{{ event.location }}</span>
+				</div>
+				{% endif %}
+
+				<!-- Description -->
+				{% if event.description %}
+				<p style="margin: 0 0 12px; font-size: 13px; color: #4B5563; line-height: 1.65;">
+					{{ event.description | striptags | truncate(200) }}
+				</p>
+				{% endif %}
+
+				<!-- CTA -->
+				<a href="{{ frappe.utils.get_url_to_form('Event', event.name) }}"
+				   style="font-size: 12px; color: #5e64ff; text-decoration: none; font-weight: 500;">
+					{{ _("View event") }} &rarr;
+				</a>
+
+			</div>
+			{% endfor %}
+
+			{% else %}
+			<!-- Empty state -->
+			<div style="text-align: center; padding: 44px 20px;">
+				<svg width="32" height="32" viewBox="0 0 16 16" fill="#D1D5DB" style="display: inline-block; margin-bottom: 12px;">
+					<path fill-rule="evenodd" d="M3.763 4.238A2 2 0 0 1 5.612 3h4.776a2 2 0 0 1 1.85 1.239l1.514 3.68h-1.844c-.625 0-1.208.312-1.555.832a.868.868 0 0 1-.722.387H6.368a.868.868 0 0 1-.722-.387A1.868 1.868 0 0 0 4.09 7.92H2.247l1.516-3.68ZM2 8.92v2.375a1.5 1.5 0 0 0 1.5 1.5h8.999a1.5 1.5 0 0 0 1.5-1.5V8.919h-2.091a.868.868 0 0 0-.723.387c-.346.52-.93.832-1.554.832H6.368a1.868 1.868 0 0 1-1.554-.832.868.868 0 0 0-.723-.387H2ZM5.612 2a3 3 0 0 0-2.774 1.858L1.113 8.046A1.5 1.5 0 0 0 1 8.617v2.677a2.5 2.5 0 0 0 2.5 2.5h8.999a2.5 2.5 0 0 0 2.5-2.5V8.617a1.5 1.5 0 0 0-.113-.571l-1.724-4.188A3 3 0 0 0 10.388 2H5.612Z" clip-rule="evenodd"/>
+				</svg>
+				<p style="margin: 0; font-size: 14px; color: #9CA3AF;">{{ _("No upcoming events this period.") }}</p>
+			</div>
+			{% endif %}
+
+		</div>
+
+		<!-- Footer -->
+		<div style="padding: 18px 36px; text-align: center;">
+			<p style="margin: 0; font-size: 11px; color: #C4CAD4; line-height: 1.8;">
+				{{ _("This automated weekly digest is sent from {0}.").format(frappe.utils.get_url()) }}
+			</p>
+		</div>
+
+	</div>
+</div>

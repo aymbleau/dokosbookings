@@ -34,7 +34,9 @@ doctype_js = {
 	"Event": "public/js/event.js",
 	"Item Booking": "public/js/item_booking.js",
 }
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {
+	"Event": "public/js/event_list.js",
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -176,6 +178,9 @@ scheduler_events = {
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
+	],
+	"weekly": [
+		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 }
 
