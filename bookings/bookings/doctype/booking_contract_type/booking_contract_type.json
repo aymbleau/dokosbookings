@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_import": 1,
  "allow_rename": 1,
  "autoname": "field:contract_type",
  "creation": "2024-01-15 21:02:06.795511",
