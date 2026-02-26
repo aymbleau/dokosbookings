@@ -18,14 +18,10 @@ const isDefaultAppName = computed(() =>
       <img class="size-7 rounded-sm" :src="ws?.banner_image" />
     </template>
 
-    <template
-      v-if="
-        !ws?.brand_html && !ws?.banner_image && isDefaultAppName
-      "
-    >
+    <template v-else-if="isDefaultAppName">
       <span class="truncate">Portail</span>
     </template>
-    <template v-else-if="!isDefaultAppName">
+    <template v-else>
       <span class="truncate text-title-2 font-semibold opacity-90">
         {{ ws?.app_name }}
       </span>
