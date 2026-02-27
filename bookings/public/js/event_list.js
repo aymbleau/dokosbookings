@@ -1,14 +1,14 @@
 const _existing_event_listview = frappe.listview_settings["Event"] || {};
-const _existing_onload = _existing_event_listview.onload;
+const _existing_refresh = _existing_event_listview.refresh;
 
 frappe.listview_settings["Event"] = Object.assign(_existing_event_listview, {
-	onload(listview) {
-		if (_existing_onload) {
-			_existing_onload.call(this, listview);
+	refresh(listview) {
+		if (_existing_refresh) {
+			_existing_refresh.call(this, listview);
 		}
 
 		if (frappe.user_roles.includes("System Manager")) {
-			listview.page.add_menu_item(__("Configure Weekly Digest"), () => {
+			listview.page.add_inner_button(__("Configure Weekly Digest"), () => {
 				open_weekly_digest_dialog();
 			});
 		}
