@@ -248,96 +248,119 @@ class ResourcePricingTable {
 	}
 
 	refresh() {
-		this.frm.get_field("pricing_table_html").wrapper.innerHTML = ""
-		this.get_table_content()
-		this.frm.get_field("pricing_table_html").wrapper.appendChild(this.content)
+		const wrapper = this.frm.get_field("pricing_table_html").wrapper;
+		wrapper.innerHTML = "";
+		const root = document.createElement("div");
+		root.classList.add("booking-resource-pricing");
+		wrapper.appendChild(root);
 
-		this.get_disclaimer()
-		this.frm.get_field("pricing_table_html").wrapper.appendChild(this.disclaimer)
+		this.get_table_content();
+		root.appendChild(this.content);
 
-		this.get_primary_action()
-		this.get_secondary_action()
+		this.get_disclaimer();
+		root.appendChild(this.disclaimer);
+
+		this.get_primary_action();
+		this.get_secondary_action();
 
 		const btn_container = document.createElement("div");
-		btn_container.classList.add("my-2", "py-2");
-		btn_container.append(this.primary_action)
-		btn_container.append(document.createTextNode (" "))
-		btn_container.append(this.secondary_action)
-		this.frm.get_field("pricing_table_html").wrapper.appendChild(btn_container)
+		btn_container.classList.add("pricing-table-actions");
+		btn_container.append(this.primary_action);
+		btn_container.append(document.createTextNode(" "));
+		btn_container.append(this.secondary_action);
+		root.appendChild(btn_container);
 
 		this.frm.refresh_fields("pricing_table_html");
 	}
 
 	get_table_content() {
-		const rows_content = this.frm.doc.prices.map(row => {
+		const rows_content = this.frm.doc.prices.map((row) => {
 			const container = document.createElement("div");
-			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "booking-pricing-table-row");
+			container.classList.add("booking-pricing-table-row");
 
 			const iconElement = document.createElement("div");
-			iconElement.classList.add("mr-2");
+			iconElement.classList.add("pricing-row-icon");
 			container.append(iconElement);
 			iconElement.innerHTML = frappe.utils.icon("es-line-calender", "lg");
 
 			const mainElement = document.createElement("div");
+			mainElement.classList.add("pricing-row-main");
 			container.appendChild(mainElement);
 
 			const titleTemplate = __("1 × {0} costs {1}");
 			const titleElement = document.createElement("div");
+			titleElement.classList.add("pricing-row-title");
 			mainElement.append(titleElement);
-			titleElement.textContent = titleTemplate
-			titleElement.innerHTML = titleElement.innerHTML.replace("{0}", '<template class="t0"></template>')
-			titleElement.innerHTML = titleElement.innerHTML.replace("{1}", '<template class="t1"></template>')
+			titleElement.textContent = titleTemplate;
+			titleElement.innerHTML = titleElement.innerHTML.replace(
+				"{0}",
+				'<template class="t0"></template>'
+			);
+			titleElement.innerHTML = titleElement.innerHTML.replace(
+				"{1}",
+				'<template class="t1"></template>'
+			);
 			const uomEl = document.createElement("strong");
 			uomEl.textContent = __(row.uom);
 			titleElement.querySelector("template.t0")?.replaceWith(uomEl);
 			const priceEl = document.createElement("strong");
-			priceEl.textContent = format_currency(row.rate, row.currency || frappe.boot.sysdefaults.currency);
+			priceEl.textContent = format_currency(
+				row.rate,
+				row.currency || frappe.boot.sysdefaults.currency
+			);
 			titleElement.querySelector("template.t1")?.replaceWith(priceEl);
 
 			if (row.calendar) {
 				const bodyTemplate = __("Calendar: {0}");
 				const bodyElement = document.createElement("div");
+				bodyElement.classList.add("pricing-row-subtitle");
 				mainElement.append(bodyElement);
-				bodyElement.classList.add("text-small");
 				bodyElement.textContent = bodyTemplate;
-				bodyElement.innerHTML = bodyElement.innerHTML.replace("{0}", "<template></template>")
+				bodyElement.innerHTML = bodyElement.innerHTML.replace(
+					"{0}",
+					"<template></template>"
+				);
 				const strong = document.createElement("strong");
 				strong.textContent = row.calendar;
 				bodyElement.querySelector("template")?.replaceWith(strong);
 			}
 
+			const actionsElement = document.createElement("div");
+			actionsElement.classList.add("pricing-row-actions");
+			container.appendChild(actionsElement);
+
 			const edit_button = document.createElement("button");
-			edit_button.classList.add("btn", "btn-link", "icon-btn", "ml-auto", "pricing-table-row-edit")
-			edit_button.innerHTML = frappe.utils.icon("es-line-edit")
+			edit_button.classList.add("btn", "btn-link", "icon-btn", "pricing-table-row-edit");
+			edit_button.innerHTML = frappe.utils.icon("es-line-edit");
 			edit_button.addEventListener("click", () => {
-				this.edit_row(row)
-			})
+				this.edit_row(row);
+			});
 
 			const delete_button = document.createElement("button");
-			delete_button.classList.add("btn", "btn-link", "icon-btn", "ml-1", "pricing-table-row-delete")
-			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
+			delete_button.classList.add("btn", "btn-link", "icon-btn", "pricing-table-row-delete");
+			delete_button.innerHTML = frappe.utils.icon("es-line-delete");
 			delete_button.addEventListener("click", () => {
-				const new_items = this.frm.doc.prices.filter(item => item.name != row.name);
+				const new_items = this.frm.doc.prices.filter((item) => item.name != row.name);
 				this.frm.clear_table("prices");
-				new_items.forEach(new_item => {
+				new_items.forEach((new_item) => {
 					this.frm.add_child("prices", new_item);
-				})
+				});
 				this.refresh();
 			});
 
 			const upDownButtons = document.createElement("div");
-			upDownButtons.classList.add("d-flex", "flex-column", "ml-2", "-mr-1");
+			upDownButtons.classList.add("pricing-row-move-buttons");
 			const moveUpButton = document.createElement("button");
-			upDownButtons.append(moveUpButton)
-			moveUpButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
-			moveUpButton.innerHTML = frappe.utils.icon("es-line-up");
+			upDownButtons.append(moveUpButton);
+			moveUpButton.classList.add("btn", "btn-link", "btn-move");
+			moveUpButton.innerHTML = frappe.utils.icon("es-line-up", "xs");
 			moveUpButton.addEventListener("click", () => {
 				this.move_rows([row.name], row.idx - 2);
 			});
 			const moveDownButton = document.createElement("button");
-			upDownButtons.append(moveDownButton)
-			moveDownButton.classList.add("btn", "btn-link", "btn-xs", "p-0");
-			moveDownButton.innerHTML = frappe.utils.icon("es-line-down");
+			upDownButtons.append(moveDownButton);
+			moveDownButton.classList.add("btn", "btn-link", "btn-move");
+			moveDownButton.innerHTML = frappe.utils.icon("es-line-down", "xs");
 			moveDownButton.addEventListener("click", () => {
 				this.move_rows([row.name], row.idx);
 			});
@@ -347,40 +370,35 @@ class ResourcePricingTable {
 				moveDownButton.disabled = true;
 			}
 
-			container.appendChild(edit_button)
-			container.appendChild(delete_button)
-			container.appendChild(upDownButtons)
+			actionsElement.appendChild(edit_button);
+			actionsElement.appendChild(delete_button);
+			actionsElement.appendChild(upDownButtons);
 
-			return container
-		})
+			return container;
+		});
 
 		const outerContainer = document.createElement("div");
-		outerContainer.classList.add("my-4");
+		outerContainer.classList.add("pricing-table-rows");
 
 		if (rows_content.length) {
-			rows_content.forEach(r => outerContainer.appendChild(r))
+			rows_content.forEach((r) => outerContainer.appendChild(r));
 		} else {
 			const emptyState = document.createElement("div");
-			emptyState.classList.add("my-2", "py-2", "d-flex", "empty-pricing-table");
-			const emptyStateText = document.createElement("div");
-			emptyStateText.classList.add("m-auto", "empty-pricing-table-text")
-			emptyStateText.textContent = __("No prices added")
-			emptyState.appendChild(emptyStateText)
+			emptyState.classList.add("empty-pricing-table");
+			emptyState.textContent = __("No prices added");
 			outerContainer.appendChild(emptyState);
 		}
 
-		this.content = outerContainer
+		this.content = outerContainer;
 	}
 
 	get_disclaimer() {
-		const disclaimer_text = __("The first line of the table is used as the default UOM")
+		const disclaimer_text = __("The first line of the table is used as the default UOM");
 		const disclaimer_container = document.createElement("div");
-		const disclaimer_text_node = document.createElement("p");
-		disclaimer_text_node.classList.add("font-italic")
-		disclaimer_text_node.innerText = disclaimer_text
-		disclaimer_container.append(disclaimer_text_node)
+		disclaimer_container.classList.add("pricing-table-disclaimer");
+		disclaimer_container.innerText = disclaimer_text;
 
-		this.disclaimer = disclaimer_container
+		this.disclaimer = disclaimer_container;
 	}
 
 	get_primary_action() {
