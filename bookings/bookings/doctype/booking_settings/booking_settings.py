@@ -100,7 +100,7 @@ def send_weekly_event_digest():
 			"status": ["not in", ["Cancelled", "Closed"]],
 			"starts_on": ["between", [today, end_date]],
 		},
-		fields=["name", "subject", "starts_on", "ends_on", "all_day", "location", "description", "status"],
+		fields=["name", "subject", "starts_on", "ends_on", "all_day", "description", "status"],
 		order_by="starts_on asc",
 	)
 
