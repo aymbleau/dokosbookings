@@ -76,9 +76,10 @@ class ConversionRuleTable {
 	get_table_content() {
 		const rows_content = this.frm.doc.conversion_table.map(row => {
 			const container = document.createElement("div");
-			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "conversions-table-row");
+			container.classList.add("conversions-table-row");
 			const credits = document.createElement("span");
-			credits.innerHTML = 
+			credits.classList.add("conversions-table-row-label");
+			credits.innerHTML =
 				frappe.utils.icon("es-line-check") +
 				"&nbsp;" +
 				__("<strong>{}</strong> credit gives access to 1", [row.credits || "0"]) +
@@ -90,7 +91,7 @@ class ConversionRuleTable {
 			container.appendChild(credits)
 
 			const delete_button = document.createElement("div");
-			delete_button.classList.add("ml-auto", "conversions-table-row-delete")
+			delete_button.classList.add("conversions-table-row-delete")
 			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
 			delete_button.addEventListener("click", () => {
 				const new_items = this.frm.doc.conversion_table.filter(item => item.name != row.name);
@@ -107,15 +108,15 @@ class ConversionRuleTable {
 		})
 
 		const outerContainer = document.createElement("div");
-		outerContainer.classList.add("my-4");
+		outerContainer.classList.add("conversion-rule-table");
 
 		if (rows_content.length) {
 			rows_content.forEach(r => outerContainer.appendChild(r))
 		} else {
 			const emptyState = document.createElement("div");
-			emptyState.classList.add("my-2", "py-2", "d-flex", "empty-conversion-table");
+			emptyState.classList.add("empty-conversion-table");
 			const emptyStateText = document.createElement("div");
-			emptyStateText.classList.add("m-auto", "empty-conversion-table-text")
+			emptyStateText.classList.add("empty-conversion-table-text")
 			emptyStateText.textContent = __("No rules added")
 			emptyState.appendChild(emptyStateText)
 			outerContainer.appendChild(emptyState);
