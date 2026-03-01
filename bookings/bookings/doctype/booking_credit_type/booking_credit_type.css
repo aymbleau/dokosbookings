@@ -1,0 +1,71 @@
+/* Booking Credit Type — Conversion Rule Table */
+
+.conversion-rule-table {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 0 16px;
+}
+
+.conversions-table-row {
+	background: var(--control-bg, #f8f8f8);
+	border: 1px solid var(--border-color, #e0e0e0);
+	border-radius: var(--border-radius-md);
+	padding: 12px 16px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	text-align: left;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.conversions-table-row:hover {
+	border-color: var(--dark-border-color);
+	box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.07));
+}
+
+.conversions-table-row-label {
+	font-size: var(--text-sm);
+	color: var(--text-color);
+	flex: 1;
+	min-width: 0;
+}
+
+.conversions-table-row-label strong {
+	font-weight: 600;
+	color: var(--text-color);
+}
+
+.conversions-table-row-delete {
+	flex-shrink: 0;
+	margin-left: 12px;
+	padding: 4px;
+	color: var(--text-muted);
+	border-radius: var(--border-radius-sm);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.conversions-table-row-delete:hover {
+	color: var(--red-500, #e53e3e);
+	background-color: var(--bg-light-gray);
+}
+
+/* Empty state */
+.empty-conversion-table {
+	background-color: var(--bg-color);
+	border: 1px dashed var(--border-color);
+	border-radius: var(--border-radius-md);
+	padding: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.empty-conversion-table-text {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	text-align: center;
+}
