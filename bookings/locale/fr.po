@@ -7,19 +7,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-02-04 16:03+0009\n"
+"POT-Creation-Date: 2026-03-02 18:20+0009\n"
 "PO-Revision-Date: 2026-02-04 16:06+0100\n"
 "Last-Translator: hello@dokos.io\n"
-"Language-Team: hello@dokos.io\n"
 "Language: fr\n"
+"Language-Team: hello@dokos.io\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.16.0\n"
-"X-Generator: Poedit 3.4.2\n"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1768
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1771
 msgid "- Event deleted from Google Calendar."
 msgstr "- Événement supprimé de Google Agenda."
 
@@ -34,7 +33,7 @@ msgstr "1"
 msgid "1 jour avant"
 msgstr "1 jour avant"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:284
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:290
 msgid "1 × {0} costs {1}"
 msgstr "1 × {0} coûte {1}"
 
@@ -94,15 +93,15 @@ msgstr "8"
 msgid "<div class=\"ql-editor read-mode\"><p>{{ _(\"Use the following form to register for this event.\") }}</p></div>"
 msgstr "<div class=\"ql-editor read-mode\"><p>{{ _(\"Utilisez le formulaire suivant pour vous inscrire à cet événement.\") }}</p></div>"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:84
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:85
 msgid "<strong>{}</strong> credit gives access to 1"
 msgstr "<strong>{}</strong> crédit donne accès à 1"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:86
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:87
 msgid "<strong>{}</strong> of"
 msgstr "<strong>{}</strong> de"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:35
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:61
 msgid "A field called role_profile_name has been created in the Customer and Subscription document types"
 msgstr "Un champ appelé role_profile_name a été créé dans les types de documents Client et Abonnement"
 
@@ -136,7 +135,11 @@ msgstr "Case à cocher d'acceptation"
 msgid "Access to all documents within the organization"
 msgstr "Accès à tous les documents au sein de l'organisation"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:112
+#: front/src/components/BEventMyRegistrations.vue:70
+msgid "Actions"
+msgstr "Actions"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:197
 msgid "Activates the possibility to set a number of allowed simultaneous bookings for each item in the item master data."
 msgstr "Active la possibilité de définir un nombre de réservations simultanées autorisées pour chaque article dans les données maîtres d'article."
 
@@ -149,6 +152,7 @@ msgstr "Active la possibilité de définir un nombre de réservations simultané
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit/booking_credit_list.js:6
 #: bookings/bookings/doctype/booking_document/booking_document.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:10
 msgid "Active"
 msgstr "Actif"
 
@@ -188,7 +192,7 @@ msgstr "Ajouter une nouvelle règle de conversion pour ce type de crédit"
 msgid "Add a new price for this booking resource"
 msgstr "Ajouter un nouveau prix pour cette ressource de réservation"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:388
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:406
 msgid "Add a price"
 msgstr "Ajouter un prix"
 
@@ -201,10 +205,10 @@ msgstr "Ajouter une règle"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid ""
 "Add links to internal or external web pages in your customer portal.<br>\n"
-"You can use any icon available from <a href=\"https://feathericons.com/\">Feather icons</a>"
+"You can use any icon available from <a href=\"https://feathericons.com/\" rel=\"noopener noreferrer\">Feather icons</a>"
 msgstr ""
 "Ajoutez des liens vers des pages web internes ou externes dans votre portail client.<br>\n"
-"Vous pouvez utiliser n'importe quelle icône disponible sur <a href=\"https://feathericons.com/\">Feather icons</a>"
+"Vous pouvez utiliser n'importe quelle icône disponible parmi les <a href=\"https://feathericons.com/\" rel=\"noopener noreferrer\">icônes Feather</a>"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:130
 msgid "Add this price"
@@ -215,7 +219,7 @@ msgstr "Ajouter ce prix"
 msgid "Add this rule"
 msgstr "Ajouter cette règle"
 
-#: bookings/ui/api_handlers/event_registration.py:159
+#: bookings/ui/api_handlers/event_registration.py:222
 msgid "Add to Cart"
 msgstr "Ajouter au panier"
 
@@ -262,7 +266,10 @@ msgstr "Paramètres avancés"
 msgid "Against one"
 msgstr "Contre un"
 
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:454
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:491
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
+#: bookings/templates/emails/weekly_events.html:35
 msgid "All Day"
 msgstr "Toute la journée"
 
@@ -272,7 +279,7 @@ msgstr "Toute la journée"
 msgid "All day"
 msgstr "Toute la journée"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:383
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:389
 msgid "All users associated with this customer will be attributed this role profile"
 msgstr "Tous les utilisateurs associés à ce client se verront attribuer ce profil de rôle"
 
@@ -292,9 +299,9 @@ msgstr "Allocation"
 msgid "Allocation Section"
 msgstr "Section d'allocation"
 
-#. Label of the allow_event_cancellation (Check) field in DocType 'Venue
+#. Label of the allow_event_cancellation (Check) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Allow cancellation of resource bookings on the portal"
 msgstr "Autoriser l'annulation des réservations de ressources sur le portail"
 
@@ -318,9 +325,9 @@ msgstr "Autoriser les utilisateurs à créer des tickets"
 msgid "Allow users to register multiple times"
 msgstr "Autoriser les utilisateurs à s'inscrire plusieurs fois"
 
-#. Label of the cart_settings_overrides (Table) field in DocType 'Venue
+#. Label of the cart_settings_overrides (Table) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Allowed companies"
 msgstr "Sociétés autorisées"
 
@@ -428,35 +435,40 @@ msgid "An error prevented your registration. Please try again or contact us."
 msgstr "Une erreur a empêché votre inscription. Veuillez réessayer ou nous contacter."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:135
-msgid "An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
-msgstr "Une réservation de ressource ou un abonnement existant pour cet article chevauche ce document. Veuillez modifier ses dates pour l'enregistrer, ou modifier vos paramètres dans les paramètres de lieu."
+msgid "An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Booking Settings."
+msgstr "Une réservation de ressource ou un abonnement existant pour cet article chevauche ce document. Veuillez modifier ses dates pour l'enregistrer, ou modifiez vos paramètres dans les Paramètres de réservation."
 
 #. Description of the 'Automatically synchronize with Google Calendar' (Check)
-#. field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Applicable for shopping cart bookings"
 msgstr "Applicable pour les réservations de panier d'achat"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1929
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1932
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
-#. Label of the desk_booking_confirmation_mode (Select) field in DocType 'Venue
-#. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the desk_booking_confirmation_mode (Select) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Auto-confirm bookings on desk"
 msgstr "Confirmer automatiquement les réservations sur le bureau"
 
 #. Label of the portal_booking_confirmation_mode (Select) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Auto-confirm bookings on portal"
 msgstr "Confirmer automatiquement les réservations sur le portail"
 
-#. Label of the sync_with_google_calendar (Check) field in DocType 'Venue
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:12
+#: bookings/public/js/event_list.js:108
+msgid "Automated weekly summary"
+msgstr "Résumé hebdomadaire automatisé"
+
+#. Label of the sync_with_google_calendar (Check) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:118
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:203
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Automatically synchronize with Google Calendar"
 msgstr "Synchroniser automatiquement avec Google Agenda"
 
@@ -480,7 +492,7 @@ msgstr "Créneaux disponibles"
 msgid "Average Bookings Rate (last 3 months)"
 msgstr "Taux moyen de réservations (3 derniers mois)"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:282
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:261
 msgid "Average Price / Hour"
 msgstr "Prix moyen / Heure"
 
@@ -501,10 +513,8 @@ msgstr "Type de badge"
 
 #. Group in Booking Badge Type's connections
 #. Label of the badges (Table) field in DocType 'Booking Resource'
-#. Label of a Card Break in the Events & Resources Workspace
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
 #: bookings/controllers/user.py:6
 msgid "Badges"
 msgstr "Badges"
@@ -513,11 +523,6 @@ msgstr "Badges"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 msgid "Badges HTML"
 msgstr "HTML du badge"
-
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Bage Types"
-msgstr "Types de badges"
 
 #: bookings/bookings/report/booking_credits_balance/booking_credits_balance.py:61
 msgid "Balance"
@@ -532,12 +537,13 @@ msgstr "Quantité de solde"
 msgid "Balance by credit type"
 msgstr "Solde par type de crédit"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:276
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:255
 msgid "Billed Hours"
 msgstr "Heures facturées"
 
-#. Label of the registration_item_code (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the registration_item_code (Link) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Billed Item for registration"
 msgstr "Article facturé pour l'inscription"
 
@@ -588,7 +594,7 @@ msgstr "Réserver des ressources"
 msgid "Book an item"
 msgstr "Réserver un article"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:258
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:237
 msgid "Bookable Hours"
 msgstr "Heures réservables"
 
@@ -629,6 +635,11 @@ msgid "Booking Calendar Long"
 msgstr "Calendrier de réservation long"
 
 #. Name of a DocType
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
+msgid "Booking Cart Settings"
+msgstr "Paramètres du panier de réservation"
+
+#. Name of a DocType
 #. Label of the booking_contract (Link) field in DocType 'Booking Credit
 #. Allocation Rule'
 #. Label of the booking_contract (Link) field in DocType 'Booking Deposit'
@@ -638,15 +649,15 @@ msgstr "Calendrier de réservation long"
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/web_form/booking_contract/booking_contract.json
-#: bookings/install.py:80
+#: bookings/install.py:81
 msgid "Booking Contract"
 msgstr "Contrat de réservation de ressources"
 
-#: bookings/install.py:79
+#: bookings/install.py:80
 msgid "Booking Contract Acceptance Date/Time"
 msgstr "Date/Heure de signature du contrat de réservations"
 
-#: bookings/install.py:78
+#: bookings/install.py:79
 msgid "Booking Contract Accepted by User"
 msgstr "Contrat de réservation signé par l'utilisateur"
 
@@ -665,16 +676,9 @@ msgstr "Services de contrat de réservation de ressources"
 msgid "Booking Contract Type"
 msgstr "Type de contrat de réservation de ressources"
 
-#. Label of a Link in the Contracts Workspace
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:225
-#: bookings/bookings/workspace/contracts/contracts.json
 msgid "Booking Contract Types"
 msgstr "Types de contrats de réservation"
-
-#. Label of a Link in the Contracts Workspace
-#: bookings/bookings/workspace/contracts/contracts.json
-msgid "Booking Contracts"
-msgstr "Contrats"
 
 #. Name of a DocType
 #. Label of the booking_credit (Link) field in DocType 'Booking Credit Ledger'
@@ -750,7 +754,7 @@ msgstr "Utilisation de crédits de réservation"
 #. Contract'
 #. Label of the booking_credits_html (HTML) field in DocType 'Booking Contract'
 #. Group in Resource Booking's connections
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/workspace_sidebar/bookings.json
@@ -769,19 +773,13 @@ msgstr "Solde de crédits de réservation"
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.py:94
-#: bookings/install.py:81
+#: bookings/install.py:82
 msgid "Booking Deposit"
 msgstr "Dépôt de garantie"
 
-#: bookings/install.py:83
+#: bookings/install.py:84
 msgid "Booking Deposit Account"
 msgstr "Compte de dépôt de garantie"
-
-#. Label of a Link in the Contracts Workspace
-#. Label of a quick_list in the Contracts Workspace
-#: bookings/bookings/workspace/contracts/contracts.json
-msgid "Booking Deposits"
-msgstr "Dépôts de garantie"
 
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_document/booking_document.json
@@ -806,7 +804,7 @@ msgstr "Catégorie d'événements"
 msgid "Booking Portal Links"
 msgstr "Liens du portail de réservation"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Booking Rate"
 msgstr "Taux de réservation"
@@ -818,7 +816,8 @@ msgstr "Taux de réservation"
 #: bookings/bookings/doctype/booking_contract_resources/booking_contract_resources.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
-#: bookings/install.py:82
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:212
+#: bookings/install.py:83
 msgid "Booking Resource"
 msgstr "Ressource réservable"
 
@@ -842,13 +841,10 @@ msgstr "Groupe de ressources réservables"
 msgid "Booking Resource Pricing"
 msgstr "Tarif de la ressource"
 
-#. Name of a Workspace
-#. Header text in the Booking Resources Workspace
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/booking_resources/booking_resources.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Booking Resources"
-msgstr "Ressources réservables"
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_selected_company/booking_selected_company.json
+msgid "Booking Selected Company"
+msgstr "Société de réservation sélectionnée"
 
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_service/booking_service.json
@@ -861,10 +857,10 @@ msgid "Booking Services"
 msgstr "Services liés à une ressource réservable"
 
 #. Name of a DocType
-#. Label of a Link in the Events & Resources Workspace
-#. Label of an item in the Bookings Workspace
+#. Label of a Link in the Dashboard Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
+#: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/workspace_sidebar/bookings.json
 msgid "Booking Settings"
 msgstr "Paramètres de réservation de ressources"
@@ -874,15 +870,25 @@ msgid "Booking Slots"
 msgstr "Créneaux de réservation"
 
 #. Name of a DocType
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
+msgid "Booking UOM Conversion"
+msgstr "Conversion d'UdM de réservation"
+
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_units_of_measure/booking_units_of_measure.json
+msgid "Booking Units of Measure"
+msgstr "Unités de mesure de réservation"
+
+#. Name of a DocType
 #: bookings/bookings/doctype/booking_venue/booking_venue.json
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1960
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1963
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:299
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:278
 msgid "Booking rate"
 msgstr "Taux de réservation"
 
@@ -891,19 +897,20 @@ msgstr "Taux de réservation"
 #. Label of the bookings_section (Section Break) field in DocType 'Event Slot'
 #. Group in Event Slot's connections
 #. Title of the Module Onboarding 'Bookings'
-#. Name of a Workspace
-#. Label of an item in the Bookings Workspace
+#. Label of a Desktop Icon
+#. Title of a Workspace Sidebar
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:189
 #: bookings/bookings/doctype/event_slot/event_slot.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:538
 #: bookings/bookings/module_onboarding/bookings/bookings.json
-#: bookings/install.py:333 bookings/overrides/item.py:7
-#: bookings/workspace_sidebar/bookings.json
+#: bookings/desktop_icon/bookings.json bookings/install.py:334
+#: bookings/overrides/item.py:7 bookings/workspace_sidebar/bookings.json
 msgid "Bookings"
 msgstr "Réservations"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:322
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:301
 msgid "Bookings (Hours)"
 msgstr "Réservations (Heures)"
 
@@ -942,7 +949,7 @@ msgstr "Titre du calendrier"
 msgid "Calendar view"
 msgstr "Vue calendrier"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:298
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:314
 msgid "Calendar: {0}"
 msgstr "Calendrier : {0}"
 
@@ -957,6 +964,7 @@ msgstr "Calendriers"
 #: bookings/ui/api_handlers/account.py:96
 #: bookings/ui/api_handlers/customer.py:172
 #: bookings/ui/api_handlers/issue.py:96
+#: front/src/components/BEventMyRegistrations.vue:139
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -968,8 +976,9 @@ msgstr "Annuler les réservations"
 msgid "Cancel your registration"
 msgstr "Annuler votre inscription"
 
-#. Label of the cancellation_delay (Duration) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the cancellation_delay (Duration) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Cancellation delay"
 msgstr "Délai d'annulation"
 
@@ -994,6 +1003,8 @@ msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la rése
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:28
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/doctype/resource_booking/resource_booking_list.js:7
+#: front/src/components/BEventMyRegistrations.vue:112
+#: front/src/components/BEventMyRegistrations.vue:121
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -1009,11 +1020,11 @@ msgstr "Impossible de créer un {0} à partir de documents annulés."
 msgid "Cannot delete paid registration: {0}"
 msgstr "Impossible de supprimer l'inscription payée : {0}"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:318
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:297
 msgid "Capacity (Hours)"
 msgstr "Capacité (Heures)"
 
-#: bookings/install.py:87
+#: bookings/install.py:88
 msgid "Category"
 msgstr "Catégorie"
 
@@ -1052,13 +1063,13 @@ msgstr "Choisissez l'utilisateur pertinent pour l'inscription de la personne."
 msgid "City"
 msgstr "Ville"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:104
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:189
 msgid "Clear bookings in shopping cart after x minutes"
 msgstr "Effacer les réservations du panier d'achat après x minutes"
 
-#. Label of the clear_item_booking_draft_duration (Int) field in DocType 'Venue
-#. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the clear_item_booking_draft_duration (Int) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Clear drafts after x minutes"
 msgstr "Effacer les brouillons après x minutes"
 
@@ -1088,34 +1099,39 @@ msgstr "Cliquez pour sélectionner cet abonnement"
 msgid "Color"
 msgstr "Couleur"
 
-#. Name of a Workspace
-#: bookings/bookings/workspace/community/community.json
-msgid "Community"
-msgstr "Communauté"
-
+#. Label of the company (Link) field in DocType 'Booking Cart Settings'
 #. Label of the company (Link) field in DocType 'Booking Contract'
 #. Label of the company (Link) field in DocType 'Booking Deposit'
+#. Label of the company (Link) field in DocType 'Booking Selected Company'
 #. Label of the company (Link) field in DocType 'Booking Venue'
 #. Label of the company (Link) field in DocType 'Event Registration'
-#. Label of the company (Link) field in DocType 'Venue Cart Settings'
-#. Label of the company (Link) field in DocType 'Venue Selected Company'
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/bookings/doctype/booking_selected_company/booking_selected_company.json
 #: bookings/bookings/doctype/booking_venue/booking_venue.json
 #: bookings/bookings/doctype/event_registration/event_registration.json
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
-#: bookings/bookings/doctype/venue_selected_company/venue_selected_company.json
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.js:9
 msgid "Company"
 msgstr "Société"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:70
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:96
 msgid "Company {0} is used more than once in the cart settings overrides"
 msgstr "La société {0} est utilisée plus d'une fois dans les remplacements de paramètres de panier"
 
 #: bookings/templates/emails/booking_contract.html:14
 msgid "Complete Registration"
 msgstr "Terminer l'inscription"
+
+#. Label of the weekly_digest_section (Section Break) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Configuration"
+msgstr "Configuration"
+
+#: bookings/public/js/event_list.js:11
+msgid "Configure Weekly Digest"
+msgstr "Configurer le résumé hebdomadaire"
 
 #: bookings/templates/includes/item_booking/item_booking_list_footer.html:43
 msgid "Confirm"
@@ -1244,11 +1260,8 @@ msgid "Contract validated"
 msgstr "Contrat validé"
 
 #. Label of the contracts_tab (Tab Break) field in DocType 'Booking Settings'
-#. Name of a Workspace
-#. Label of a Card Break in the Contracts Workspace
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
-#: bookings/bookings/workspace/contracts/contracts.json
 #: bookings/workspace_sidebar/bookings.json
 msgid "Contracts"
 msgstr "Contrats"
@@ -1260,11 +1273,11 @@ msgid "Conversion Rules"
 msgstr "Règles de conversion"
 
 #. Label of the conversion_table (Table) field in DocType 'Booking Credit Type'
-#. Label of the venue_units_of_measure (Table) field in DocType 'Venue
+#. Label of the venue_units_of_measure (Table) field in DocType 'Booking
 #. Settings'
-#. Label of the venue_long_uoms (Table) field in DocType 'Venue Settings'
+#. Label of the venue_long_uoms (Table) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Conversion Table"
 msgstr "Table de conversion"
 
@@ -1300,18 +1313,18 @@ msgid "Create your first resource"
 msgstr "Créez votre première ressource"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:156
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:402
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:492
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:420
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:510
 #: bookings/public/js/resources_editor.js:53
 #: bookings/public/js/services_editor.js:53
 msgid "Create {0}"
 msgstr "Créer {0}"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:27
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:53
 msgid "Create/Update Role Profile Fields in Customer and Subscription"
 msgstr "Créer/Mettre à jour les champs de profil de rôle dans Client et Abonnement"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Credit Types"
 msgstr "Types de crédits"
@@ -1324,32 +1337,21 @@ msgstr "Types de crédits"
 msgid "Credits"
 msgstr "Crédits"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Credits Balance"
 msgstr "Soldes des crédits"
 
 #. Label of the check_credits_valid_at_booking_date (Check) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Credits must be valid on booking start date"
 msgstr "Les crédits doivent être valides à la date de début de réservation"
-
-#. Label of a Card Break in the Events & Resources Workspace
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Crédits de réservation"
-msgstr "Crédits de réservation"
 
 #. Label of the currency (Link) field in DocType 'Booking Resource Pricing'
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 msgid "Currency"
 msgstr "Devise"
-
-#. Label of a quick_list in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Current Events"
-msgstr "Événements en cours"
 
 #. Label of the custom_field (Link) field in DocType 'Booking Resource Custom
 #. Form Field'
@@ -1368,8 +1370,8 @@ msgstr "Champs personnalisés"
 msgid "Custom Form"
 msgstr "Formulaire personnalisé"
 
-#. Label of the _label (Data) field in DocType 'Venue Cart Settings'
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
+#. Label of the _label (Data) field in DocType 'Booking Cart Settings'
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
 msgid "Custom Label"
 msgstr "Libellé personnalisé"
 
@@ -1450,7 +1452,7 @@ msgstr "Plage de dates"
 msgid "Date must be between {0} and {1}"
 msgstr "La date doit être entre {0} et {1}"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:247
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:226
 msgid "Dates"
 msgstr "Dates"
 
@@ -1459,15 +1461,16 @@ msgstr "Dates"
 msgid "Datetime"
 msgstr "Date et heure"
 
+#. Option for the 'Target UOM' (Select) field in DocType 'Booking UOM
+#. Conversion'
 #. Label of the day (Select) field in DocType 'Resource Booking Calendars'
-#. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 #: bookings/bookings/doctype/resource_booking_calendars/resource_booking_calendars.json
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
 msgid "Day"
 msgstr "Jour"
 
-#. Label of the day_uom (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the day_uom (Link) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Day UOM"
 msgstr "UdM jour"
 
@@ -1481,13 +1484,14 @@ msgstr "Jours"
 msgid "Deduct booking credits"
 msgstr "Déduire les crédits de réservation"
 
-#. Label of the default_customer_group (Link) field in DocType 'Venue Cart
+#. Label of the default_customer_group (Link) field in DocType 'Booking Cart
 #. Settings'
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
 msgid "Default Customer Group"
 msgstr "Groupe de clients par défaut"
 
 #. Label of the deposit (Currency) field in DocType 'Booking Contract'
+#. Group in Booking Contract's connections
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Deposit"
 msgstr "Dépôt de garantie"
@@ -1502,7 +1506,7 @@ msgstr "Montant du dépôt de garantie"
 msgid "Deposit Date"
 msgstr "Date de dépôt"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Deposits"
 msgstr "Dépôts de garantie"
@@ -1565,13 +1569,13 @@ msgid "Display Sales Orders"
 msgstr "Afficher les commandes client"
 
 #. Label of the display_subscriptions_in_calendar (Check) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Display subscriptions in the booking calendar"
 msgstr "Afficher les abonnements dans le calendrier de réservation"
 
-#. Label of the no_overlap_per_item (Check) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the no_overlap_per_item (Check) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Do not allow overlapping bookings for the same item on desk"
 msgstr "Ne pas autoriser les réservations qui se chevauchent pour le même article sur le bureau"
 
@@ -1627,9 +1631,9 @@ msgstr "Documents"
 msgid "Draft"
 msgstr "Brouillon"
 
-#. Label of the duration (Duration) field in DocType 'Venue Units of Measure'
+#. Label of the duration (Duration) field in DocType 'Booking Units of Measure'
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:168
-#: bookings/bookings/doctype/venue_units_of_measure/venue_units_of_measure.json
+#: bookings/bookings/doctype/booking_units_of_measure/booking_units_of_measure.json
 msgid "Duration"
 msgstr "Durée"
 
@@ -1658,16 +1662,31 @@ msgstr "Adresse e-mail"
 msgid "Email Campaign"
 msgstr "Campagne d'emailing"
 
-#. Label of the enable_multi_companies (Check) field in DocType 'Venue
+#. Option for the 'Send To' (Select) field in DocType 'Booking Settings'
+#. Label of the weekly_digest_email_group (Link) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:75
+msgid "Email Group"
+msgstr "Groupe d'e-mails"
+
+#. Label of the enable_multi_companies (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Enable"
 msgstr "Activer"
 
-#. Label of the enable_simultaneous_booking (Check) field in DocType 'Venue
+#. Label of the weekly_digest_enabled (Check) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:111
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:38
+msgid "Enable Weekly Events Digest"
+msgstr "Activer le résumé hebdomadaire des événements"
+
+#. Label of the enable_simultaneous_booking (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:196
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Enable simultaneous booking"
 msgstr "Activer la réservation simultanée"
 
@@ -1739,14 +1758,14 @@ msgstr "Événement"
 msgid "Event Card"
 msgstr "Carte d'événement"
 
-#. Name of a DocType
 #. Label of the event_registration_section (Section Break) field in DocType
-#. 'Venue Settings'
+#. 'Booking Settings'
+#. Name of a DocType
 #. Label of a Link in the Dashboard Workspace
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 #: bookings/bookings/doctype/event_registration/event_registration.json
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
 #: bookings/bookings/notification/cancelled_event_registration_needs_reimbursement/cancelled_event_registration_needs_reimbursement.html:8
-#: bookings/bookings/workspace/bookings/bookings.json bookings/install.py:84
+#: bookings/bookings/workspace/bookings/bookings.json bookings/install.py:85
 #: bookings/overrides/event.py:7
 msgid "Event Registration"
 msgstr "Inscription à un événement"
@@ -1760,15 +1779,10 @@ msgstr "Formulaire d'inscription à l'événement"
 msgid "Event Registration Payment Error"
 msgstr "Erreur de paiement d'inscription à l'événement"
 
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Event Registrations"
-msgstr "Inscriptions aux événements"
-
 #. Name of a DocType
 #. Label of the event_slot (Link) field in DocType 'Event Slot Booking'
 #. Label of a Link in the Dashboard Workspace
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/event_slot/event_slot.json
 #: bookings/bookings/doctype/event_slot_booking/event_slot_booking.json
 #: bookings/bookings/workspace/bookings/bookings.json
@@ -1783,14 +1797,6 @@ msgstr "Poste d'événement"
 msgid "Event Slot Booking"
 msgstr "Inscription à un poste d'événement"
 
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Event Slot Bookings"
-msgstr "Inscriptions à un poste d'événement"
-
-#. Label of a Card Break in the Events & Resources Workspace
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
 #: bookings/templates/pages/event_slots.py:12
 msgid "Event Slots"
 msgstr "Poste d'événement"
@@ -1800,26 +1806,17 @@ msgstr "Poste d'événement"
 msgid "Event Subject"
 msgstr "Objet de l'événement"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1803
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1856
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1806
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1859
 msgid "Event Synced with Google Calendar."
 msgstr "Événement synchronisé avec Google Agenda."
 
 #. Group in Contact's connections
-#. Label of a Card Break in the Events & Resources Workspace
-#. Label of a Link in the Events & Resources Workspace
-#. Label of a shortcut in the Events & Resources Workspace
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/custom/contact.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
 #: bookings/workspace_sidebar/bookings.json
 msgid "Events"
 msgstr "Événements"
-
-#. Name of a Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Events & Resources"
-msgstr "Événements & Ressources"
 
 #. Option for the 'Recurrence' (Select) field in DocType 'Booking Credit
 #. Allocation Rule'
@@ -1852,15 +1849,15 @@ msgstr "Chaque mois"
 msgid "Every Week"
 msgstr "Chaque semaine"
 
-#. Description of the 'Conversion Table' (Table) field in DocType 'Venue
+#. Description of the 'Conversion Table' (Table) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Example: For the unit '3 month' set a quantity of 3 and a target unit of Month."
 msgstr "Exemple : Pour l'unité '3 mois', définissez une quantité de 3 et une unité cible de Mois."
 
-#. Description of the 'Conversion Table' (Table) field in DocType 'Venue
+#. Description of the 'Conversion Table' (Table) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Example: For the unit Half-Day set a duration of 4 hours."
 msgstr "Exemple : Pour l'unité Demi-journée, définissez une durée de 4 heures."
 
@@ -1996,7 +1993,7 @@ msgstr "Pour cette ressource"
 msgid "Free"
 msgstr "Gratuit"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:270
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:249
 msgid "Free Hours"
 msgstr "Heures gratuites"
 
@@ -2010,9 +2007,13 @@ msgstr "Vendredi"
 msgid "From Time"
 msgstr "Heure de début"
 
-#: bookings/ui/api_handlers/resource.py:172
+#: bookings/ui/api_handlers/resource.py:173
 msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
+
+#: front/src/components/BEventMyRegistrations.vue:68
+msgid "Full Name"
+msgstr "Nom complet"
 
 #: bookings/bookings/doctype/event_slot/event_slot_list.js:6
 msgid "Fully booked"
@@ -2037,15 +2038,15 @@ msgstr "Générer un créneau de réservation couvrant toute la durée de ce cr�
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1899
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1902
 msgid "Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}."
 msgstr "Google Agenda - Impossible de supprimer l'événement {0} de Google Agenda, code d'erreur {1}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1808
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1811
 msgid "Google Calendar - Could not insert event in Google Calendar {0}, error code {1}."
 msgstr "Google Agenda - Impossible d'insérer l'événement dans Google Agenda {0}, code d'erreur {1}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1861
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1864
 msgid "Google Calendar - Could not update Event {0} in Google Calendar, error code {1}."
 msgstr "Google Agenda - Impossible de mettre à jour l'événement {0} dans Google Agenda, code d'erreur {1}."
 
@@ -2060,9 +2061,9 @@ msgstr "ID d'événement Google Agenda"
 msgid "Google Calendar ID"
 msgstr "ID Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1806
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1859
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1897
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1809
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1862
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1900
 msgid "Google Error"
 msgstr "Erreur Google"
 
@@ -2092,17 +2093,6 @@ msgstr "Bonjour {0},"
 msgid "Help Article"
 msgstr "Article d'aide"
 
-#. Label of a Card Break in the Community Workspace
-#. Label of a Link in the Community Workspace
-#: bookings/bookings/workspace/community/community.json
-msgid "Help Articles"
-msgstr "Articles d'aide"
-
-#. Label of a Link in the Community Workspace
-#: bookings/bookings/workspace/community/community.json
-msgid "Help Categories"
-msgstr "Catégories d'aide"
-
 #. Label of a Link in the Dashboard Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Help Category"
@@ -2123,7 +2113,7 @@ msgstr "Masquer le prix sur le portail"
 msgid "Hide Price on Portal ?"
 msgstr "Masquer le prix sur le portail ?"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Home"
 msgstr "Accueil"
@@ -2132,7 +2122,7 @@ msgstr "Accueil"
 msgid "Hour"
 msgstr "Heure"
 
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:293
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:272
 msgid "Hours Booked"
 msgstr "Heures réservées"
 
@@ -2166,13 +2156,13 @@ msgstr "En cochant cette case j'accepte les termes et conditions du contrat"
 msgid "Icon"
 msgstr "Icône"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:119
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:204
 msgid "If checked, items booked on the portal will be automatically synchronized with Google Calendar."
 msgstr "Si coché, les articles réservés sur le portail seront automatiquement synchronisés avec Google Agenda."
 
 #. Description of the 'Display subscriptions in the booking calendar' (Check)
-#. field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "If checked, the subscriptions linked to a resource will be displayed on the desk calendar"
 msgstr "Si coché, les abonnements liés à une ressource seront affichés sur le calendrier du bureau"
 
@@ -2191,6 +2181,10 @@ msgstr "Si vous souhaitez annuler cette inscription, nous vous suggérons de nou
 msgid "Image"
 msgstr "Image"
 
+#: front/src/components/BEventMyRegistrations.vue:92
+msgid "In Cart"
+msgstr "Dans le panier"
+
 #. Option for the 'Status' (Select) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/doctype/resource_booking/resource_booking_list.js:9
@@ -2203,6 +2197,7 @@ msgstr "Pour réserver cette ressource, vous avez besoin des badges suivants : {
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Document'
 #: bookings/bookings/doctype/booking_document/booking_document.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:10
 msgid "Inactive"
 msgstr "Inactif"
 
@@ -2255,7 +2250,6 @@ msgstr "Il sera disponible avec le calendrier suivant"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:444
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:233
 msgid "Item"
 msgstr "Article"
 
@@ -2275,8 +2269,8 @@ msgid "Item booked by the user. This item will also be used to invoice the custo
 msgstr "Article réservé par l'utilisateur. Cet article sera également utilisé pour facturer le client."
 
 #. Label of the not_confirmed_bookings_block_slot (Check) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Item bookings with status \"Not confirmed\" still block a slot"
 msgstr "Les réservations d'articles avec le statut \"Non confirmé\" bloquent toujours un créneau"
 
@@ -2284,7 +2278,7 @@ msgstr "Les réservations d'articles avec le statut \"Non confirmé\" bloquent t
 msgid "Item code not specified for Event Registration"
 msgstr "Code article non spécifié pour l'inscription à l'événement"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1676
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1679
 msgid "Item not found for Google Calendar {0}"
 msgstr "Article introuvable pour Google Agenda {0}"
 
@@ -2379,15 +2373,19 @@ msgstr "Liens"
 msgid "List view"
 msgstr "Vue liste"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:551
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:78
+msgid "Loading preview…"
+msgstr "Chargement de l'aperçu…"
+
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:569
 #: bookings/bookings/doctype/resource_booking/resource_booking_calendar.js:54
 #: bookings/public/js/event.js:154
 msgid "Loading..."
 msgstr "Chargement..."
 
-#. Label of the section_break_20 (Section Break) field in DocType 'Venue
+#. Label of the section_break_20 (Section Break) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Long Bookings"
 msgstr "Réservations longues"
 
@@ -2428,8 +2426,8 @@ msgid "Me prévenir des réservations"
 msgstr "Me prévenir des réservations"
 
 #. Description of the 'Clear drafts after x minutes' (Int) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Minimum 3 minutes.<br>Set 0 to disable this functionality."
 msgstr "Minimum 3 minutes.<br>Définir 0 pour désactiver cette fonctionnalité."
 
@@ -2440,9 +2438,9 @@ msgstr "Minimum 3 minutes.<br>Définir 0 pour désactiver cette fonctionnalité.
 msgid "Minimum Duration (Months)"
 msgstr "Durée minimum (Mois)"
 
-#. Label of the minute_uom (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:99
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the minute_uom (Link) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:184
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Minute UOM"
 msgstr "UdM minute"
 
@@ -2483,23 +2481,25 @@ msgstr "Le mode de paiement '{0}' doit avoir un compte de frais et un centre de 
 msgid "Monday"
 msgstr "Lundi"
 
-#. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
+#. Option for the 'Target UOM' (Select) field in DocType 'Booking UOM
+#. Conversion'
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Month"
 msgstr "Mois"
 
-#. Label of the month_uom (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the month_uom (Link) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Month UOM"
 msgstr "UdM mois"
 
-#. Label of the multi_venue_section (Tab Break) field in DocType 'Venue
+#. Label of the multi_venue_section (Tab Break) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Multi-venue mode"
 msgstr "Mode multi-lieux"
 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:262
+#: front/src/components/BEventMyRegistrations.vue:62
 msgid "My registrations"
 msgstr "Mes inscriptions"
 
@@ -2543,9 +2543,9 @@ msgid "Neop Integration Settings"
 msgstr "Paramètres d'intégration Neop"
 
 #. Option for the 'Auto-confirm bookings on portal' (Select) field in DocType
-#. 'Venue Settings'
+#. 'Booking Settings'
 #. Option for the 'Auto-confirm bookings on desk' (Select) field in DocType
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Never"
 msgstr "Jamais"
 
@@ -2581,7 +2581,7 @@ msgstr "Aucune description"
 msgid "No events to display"
 msgstr "Aucun événement à afficher"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:367
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:388
 msgid "No prices added"
 msgstr "Aucun prix ajouté"
 
@@ -2589,9 +2589,17 @@ msgstr "Aucun prix ajouté"
 msgid "No registered user"
 msgstr "Aucun utilisateur enregistré"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:119
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:120
 msgid "No rules added"
 msgstr "Aucune règle ajoutée"
+
+#: bookings/templates/emails/weekly_events.html:77
+msgid "No upcoming events this period."
+msgstr "Aucun événement à venir pour cette période."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:82
+msgid "No upcoming public events to preview."
+msgstr "Aucun événement public à venir pour l'aperçu."
 
 #: bookings/ui/api_handlers/customer.py:110
 msgid "Nom complet"
@@ -2603,7 +2611,7 @@ msgstr "Nom complet"
 msgid "Non"
 msgstr "Non"
 
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:559
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:577
 #: bookings/public/js/calendar_pages/workspace_calendar.js:126
 msgid "None"
 msgstr "Aucun"
@@ -2622,6 +2630,11 @@ msgstr "Non disponible"
 msgid "Not confirmed"
 msgstr "Non confirmé"
 
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:427
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:435
+msgid "Not permitted"
+msgstr "Non autorisé"
+
 #. Label of the notes_section (Section Break) field in DocType 'Resource
 #. Booking'
 #. Label of the notes (Small Text) field in DocType 'Resource Booking'
@@ -2639,20 +2652,29 @@ msgstr "Notes"
 msgid "Number of slots booked"
 msgstr "Nombre de créneaux réservés"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1934
+#: bookings/public/js/event_list.js:49
+msgid "Number of upcoming weeks to include in each digest"
+msgstr "Nombre de semaines à venir à inclure dans chaque résumé"
+
+#. Description of the 'Weeks ahead' (Int) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Number of weeks ahead to include in the digest"
+msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1937
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
 #. Option for the 'Auto-confirm bookings on portal' (Select) field in DocType
-#. 'Venue Settings'
+#. 'Booking Settings'
 #. Option for the 'Auto-confirm bookings on desk' (Select) field in DocType
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "On Order"
 msgstr "Sur commande"
 
 #. Description of the 'Auto-confirm bookings on desk' (Select) field in DocType
-#. 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid ""
 "On Order : auto-confirm when a linked Sales Order is created and submitted<br>\n"
 "On Payment : auto-confirm when a linked Sales Invoice is <i>Paid</i><br>"
@@ -2661,8 +2683,8 @@ msgstr ""
 "Au paiement : confirmation automatique lorsqu'une facture de vente liée est <i>payée</i><br>"
 
 #. Description of the 'Auto-confirm bookings on portal' (Select) field in
-#. DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid ""
 "On Order : auto-confirm when the customer places the order <br>\n"
 "On Payment : auto-confirm when payment is confirmed"
@@ -2671,9 +2693,9 @@ msgstr ""
 "Au paiement : confirmation automatique lorsque le paiement est confirmé"
 
 #. Option for the 'Auto-confirm bookings on portal' (Select) field in DocType
-#. 'Venue Settings'
+#. 'Booking Settings'
 #. Option for the 'Auto-confirm bookings on desk' (Select) field in DocType
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "On Payment"
 msgstr "Sur paiement"
 
@@ -2800,11 +2822,6 @@ msgstr "Statut de paiement"
 msgid "Pending"
 msgstr "En attente"
 
-#. Label of a quick_list in the Contracts Workspace
-#: bookings/bookings/workspace/contracts/contracts.json
-msgid "Pending Contracts"
-msgstr "Contrats en attente"
-
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Pending Signature"
@@ -2825,7 +2842,7 @@ msgstr "Code postal"
 msgid "Please add a booking deposit account in company {0}"
 msgstr "Veuillez configurer un compte de dépôt de garantie dans la société {0}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:364
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:365
 msgid "Please add a contact person to your contract first"
 msgstr "Veuillez d'abord ajouter une personne de contact dans votre contrat"
 
@@ -2850,13 +2867,13 @@ msgstr "Veuillez ajouter des crédits de réservation avant de faire une déduct
 msgid "Please check the validation checkbox in order to sign your contract"
 msgstr "Veuillez cocher la case de validation pour accepter les termes et conditions du contrat"
 
-#: bookings/install.py:30
+#: bookings/install.py:31
 msgid "Please edit it from the associated Booking Resource"
 msgstr "Veuillez le modifier depuis la ressource de réservation associée"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:109
-msgid "Please enable simultaneous resource bookings in Venue Settings."
-msgstr "Veuillez activer les réservations de ressources simultanées dans les paramètres de lieu."
+msgid "Please enable simultaneous resource bookings in Booking Settings."
+msgstr ""
 
 #: bookings/bookings/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:5
 msgid "Please find the details below."
@@ -2874,7 +2891,7 @@ msgstr "Veuillez sélectionner un {0}"
 msgid "Please select at least one item"
 msgstr "Veuillez sélectionner au moins un article"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:372
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:373
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
@@ -2883,15 +2900,19 @@ msgstr "Veuillez définir une adresse email"
 msgid "Portal Settings"
 msgstr "Paramètres du portail"
 
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:72
+msgid "Preview"
+msgstr "Aperçu"
+
 #: bookings/bookings/web_template/event_card/event_card.html:108
 msgid "Price"
 msgstr "Prix"
 
+#. Label of the price_list (Link) field in DocType 'Booking Cart Settings'
 #. Label of the price_list (Link) field in DocType 'Booking Resource Pricing'
-#. Label of the price_list (Link) field in DocType 'Venue Cart Settings'
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:115
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
 msgid "Price List"
 msgstr "Liste de prix"
 
@@ -2959,10 +2980,10 @@ msgstr "Quantité achetée"
 #. Label of the quantity (Int) field in DocType 'Booking Credit Allocation
 #. Rule'
 #. Label of the quantity (Float) field in DocType 'Booking Credit Usage'
-#. Label of the value (Int) field in DocType 'Venue UOM Conversion'
+#. Label of the value (Int) field in DocType 'Booking UOM Conversion'
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Quantity"
 msgstr "Quantité"
 
@@ -2970,9 +2991,9 @@ msgstr "Quantité"
 msgid "Quantity ?"
 msgstr "Quantité ?"
 
-#. Label of the quotation_series (Select) field in DocType 'Venue Cart
+#. Label of the quotation_series (Select) field in DocType 'Booking Cart
 #. Settings'
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
+#: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
 msgid "Quotation Series"
 msgstr "Série de devis"
 
@@ -2991,6 +3012,13 @@ msgstr "RRULE"
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 msgid "Rate"
 msgstr "Prix unitaire"
+
+#. Label of the weekly_digest_recipients_section (Section Break) field in
+#. DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:53
+msgid "Recipients"
+msgstr ""
 
 #. Label of the recurrence (Select) field in DocType 'Booking Credit Allocation
 #. Rule'
@@ -3041,8 +3069,8 @@ msgstr "Remboursement"
 msgid "Refund Entry"
 msgstr "Ecriture de remboursement"
 
-#. Label of the refund_credit (Check) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the refund_credit (Check) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Refund credits on cancellation"
 msgstr "Rembourser les crédits en cas d'annulation"
 
@@ -3052,6 +3080,7 @@ msgstr "Rembourser les crédits en cas d'annulation"
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:287
 #: bookings/bookings/doctype/event_registration/event_registration.json
+#: front/src/components/BEventMyRegistrations.vue:118
 msgid "Refunded"
 msgstr "Remboursé"
 
@@ -3064,7 +3093,7 @@ msgstr "Remboursé"
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:326
 #: bookings/bookings/web_form/event_registration_form/event_registration_form.json
 #: bookings/public/js/calendar_pages/event_slots_calendar.js:75
-#: bookings/ui/api_handlers/event_registration.py:159
+#: bookings/ui/api_handlers/event_registration.py:222
 msgid "Register"
 msgstr "S'inscrire"
 
@@ -3086,7 +3115,7 @@ msgstr "Utilisateurs enregistrés"
 msgid "Registration Form"
 msgstr "Formulaire d'inscription"
 
-#: bookings/install.py:85
+#: bookings/install.py:86
 msgid "Registration Item"
 msgstr "Article de facturation"
 
@@ -3151,7 +3180,7 @@ msgstr "Répéter cet événement"
 msgid "Repeated event"
 msgstr "Événement répété"
 
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Reports"
 msgstr "Rapports"
@@ -3166,14 +3195,14 @@ msgid "Resend to customer"
 msgstr "Renvoyer au client"
 
 #. Label of the resource_booking (Link) field in DocType 'Booking Credit Usage'
-#. Name of a DocType
-#. Label of the item_booking_section (Section Break) field in DocType 'Venue
+#. Label of the item_booking_section (Section Break) field in DocType 'Booking
 #. Settings'
+#. Name of a DocType
 #. Label of a Link in the Dashboard Workspace
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
-#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:240
+#: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:219
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Resource Booking"
 msgstr "Réservation de ressource"
@@ -3191,9 +3220,7 @@ msgid "Resource Booking Calendar Exception"
 msgstr "Exception de calendrier de réservation de ressource"
 
 #. Name of a DocType
-#. Label of a Link in the Events & Resources Workspace
 #: bookings/bookings/doctype/resource_booking_calendars/resource_booking_calendars.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
 msgid "Resource Booking Calendars"
 msgstr "Calendriers de réservation de ressource"
 
@@ -3205,14 +3232,7 @@ msgstr "Calendriers de réservation de ressource"
 msgid "Resource Booking Rate"
 msgstr "Taux de réservation de ressource"
 
-#. Label of a Card Break in the Events & Resources Workspace
-#. Label of a Link in the Events & Resources Workspace
-#. Label of a shortcut in the Events & Resources Workspace
-#. Name of a Workspace
-#. Header text in the Resource Bookings Workspace
-#. Label of an item in the Bookings Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-#: bookings/bookings/workspace/resource_bookings/resource_bookings.json
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Resource Bookings"
 msgstr "Réservations de ressources"
@@ -3223,7 +3243,7 @@ msgstr "Réservations de ressources"
 #. Label of the resources_tab (Tab Break) field in DocType 'Booking Contract
 #. Type'
 #. Label of the resources (Table) field in DocType 'Booking Contract Type'
-#. Label of an item in the Bookings Workspace
+#. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 #: bookings/public/js/calendar_pages/workspace_calendar.js:141
@@ -3239,17 +3259,20 @@ msgid "Resources HTML"
 msgstr "HTML Ressources"
 
 #. Label of the pubprofiles_role (Link) field in DocType 'Booking Settings'
+#. Option for the 'Send To' (Select) field in DocType 'Booking Settings'
+#. Label of the weekly_digest_role (Link) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:68
 msgid "Role"
 msgstr "Rôle"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:384
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:390
 msgid "Role Profile"
 msgstr "Profil de rôle"
 
-#. Label of the role_allowed_to_skip_cart (Link) field in DocType 'Venue
+#. Label of the role_allowed_to_skip_cart (Link) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Role allowed to skip shopping cart"
 msgstr "Rôle autorisé à ignorer le panier d'achat"
 
@@ -3307,11 +3330,15 @@ msgstr "Utilisateur des ventes"
 msgid "Saturday"
 msgstr "Samedi"
 
-#: bookings/ui/api_handlers/account.py:95
+#: bookings/public/js/event_list.js:80 bookings/ui/api_handlers/account.py:95
 #: bookings/ui/api_handlers/customer.py:171
 #: bookings/ui/api_handlers/issue.py:95
 msgid "Save"
 msgstr "Enregistrer"
+
+#: bookings/public/js/event_list.js:42
+msgid "Scope"
+msgstr ""
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:285
 msgid "Select"
@@ -3338,9 +3365,29 @@ msgstr "Sélectionner un article"
 msgid "Selected Unit of Measure"
 msgstr "Unité de mesure sélectionnée"
 
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:100
+msgid "Send Now"
+msgstr "Envoyer maintenant"
+
+#. Label of the weekly_digest_recipient_type (Select) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:59
+msgid "Send To"
+msgstr "Envoyer à"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:103
+msgid "Send the weekly digest email now to all configured recipients?"
+msgstr "Envoyer l'e-mail de résumé hebdomadaire maintenant à tous les destinataires configurés ?"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:228
 msgid "Send to customer"
 msgstr "Envoyer au client"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:12
+#: bookings/public/js/event_list.js:108
+msgid "Sends a consolidated list of upcoming public events every week to the configured role or email group."
+msgstr "Envoie chaque semaine une liste consolidée des événements publics à venir au rôle ou au groupe d'e-mails configuré."
 
 #. Label of the service (Link) field in DocType 'Booking Contract Services'
 #. Label of the service (Link) field in DocType 'Booking Services'
@@ -3375,9 +3422,7 @@ msgctxt "Resource Booking"
 msgid "Set as completed"
 msgstr "Marquer comme terminé"
 
-#. Label of a Card Break in the Events & Resources Workspace
-#. Label of an item in the Bookings Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
+#. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Settings"
 msgstr "Paramètres"
@@ -3394,9 +3439,9 @@ msgstr "Configurer le calendrier"
 msgid "Setup the Bookings module"
 msgstr "Configurer le module Réservations"
 
-#. Label of the short_bookings_section (Section Break) field in DocType 'Venue
-#. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the short_bookings_section (Section Break) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Short Bookings"
 msgstr "Réservations courtes"
 
@@ -3475,11 +3520,6 @@ msgstr "Titre du créneau"
 msgid "Slots available"
 msgstr "Créneaux disponibles"
 
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Solde de crédits de réservation"
-msgstr "Solde de crédits de réservation"
-
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
 msgid "Sort Field"
@@ -3491,8 +3531,8 @@ msgstr "Champ de tri"
 msgid "Source Document"
 msgstr "Document source"
 
-#. Label of the from_uom (Link) field in DocType 'Venue UOM Conversion'
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
+#. Label of the from_uom (Link) field in DocType 'Booking UOM Conversion'
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Source UOM"
 msgstr "UdM source"
 
@@ -3552,6 +3592,7 @@ msgstr "Commence le"
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.js:24
 #: bookings/ui/api_handlers/issue.py:79
+#: front/src/components/BEventMyRegistrations.vue:69
 msgid "Status"
 msgstr "Statut"
 
@@ -3583,10 +3624,7 @@ msgid "Subscription"
 msgstr "Abonnement"
 
 #. Group in Booking Contract's connections
-#. Label of a Card Break in the Contracts Workspace
-#. Label of a Link in the Contracts Workspace
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
-#: bookings/bookings/workspace/contracts/contracts.json
 msgid "Subscriptions"
 msgstr "Abonnements"
 
@@ -3639,7 +3677,6 @@ msgstr "Synchroniser avec Google Agenda"
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
 msgid "System Manager"
 msgstr "Responsable Système"
 
@@ -3649,8 +3686,8 @@ msgstr "Responsable Système"
 msgid "Table Fieldname"
 msgstr "Nom du champ de table"
 
-#. Label of the target_type (Select) field in DocType 'Venue UOM Conversion'
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
+#. Label of the target_type (Select) field in DocType 'Booking UOM Conversion'
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Target UOM"
 msgstr "UdM cible"
 
@@ -3736,7 +3773,7 @@ msgid "The expiration date is in the past"
 msgstr "La date d'expiration est dans le passé"
 
 #. Description of the 'Prices' (Table) field in DocType 'Booking Resource'
-#: bookings/bookings/doctype/booking_resource/booking_resource.js:376
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:396
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 msgid "The first line of the table is used as the default UOM"
 msgstr "La première ligne du tableau est utilisée comme unité de mesure par défaut"
@@ -3761,6 +3798,14 @@ msgstr "Le nombre maximum de réservations simultanées autorisées pour cet art
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:299
 msgid "The quotation has been updated"
 msgstr "Le devis a été mis à jour"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:501
+msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
+msgstr ""
+
+#: bookings/templates/emails/weekly_events.html:86
+msgid "This automated weekly digest is sent from {0}."
+msgstr ""
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:105
 msgid "This calendar will be used to display available slots on the customer portal."
@@ -3822,7 +3867,7 @@ msgstr "Ce créneau n'est plus réservable."
 msgid "This slot is outside the event's hours ({0} - {1})"
 msgstr "Ce créneau est en dehors des heures de l'événement ({0} - {1})"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:548
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:550
 msgid "This subscription cannot be cancelled before the {0}"
 msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
 
@@ -3830,7 +3875,7 @@ msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
 msgid "This user is already linked to a valid version of this badge."
 msgstr "Cet utilisateur est déjà lié avec une version active de ce badge."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:273
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:274
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
@@ -3839,12 +3884,12 @@ msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:132
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:136
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:158
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:162
 msgid "Time"
 msgstr "Heure"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:105
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:190
 msgid "Time interval between the last modification of an resource booking with status 'In Cart' and its automatic deletion."
 msgstr "Intervalle de temps entre la dernière modification d'une réservation de ressource avec le statut 'Dans le panier' et sa suppression automatique."
 
@@ -3880,9 +3925,7 @@ msgid "To refund"
 msgstr "À rembourser"
 
 #. Label of a number card in the Dashboard Workspace
-#. Label of a quick_list in the Events & Resources Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
 msgid "Today's Bookings"
 msgstr "Réservations du jour"
 
@@ -3902,11 +3945,6 @@ msgstr "Mardi"
 #: bookings/bookings/doctype/resource_booking_calendar_exception/resource_booking_calendar_exception.json
 msgid "Type"
 msgstr "Type"
-
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Types de crédits de réservation"
-msgstr "Types de crédits de réservation"
 
 #. Label of the uom (Link) field in DocType 'Booking Resource Pricing'
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
@@ -3929,7 +3967,7 @@ msgstr "URL"
 #: bookings/bookings/doctype/resource_booking/resource_booking_calendar.js:99
 #: bookings/templates/generators/item/booking_resource_card.html:30
 #: bookings/templates/generators/item/booking_resource_prices.html:132
-#: bookings/ui/api_handlers/booking.py:198
+#: bookings/ui/api_handlers/booking.py:229
 msgid "Unavailable"
 msgstr "Indisponible"
 
@@ -3937,23 +3975,23 @@ msgstr "Indisponible"
 #. Label of the uom (Link) field in DocType 'Booking Credit Ledger'
 #. Label of the uom (Link) field in DocType 'Booking Credit Type Conversions'
 #. Label of the uom (Link) field in DocType 'Booking Credit Usage'
-#. Label of the unit_of_measure (Link) field in DocType 'Venue Units of
+#. Label of the unit_of_measure (Link) field in DocType 'Booking Units of
 #. Measure'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.json
 #: bookings/bookings/doctype/booking_credit_type_conversions/booking_credit_type_conversions.json
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
-#: bookings/bookings/doctype/venue_units_of_measure/venue_units_of_measure.json
+#: bookings/bookings/doctype/booking_units_of_measure/booking_units_of_measure.json
 msgid "Unit of Measure"
 msgstr "Unité de mesure"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:100
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:185
 msgid "Unit of measure corresponding to one minute"
 msgstr "Unité de mesure correspondant à une minute"
 
-#. Label of the unit_of_measure_tab (Tab Break) field in DocType 'Venue
+#. Label of the unit_of_measure_tab (Tab Break) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Units of Measure"
 msgstr "Unités de mesure"
 
@@ -3963,8 +4001,12 @@ msgstr "Unités de mesure"
 msgid "Unpaid"
 msgstr "Impayé"
 
-#. Description of the 'Minute UOM' (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:517
+msgid "Upcoming Events"
+msgstr "Événements à venir"
+
+#. Description of the 'Minute UOM' (Link) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Used for slots calculation.<br>Please add an UOM conversion factor between each UOM used in booked items and this UOM."
 msgstr "Utilisé pour le calcul des créneaux.<br>Veuillez ajouter un facteur de conversion d'UdM entre chaque UdM utilisée dans les articles réservés et cette UdM."
 
@@ -3992,11 +4034,6 @@ msgstr "Utilisé pour le calcul des créneaux.<br>Veuillez ajouter un facteur de
 msgid "User"
 msgstr "Utilisateur"
 
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "User Badges"
-msgstr "Badges de l'utilisateur"
-
 #. Label of the api_user (Data) field in DocType 'Neop Integration Settings'
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
 msgid "User ID"
@@ -4015,22 +4052,17 @@ msgstr "L'utilisateur est déjà inscrit pour cet événement."
 msgid "User linked with this booking."
 msgstr "Utilisateur lié à cette réservation."
 
-#. Description of the 'Cancellation delay' (Duration) field in DocType 'Venue
+#. Description of the 'Cancellation delay' (Duration) field in DocType 'Booking
 #. Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Users will not be able to cancel later than this delay before the appointment"
 msgstr "Les utilisateurs ne pourront pas annuler plus tard que ce délai avant le rendez-vous"
 
 #. Description of the 'Role allowed to skip shopping cart' (Link) field in
-#. DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Users with this role will be able to make bookings without having to validate a shopping cart and create a sales order"
 msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations sans avoir à valider un panier d'achat et créer une commande client"
-
-#. Label of a Link in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "Utilisations de crédit de réservation"
-msgstr "Utilisations de crédit de réservation"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:207
 msgid "Validate"
@@ -4056,14 +4088,9 @@ msgstr "Valeur"
 
 #. Label of the venue (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
-#: bookings/install.py:86 bookings/overrides/event.py:8
+#: bookings/install.py:87 bookings/overrides/event.py:8
 msgid "Venue"
 msgstr "Lieu"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/venue_cart_settings/venue_cart_settings.json
-msgid "Venue Cart Settings"
-msgstr "Paramètres de panier de lieu"
 
 #. Name of a role
 #: bookings/bookings/doctype/booking_badge/booking_badge.json
@@ -4083,39 +4110,16 @@ msgstr "Paramètres de panier de lieu"
 #: bookings/bookings/doctype/event_slot_booking/event_slot_booking.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
 msgid "Venue Manager"
 msgstr "Gestionnaire du lieu"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/venue_selected_company/venue_selected_company.json
-msgid "Venue Selected Company"
-msgstr "Société sélectionnée du lieu"
-
-#. Name of a DocType
-#. Label of a Link in the Dashboard Workspace
-#. Label of a Link in the Events & Resources Workspace
-#. Label of an item in the Bookings Workspace
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
-#: bookings/bookings/workspace/bookings/bookings.json
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-#: bookings/workspace_sidebar/bookings.json
-msgid "Venue Settings"
-msgstr "Paramètres du lieu"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
-msgid "Venue UOM Conversion"
-msgstr "Conversion d'UdM de lieu"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/venue_units_of_measure/venue_units_of_measure.json
-msgid "Venue Units of Measure"
-msgstr "Unités de mesure de lieu"
 
 #: bookings/bookings/web_template/event_card/event_card.html:122
 msgid "View List"
 msgstr "Voir la liste"
+
+#: bookings/templates/emails/weekly_events.html:65
+msgid "View event"
+msgstr "Voir l'événement"
 
 #. Name of a role
 #: bookings/bookings/doctype/event_slot/event_slot.json
@@ -4160,15 +4164,53 @@ msgstr "Paramètres du site web"
 msgid "Wednesday"
 msgstr "Mercredi"
 
-#. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
-#: bookings/bookings/doctype/venue_uom_conversion/venue_uom_conversion.json
+#. Option for the 'Target UOM' (Select) field in DocType 'Booking UOM
+#. Conversion'
+#: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Week"
 msgstr "Semaine"
 
-#. Label of the week_uom (Link) field in DocType 'Venue Settings'
-#: bookings/bookings/doctype/venue_settings/venue_settings.json
+#. Label of the week_uom (Link) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Week UOM"
 msgstr "UdM semaine"
+
+#. Label of the weekly_digest_tab (Tab Break) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:95
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:118
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Weekly Digest"
+msgstr "Résumé hebdomadaire"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:86
+msgid "Weekly Digest Preview"
+msgstr "Aperçu du résumé hebdomadaire"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:500
+msgid "Weekly Event Digest: no recipients"
+msgstr "Résumé hebdomadaire des événements : pas de destinataires"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:510
+#: bookings/public/js/event_list.js:29
+#: bookings/templates/emails/weekly_events.html:10
+msgid "Weekly Events Digest"
+msgstr "Résumé hebdomadaire des événements"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:111
+msgid "Weekly digest sent successfully"
+msgstr "Résumé hebdomadaire envoyé avec succès"
+
+#: bookings/public/js/event_list.js:99
+msgid "Weekly digest settings saved"
+msgstr "Paramètres du résumé hebdomadaire enregistrés"
+
+#. Label of the weekly_digest_weeks_ahead (Int) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+#: bookings/public/js/event_list.js:48
+msgid "Weeks ahead"
+msgstr "Semaines à l'avance"
 
 #. Label of the label (Data) field in DocType 'Booking Credit Type'
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
@@ -4198,7 +4240,7 @@ msgstr "Entier"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1928
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1931
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
 
@@ -4231,7 +4273,7 @@ msgstr "Vous êtes déjà inscrit pour cet événement. Vous pouvez annuler votr
 msgid "You must allow at least one booking per slot for this resource."
 msgstr "Vous devez autoriser au moins une réservation par créneau pour cette ressource."
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.py:77
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:103
 msgid "You must select at least one company in the cart settings overrides"
 msgstr "Vous devez sélectionner au moins une société dans les remplacements de paramètres de panier"
 
@@ -4255,7 +4297,7 @@ msgstr "Vous n'étiez pas connecté lors de votre inscription, nous vous envoyon
 msgid "You're all set up !"
 msgstr "Vous êtes prêt !"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:330
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:331
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
 
@@ -4263,7 +4305,7 @@ msgstr "Votre contrat est prêt à être signé"
 msgid "Your contract is ready to be signed at {0}."
 msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:557
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:559
 msgid "Your contracts"
 msgstr "Vos contrats"
 
@@ -4336,7 +4378,11 @@ msgstr "créneau disponible"
 msgid "slots available"
 msgstr "créneaux disponibles"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:303
+#: bookings/templates/emails/weekly_events.html:22
+msgid "upcoming event(s)"
+msgstr "événement(s) à venir"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:304
 msgid "user"
 msgstr "utilisateur"
 
@@ -4353,7 +4399,7 @@ msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
 #: bookings/bookings/doctype/event_registration/event/event.py:102
-#: bookings/ui/api_handlers/resource.py:178
+#: bookings/ui/api_handlers/resource.py:179
 msgid "{0} seats"
 msgstr "{0} places"
 
@@ -4373,7 +4419,7 @@ msgstr "{0} créneaux sont encore disponibles pour cet article et ce créneau ho
 msgid "{0} {1} ({2})"
 msgstr "{0} {1} ({2})"
 
-#: bookings/bookings/doctype/venue_settings/venue_settings.js:58
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:143
 msgid "{0} {1} already exists"
 msgstr "{0} {1} existe déjà"
 
@@ -4389,22 +4435,3 @@ msgstr "{0}/{1}"
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
-#. Header text in the Community Workspace
-#: bookings/bookings/workspace/community/community.json
-msgid "🌍 Communauté"
-msgstr "🌍 Communauté"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🏃Vos raccourcis"
-msgstr "🏃Vos raccourcis"
-
-#. Header text in the Contracts Workspace
-#: bookings/bookings/workspace/contracts/contracts.json
-msgid "📑 Contracts"
-msgstr "📑 Contrats"
-
-#. Header text in the Events & Resources Workspace
-#: bookings/bookings/workspace/events_&_resources/events_&_resources.json
-msgid "🗓️ Événements &amp; Réservations de ressources"
-msgstr "🗓️ Événements &amp; Réservations de ressources"

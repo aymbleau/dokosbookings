@@ -1186,7 +1186,7 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 
 	if fields and isinstance(fields, str):
 		fields: list = frappe.parse_json(fields)
-
+	print(fields)
 	fields = fields or []  # default value
 
 	for f in field_map.values():
