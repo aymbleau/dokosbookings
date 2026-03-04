@@ -220,6 +220,9 @@ class ResourceBooking(Document):
 		self.check_overlaps()
 
 	def check_overlaps(self):
+		if self.flags.skip_overlap_check:
+			return
+
 		overlapping_bookings = self.get_overlapping_bookings()
 		overlapping_subscriptions = self.get_overlapping_subscriptions()
 		overlaps = overlapping_bookings + overlapping_subscriptions
@@ -468,6 +471,7 @@ class ResourceBooking(Document):
 		child.item = item
 		child.parent_resource_booking = self.name
 		child.flags.ignore_permissions = True
+		child.flags.skip_overlap_check = True
 		child.save()
 
 	def credits_have_been_deducted(self):

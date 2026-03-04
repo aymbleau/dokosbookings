@@ -154,7 +154,7 @@ class TestLinkedResources(IntegrationTestCase):
 		resource.disabled = 1
 		resource.item_group = "Services"
 		resource.label = label
-		resource.simultaneous_bookings_allowed = 10
+		resource.simultaneous_bookings_allowed = 1
 		resource.save()
 		frappe.flags.no_uom_validation = False
 		return resource
