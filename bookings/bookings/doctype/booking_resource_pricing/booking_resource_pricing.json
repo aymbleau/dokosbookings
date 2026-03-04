@@ -9,7 +9,7 @@
   "column_break_xsag",
   "rate",
   "uom",
-  "calendar",
+  "availability",
   "price_list",
   "hide_price",
   "currency"
@@ -37,11 +37,11 @@
    "reqd": 1
   },
   {
-   "fieldname": "calendar",
+   "fieldname": "availability",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Calendar",
-   "options": "Resource Booking Calendar"
+   "label": "Availability",
+   "options": "Availability"
   },
   {
    "default": "0",
