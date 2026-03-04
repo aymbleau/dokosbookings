@@ -631,13 +631,11 @@ msgstr "Badge de réservation de ressources"
 msgid "Booking Badge Type"
 msgstr "Type de badge de réservation de ressources"
 
-#. Label of the booking_calendar_section (Section Break) field in DocType
-#. 'Resource Booking Calendar'
-#. Label of the booking_calendar (Table) field in DocType 'Resource Booking
-#. Calendar'
-#: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
-msgid "Booking Calendar"
-msgstr "Calendrier de réservation"
+#. Label of the slots_section (Section Break) field in DocType 'Availability'
+#. Label of the slots (Table) field in DocType 'Availability'
+#: bookings/bookings/doctype/availability/availability.json
+msgid "Slots"
+msgstr "Créneaux"
 
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_calendar_long/booking_calendar_long.json
@@ -954,10 +952,10 @@ msgid "Calendar Display"
 msgstr "Affichage du calendrier"
 
 #. Label of the calendar_title (Data) field in DocType 'Resource Booking
-#. Calendar'
-#: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
-msgid "Calendar Title"
-msgstr "Titre du calendrier"
+#. Label of the title (Data) field in DocType 'Availability'
+#: bookings/bookings/doctype/availability/availability.json
+msgid "Title"
+msgstr "Titre"
 
 #: bookings/templates/includes/item_booking/item_booking_list_action.html:6
 #: bookings/templates/includes/item_booking/item_booking_list_action.html:39
@@ -965,8 +963,8 @@ msgid "Calendar view"
 msgstr "Vue calendrier"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:314
-msgid "Calendar: {0}"
-msgstr "Calendrier : {0}"
+msgid "Availability: {0}"
+msgstr "Disponibilité : {0}"
 
 #. Label of the calendars_tab (Tab Break) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -2251,8 +2249,8 @@ msgid "Is Expired"
 msgstr "Est expiré"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:99
-msgid "It will be available with the following calendar"
-msgstr "Il sera disponible avec le calendrier suivant"
+msgid "It will be available with the following availability"
+msgstr "Il sera disponible avec la disponibilité suivante"
 
 #. Label of the item (Link) field in DocType 'Booking Credit'
 #. Label of the item (Link) field in DocType 'Booking Credit Ledger'
@@ -3235,20 +3233,20 @@ msgstr "Réservation de ressource"
 
 #. Name of a DocType
 #. Label of a Link in the Dashboard Workspace
-#: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
+#: bookings/bookings/doctype/availability/availability.json
 #: bookings/bookings/workspace/bookings/bookings.json
-msgid "Resource Booking Calendar"
-msgstr "Calendrier de réservation de ressource"
+msgid "Availability"
+msgstr "Disponibilité"
 
 #. Name of a DocType
-#: bookings/bookings/doctype/resource_booking_calendar_exception/resource_booking_calendar_exception.json
-msgid "Resource Booking Calendar Exception"
-msgstr "Exception de calendrier de réservation de ressource"
+#: bookings/bookings/doctype/availability_exception/availability_exception.json
+msgid "Availability Exception"
+msgstr "Exception de disponibilité"
 
 #. Name of a DocType
-#: bookings/bookings/doctype/resource_booking_calendars/resource_booking_calendars.json
-msgid "Resource Booking Calendars"
-msgstr "Calendriers de réservation de ressource"
+#: bookings/bookings/doctype/availability_slot/availability_slot.json
+msgid "Availability Slot"
+msgstr "Créneau de disponibilité"
 
 #. Name of a report
 #. Label of a chart in the Dashboard Workspace
@@ -3453,10 +3451,9 @@ msgstr "Marquer comme terminé"
 msgid "Settings"
 msgstr "Paramètres"
 
-#. Label of the booking_calendar_setup_button (Button) field in DocType
-#. 'Resource Booking Calendar'
-#: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.js:22
-#: bookings/bookings/doctype/resource_booking_calendar/resource_booking_calendar.json
+#. Label of the setup_button (Button) field in DocType 'Availability'
+#: bookings/bookings/doctype/availability/availability.js:22
+#: bookings/bookings/doctype/availability/availability.json
 msgid "Setup Calendar"
 msgstr "Configurer le calendrier"
 
@@ -3834,8 +3831,8 @@ msgid "This automated weekly digest is sent from {0}."
 msgstr ""
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:105
-msgid "This calendar will be used to display available slots on the customer portal."
-msgstr "Ce calendrier sera utilisé pour afficher les créneaux disponibles sur le portail client."
+msgid "This availability schedule will be used to display available slots on the customer portal."
+msgstr "Cette disponibilité sera utilisée pour afficher les créneaux disponibles sur le portail client."
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:288
 msgid "This contract is set to be terminated on {0}"
