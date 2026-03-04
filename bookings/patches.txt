@@ -15,3 +15,4 @@ execute:frappe.delete_doc_if_exists("DocType", "Bookings Portal Settings")
 bookings.patches.set_booking_resource_in_subscriptions
 bookings.patches.display_menu_in_portal
 bookings.patches.update_booking_confirmation_mode
+bookings.patches.migrate_product_bundles_to_resource_bundles
