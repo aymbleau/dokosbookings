@@ -1,14 +1,14 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Resource Booking Calendar", {
+frappe.ui.form.on("Availability", {
 	refresh(frm) {
-		const $btn = frm.fields_dict.booking_calendar_setup_button.$input;
+		const $btn = frm.fields_dict.setup_button.$input;
 		$btn.removeClass("btn-default btn-primary").addClass(
 			frm.doc.__islocal ? "btn-primary" : "btn-default"
 		);
 	},
-	booking_calendar_setup_button(frm) {
+	setup_button(frm) {
 		const all_days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 		const defaults = {
 			days: all_days.slice(0, 5),
@@ -66,7 +66,7 @@ frappe.ui.form.on("Resource Booking Calendar", {
 						end_time: slot.end_time,
 					}));
 				});
-				frm.set_value("booking_calendar", slots);
+				frm.set_value("slots", slots);
 				dialog.hide();
 			},
 		});
@@ -74,7 +74,7 @@ frappe.ui.form.on("Resource Booking Calendar", {
 	},
 });
 
-frappe.ui.form.on("Resource Booking Calendar Exception", {
+frappe.ui.form.on("Availability Exception", {
 	exceptions_add(frm, cdt, cdn) {
 		// https://discuss.frappe.io/t/91101
 		const row = locals[cdt][cdn];
