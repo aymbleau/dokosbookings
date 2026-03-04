@@ -144,17 +144,22 @@ class TestLinkedResources(IntegrationTestCase):
 		frappe.local.test_objects.setdefault("Booking Resource", [])
 		super().setUpClass()
 
+	def setUp(self) -> None:
+		super().setUp()
+		# Linked resources with qty > 1 require simultaneous bookings
+		frappe.db.set_single_value("Booking Settings", "enable_simultaneous_booking", 1)
+
 	def tearDown(self) -> None:
 		frappe.db.rollback()
 		return super().tearDown()
 
-	def _make_resource(self, label) -> "BookingResource":
+	def _make_resource(self, label, simultaneous_bookings_allowed=1) -> "BookingResource":
 		frappe.flags.no_uom_validation = True
 		resource: "BookingResource" = frappe.new_doc("Booking Resource")  # type: ignore
 		resource.disabled = 1
 		resource.item_group = "Services"
 		resource.label = label
-		resource.simultaneous_bookings_allowed = 1
+		resource.simultaneous_bookings_allowed = simultaneous_bookings_allowed
 		resource.save()
 		frappe.flags.no_uom_validation = False
 		return resource
@@ -181,7 +186,7 @@ class TestLinkedResources(IntegrationTestCase):
 	def test_linked_resources_create_child_bookings(self):
 		parent = self._make_resource("_Test Parent LR")
 		child_a = self._make_resource("_Test Child A LR")
-		child_b = self._make_resource("_Test Child B LR")
+		child_b = self._make_resource("_Test Child B LR", simultaneous_bookings_allowed=2)
 
 		parent.append("linked_resources", {"booking_resource": child_a.name, "qty": 1})
 		parent.append("linked_resources", {"booking_resource": child_b.name, "qty": 2})
@@ -215,7 +220,7 @@ class TestLinkedResources(IntegrationTestCase):
 
 	def test_linked_resources_cancel_excess_on_qty_reduction(self):
 		parent = self._make_resource("_Test Parent Qty LR")
-		child = self._make_resource("_Test Child Qty LR")
+		child = self._make_resource("_Test Child Qty LR", simultaneous_bookings_allowed=3)
 
 		parent.append("linked_resources", {"booking_resource": child.name, "qty": 3})
 		parent.save()
