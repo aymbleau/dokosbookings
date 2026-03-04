@@ -28,12 +28,14 @@ class BookingResource(Document):
 
 	if TYPE_CHECKING:
 		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
+		from bookings.bookings.doctype.booking_resource_linked_resource.booking_resource_linked_resource import BookingResourceLinkedResource
 		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import BookingResourceCustomFormField
 		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
 		badges: DF.Table[BookingResourceBadges]
+		linked_resources: DF.Table[BookingResourceLinkedResource]
 		calendar_color: DF.Color | None
 		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
@@ -76,6 +78,8 @@ class BookingResource(Document):
 		if not self.simultaneous_bookings_allowed:
 			self.simultaneous_bookings_allowed = 1
 
+		self.validate_linked_resources()
+
 		for p in self.prices:
 			p.price_list = p.price_list or get_default_price_list()
 
@@ -97,6 +101,13 @@ class BookingResource(Document):
 			"Booking Resource", {"name": ("!=", self.name), "route": ("=", self.route)}
 		):
 			frappe.throw(frappe._("{0} must be unique").format(frappe._("Route")))
+
+	def validate_linked_resources(self):
+		for row in self.linked_resources:
+			if row.booking_resource == self.name:
+				frappe.throw(frappe._("A resource cannot include itself as a linked resource."))
+			if int(row.qty) < 1:
+				frappe.throw(frappe._("Linked resource quantity must be at least 1."))
 
 	def bookings_validate_and_show_messages(self):
 		if not self.prices:

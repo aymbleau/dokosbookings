@@ -26,6 +26,8 @@
   "necessary_badges_section",
   "badges_html",
   "badges",
+  "linked_resources_section",
+  "linked_resources",
   "hidden_section",
   "column_break_nnmb",
   "html_contract_types",
@@ -271,6 +273,19 @@
    "options": "Booking Resource Badges"
   },
   {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "linked_resources_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Resources"
+  },
+  {
+   "description": "When this resource is booked, child bookings will be automatically created for each linked resource.",
+   "fieldname": "linked_resources",
+   "fieldtype": "Table",
+   "label": "Linked Resources",
+   "options": "Booking Resource Linked Resource"
+  },
+  {
    "default": "Show calendar",
    "fieldname": "calendar_display",
    "fieldtype": "Select",
@@ -339,7 +354,7 @@
    "link_fieldname": "booking_resource"
   }
  ],
- "modified": "2025-11-06 11:46:58.905944",
+ "modified": "2026-03-04 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Resource",
