@@ -331,6 +331,12 @@ msgstr "Autoriser les utilisateurs à s'inscrire plusieurs fois"
 msgid "Allowed companies"
 msgstr "Sociétés autorisées"
 
+#. Label of the p_cancel_org_bookings (Check) field in DocType 'Bookings Portal
+#. Permission'
+#: bookings/bookings/doctype/bookings_portal_permission/bookings_portal_permission.json
+msgid "Allowed to cancel organization bookings"
+msgstr "Autorisé à annuler les réservations de l'organisation"
+
 #. Label of the p_resources_bookings_allowed (Check) field in DocType 'Bookings
 #. Portal Permission'
 #: bookings/bookings/doctype/bookings_portal_permission/bookings_portal_permission.json
