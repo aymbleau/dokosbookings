@@ -4464,3 +4464,22 @@ msgstr "{0}/{1}"
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
+#: bookings/public/js/linked_resources_editor.js
+msgid "Add a linked resource"
+msgstr "Ajouter une ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "Edit linked resource"
+msgstr "Modifier la ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "Add a resource"
+msgstr "Ajouter une ressource"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "No linked resources"
+msgstr "Aucune ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "When this resource is booked, child bookings will be automatically created for each linked resource."
+msgstr "Lorsque cette ressource est réservée, des réservations enfants seront automatiquement créées pour chaque ressource liée."
