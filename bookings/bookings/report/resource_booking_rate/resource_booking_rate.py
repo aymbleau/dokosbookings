@@ -183,20 +183,20 @@ def get_item_booking_price(resource_booking):
 	return flt(amounts[0][0])
 
 def get_resource_calendars(resource: str):
-	"""Return daily start/end times for a Booking Resource's calendar.
+	"""Return daily start/end times for a Booking Resource's availability.
 
-	Resolves the calendar via the ``get_resource_booking_calendar`` hook, which
-	looks up the calendar linked in the resource's pricing table.
+	Resolves the availability via the ``get_availability`` hook, which
+	looks up the availability linked in the resource's pricing table.
 	"""
 	daily_calendars = defaultdict(dict)
-	for hook in frappe.get_hooks("get_resource_booking_calendar"):
+	for hook in frappe.get_hooks("get_availability"):
 		calendar = frappe.call(hook, resource=resource)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Resource Booking Calendar", calendar)
+			calendar = frappe.get_doc("Availability", calendar)
 		if calendar:
-			lines = calendar.get("booking_calendar")
+			lines = calendar.get("slots")
 			for day in ALL_DAYS:
 				start_times = [l.start_time for l in lines if l.day == day]
 				daily_calendars[day]["start_time"] = min(start_times) if start_times else None

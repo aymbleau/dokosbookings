@@ -4,7 +4,7 @@ from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint
 
-from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
+from bookings.bookings.doctype.resource_booking.resource_booking import get_availability
 
 
 def after_install():
@@ -381,9 +381,9 @@ def convert_items_to_resources():
 				price.uom = website_item.stock_uom if website_item_name else item.stock_uom
 
 		for price in booking_resource.prices:
-			calendar = get_item_calendar(item.name, price.uom)
+			calendar = get_availability(item.name, price.uom)
 			if calendar.get("name"):
-				price.calendar = calendar.get("name")
+				price.availability = calendar.get("name")
 
 		if website_item_name:
 			if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:

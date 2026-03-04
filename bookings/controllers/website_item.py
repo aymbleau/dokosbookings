@@ -45,6 +45,6 @@ class BookingWebsiteItem(WebsiteItem):
 				if not set(necessary_badges).issubset(user_badges):
 					context.missing_badges = list(set(necessary_badges).difference(user_badges))
 					# context.booking_enabled = False
-					context.hide_booking_calendar = True
+					context.hide_availability = True
 
 		return context

@@ -320,7 +320,7 @@ export_python_type_annotations = True
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
-get_resource_booking_calendar = "bookings.bookings.utils.calendar.get_resource_booking_calendar"
+get_availability = "bookings.bookings.utils.calendar.get_availability"
 
 gcalendar_integrations = {
 	"Resource Booking": {

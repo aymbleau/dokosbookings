@@ -49,9 +49,9 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_1 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Subscription",
-				"booking_calendar": [
+				"doctype": "Availability",
+				"title": "_Test Booking Calendar for Resource Booking with Subscription",
+				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
 				],
 			}
@@ -68,7 +68,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		)
-		cls.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_1.name})
+		cls.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_1.name})
 		cls.RESOURCE_1.insert()
 
 		cls.ITEM_SUB_1 = frappe.get_doc(
@@ -96,9 +96,9 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Rarely available coworking space",
-				"booking_calendar": [
+				"doctype": "Availability",
+				"title": "_Test Booking Calendar for Rarely available coworking space",
+				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
 				],
 				"exceptions": [
@@ -148,15 +148,15 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_2.name})
+		cls.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_2.name})
 		cls.RESOURCE_2.insert()
 
 		cls.CALENDAR_3 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "_Test Booking Calendar for Resource Booking with Whole Slots",
-				"booking_calendar": [
+				"doctype": "Availability",
+				"title": "_Test Booking Calendar for Resource Booking with Whole Slots",
+				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
 					for d in ALL_DAYS
 				],
@@ -185,7 +185,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_3.name})
+		cls.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_3.name})
 		cls.RESOURCE_3.insert()
 
 	@classmethod
@@ -1184,20 +1184,20 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["number"], 0)
 
 
-class TestResourceBookingCalendar(IntegrationTestCase):
+class TestAvailability(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		setup_booking_settings()
 
 	def setUp(self) -> None:
-		for name in frappe.get_all("Resource Booking Calendar", pluck="name"):
-			frappe.get_doc("Resource Booking Calendar", name).delete()
+		for name in frappe.get_all("Availability", pluck="name"):
+			frappe.get_doc("Availability", name).delete()
 
 		self.itm = frappe.get_doc(
 			{
 				"doctype": "Item",
-				"item_code": "TestResourceBookingCalendar",
+				"item_code": "TestAvailability",
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"sales_uom": "Hour",
 				"is_stock_item": 0,
@@ -1206,55 +1206,55 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 
 		self.cal1 = frappe.get_doc(
 			{
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "cal1",
+				"doctype": "Availability",
+				"title": "cal1",
 				"uom": self.itm.sales_uom,
 				"item": self.itm.name,
-				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
 
 		self.cal2 = frappe.get_doc(
 			{
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "cal2",
-				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+				"doctype": "Availability",
+				"title": "cal2",
+				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
 
 		self.cal3 = frappe.get_doc(
 			{
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "cal3",
-				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+				"doctype": "Availability",
+				"title": "cal3",
+				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
 
 		self.cal4 = frappe.get_doc(
 			{
-				"doctype": "Resource Booking Calendar",
-				"calendar_title": "cal4",
-				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+				"doctype": "Availability",
+				"title": "cal4",
+				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
 		).save()
 
 		self.res = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
-				"label": "TestResourceBookingCalendar",
+				"label": "TestAvailability",
 				"item": self.itm.name,
 				"item_group": self.itm.item_group,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		)
 
-		self.res.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": self.cal1.name})
+		self.res.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.cal1.name})
 
-		self.res.append("prices", {"rate": 50.0, "uom": "Half-day", "calendar": self.cal2.name})
+		self.res.append("prices", {"rate": 50.0, "uom": "Half-day", "availability": self.cal2.name})
 
-		self.res.append("prices", {"rate": 100.0, "uom": "Day", "calendar": self.cal3.name})
+		self.res.append("prices", {"rate": 100.0, "uom": "Day", "availability": self.cal3.name})
 
-		self.res.append("prices", {"rate": 600.0, "uom": "Month", "calendar": self.cal4.name})
+		self.res.append("prices", {"rate": 600.0, "uom": "Month", "availability": self.cal4.name})
 		self.res.save()
 
 		return super().setUp()
