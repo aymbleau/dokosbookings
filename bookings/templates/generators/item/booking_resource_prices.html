@@ -24,7 +24,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
-		{{ price.uom }}
+		{{ _(price.uom) }}
 	</div>
 	{% endif %}
 
@@ -47,7 +47,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
-		{{ price.uom }}
+		{{ _(price.uom) }}
 	</div>
 	{% endif %}
 
