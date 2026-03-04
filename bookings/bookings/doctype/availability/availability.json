@@ -31,7 +31,7 @@
   {
    "fieldname": "setup_button",
    "fieldtype": "Button",
-   "label": "Setup Calendar"
+   "label": "Setup Schedule"
   },
   {
    "fieldname": "slots",

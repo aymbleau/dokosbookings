@@ -19,7 +19,7 @@ frappe.ui.form.on("Availability", {
 		};
 
 		const dialog = new frappe.ui.Dialog({
-			title: __("Setup Calendar"),
+			title: __("Setup Schedule"),
 			fields: [
 				{
 					fieldtype: "MultiCheck",

@@ -936,11 +936,6 @@ msgstr "Permission du portail de réservations"
 msgid "By default the color set in the item master data. Used to visualize the booking in your calendar."
 msgstr "Par défaut, la couleur définie dans les données maîtres d'article. Utilisée pour visualiser la réservation dans votre calendrier."
 
-#. Label of the calendar (Link) field in DocType 'Booking Resource Pricing'
-#: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
-msgid "Calendar"
-msgstr "Calendrier"
-
 #. Label of the calendar_color (Color) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 msgid "Calendar Color"
@@ -3233,7 +3228,9 @@ msgstr "Réservation de ressource"
 
 #. Name of a DocType
 #. Label of a Link in the Dashboard Workspace
+#. Label of the availability (Link) field in DocType 'Booking Resource Pricing'
 #: bookings/bookings/doctype/availability/availability.json
+#: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Availability"
 msgstr "Disponibilité"
@@ -3454,8 +3451,8 @@ msgstr "Paramètres"
 #. Label of the setup_button (Button) field in DocType 'Availability'
 #: bookings/bookings/doctype/availability/availability.js:22
 #: bookings/bookings/doctype/availability/availability.json
-msgid "Setup Calendar"
-msgstr "Configurer le calendrier"
+msgid "Setup Schedule"
+msgstr "Configurer le planning"
 
 #. Subtitle of the Module Onboarding 'Bookings'
 #: bookings/bookings/module_onboarding/bookings/bookings.json
