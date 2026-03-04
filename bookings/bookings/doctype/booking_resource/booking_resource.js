@@ -23,6 +23,11 @@ frappe.ui.form.on("Booking Resource", {
 				frm.services_editor = new bookings.ServicesEditor(services_area, frm, !has_write_permission);
 			}
 			frm.services_editor.show();
+
+			if (!frm.linked_resources_editor) {
+				frm.linked_resources_editor = new bookings.LinkedResourcesEditor(frm);
+			}
+			frm.linked_resources_editor.trigger();
 		});
 
 		if (!frm.badges_editor) {
