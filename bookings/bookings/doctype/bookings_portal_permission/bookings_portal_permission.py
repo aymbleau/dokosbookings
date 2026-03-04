@@ -19,6 +19,7 @@ class BookingsPortalPermission(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		p_cancel_org_bookings: DF.Check
 		p_manage_members: DF.Check
 		p_read_all_invoices: DF.Check
 		p_resources_bookings_allowed: DF.Check

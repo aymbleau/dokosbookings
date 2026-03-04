@@ -34,6 +34,7 @@ def _get_permission_specs():
 		perm_spec_t("p_manage_members"),
 		perm_spec_t("p_read_all_invoices"),
 		perm_spec_t("p_resources_bookings_allowed"),
+		perm_spec_t("p_cancel_org_bookings"),
 	]
 
 
