@@ -400,42 +400,75 @@ class ResourceBooking(Document):
 			gcalendar_method(child)
 
 	def on_update(self):
-		self.synchronize_child_bookings()
+		if not self.parent_resource_booking:
+			self.synchronize_child_bookings()
 
 	def synchronize_child_bookings(self):
-		def update_child(item, childname=None): # TODO: Add sub-resources in Booking resources directly
-			child = frappe.get_doc("Resource Booking", childname) if childname else frappe.new_doc("Resource Booking")
-			child.update(
-				{
-					key: value
-					for key, value in frappe.copy_doc(self).as_dict().items()
-					if (value is not None and not key.startswith("__"))
-				}
-			)
-			child.item = item
-			child.booking_resource = frappe.db.get_value("Booking Resource", dict(item=item, disabled=False))
-			child.parent_resource_booking = self.name
-			child.flags.ignore_permissions = True  # If user is able to registered the parent booking it should be able to register the child bookings
-			child.save()
+		from collections import defaultdict
 
-		if frappe.db.exists("Product Bundle", dict(new_item_code=self.item, disabled=False)):
-			doc = frappe.get_doc("Product Bundle", dict(new_item_code=self.item))
-			for item in doc.items:
-				childnames = frappe.db.get_all(
-					"Resource Booking", dict(item=item.item_code, parent_resource_booking=self.name), pluck="name"
-				)
-				for childname in childnames:
-					update_child(item.item_code, childname)
+		linked_resources = frappe.get_all(
+			"Booking Resource Linked Resource",
+			filters={"parent": self.booking_resource, "parenttype": "Booking Resource"},
+			fields=["booking_resource", "qty"],
+		)
+		linked_map = {lr.booking_resource: int(lr.qty) for lr in linked_resources}
 
-				if not childnames:
-					for _value in range(int(item.qty)):
-						update_child(item.item_code)
+		existing_children = frappe.get_all(
+			"Resource Booking",
+			filters={"parent_resource_booking": self.name},
+			fields=["name", "booking_resource"],
+		)
+		children_by_resource = defaultdict(list)
+		for child in existing_children:
+			children_by_resource[child.booking_resource].append(child.name)
 
-		elif frappe.db.exists("Resource Booking", dict(parent_resource_booking=self.name)):
-			for child in frappe.get_all(
-				"Resource Booking", filters=dict(parent_resource_booking=self.name), fields=["name", "item"]
-			):
-				update_child(child.item, child.name)
+		# Cache item codes to avoid repeated DB lookups
+		item_cache = {}
+		for resource in set(list(linked_map.keys()) + list(children_by_resource.keys())):
+			item_cache[resource] = frappe.db.get_value("Booking Resource", resource, "item")
+
+		if not linked_map:
+			# No linked resources: propagate updates to existing children (e.g. time changes)
+			for resource, names in children_by_resource.items():
+				for childname in names:
+					self._update_child_booking(resource, item_cache.get(resource), childname)
+			return
+
+		for resource, qty in linked_map.items():
+			existing = children_by_resource.pop(resource, [])
+			# Update existing up to qty
+			for childname in existing[:qty]:
+				self._update_child_booking(resource, item_cache.get(resource), childname)
+			# Create missing
+			for _ in range(qty - len(existing)):
+				self._update_child_booking(resource, item_cache.get(resource))
+			# Cancel excess (qty was reduced)
+			for childname in existing[qty:]:
+				frappe.get_doc("Resource Booking", childname).set_status("Cancelled")
+
+		# Cancel orphaned children whose resource was removed from linked resources
+		for resource, names in children_by_resource.items():
+			for childname in names:
+				frappe.get_doc("Resource Booking", childname).set_status("Cancelled")
+
+	def _update_child_booking(self, booking_resource, item, childname=None):
+		if childname:
+			child = frappe.get_doc("Resource Booking", childname)
+		else:
+			child = frappe.new_doc("Resource Booking")
+
+		child.update(
+			{
+				key: value
+				for key, value in frappe.copy_doc(self).as_dict().items()
+				if (value is not None and not key.startswith("__"))
+			}
+		)
+		child.booking_resource = booking_resource
+		child.item = item
+		child.parent_resource_booking = self.name
+		child.flags.ignore_permissions = True
+		child.save()
 
 	def credits_have_been_deducted(self):
 		return bool(
