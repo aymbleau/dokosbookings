@@ -45,7 +45,7 @@ const params = computed(() => {
   };
 });
 
-const credits = useCredits(computed(() => props.resource.item_code), uom)
+const credits = useCredits(computed(() => props.resource.name), uom)
 
 const calendarBoundaries = ref({
   start: new Date(new Date().getFullYear(), new Date().getMonth() - 1, 21),

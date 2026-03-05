@@ -21,6 +21,7 @@ ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 
 MAX_SIMULTANEOUS_BOOKINGS_1 = 2
 
+
 class BaseTestWithBookableItem(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
@@ -67,11 +68,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		)
-		cls.RESOURCE_1.append("prices", {
-			"rate": 10.0,
-			"uom": "Hour",
-			"calendar": cls.CALENDAR_1.name
-		})
+		cls.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_1.name})
 		cls.RESOURCE_1.insert()
 
 		cls.ITEM_SUB_1 = frappe.get_doc(
@@ -151,11 +148,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_2.append("prices", {
-			"rate": 10.0,
-			"uom": "Hour",
-			"calendar": cls.CALENDAR_2.name
-		})
+		cls.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_2.name})
 		cls.RESOURCE_2.insert()
 
 		cls.CALENDAR_3 = frappe.get_doc(
@@ -192,11 +185,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_3.append("prices", {
-			"rate": 10.0,
-			"uom": "Hour",
-			"calendar": cls.CALENDAR_3.name
-		})
+		cls.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": cls.CALENDAR_3.name})
 		cls.RESOURCE_3.insert()
 
 	@classmethod
@@ -231,8 +220,8 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"all_day": all_day,
 				"uom": uom,
 				"sync_with_google_calendar": False,
-				"deduct_booking_credits": deduct_booking_credits
-		}
+				"deduct_booking_credits": deduct_booking_credits,
+			}
 		)
 		booking.insert()
 		return booking
@@ -259,7 +248,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 				+ repr(type(start_date))
 			)
 
-		if not company: # For local tests
+		if not company:  # For local tests
 			company = get_default_company()
 
 		subscription = frappe.get_doc(
@@ -273,7 +262,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 					"item": item,
 					"qty": 1,
 					"uom": "Month",
-					"booking_resource": self.RESOURCE_1.name if resource_booking else None, # type: ignore
+					"booking_resource": self.RESOURCE_1.name if resource_booking else None,  # type: ignore
 				}
 			],
 		)
@@ -496,7 +485,10 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_booking_cancellation(self):
-		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment, end_booking_now
+		from bookings.bookings.doctype.resource_booking.resource_booking import (
+			cancel_appointment,
+			end_booking_now,
+		)
 
 		@contextmanager
 		def rollbacker():
@@ -514,9 +506,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		future2 = add_to_date(future1, hours=5)
 
 		frappe.set_user("Administrator")
-		past = self.makeBookingWithAutocleanup(
-			self.RESOURCE_1.name, past1, past2, user="test@example.com"
-		)
+		past = self.makeBookingWithAutocleanup(self.RESOURCE_1.name, past1, past2, user="test@example.com")
 		present = self.makeBookingWithAutocleanup(
 			self.RESOURCE_1.name, present1, present2, user="test@example.com"
 		)
@@ -600,7 +590,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		frappe.set_user("Administrator")
 
 	@IntegrationTestCase.change_settings(
-		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 0}
+		"Booking Settings",
+		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 0},
 	)
 	def test_unconfirmed_booking_does_not_reduce_availability_disabled(self):
 		"""Test that 'Not confirmed' bookings don't reduce available slots when not_confirmed_bookings_block_slot=0"""
@@ -616,7 +607,6 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, status="Not confirmed")
 
-
 		# Get booking count after creating "Not confirmed" booking
 		after_count_data = get_booking_count(
 			resource=self.RESOURCE_1.name, starts_on=dt_start, ends_on=dt_end
@@ -627,7 +617,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		self.assertEqual(initial_remaining, after_remaining)
 
 	@IntegrationTestCase.change_settings(
-		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 1}
+		"Booking Settings",
+		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 1},
 	)
 	def test_unconfirmed_booking_reduce_availability_enabled(self):
 		"""Test that 'Not confirmed' bookings does reduce available slots when not_confirmed_bookings_block_slot=1"""
@@ -652,30 +643,38 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		# With setting disabled, "Not confirmed" booking should NOT reduce availability
 		self.assertEqual(initial_remaining - 1, after_remaining)
 
-	def _setup_credit_test(self, credit_type_label="Test Credit Type", credits_per_hour=10, initial_credits=20, customer=TEST_CUSTOMER):
+	def _setup_credit_test(
+		self,
+		credit_type_label="Test Credit Type",
+		credits_per_hour=10,
+		initial_credits=20,
+		customer=TEST_CUSTOMER,
+	):
 		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
 
-		credit_type = frappe.get_doc({
-			"doctype": "Booking Credit Type",
-			"label": credit_type_label,
-			"credits": credits_per_hour,
-			"uom": "Hour",
-			"item": self.ITEM_BOOKABLE_1.name,
-			"conversion_table": [{
-				"item": self.ITEM_BOOKABLE_1.name,
+		credit_type = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Type",
+				"label": credit_type_label,
+				"credits": credits_per_hour,
 				"uom": "Hour",
-				"credits": credits_per_hour
-			}]
-		})
+				"item": self.ITEM_BOOKABLE_1.name,
+				"conversion_table": [
+					{"booking_resource": self.RESOURCE_1.name, "uom": "Hour", "credits": credits_per_hour}
+				],
+			}
+		)
 		credit_type.insert(ignore_permissions=True)
 
-		credit_doc = frappe.get_doc({
-			"doctype": "Booking Credit",
-			"date": frappe.utils.nowdate(),
-			"customer": customer,
-			"booking_credit_type": credit_type.name,
-			"quantity": initial_credits,
-		})
+		credit_doc = frappe.get_doc(
+			{
+				"doctype": "Booking Credit",
+				"date": frappe.utils.nowdate(),
+				"customer": customer,
+				"booking_credit_type": credit_type.name,
+				"quantity": initial_credits,
+			}
+		)
 		credit_doc.insert(ignore_permissions=True)
 		credit_doc.submit()
 
@@ -686,8 +685,10 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		return credit_type
 
 	def _create_booking_with_credits(self, credit_type, duration_hours=1, customer=TEST_CUSTOMER):
-		from bookings.bookings.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
 		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from bookings.bookings.doctype.booking_credit_usage.booking_credit_usage import (
+			add_booking_credit_usage,
+		)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, hours=duration_hours)
@@ -703,8 +704,12 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		# Calculate expected remaining balance
 		credits_used = credit_type.credits * duration_hours
-		expected_balance = frappe.db.get_value("Booking Credit",
-			{"customer": customer, "booking_credit_type": credit_type.name}, "quantity") - credits_used
+		expected_balance = (
+			frappe.db.get_value(
+				"Booking Credit", {"customer": customer, "booking_credit_type": credit_type.name}, "quantity"
+			)
+			- credits_used
+		)
 
 		# Verify credits were deducted
 		balance = get_balance(customer)
@@ -713,13 +718,14 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		return booking
 
 	@IntegrationTestCase.change_settings(
-		"Booking Settings", {
+		"Booking Settings",
+		{
 			"minute_uom": "Minute",
 			"enable_simultaneous_booking": 1,
 			"allow_event_cancellation": 1,
 			"cancellation_delay": 0,
-			"refund_credit": 1
-		}
+			"refund_credit": 1,
+		},
 	)
 	def test_booking_cancellation_with_credit_refund(self):
 		"""Test that credits are refunded when refund_credit setting is enabled"""
@@ -748,9 +754,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 				frappe.set_user(old_user)
 
 		with rollback_test():
-			credit_type = self._setup_credit_test(
-				credits_per_hour=10, initial_credits=20
-			)
+			credit_type = self._setup_credit_test(credits_per_hour=10, initial_credits=20)
 			booking = self._create_booking_with_credits(credit_type, duration_hours=1)
 
 			with user_context(TEST_USER_1):
@@ -764,13 +768,14 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			self.assertEqual(booking.status, "Cancelled")
 
 	@IntegrationTestCase.change_settings(
-		"Booking Settings", {
+		"Booking Settings",
+		{
 			"minute_uom": "Minute",
 			"enable_simultaneous_booking": 1,
 			"allow_event_cancellation": 1,
 			"cancellation_delay": 0,
-			"refund_credit": 0
-		}
+			"refund_credit": 0,
+		},
 	)
 	def test_booking_cancellation_without_credit_refund(self):
 		"""Test that credits are NOT refunded when refund_credit setting is disabled"""
@@ -800,9 +805,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		with rollback_test():
 			credit_type = self._setup_credit_test(
-				credit_type_label="Test Credit Type No Refund",
-				credits_per_hour=10,
-				initial_credits=20
+				credit_type_label="Test Credit Type No Refund", credits_per_hour=10, initial_credits=20
 			)
 			booking = self._create_booking_with_credits(credit_type, duration_hours=1)
 
@@ -823,7 +826,10 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability1(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, )
+		subscription = self.makeSubscription(
+			start_date=dt_sub_start,
+			item=self.ITEM_SUB_1.name,
+		)
 		self.addCleanup(subscription.delete)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
@@ -837,8 +843,12 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 	)
 	def test_subscription_decreases_availability2(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
-		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
+		subscription1 = self.makeSubscription(
+			start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name
+		)
+		subscription2 = self.makeSubscription(
+			start_date=dt_sub_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name
+		)
 		self.addCleanup(subscription1.delete)
 		self.addCleanup(subscription2.delete)
 
@@ -861,20 +871,18 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_mid = add_to_date(dt_start, days=1)
 		dt_end = add_to_date(dt_start, days=2)
 
-		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
+		subscription = self.makeSubscription(
+			start_date=dt_mid, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name
+		)
 		self.addCleanup(subscription.delete)
 
-		availabilities1 = get_availabilities(
-			self.RESOURCE_1.name, start=dt_start, end=dt_mid, uom="Hour"
-		)
+		availabilities1 = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_mid, uom="Hour")
 		self.assertEqual(len(availabilities1), 10)  # 10 hours between 8:00-18:00
 
 		availabilities2 = get_availabilities(self.RESOURCE_1.name, start=dt_mid, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities2), 0)  # subscription started
 
-		availabilities_full = get_availabilities(
-			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities_full = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities_full), 10)  # 10 hours of the first period
 
 	@IntegrationTestCase.change_settings(
@@ -888,19 +896,17 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name)
+		subscription = self.makeSubscription(
+			start_date=dt_start, item=self.ITEM_SUB_1.name, resource_booking=self.RESOURCE_1.name
+		)
 		self.addCleanup(subscription.delete)
 
-		availabilities1 = get_availabilities(
-			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities1 = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities1), 0)  # The subscription is active
 
 		subscription.cancel_subscription(cancellation_date=dt_start.date())
 
-		availabilities2 = get_availabilities(
-			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities2 = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities2), 10)  # The subscription was cancelled
 
 	@IntegrationTestCase.change_settings(
@@ -940,9 +946,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		)  # subscription not started yet
 
 		self.assertEqual(
-			len(
-				get_availabilities(self.RESOURCE_1.name, start=dt_sub_start, end=dt_sub_end, uom="Hour")
-			),
+			len(get_availabilities(self.RESOURCE_1.name, start=dt_sub_start, end=dt_sub_end, uom="Hour")),
 			0,
 		)  # subscription just started and ended
 
@@ -1151,9 +1155,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["number"], 0)
 
 		for _i in range(MAX_SIMULTANEOUS_BOOKINGS_1 - 1):
-			self.makeBookingWithAutocleanup(
-				self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1
-			)
+			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
 			self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
@@ -1246,29 +1248,13 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 			}
 		)
 
-		self.res.append("prices", {
-			"rate": 10.0,
-			"uom": "Hour",
-			"calendar": self.cal1.name
-		})
+		self.res.append("prices", {"rate": 10.0, "uom": "Hour", "calendar": self.cal1.name})
 
-		self.res.append("prices", {
-			"rate": 50.0,
-			"uom": "Half-day",
-			"calendar": self.cal2.name
-		})
+		self.res.append("prices", {"rate": 50.0, "uom": "Half-day", "calendar": self.cal2.name})
 
-		self.res.append("prices", {
-			"rate": 100.0,
-			"uom": "Day",
-			"calendar": self.cal3.name
-		})
+		self.res.append("prices", {"rate": 100.0, "uom": "Day", "calendar": self.cal3.name})
 
-		self.res.append("prices", {
-			"rate": 600.0,
-			"uom": "Month",
-			"calendar": self.cal4.name
-		})
+		self.res.append("prices", {"rate": 600.0, "uom": "Month", "calendar": self.cal4.name})
 		self.res.save()
 
 		return super().setUp()
@@ -1284,10 +1270,11 @@ class TestResourceBookingCalendar(IntegrationTestCase):
 				print(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})")
 				raise
 
-		check("cal1", self.res.name, "Hour") 
+		check("cal1", self.res.name, "Hour")
 		check("cal2", self.res.name, "Half-day")
 		check("cal3", self.res.name, "Day")
 		check("cal4", self.res.name, "Month")
+
 
 def setup_booking_settings():
 	# Add missing UOM

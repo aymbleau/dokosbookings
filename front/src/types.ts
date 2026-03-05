@@ -166,7 +166,7 @@ export interface event_registration_t {
   event_ends_on: string | null;
 }
 export interface credit_conversion_t {
-  item: string
+  booking_resource: string
   uom: string
   credits: string
 }

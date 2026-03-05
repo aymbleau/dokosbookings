@@ -17,7 +17,7 @@ class event_t(TypedDict):
 
 
 class credit_conversion_t(TypedDict):
-	item: str
+	booking_resource: str
 	uom: str
 	credits: str
 

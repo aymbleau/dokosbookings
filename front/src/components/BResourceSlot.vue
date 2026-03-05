@@ -56,7 +56,7 @@ const resRemoveFromCart = createResource({
   url: "bookings.ui.api.remove_booked_slot",
 });
 
-const credits = useCredits(toRef(props, "item"), toRef(props, "uom"));
+const credits = useCredits(computed(() => props.bookingResource?.name || ""), toRef(props, "uom"));
 
 const availableActions = computed<action_t[]>(() => {
   const out: action_t[] = [];
