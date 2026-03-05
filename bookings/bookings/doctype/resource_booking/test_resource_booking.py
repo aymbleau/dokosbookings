@@ -1260,10 +1260,10 @@ class TestAvailability(IntegrationTestCase):
 		return super().setUp()
 
 	def test_item_calendar_order(self):
-		from bookings.bookings.doctype.resource_booking.resource_booking import get_item_calendar
+		from bookings.bookings.doctype.resource_booking.resource_booking import get_availability
 
 		def check(expected, booking_resource, uom):
-			actual = get_item_calendar(booking_resource, uom)["name"]
+			actual = get_availability(booking_resource, uom)["name"]
 			try:
 				self.assertEqual(actual, expected)
 			except AssertionError:
