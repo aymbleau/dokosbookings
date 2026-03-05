@@ -9,6 +9,7 @@ import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
 import BResourceBadge from "@/components/BResourceBadge.vue";
+import BSlideshow from "@/components/BSlideshow.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
 import { BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
@@ -61,6 +62,8 @@ async function setValue(values) {
 }
 
 const image = computed(() => res.data?.website_item_data?.website_image);
+const slideshowImages = computed(() => res.data?.slideshow_images || []);
+const hasVisual = computed(() => slideshowImages.value.length || image.value);
 const title = computed(
   () =>
     res.data?.label ||
@@ -88,8 +91,12 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 <template>
   <BLayout>
     <BLayoutPage v-if="res.data">
-      <template v-if="image" #intro>
-        <img class="object-cover md:hidden max-h-[30vh] w-full" :src="image" />
+      <template v-if="hasVisual" #intro>
+        <BSlideshow
+          :images="slideshowImages"
+          :fallback-image="image"
+          class="md:hidden max-h-[30vh]"
+        />
       </template>
 
       <BHeader :back-to="true" :title="title">
@@ -112,8 +119,12 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BHeaderActions>
       </BHeader>
 
-      <section v-if="image" class="max-md:hidden">
-        <img class="rounded object-cover max-h-[50vh] w-full" :src="image" />
+      <section v-if="hasVisual" class="max-md:hidden">
+        <BSlideshow
+          :images="slideshowImages"
+          :fallback-image="image"
+          class="rounded max-h-[50vh]"
+        />
       </section>
 
       <!-- <section>

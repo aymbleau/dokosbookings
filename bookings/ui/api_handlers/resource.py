@@ -54,6 +54,8 @@ def get_resource(route: str):
 			badge.image = frappe.utils.get_url(badge.badge_image)
 			badges.append(badge)
 
+	slideshow_images = _get_slideshow_images(resource.slideshow)
+
 	return {
 		"doctype": "Booking Resource",
 		"name": resource.name,
@@ -64,6 +66,7 @@ def get_resource(route: str):
 		"html_description": resource.html_description,
 		"website_item": resource.website_item,
 		"website_item_data": website_item_data,
+		"slideshow_images": slideshow_images,
 		"can_write": can_write,
 		"services": resource.render_services(),
 		"prices": sorted(
@@ -222,6 +225,18 @@ def _get_cheapest_price(doc, settings):
 		if cheapest is None or price.get("price_list_rate", 0) < cheapest.get("price_list_rate", 0):
 			cheapest = price
 	return cheapest
+
+
+def _get_slideshow_images(slideshow: str | None) -> list[dict]:
+	if not slideshow:
+		return []
+
+	return frappe.get_all(
+		"Website Slideshow Item",
+		filters={"parent": slideshow},
+		fields=["image", "heading"],
+		order_by="idx",
+	)
 
 
 def daterange(start_date, end_date):

@@ -71,6 +71,7 @@ declare module 'vue' {
     BShareButton: typeof import('./src/components/BShareButton.vue')['default']
     BSidebarContents: typeof import('./src/components/BSidebarContents.vue')['default']
     BSignContract: typeof import('./src/components/widgets/BSignContract.vue')['default']
+    BSlideshow: typeof import('./src/components/BSlideshow.vue')['default']
     BSpinner: typeof import('./src/components/BSpinner.vue')['default']
     BTeamSwitcher: typeof import('./src/components/BTeamSwitcher.vue')['default']
     BTicketForm: typeof import('./src/components/BTicketForm.vue')['default']
