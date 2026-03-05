@@ -105,7 +105,7 @@ const add_edit_row = ({ frm, row }) => {
 				fieldname: "availability",
 				fieldtype: "Link",
 				reqd: 1,
-				options: "Availability",
+				options: "Booking Availability",
 				placeholder: __("General - Days and Hours"),
 				description: __("This availability schedule will be used to display available slots on the customer portal."),
 				default: row?.availability,

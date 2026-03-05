@@ -1,7 +1,7 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Availability", {
+frappe.ui.form.on("Booking Availability", {
 	refresh(frm) {
 		const $btn = frm.fields_dict.setup_button.$input;
 		$btn.removeClass("btn-default btn-primary").addClass(
@@ -74,7 +74,7 @@ frappe.ui.form.on("Availability", {
 	},
 });
 
-frappe.ui.form.on("Availability Exception", {
+frappe.ui.form.on("Booking Availability Exception", {
 	exceptions_add(frm, cdt, cdn) {
 		// https://discuss.frappe.io/t/91101
 		const row = locals[cdt][cdn];

@@ -631,9 +631,9 @@ msgstr "Badge de réservation de ressources"
 msgid "Booking Badge Type"
 msgstr "Type de badge de réservation de ressources"
 
-#. Label of the slots_section (Section Break) field in DocType 'Availability'
-#. Label of the slots (Table) field in DocType 'Availability'
-#: bookings/bookings/doctype/availability/availability.json
+#. Label of the slots_section (Section Break) field in DocType 'Booking Availability'
+#. Label of the slots (Table) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Slots"
 msgstr "Créneaux"
 
@@ -947,8 +947,8 @@ msgid "Calendar Display"
 msgstr "Affichage du calendrier"
 
 #. Label of the calendar_title (Data) field in DocType 'Resource Booking
-#. Label of the title (Data) field in DocType 'Availability'
-#: bookings/bookings/doctype/availability/availability.json
+#. Label of the title (Data) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Title"
 msgstr "Titre"
 
@@ -3229,20 +3229,20 @@ msgstr "Réservation de ressource"
 #. Name of a DocType
 #. Label of a Link in the Dashboard Workspace
 #. Label of the availability (Link) field in DocType 'Booking Resource Pricing'
-#: bookings/bookings/doctype/availability/availability.json
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 #: bookings/bookings/workspace/bookings/bookings.json
-msgid "Availability"
+msgid "Booking Availability"
 msgstr "Disponibilité"
 
 #. Name of a DocType
-#: bookings/bookings/doctype/availability_exception/availability_exception.json
-msgid "Availability Exception"
+#: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
+msgid "Booking Availability Exception"
 msgstr "Exception de disponibilité"
 
 #. Name of a DocType
-#: bookings/bookings/doctype/availability_slot/availability_slot.json
-msgid "Availability Slot"
+#: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
+msgid "Booking Availability Slot"
 msgstr "Créneau de disponibilité"
 
 #. Name of a report
@@ -3448,9 +3448,9 @@ msgstr "Marquer comme terminé"
 msgid "Settings"
 msgstr "Paramètres"
 
-#. Label of the setup_button (Button) field in DocType 'Availability'
-#: bookings/bookings/doctype/availability/availability.js:22
-#: bookings/bookings/doctype/availability/availability.json
+#. Label of the setup_button (Button) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:22
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Setup Schedule"
 msgstr "Configurer le planning"
 

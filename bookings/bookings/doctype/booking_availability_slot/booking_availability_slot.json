@@ -47,7 +47,7 @@
  "modified": "2025-02-17 14:42:18.635740",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Availability Slot",
+ "name": "Booking Availability Slot",
  "owner": "Administrator",
  "permissions": [],
  "quick_entry": 1,

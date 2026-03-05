@@ -16,7 +16,7 @@ class TestGetResources(IntegrationTestCase):
 		item_group = frappe.get_value("Item Group", {"parent_item_group": ""})
 
 		cls.calendar = frappe.get_doc({
-			"doctype": "Availability",
+			"doctype": "Booking Availability",
 			"title": "_Test Calendar for get_resources",
 			"slots": [
 				{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"}

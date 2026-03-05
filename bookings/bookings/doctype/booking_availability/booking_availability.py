@@ -11,25 +11,25 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime, get_time, getdate
 
 if TYPE_CHECKING:
-	from bookings.bookings.doctype.availability_exception.availability_exception import (
-		AvailabilityException,
+	from bookings.bookings.doctype.booking_availability_exception.booking_availability_exception import (
+		BookingAvailabilityException,
 	)
 
 
-class Availability(Document):
+class BookingAvailability(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.availability_exception.availability_exception import AvailabilityException
-		from bookings.bookings.doctype.availability_slot.availability_slot import AvailabilitySlot
+		from bookings.bookings.doctype.booking_availability_exception.booking_availability_exception import BookingAvailabilityException
+		from bookings.bookings.doctype.booking_availability_slot.booking_availability_slot import BookingAvailabilitySlot
 		from frappe.types import DF
 
-		slots: DF.Table[AvailabilitySlot]
+		slots: DF.Table[BookingAvailabilitySlot]
 		title: DF.Data
-		exceptions: DF.Table[AvailabilityException]
+		exceptions: DF.Table[BookingAvailabilityException]
 	# end: auto-generated types
 
 	def clear_cache(self):
@@ -53,10 +53,10 @@ class AvailabilityExceptionEngine:
 		self.cal_name = cal_name
 
 	@cached_property
-	def cal(self) -> "Availability":
-		return frappe.get_doc("Availability", self.cal_name)  # type: ignore
+	def cal(self) -> "BookingAvailability":
+		return frappe.get_doc("Booking Availability", self.cal_name)  # type: ignore
 
-	def parse_to_time_tuple(self, row: "AvailabilityException"):
+	def parse_to_time_tuple(self, row: "BookingAvailabilityException"):
 		if not row.start_date:
 			return None
 

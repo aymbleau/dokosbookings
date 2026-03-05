@@ -12,18 +12,18 @@ EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
 
 
-class UnitTestAvailability(UnitTestCase):
+class UnitTestBookingAvailability(UnitTestCase):
 	"""
-	Unit tests for Availability.
+	Unit tests for BookingAvailability.
 	Use this class for testing individual functions and methods.
 	"""
 
 	pass
 
 
-class IntegrationTestAvailability(IntegrationTestCase):
+class IntegrationTestBookingAvailability(IntegrationTestCase):
 	"""
-	Integration tests for Availability.
+	Integration tests for BookingAvailability.
 	Use this class for testing interactions between multiple components.
 	"""
 

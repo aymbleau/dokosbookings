@@ -41,7 +41,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Availability",
-   "options": "Availability"
+   "options": "Booking Availability"
   },
   {
    "default": "0",

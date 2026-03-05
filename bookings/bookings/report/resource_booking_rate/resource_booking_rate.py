@@ -194,7 +194,7 @@ def get_resource_calendars(resource: str):
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Availability", calendar)
+			calendar = frappe.get_doc("Booking Availability", calendar)
 		if calendar:
 			lines = calendar.get("slots")
 			for day in ALL_DAYS:

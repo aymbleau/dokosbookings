@@ -37,7 +37,7 @@
    "fieldname": "slots",
    "fieldtype": "Table",
    "label": "Slots",
-   "options": "Availability Slot",
+   "options": "Booking Availability Slot",
    "reqd": 1
   },
   {
@@ -50,7 +50,7 @@
    "fieldname": "exceptions",
    "fieldtype": "Table",
    "label": "Exceptions",
-   "options": "Availability Exception"
+   "options": "Booking Availability Exception"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -58,7 +58,7 @@
  "modified": "2025-11-27 15:45:45.069262",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Availability",
+ "name": "Booking Availability",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

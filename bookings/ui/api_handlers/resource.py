@@ -94,7 +94,7 @@ def get_schedule(route: str):
 	cals.difference_update({"", None})
 
 	schedules: list[tuple[str, str, str]] = frappe.get_all(
-		"Availability Slot",
+		"Booking Availability Slot",
 		filters={"parent": ("in", cals)},
 		fields=["day", "start_time", "end_time"],
 		as_list=True,

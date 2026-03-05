@@ -41,7 +41,7 @@ from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
 from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_resource
-from bookings.bookings.doctype.availability.availability import (
+from bookings.bookings.doctype.booking_availability.booking_availability import (
 	AvailabilityExceptionEngine,
 )
 from bookings.bookings.utils.customer import get_linked_customers
@@ -1505,7 +1505,7 @@ def get_availability(resource: str | None = None, uom: str | None = None) -> "av
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Availability", calendar)
+			calendar = frappe.get_doc("Booking Availability", calendar)
 		if calendar:
 			lines = calendar.get("slots")
 			lines = list(map(lambda x: x.as_dict(), lines))

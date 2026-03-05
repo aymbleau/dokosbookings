@@ -4,7 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-class AvailabilitySlot(Document):
+class BookingAvailabilityException(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,13 +13,17 @@ class AvailabilitySlot(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		day: DF.Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-		end_time: DF.Time
+		end_date: DF.Date | None
+		end_time: DF.Time | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		start_time: DF.Time
-		whole: DF.Check
+		source_doctype: DF.Link | None
+		source_field: DF.Data | None
+		source_name: DF.DynamicLink | None
+		start_date: DF.Date | None
+		start_time: DF.Time | None
+		type: DF.Literal["Remove", "Add", "Remove (from a list)", "Add (from a list)"]
 	# end: auto-generated types
 
 	pass

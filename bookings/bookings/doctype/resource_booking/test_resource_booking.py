@@ -49,7 +49,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_1 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "_Test Booking Calendar for Resource Booking with Subscription",
 				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
@@ -96,7 +96,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "_Test Booking Calendar for Rarely available coworking space",
 				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
@@ -154,7 +154,7 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 		cls.CALENDAR_3 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "_Test Booking Calendar for Resource Booking with Whole Slots",
 				"slots": [
 					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
@@ -1191,8 +1191,8 @@ class TestAvailability(IntegrationTestCase):
 		setup_booking_settings()
 
 	def setUp(self) -> None:
-		for name in frappe.get_all("Availability", pluck="name"):
-			frappe.get_doc("Availability", name).delete()
+		for name in frappe.get_all("Booking Availability", pluck="name"):
+			frappe.get_doc("Booking Availability", name).delete()
 
 		self.itm = frappe.get_doc(
 			{
@@ -1206,7 +1206,7 @@ class TestAvailability(IntegrationTestCase):
 
 		self.cal1 = frappe.get_doc(
 			{
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "cal1",
 				"uom": self.itm.sales_uom,
 				"item": self.itm.name,
@@ -1216,7 +1216,7 @@ class TestAvailability(IntegrationTestCase):
 
 		self.cal2 = frappe.get_doc(
 			{
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "cal2",
 				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
@@ -1224,7 +1224,7 @@ class TestAvailability(IntegrationTestCase):
 
 		self.cal3 = frappe.get_doc(
 			{
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "cal3",
 				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
@@ -1232,7 +1232,7 @@ class TestAvailability(IntegrationTestCase):
 
 		self.cal4 = frappe.get_doc(
 			{
-				"doctype": "Availability",
+				"doctype": "Booking Availability",
 				"title": "cal4",
 				"slots": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
 			}
