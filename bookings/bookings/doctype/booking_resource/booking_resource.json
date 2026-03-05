@@ -23,11 +23,6 @@
   "pricing_table_html",
   "prices",
   "sales_uom",
-  "necessary_badges_section",
-  "badges_html",
-  "badges",
-  "linked_resources_section",
-  "linked_resources",
   "hidden_section",
   "column_break_nnmb",
   "html_contract_types",
@@ -55,7 +50,13 @@
   "custom_fields",
   "calendars_tab",
   "calendar_color",
-  "google_calendar"
+  "google_calendar",
+  "advanced_tab",
+  "necessary_badges_section",
+  "badges_html",
+  "badges",
+  "linked_resources_section",
+  "linked_resources"
  ],
  "fields": [
   {
@@ -326,6 +327,11 @@
    "is_virtual": 1,
    "label": "Sales UOM",
    "options": "UOM"
+  },
+  {
+   "fieldname": "advanced_tab",
+   "fieldtype": "Tab Break",
+   "label": "Advanced"
   },
   {
    "fieldname": "calendars_tab",
