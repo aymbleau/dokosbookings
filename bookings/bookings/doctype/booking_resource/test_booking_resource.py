@@ -8,6 +8,8 @@ from frappe.tests import IntegrationTestCase
 
 from bookings.bookings.utils.web_prices import BookingsUnsupportedUOM
 
+from frappe.utils import add_to_date, now_datetime
+
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
@@ -134,3 +136,135 @@ class TestBookingResource(IntegrationTestCase):
 
 		uoms = [p.uom for p in resource.get_website_prices()]
 		self.assertEqual(uoms.count("Day"), 1)
+
+
+class TestLinkedResources(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls) -> None:
+		frappe.local.test_objects.setdefault("Booking Resource", [])
+		super().setUpClass()
+
+	def setUp(self) -> None:
+		super().setUp()
+		# Linked resources with qty > 1 require simultaneous bookings
+		frappe.db.set_single_value("Booking Settings", "enable_simultaneous_booking", 1)
+
+	def tearDown(self) -> None:
+		frappe.db.rollback()
+		return super().tearDown()
+
+	def _make_resource(self, label, simultaneous_bookings_allowed=1) -> "BookingResource":
+		frappe.flags.no_uom_validation = True
+		resource: "BookingResource" = frappe.new_doc("Booking Resource")  # type: ignore
+		resource.disabled = 1
+		resource.item_group = "Services"
+		resource.label = label
+		resource.simultaneous_bookings_allowed = simultaneous_bookings_allowed
+		resource.save()
+		frappe.flags.no_uom_validation = False
+		return resource
+
+	def _make_booking(self, resource_name) -> "ResourceBooking":
+		now = now_datetime()
+		booking = frappe.get_doc({
+			"doctype": "Resource Booking",
+			"booking_resource": resource_name,
+			"starts_on": now,
+			"ends_on": add_to_date(now, hours=1),
+			"status": "Not confirmed",
+		})
+		booking.insert(ignore_permissions=True)
+		return booking
+
+	def _get_children(self, parent_booking_name):
+		return frappe.get_all(
+			"Resource Booking",
+			filters={"parent_resource_booking": parent_booking_name},
+			fields=["name", "booking_resource", "status"],
+		)
+
+	def test_linked_resources_create_child_bookings(self):
+		parent = self._make_resource("_Test Parent LR")
+		child_a = self._make_resource("_Test Child A LR")
+		child_b = self._make_resource("_Test Child B LR", simultaneous_bookings_allowed=2)
+
+		parent.append("linked_resources", {"booking_resource": child_a.name, "qty": 1})
+		parent.append("linked_resources", {"booking_resource": child_b.name, "qty": 2})
+		parent.save()
+
+		booking = self._make_booking(parent.name)
+		children = self._get_children(booking.name)
+
+		resources = [c.booking_resource for c in children]
+		self.assertEqual(resources.count(child_a.name), 1)
+		self.assertEqual(resources.count(child_b.name), 2)
+		self.assertEqual(len(children), 3)
+
+	def test_linked_resources_propagate_time_changes(self):
+		parent = self._make_resource("_Test Parent Time LR")
+		child = self._make_resource("_Test Child Time LR")
+
+		parent.append("linked_resources", {"booking_resource": child.name, "qty": 1})
+		parent.save()
+
+		booking = self._make_booking(parent.name)
+		children = self._get_children(booking.name)
+		self.assertEqual(len(children), 1)
+
+		new_end = add_to_date(booking.ends_on, hours=1)
+		booking.ends_on = new_end
+		booking.save()
+
+		child_booking = frappe.get_doc("Resource Booking", children[0].name)
+		self.assertEqual(child_booking.ends_on, new_end)
+
+	def test_linked_resources_cancel_excess_on_qty_reduction(self):
+		parent = self._make_resource("_Test Parent Qty LR")
+		child = self._make_resource("_Test Child Qty LR", simultaneous_bookings_allowed=3)
+
+		parent.append("linked_resources", {"booking_resource": child.name, "qty": 3})
+		parent.save()
+
+		booking = self._make_booking(parent.name)
+		self.assertEqual(len(self._get_children(booking.name)), 3)
+
+		# Reduce qty from 3 to 1
+		parent.linked_resources[0].qty = 1
+		parent.save()
+
+		# Re-save the booking to trigger sync
+		booking.reload()
+		booking.save()
+
+		children = self._get_children(booking.name)
+		active = [c for c in children if c.status != "Cancelled"]
+		cancelled = [c for c in children if c.status == "Cancelled"]
+		self.assertEqual(len(active), 1)
+		self.assertEqual(len(cancelled), 2)
+
+	def test_linked_resources_keep_children_on_removal(self):
+		parent = self._make_resource("_Test Parent Orphan LR")
+		child = self._make_resource("_Test Child Orphan LR")
+
+		parent.append("linked_resources", {"booking_resource": child.name, "qty": 1})
+		parent.save()
+
+		booking = self._make_booking(parent.name)
+		self.assertEqual(len(self._get_children(booking.name)), 1)
+
+		# Remove the linked resource from config — existing child bookings stay
+		parent.linked_resources = []
+		parent.save()
+
+		booking.reload()
+		booking.save()
+
+		children = self._get_children(booking.name)
+		self.assertEqual(len(children), 1)
+		self.assertEqual(children[0].status, "Not confirmed")
+
+	def test_self_reference_rejected(self):
+		resource = self._make_resource("_Test Self Ref LR")
+		resource.append("linked_resources", {"booking_resource": resource.name, "qty": 1})
+		with self.assertRaises(frappe.ValidationError):
+			resource.save()

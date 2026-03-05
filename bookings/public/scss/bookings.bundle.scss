@@ -35,6 +35,56 @@
 }
 
 
+.linked-resources-editor {
+	.text-small {
+		font-size: var(--text-sm);
+	}
+
+	.linked-resources-empty {
+		border: 1px dashed var(--gray-400);
+		border-radius: var(--border-radius);
+		min-height: 80px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--gray-600);
+		font-weight: var(--weight-medium);
+	}
+
+	.linked-resource-card {
+		transition: box-shadow 0.15s ease;
+
+		&:hover {
+			box-shadow: var(--shadow-sm);
+		}
+	}
+
+	.linked-resource-thumb {
+		width: 40px;
+		height: 40px;
+		border-radius: var(--border-radius);
+		object-fit: cover;
+		margin-right: var(--margin-sm);
+		flex-shrink: 0;
+	}
+
+	.linked-resource-initials {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--control-bg);
+		color: var(--text-muted);
+		font-weight: var(--weight-semibold);
+		font-size: var(--text-lg);
+	}
+
+	.linked-resource-delete {
+		position: absolute;
+		top: 5px;
+		right: 5px;
+	}
+}
+
 .booking-credit-rules {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

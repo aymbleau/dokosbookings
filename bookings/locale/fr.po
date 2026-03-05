@@ -113,6 +113,10 @@ msgstr "Un nouveau compte a été créé automatiquement pour vous."
 msgid "A registration with the same email address already exists."
 msgstr "Une inscription avec la même adresse e-mail existe déjà."
 
+#: bookings/bookings/doctype/booking_resource/booking_resource.py
+msgid "A resource cannot include itself as a linked resource."
+msgstr "Une ressource ne peut pas être liée à elle-même."
+
 #. Label of the api_section (Section Break) field in DocType 'Neop Integration
 #. Settings'
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
@@ -836,6 +840,11 @@ msgstr "Badges associés aux ressources réservables"
 #: bookings/bookings/doctype/booking_resource_custom_form_field/booking_resource_custom_form_field.json
 msgid "Booking Resource Custom Form Field"
 msgstr "Champ de formulaire personnalisé de ressource de réservation"
+
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_resource_linked_resource/booking_resource_linked_resource.json
+msgid "Booking Resource Linked Resource"
+msgstr "Ressource réservable liée"
 
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_resource_group/booking_resource_group.json
@@ -2360,6 +2369,17 @@ msgstr "Lien"
 #: bookings/public/js/sales_common.js:17
 msgid "Linked Bookings"
 msgstr "Réservations liées"
+
+#. Label of the linked_resources_section (Section Break) field in DocType
+#. 'Booking Resource'
+#. Label of the linked_resources (Table) field in DocType 'Booking Resource'
+#: bookings/bookings/doctype/booking_resource/booking_resource.json
+msgid "Linked Resources"
+msgstr "Ressources liées"
+
+#: bookings/bookings/doctype/booking_resource/booking_resource.py
+msgid "Linked resource quantity must be at least 1."
+msgstr "La quantité d'une ressource liée doit être d'au moins 1."
 
 #. Label of the section_break_lxif (Section Break) field in DocType 'Booking
 #. Credit Allocation Rule'
@@ -4250,6 +4270,15 @@ msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
 
+#. Description of the linked_resources (Table) field in DocType 'Booking Resource'
+#: bookings/bookings/doctype/booking_resource/booking_resource.json
+msgid ""
+"When this resource is booked, child bookings will be automatically created "
+"for each linked resource."
+msgstr ""
+"Lorsque cette ressource est réservée, des réservations seront "
+"automatiquement créées pour chaque ressource liée."
+
 #: bookings/public/js/calendar_pages/event_slots_calendar.js:96
 msgid "You are already registered"
 msgstr "Vous êtes déjà inscrit"
@@ -4441,3 +4470,22 @@ msgstr "{0}/{1}"
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
+#: bookings/public/js/linked_resources_editor.js
+msgid "Add a linked resource"
+msgstr "Ajouter une ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "Edit linked resource"
+msgstr "Modifier la ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "Add a resource"
+msgstr "Ajouter une ressource"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "No linked resources"
+msgstr "Aucune ressource liée"
+
+#: bookings/public/js/linked_resources_editor.js
+msgid "When this resource is booked, child bookings will be automatically created for each linked resource."
+msgstr "Lorsque cette ressource est réservée, des réservations enfants seront automatiquement créées pour chaque ressource liée."
