@@ -668,10 +668,37 @@ def has_booking_permission(doc: ResourceBooking | str, ptype="write", user="", r
 	return False
 
 
+def has_cancel_permission(doc: ResourceBooking) -> bool:
+	"""Check if the current session user can cancel this booking.
+
+	- Staff with DocType-level write permission: allowed
+	- Booking creator: allowed
+	- Org member with p_cancel_org_bookings portal permission: allowed
+	"""
+	from frappe.permissions import has_permission as has_doctype_permission
+
+	from bookings.ui.api_handlers.members import bookings_has_org_permission
+
+	user = frappe.session.user
+
+	if has_doctype_permission(doc.doctype, "write", doc=doc, print_logs=False, user=user):
+		return True
+
+	if doc.user == user:
+		return True
+
+	customers, _ = get_customers_suppliers("Customer", user)
+	if customers and doc.party_name in customers:
+		return bookings_has_org_permission("p_cancel_org_bookings")
+
+	return False
+
+
 @frappe.whitelist()
 def cancel_appointment(id, force=False, render_row=False):
 	booking: ResourceBooking = frappe.get_doc("Resource Booking", id)  # type: ignore
-	has_booking_permission(booking, raise_exception=True)
+	if not has_cancel_permission(booking):
+		frappe.throw("Not allowed", frappe.PermissionError)
 	booking.flags.ignore_permissions = True
 	booking.cancel_appointment(ignore_links=force)
 	booking.save()

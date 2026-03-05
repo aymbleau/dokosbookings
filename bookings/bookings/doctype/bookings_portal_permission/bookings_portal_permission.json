@@ -11,7 +11,8 @@
   "column_break_qvey",
   "p_manage_members",
   "p_read_all_invoices",
-  "p_resources_bookings_allowed"
+  "p_resources_bookings_allowed",
+  "p_cancel_org_bookings"
  ],
  "fields": [
   {
@@ -61,12 +62,18 @@
    "fieldname": "p_resources_bookings_allowed",
    "fieldtype": "Check",
    "label": "Allowed to book resources"
+  },
+  {
+   "default": "0",
+   "fieldname": "p_cancel_org_bookings",
+   "fieldtype": "Check",
+   "label": "Allowed to cancel organization bookings"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-07 13:43:33.750529",
+ "modified": "2026-03-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings Portal Permission",
