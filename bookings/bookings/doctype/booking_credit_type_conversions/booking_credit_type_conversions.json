@@ -7,17 +7,17 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "item",
+  "booking_resource",
   "uom",
   "credits"
  ],
  "fields": [
   {
-   "fieldname": "item",
+   "fieldname": "booking_resource",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Bookable Item",
-   "options": "Item",
+   "label": "Bookable Resource",
+   "options": "Booking Resource",
    "reqd": 1
   },
   {

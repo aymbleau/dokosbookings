@@ -42,10 +42,9 @@ frappe.ui.form.on("Booking Credit Type", {
 				},
 				{
 					label: __("For this resource"),
-					fieldname: "item",
+					fieldname: "booking_resource",
 					fieldtype: "Link",
-					options: "Item",
-					placeholder: __("20 coworking days ticket"),
+					options: "Booking Resource",
 					required: true,
 				}
 			],
@@ -86,7 +85,7 @@ class ConversionRuleTable {
 				"&nbsp;" +
 				__("<strong>{}</strong> of", [__(row.uom)]) +
 				"&nbsp;" +
-				`<strong>${row.item}</strong>`
+				`<strong>${row.booking_resource}</strong>`
 
 			container.appendChild(credits)
 

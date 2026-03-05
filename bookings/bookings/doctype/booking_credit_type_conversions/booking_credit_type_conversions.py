@@ -13,8 +13,8 @@ class BookingCreditTypeConversions(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		booking_resource: DF.Link
 		credits: DF.Int
-		item: DF.Link
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data

@@ -18,8 +18,11 @@ class BookingCredit(StatusUpdater):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_credit_ledger_allocation.booking_credit_ledger_allocation import BookingCreditLedgerAllocation
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_credit_ledger_allocation.booking_credit_ledger_allocation import (
+			BookingCreditLedgerAllocation,
+		)
 
 		allocation_rule: DF.Link | None
 		amended_from: DF.Link | None
@@ -145,7 +148,9 @@ def _add_booking_credits(doc):
 
 
 def automatic_booking_credit_allocation(subscription, method=None):
-	for rule in frappe.get_all("Booking Credit Allocation Rule", filters={"subscription": subscription.name, "docstatus": 1}):
+	for rule in frappe.get_all(
+		"Booking Credit Allocation Rule", filters={"subscription": subscription.name, "docstatus": 1}
+	):
 		frappe.get_doc("Booking Credit Allocation Rule", rule.name).run_method("process")
 
 
@@ -212,7 +217,7 @@ def _process_expired_booking_entry(balance_entry):
 	frappe.db.set_value("Booking Credit", balance_entry.name, "status", "Expired")
 
 
-def get_booking_credit_types_for_item(item, uom):
+def get_booking_credit_types_for_resource(booking_resource, uom):
 	bct = frappe.qb.DocType("Booking Credit Type")
 	bctc = frappe.qb.DocType("Booking Credit Type Conversions")
 	return (
@@ -222,7 +227,7 @@ def get_booking_credit_types_for_item(item, uom):
 		.select(bct.name)
 		.where(bct.disabled == 0)
 		.where(bctc.uom == uom)
-		.where(bctc.item == item)
+		.where(bctc.booking_resource == booking_resource)
 	).run(pluck=True)
 
 
@@ -237,9 +242,11 @@ def get_booking_credits_for_customer(customer, booking_credit_type=None, date=No
 	return sum(frappe.db.get_all("Booking Credit", filters=filters, pluck="balance"))
 
 
-def get_converted_qty(booking_credit_type, item, uom):
+def get_converted_qty(booking_credit_type, booking_resource, uom):
 	return frappe.db.get_value(
-		"Booking Credit Type Conversions", {"parent": booking_credit_type, "item": item, "uom": uom}, "credits"
+		"Booking Credit Type Conversions",
+		{"parent": booking_credit_type, "booking_resource": booking_resource, "uom": uom},
+		"credits",
 	)
 
 
@@ -253,7 +260,7 @@ def has_booking_credits(customer, booking_credit_type=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_booking_credits_by_item(item, uom):
+def get_booking_credits_by_resource(booking_resource, uom):
 	if frappe.session.user == "Guest":
 		return 0.0
 
@@ -261,7 +268,7 @@ def get_booking_credits_by_item(item, uom):
 	if not customer:
 		return 0.0
 
-	booking_credit_types = get_booking_credit_types_for_item(item, uom)
+	booking_credit_types = get_booking_credit_types_for_resource(booking_resource, uom)
 	result = 0.0
 	for booking_credit_type in booking_credit_types:
 		result += get_booking_credits_for_customer(customer, booking_credit_type)

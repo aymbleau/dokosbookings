@@ -40,7 +40,7 @@ from frappe.utils import (
 from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
-from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
+from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_resource
 from bookings.bookings.doctype.resource_booking_calendar.resource_booking_calendar import (
 	ResourceBookingExceptionEngine,
 )
@@ -51,8 +51,9 @@ if TYPE_CHECKING:
 	from typing import TypeVar
 
 	from erpnext.selling.doctype.quotation.quotation import Quotation
-	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 	from frappe.contacts.doctype.contact.contact import Contact
+
+	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 
 	class schedule_line_t(TypedDict):
 		start_time: str
@@ -198,21 +199,23 @@ class ResourceBooking(Document):
 		self.set_title()
 
 		if self.sync_with_google_calendar and not self.google_calendar:
-			self.google_calendar = frappe.db.get_value("Booking Resource", self.booking_resource, "google_calendar") # type: ignore
+			self.google_calendar = frappe.db.get_value(
+				"Booking Resource", self.booking_resource, "google_calendar"
+			)  # type: ignore
 
 		if self.google_calendar and not self.google_calendar_id:
 			self.google_calendar_id = frappe.db.get_value(
 				"Google Calendar", self.google_calendar, "google_calendar_id"
-			) # type: ignore
+			)  # type: ignore
 
 		if isinstance(self.rrule, list) and len(self.rrule) > 1:
 			self.rrule = self.rrule[0]
 
-		if get_datetime(self.starts_on) > get_datetime(self.ends_on): # type: ignore
+		if get_datetime(self.starts_on) > get_datetime(self.ends_on):  # type: ignore
 			frappe.throw(_("Please make sure the end time is greater than the start time"))
 
 		if not self.color:
-			self.color = frappe.db.get_value("Booking Resource", self.booking_resource, "calendar_color") # type: ignore
+			self.color = frappe.db.get_value("Booking Resource", self.booking_resource, "calendar_color")  # type: ignore
 
 		if not (self.party_type and self.party_name) and self.user:
 			self.party_type, self.party_name = get_corresponding_party(self.user)
@@ -266,7 +269,9 @@ class ResourceBooking(Document):
 		if frappe.db.get_single_value("Booking Settings", "enable_simultaneous_booking"):
 			# If simultaneous bookings are enabled, get the number of simultaneous bookings allowed for this item.
 			simultaneous_bookings_allowed = cint(
-				frappe.db.get_value("Booking Resource", self.booking_resource, "simultaneous_bookings_allowed")  # type: ignore
+				frappe.db.get_value(
+					"Booking Resource", self.booking_resource, "simultaneous_bookings_allowed"
+				)  # type: ignore
 			)
 
 		# Get if overlaps are disallowed for desk users
@@ -295,7 +300,9 @@ class ResourceBooking(Document):
 
 		IB = frappe.qb.DocType("Resource Booking")
 		# https://stackoverflow.com/questions/13390333/two-rectangles-intersection
-		booking_resource = self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
+		booking_resource = (
+			self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
+		)
 
 		# Build status exclusion list based on setting
 		excluded_statuses = ["Cancelled"]
@@ -340,7 +347,9 @@ class ResourceBooking(Document):
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
 		start_field = fn.Coalesce(SubscriptionPlanDetail.from_date, Subscription.start, "0000-00-00")
 		end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
-		booking_resource = self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
+		booking_resource = (
+			self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
+		)
 		query = (
 			frappe.qb.select(Subscription.name)
 			.from_(Subscription)
@@ -480,7 +489,9 @@ class ResourceBooking(Document):
 	def get_deducted_credits(self):
 		return sum(
 			frappe.db.get_all(
-				"Booking Credit Usage", filters={"resource_booking": self.name, "docstatus": 1}, pluck="quantity"
+				"Booking Credit Usage",
+				filters={"resource_booking": self.name, "docstatus": 1},
+				pluck="quantity",
 			)
 		)
 
@@ -525,7 +536,9 @@ class ResourceBooking(Document):
 		self.set_status("Cancelled")
 
 	def refund_credit(self):
-		for bcu in frappe.db.get_all("Booking Credit Usage", filters = {"resource_booking": self.name, "docstatus": 1}):
+		for bcu in frappe.db.get_all(
+			"Booking Credit Usage", filters={"resource_booking": self.name, "docstatus": 1}
+		):
 			doc = frappe.get_doc("Booking Credit Usage", bcu.name)
 			doc.flags.ignore_permissions = True
 			doc.cancel()
@@ -559,7 +572,7 @@ def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value("Booking Settings", "allow_event_cancellation")
 
 	cancellation_delay = (
-		cint(frappe.db.get_single_value("Booking Settings", "cancellation_delay")) / 60 # type: ignore
+		cint(frappe.db.get_single_value("Booking Settings", "cancellation_delay")) / 60  # type: ignore
 		if allow_event_cancellation
 		else 0
 	)
@@ -595,9 +608,9 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 	customers = set()
 	or_filters = []
 
-	contact: str | None = frappe.db.get_value("Contact", {"user": user}, "name") # type: ignore
+	contact: str | None = frappe.db.get_value("Contact", {"user": user}, "name")  # type: ignore
 	if contact:
-		contact_doc: Contact = frappe.get_doc("Contact", contact) # type: ignore
+		contact_doc: Contact = frappe.get_doc("Contact", contact)  # type: ignore
 		if customer := contact_doc.get_link_for("Customer"):
 			customers.add(customer)
 
@@ -892,7 +905,7 @@ class ResourceBookingAvailabilities:
 		if user == "*" and not frappe.has_permission("Resource Booking", "read"):
 			user = frappe.session.user
 
-		self.resource_doc: BookingResource = frappe.get_cached_doc("Booking Resource", self.resource) # type: ignore
+		self.resource_doc: BookingResource = frappe.get_cached_doc("Booking Resource", self.resource)  # type: ignore
 
 		self.uom = uom or self.resource_doc.sales_uom
 		self.duration = get_uom_in_minutes(self.uom)
@@ -1503,7 +1516,7 @@ def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "i
 				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
 			}
 
-	return {"type": "Daily", "calendar": [], "name": None} # type: ignore
+	return {"type": "Daily", "calendar": [], "name": None}  # type: ignore
 
 
 def get_uom_in_minutes(uom=None, minute_uom=None):
@@ -1529,7 +1542,7 @@ def get_sales_qty(item, start, end):
 		or 1
 	)
 
-	return flt(duration) / flt(conversion_factor) # type: ignore
+	return flt(duration) / flt(conversion_factor)  # type: ignore
 
 
 def daterange(start_date, end_date):
@@ -1568,9 +1581,11 @@ def clear_draft_bookings():
 	if not drafts:
 		return
 
-	clearing_duration = frappe.db.get_value("Booking Settings", None, "clear_item_booking_draft_duration") or 0
+	clearing_duration = (
+		frappe.db.get_value("Booking Settings", None, "clear_item_booking_draft_duration") or 0
+	)
 
-	if cint(clearing_duration) <= 0: # type: ignore
+	if cint(clearing_duration) <= 0:  # type: ignore
 		return
 
 	for draft in drafts:
@@ -1581,7 +1596,7 @@ def clear_draft_bookings():
 @frappe.whitelist()
 def make_quotation(source_name, target_doc=None):
 	def set_missing_values(source, target):
-		quotation: "Quotation" = frappe.get_doc(target) # type: ignore
+		quotation: "Quotation" = frappe.get_doc(target)  # type: ignore
 		quotation.order_type = "Maintenance"
 		company_currency = frappe.get_cached_value("Company", quotation.company, "default_currency")
 
@@ -1692,7 +1707,7 @@ def make_sales_order(source_name, target_doc=None):
 @frappe.whitelist()
 def make_booking_credit_usage(source_name, target_doc=None):
 	def set_missing_values(source, target):
-		result = get_booking_credit_types_for_item(source.item, source.uom)
+		result = get_booking_credit_types_for_resource(source.booking_resource, source.uom)
 		if result:
 			target.booking_credit_type = result[0]
 

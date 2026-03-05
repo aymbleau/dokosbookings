@@ -12,8 +12,11 @@ class BookingCreditType(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_credit_type_conversions.booking_credit_type_conversions import BookingCreditTypeConversions
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_credit_type_conversions.booking_credit_type_conversions import (
+			BookingCreditTypeConversions,
+		)
 
 		conversion_table: DF.Table[BookingCreditTypeConversions]
 		credits: DF.Int
@@ -28,9 +31,9 @@ class BookingCreditType(Document):
 		self.validate_conversions()
 
 	def validate_conversions(self):
-		convertible_items = []
+		seen = set()
 		for conversion in self.conversion_table:
-			if (conversion.item, conversion.uom) in convertible_items:
+			if (conversion.booking_resource, conversion.uom) in seen:
 				self.remove(conversion)
 				continue
-			convertible_items.append((conversion.item, conversion.uom))
+			seen.add((conversion.booking_resource, conversion.uom))

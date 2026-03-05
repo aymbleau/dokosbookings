@@ -6,7 +6,7 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime
 
 from bookings.bookings.doctype.booking_credit.booking_credit import (
-	get_booking_credit_types_for_item,
+	get_booking_credit_types_for_resource,
 	get_booking_credits_for_customer,
 	get_converted_qty,
 )
@@ -94,11 +94,11 @@ def add_booking_credit_usage(doc, method):
 		assert booking_start
 		used_on_datetime = booking_start
 
-	bct = get_booking_credit_types_for_item(doc.item, doc.uom)
+	bct = get_booking_credit_types_for_resource(doc.booking_resource, doc.uom)
 	usage = None
 	for bc in bct:
 		credits = get_booking_credits_for_customer(doc.party_name, bc)
-		quantity = get_converted_qty(bc, doc.item, doc.uom)
+		quantity = get_converted_qty(bc, doc.booking_resource, doc.uom)
 		if credits and credits >= quantity:
 			usage = frappe.get_doc(
 				{
@@ -128,4 +128,3 @@ def cancel_booking_credit_usage(doc, method):
 		if bcu_doc.docstatus != 2:
 			bcu_doc.cancel()
 		bcu_doc.delete()
-
