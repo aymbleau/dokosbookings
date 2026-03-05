@@ -14,7 +14,7 @@ class BookingResourcePricing(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		calendar: DF.Link | None
+		availability: DF.Link | None
 		currency: DF.Link | None
 		hide_price: DF.Check
 		parent: DF.Data

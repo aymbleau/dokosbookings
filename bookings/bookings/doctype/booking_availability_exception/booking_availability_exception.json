@@ -115,7 +115,7 @@
  "modified": "2025-02-17 14:42:29.365240",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Resource Booking Calendar Exception",
+ "name": "Booking Availability Exception",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

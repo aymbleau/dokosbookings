@@ -11,33 +11,33 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime, get_time, getdate
 
 if TYPE_CHECKING:
-	from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import (
-		ResourceBookingCalendarException,
+	from bookings.bookings.doctype.booking_availability_exception.booking_availability_exception import (
+		BookingAvailabilityException,
 	)
 
 
-class ResourceBookingCalendar(Document):
+class BookingAvailability(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.resource_booking_calendar_exception.resource_booking_calendar_exception import ResourceBookingCalendarException
-		from bookings.bookings.doctype.resource_booking_calendars.resource_booking_calendars import ResourceBookingCalendars
+		from bookings.bookings.doctype.booking_availability_exception.booking_availability_exception import BookingAvailabilityException
+		from bookings.bookings.doctype.booking_availability_slot.booking_availability_slot import BookingAvailabilitySlot
 		from frappe.types import DF
 
-		booking_calendar: DF.Table[ResourceBookingCalendars]
-		calendar_title: DF.Data
-		exceptions: DF.Table[ResourceBookingCalendarException]
+		slots: DF.Table[BookingAvailabilitySlot]
+		title: DF.Data
+		exceptions: DF.Table[BookingAvailabilityException]
 	# end: auto-generated types
 
 	def clear_cache(self):
 		super().clear_cache()
-		frappe.cache.hdel("item_booking_exceptions", self.name)
+		frappe.cache.hdel("availability_exceptions", self.name)
 
 
-class ResourceBookingExceptionEngine:
+class AvailabilityExceptionEngine:
 	class ParsedEx(NamedTuple):
 		type: Literal["+", "-"]
 		dt_start: datetime.datetime
@@ -53,10 +53,10 @@ class ResourceBookingExceptionEngine:
 		self.cal_name = cal_name
 
 	@cached_property
-	def cal(self) -> "ResourceBookingCalendar":
-		return frappe.get_doc("Resource Booking Calendar", self.cal_name)  # type: ignore
+	def cal(self) -> "BookingAvailability":
+		return frappe.get_doc("Booking Availability", self.cal_name)  # type: ignore
 
-	def parse_to_time_tuple(self, row: "ResourceBookingCalendarException"):
+	def parse_to_time_tuple(self, row: "BookingAvailabilityException"):
 		if not row.start_date:
 			return None
 
@@ -76,21 +76,21 @@ class ResourceBookingExceptionEngine:
 		start_time = start_time or datetime.time.min
 		end_time = end_time or datetime.time.max
 
-		return ResourceBookingExceptionEngine.ExDateTimeTuple(start_date, end_date, start_time, end_time)
+		return AvailabilityExceptionEngine.ExDateTimeTuple(start_date, end_date, start_time, end_time)
 
 	def transform_inclusive_to_exclusive_end(self, tup: ExDateTimeTuple) -> ExDateTimeTuple:
-		"""
-		Transforms an exclusive tuple to an inclusive tuple when the end time is 23:59:59.
-		Examples: (2021-01-01, 2021-01-01, 00:00:00, 23:59:59) -> (2021-01-01, 2021-01-02, 00:00:00, 00:00:00)
+		"""Converts an inclusive end time (23:59:59) to an exclusive end (+1 day at midnight).
+
+		Example: (2021-01-01, 2021-01-01, 00:00:00, 23:59:59) -> (2021-01-01, 2021-01-02, 00:00:00, 00:00:00)
 		"""
 		if tup.end_time == datetime.time.max:
-			return ResourceBookingExceptionEngine.ExDateTimeTuple(
+			return AvailabilityExceptionEngine.ExDateTimeTuple(
 				tup.start_date, tup.end_date + datetime.timedelta(days=1), tup.start_time, datetime.time.min
 			)
 		return tup
 
 	def convert_tup_to_parsed_ex(self, op: Literal["+", "-"], tup: ExDateTimeTuple) -> ParsedEx:
-		return ResourceBookingExceptionEngine.ParsedEx(
+		return AvailabilityExceptionEngine.ParsedEx(
 			op,
 			datetime.datetime.combine(tup.start_date, tup.start_time),
 			datetime.datetime.combine(tup.end_date, tup.end_time),
@@ -117,7 +117,7 @@ class ResourceBookingExceptionEngine:
 			start = item.get(start_field)
 			if not start:
 				continue
-			tup = ResourceBookingExceptionEngine.ExDateTimeTuple(
+			tup = AvailabilityExceptionEngine.ExDateTimeTuple(
 				getdate(start),  # type: ignore
 				getdate(start),  # type: ignore
 				datetime.time.min,
@@ -131,14 +131,14 @@ class ResourceBookingExceptionEngine:
 		if not self.cal_name:
 			return []
 
-		from_cache = frappe.cache.hget("item_booking_exceptions", self.cal_name)
+		from_cache = frappe.cache.hget("availability_exceptions", self.cal_name)
 		if from_cache:
 			return from_cache
 
 		if not self.cal.get("exceptions"):
 			return []
 
-		out: list[ResourceBookingExceptionEngine.ParsedEx] = []
+		out: list[AvailabilityExceptionEngine.ParsedEx] = []
 		for row in self.cal.exceptions:
 			op = "+" if row.type.startswith("Add") else "-"
 
@@ -155,7 +155,7 @@ class ResourceBookingExceptionEngine:
 				mapper = partial(self.convert_tup_to_parsed_ex, op)
 				out.extend(map(mapper, items))
 
-		frappe.cache.hset("item_booking_exceptions", self.cal_name, out)
+		frappe.cache.hset("availability_exceptions", self.cal_name, out)
 		return out
 
 	def filter_from_op(self, op: ParsedEx, slots: list):

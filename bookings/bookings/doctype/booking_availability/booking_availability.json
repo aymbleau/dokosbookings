@@ -1,43 +1,43 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:calendar_title",
+ "autoname": "field:title",
  "creation": "2019-09-25 09:39:42.209416",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "calendar_title",
-  "booking_calendar_section",
-  "booking_calendar_setup_button",
-  "booking_calendar",
+  "title",
+  "slots_section",
+  "setup_button",
+  "slots",
   "exceptions_section",
   "exceptions"
  ],
  "fields": [
   {
-   "fieldname": "calendar_title",
+   "fieldname": "title",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Calendar Title",
+   "label": "Title",
    "reqd": 1,
    "unique": 1
   },
   {
-   "fieldname": "booking_calendar_section",
+   "fieldname": "slots_section",
    "fieldtype": "Section Break",
-   "label": "Booking Calendar"
+   "label": "Slots"
   },
   {
-   "fieldname": "booking_calendar_setup_button",
+   "fieldname": "setup_button",
    "fieldtype": "Button",
-   "label": "Setup Calendar"
+   "label": "Setup Schedule"
   },
   {
-   "fieldname": "booking_calendar",
+   "fieldname": "slots",
    "fieldtype": "Table",
-   "label": "Booking Calendar",
-   "options": "Resource Booking Calendars",
+   "label": "Slots",
+   "options": "Booking Availability Slot",
    "reqd": 1
   },
   {
@@ -50,7 +50,7 @@
    "fieldname": "exceptions",
    "fieldtype": "Table",
    "label": "Exceptions",
-   "options": "Resource Booking Calendar Exception"
+   "options": "Booking Availability Exception"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -58,7 +58,7 @@
  "modified": "2025-11-27 15:45:45.069262",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Resource Booking Calendar",
+ "name": "Booking Availability",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

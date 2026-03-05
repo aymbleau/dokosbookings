@@ -5,7 +5,7 @@ import "frappe/public/js/frappe/ui/web_calendar";
 
 frappe.provide("erpnext");
 
-erpnext.itemBookingCalendar = class ResourceBookingCalendar {
+erpnext.availabilityCalendar = class AvailabilityCalendar {
 	constructor(opts) {
 		Object.assign(this, opts);
 		this.calendar = {};
@@ -18,21 +18,21 @@ erpnext.itemBookingCalendar = class ResourceBookingCalendar {
 	}
 
 	build_calendar() {
-		this.calendar = new ItemCalendar({
+		this.calendar = new BookingCalendar({
 			wrapper: this.wrapper,
 			parent: this,
 		});
 	}
 };
 
-class ItemCalendar extends frappe.ui.BaseWebCalendar {
+class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	init(opts) {
 		this.parent = opts.parent;
 	}
 
 	calendar_options() {
 		return Object.assign(super.calendar_options(), {
-			eventClassNames: "item-booking-calendar",
+			eventClassNames: "availability-calendar",
 		});
 	}
 

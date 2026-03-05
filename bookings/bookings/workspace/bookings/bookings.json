@@ -83,9 +83,9 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Resource Booking Calendar",
+   "label": "Booking Availability",
    "link_count": 0,
-   "link_to": "Resource Booking Calendar",
+   "link_to": "Booking Availability",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"

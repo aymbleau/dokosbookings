@@ -28,7 +28,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 	</div>
 	{% endif %}
 
-	{% if not hide_booking_calendar %}
+	{% if not hide_availability %}
 	<div class="ml-2 font-size-sm hidden-xs bookings__price-availability" data-booking-slot="availability" data-uom="{{ price.uom | e }}">
 		{# Filled with JavaScript #}
 	</div>
@@ -51,7 +51,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 	</div>
 	{% endif %}
 
-	{% if not hide_booking_calendar %}
+	{% if not hide_availability %}
 	{{ right_chevron(_("Click to select this price")) }}
 	{% endif %}
 
@@ -97,7 +97,7 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 	</div>
 </section>
 
-{% if not hide_booking_calendar %}
+{% if not hide_availability %}
 <script>
 function bookings_showNextAvailability() {
 	const RESOURCE = {{ booking_resource_doc.get("name") | json }};

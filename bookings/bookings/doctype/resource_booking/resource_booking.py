@@ -41,8 +41,8 @@ from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
 from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_resource
-from bookings.bookings.doctype.resource_booking_calendar.resource_booking_calendar import (
-	ResourceBookingExceptionEngine,
+from bookings.bookings.doctype.booking_availability.booking_availability import (
+	AvailabilityExceptionEngine,
 )
 from bookings.bookings.utils.customer import get_linked_customers
 
@@ -61,7 +61,7 @@ if TYPE_CHECKING:
 		day: str
 		whole: bool | None  # Ignore the duration of the UOM and fill the full schedule line with a single slot.
 
-	class item_calendar_t(TypedDict):
+	class availability_t(TypedDict):
 		type: str
 		calendar: list[schedule_line_t]
 		name: str | None
@@ -939,7 +939,7 @@ class ResourceBookingAvailabilities:
 
 		# filter out exclusions
 		if cal_name := self.item_calendar.get("name"):
-			eng = ResourceBookingExceptionEngine(cal_name)
+			eng = AvailabilityExceptionEngine(cal_name)
 
 			for op in eng.get_operations():
 				if op.dt_start > self.finish or op.dt_end < self.init:
@@ -963,7 +963,7 @@ class ResourceBookingAvailabilities:
 
 	@cached_property
 	def item_calendar(self):
-		return get_item_calendar(self.resource, self.uom)
+		return get_availability(self.resource, self.uom)
 
 	@cached_property
 	def minimum_duration_in_seconds(self):
@@ -1498,16 +1498,16 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-def get_item_calendar(resource: str | None = None, uom: str | None = None) -> "item_calendar_t":
+def get_availability(resource: str | None = None, uom: str | None = None) -> "availability_t":
 	# Override the calendar with a custom one
-	for hook in frappe.get_hooks("get_resource_booking_calendar"):
+	for hook in frappe.get_hooks("get_availability"):
 		calendar = frappe.call(hook, resource=resource, uom=uom)
 		if not calendar:
 			continue
 		if isinstance(calendar, str):
-			calendar = frappe.get_doc("Resource Booking Calendar", calendar)
+			calendar = frappe.get_doc("Booking Availability", calendar)
 		if calendar:
-			lines = calendar.get("booking_calendar")
+			lines = calendar.get("slots")
 			lines = list(map(lambda x: x.as_dict(), lines))
 			return {
 				"type": str(calendar.get("type")),

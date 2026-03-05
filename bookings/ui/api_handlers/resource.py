@@ -90,11 +90,11 @@ def get_schedule(route: str):
 		return []
 
 	cals: set[str | None] = set()
-	cals.union(p.calendar for p in resource.prices)
+	cals.union(p.availability for p in resource.prices)
 	cals.difference_update({"", None})
 
 	schedules: list[tuple[str, str, str]] = frappe.get_all(
-		"Resource Booking Calendars",
+		"Booking Availability Slot",
 		filters={"parent": ("in", cals)},
 		fields=["day", "start_time", "end_time"],
 		as_list=True,

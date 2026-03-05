@@ -101,14 +101,14 @@ const add_edit_row = ({ frm, row }) => {
 				default: row?.uom,
 			},
 			{
-				label: __("It will be available with the following calendar"),
-				fieldname: "calendar",
+				label: __("It will be available with the following availability"),
+				fieldname: "availability",
 				fieldtype: "Link",
 				reqd: 1,
-				options: "Resource Booking Calendar",
+				options: "Booking Availability",
 				placeholder: __("General - Days and Hours"),
-				description: __("This calendar will be used to display available slots on the customer portal."),
-				default: row?.calendar,
+				description: __("This availability schedule will be used to display available slots on the customer portal."),
+				default: row?.availability,
 			},
 			{
 				label: __("Advanced Settings"),
@@ -315,8 +315,8 @@ class ResourcePricingTable {
 			);
 			titleElement.querySelector("template.t1")?.replaceWith(priceEl);
 
-			if (row.calendar) {
-				const bodyTemplate = __("Calendar: {0}");
+			if (row.availability) {
+				const bodyTemplate = __("Availability: {0}");
 				const bodyElement = document.createElement("div");
 				bodyElement.classList.add("pricing-row-subtitle");
 				mainElement.append(bodyElement);
@@ -326,7 +326,7 @@ class ResourcePricingTable {
 					"<template></template>"
 				);
 				const strong = document.createElement("strong");
-				strong.textContent = row.calendar;
+				strong.textContent = row.availability;
 				bodyElement.querySelector("template")?.replaceWith(strong);
 			}
 
