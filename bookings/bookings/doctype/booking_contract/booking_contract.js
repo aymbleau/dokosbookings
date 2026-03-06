@@ -316,7 +316,7 @@ frappe.ui.form.on("Booking Contract", {
 			box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.075);
 			transform: translateY(-2px);
 		}`;
-		wrapper.appendChild(style);
+		dialog.$wrapper[0].appendChild(style);
 
 		let customer_control_ref = null;
 
@@ -431,15 +431,14 @@ frappe.ui.form.on("Booking Contract", {
 
 			// Grid of contract type cards
 			const grid = document.createElement("div");
-			grid.className = "d-flex flex-wrap gap-3 mb-4";
-			grid.style.maxHeight = "340px";
-			grid.style.overflowY = "auto";
+			grid.className = "mb-4";
+			grid.style.cssText =
+				"display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; max-height: 340px; overflow-y: auto;";
 
 			contract_types.forEach((ct) => {
 				const card = document.createElement("button");
 				card.className =
 					"contract-type-card d-flex align-items-center gap-2 rounded border p-3 text-start bg-white";
-				card.style.cssText = "min-width: 180px; flex: 1 1 calc(33.333% - 1rem);";
 				card.dataset.label = ct.contract_type;
 				card.innerHTML = `
 					<div class="text-primary d-flex align-items-center justify-content-center"
