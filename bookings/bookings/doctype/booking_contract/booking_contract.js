@@ -15,6 +15,10 @@ frappe.ui.form.on("Booking Contract", {
 		});
 
 		frm.set_query("customer_address", erpnext.queries.address_query);
+
+		if (frm.is_new() && frm.doc.__run_link_triggers !== false) {
+			frm.trigger("display_setup_options");
+		}
 	},
 
 	setup(frm) {
@@ -280,6 +284,63 @@ frappe.ui.form.on("Booking Contract", {
 				})
 			})
 		}
+	},
+
+	async display_setup_options(frm) {
+		const contract_types = await frappe.xcall(
+			"frappe.client.get_list",
+			{
+				doctype: "Booking Contract Type",
+				filters: { disabled: 0 },
+				fields: ["name", "contract_type"],
+				order_by: "contract_type asc",
+			}
+		);
+
+		if (!contract_types?.length) return;
+
+		const steps = [
+			{
+				title: __("Select a contract type"),
+				type: "options",
+				fieldname: "contract_type",
+				options: contract_types.map((ct) => ({
+					label: ct.contract_type,
+					value: ct.name,
+					icon: "es-line-text-document",
+				})),
+			},
+		];
+
+		if (!frm.doc.customer) {
+			steps.push({
+				title: __("Customer Selection"),
+				type: "form",
+				fields: [
+					{
+						fieldname: "customer",
+						label: __("Customer"),
+						fieldtype: "Link",
+						options: "Customer",
+						reqd: true,
+						placeholder: __("Select a customer..."),
+					},
+				],
+			});
+		}
+
+		new frappe.ui.form.MultiStepOptionsDialog({
+			dialog_title: __("Contract Creation Assistant"),
+			size: "large",
+			steps: steps,
+			onComplete(data) {
+				frm.set_value("contract_type", data.contract_type);
+
+				if (data.customer) {
+					frm.set_value("customer", data.customer);
+				}
+			},
+		});
 	},
 
 	setup_headline(frm) {
