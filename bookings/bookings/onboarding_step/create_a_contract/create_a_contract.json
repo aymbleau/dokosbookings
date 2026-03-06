@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create a Contract",
+ "creation": "2025-03-05 14:00:00.000000",
+ "description": "Subscribe a customer to a contract type. This grants them access to the resources included in the contract and sets up recurring billing.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "en",
+ "modified": "2026-03-06 17:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Create a Contract",
+ "owner": "Administrator",
+ "reference_document": "Booking Contract",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create a contract",
+ "validate_action": 1
+}
