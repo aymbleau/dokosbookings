@@ -593,16 +593,16 @@ msgid "Birth Date"
 msgstr "Date de naissance"
 
 #: bookings/public/js/event.js:114
-msgid "Book Item·s"
-msgstr "Réserver des article(s)"
+msgid "Book Resource·s"
+msgstr "Réserver des ressource(s)"
 
 #: bookings/templates/includes/item_booking/item_booking_list_action.html:3
 msgid "Book Resources"
 msgstr "Réserver des ressources"
 
 #: bookings/public/js/event.js:10
-msgid "Book an item"
-msgstr "Réserver un article"
+msgid "Book a resource"
+msgstr "Réserver une ressource"
 
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:237
 msgid "Bookable Hours"
@@ -2907,8 +2907,8 @@ msgid "Please select a {0}"
 msgstr "Veuillez sélectionner un {0}"
 
 #: bookings/public/js/event.js:118
-msgid "Please select at least one item"
-msgstr "Veuillez sélectionner au moins un article"
+msgid "Please select at least one resource"
+msgstr "Veuillez sélectionner au moins une ressource"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:373
 msgid "Please set Email Address"
