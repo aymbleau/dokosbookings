@@ -1315,6 +1315,10 @@ msgstr "Créer une commande client"
 msgid "Create a quotation"
 msgstr "Créer un devis"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:389
+msgid "Create a Contract Type"
+msgstr "Créer un type de contrat"
+
 #. Title of an Onboarding Step
 #: bookings/bookings/onboarding_step/resources/resources.json
 msgid "Create your first resource"
@@ -1943,6 +1947,10 @@ msgstr "Expire après (Jours) ?"
 #: bookings/bookings/doctype/event_registration/event_registration.json
 msgid "Failed"
 msgstr "Échoué"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:504
+msgid "Field {0} is required"
+msgstr "Le champ {0} est requis"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -2588,6 +2596,10 @@ msgstr "Pas d'expiration"
 msgid "No booking deposit account is configured for company {0}"
 msgstr "Aucun compte de dépôt de garantie n'a été configuré pour la société {0}"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:385
+msgid "No contract type found"
+msgstr "Aucun type de contrat trouvé"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:416
 msgid "No credits allocations for this contract"
 msgstr "Aucune allocation de crédits pour ce contrat"
@@ -2922,6 +2934,10 @@ msgstr "Paramètres du portail"
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:72
 msgid "Preview"
 msgstr "Aperçu"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:491
+msgid "Previous"
+msgstr "Précédent"
 
 #: bookings/bookings/web_template/event_card/event_card.html:108
 msgid "Price"
@@ -3361,6 +3377,10 @@ msgstr "Enregistrer"
 msgid "Scope"
 msgstr ""
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:421
+msgid "Search..."
+msgstr "Rechercher..."
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:285
 msgid "Select"
 msgstr "Sélectionner"
@@ -3370,6 +3390,18 @@ msgstr "Sélectionner"
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Select a Contract Template"
 msgstr "Sélectionnez un modèle de contrat"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:378
+msgid "Select a contract type"
+msgstr "Sélectionnez un type de contrat"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:461
+msgid "Select a customer"
+msgstr "Sélectionnez un client"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:475
+msgid "Select a customer..."
+msgstr "Sélectionnez un client..."
 
 #. Label of the select_rrule (Button) field in DocType 'Booking Document
 #. Template'
@@ -3555,6 +3587,10 @@ msgstr "Document source"
 #: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
 msgid "Source UOM"
 msgstr "UdM source"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:362
+msgid "Step {0} of {1}"
+msgstr "Étape {0} sur {1}"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:119
 msgid "Standard Selling"
