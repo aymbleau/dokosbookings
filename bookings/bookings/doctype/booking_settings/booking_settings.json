@@ -476,6 +476,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
+ "settings_dialog": 1,
  "modified": "2026-02-26 18:16:15.772400",
  "modified_by": "Administrator",
  "module": "Bookings",
