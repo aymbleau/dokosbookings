@@ -328,12 +328,20 @@ frappe.ui.form.on("Booking Contract", {
 				for (let i = 0; i < total_steps; i++) {
 					const dot = document.createElement("div");
 					dot.className = "slide-step";
+					dot.style.cursor = "pointer";
 					if (i === current_step) dot.classList.add("active");
 					if (i < current_step) dot.classList.add("step-success");
 					dot.innerHTML = `
 						<div class="slide-step-indicator"></div>
 						<div class="slide-step-complete">${frappe.utils.icon("tick", "xs")}</div>
 					`;
+					const step_index = i;
+					dot.addEventListener("click", () => {
+						if (step_index < current_step) {
+							current_step = step_index;
+							render();
+						}
+					});
 					progress.appendChild(dot);
 				}
 				container.appendChild(progress);
@@ -397,7 +405,7 @@ frappe.ui.form.on("Booking Contract", {
 			const search_control = frappe.ui.form.make_control({
 				df: {
 					fieldname: "contract_type_search",
-					label: __("Search"),
+					label: __("Contract Type"),
 					fieldtype: "Link",
 					options: "Booking Contract Type",
 					placeholder: __("Search..."),
