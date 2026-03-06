@@ -439,13 +439,7 @@ frappe.ui.form.on("Booking Contract", {
 				card.className =
 					"contract-type-card d-flex align-items-center gap-2 rounded border p-3 text-start bg-white";
 				card.dataset.label = ct.contract_type;
-				card.innerHTML = `
-					<div class="text-primary d-flex align-items-center justify-content-center"
-						style="width: 32px; height: 32px; background-color: var(--subtle-accent); border-radius: .375rem;">
-						${frappe.utils.icon("es-line-text-document", "md")}
-					</div>
-					<span class="fw-semibold text-truncate">${frappe.utils.escape_html(ct.contract_type)}</span>
-				`;
+				card.innerHTML = `<span class="fw-semibold text-truncate">${frappe.utils.escape_html(ct.contract_type)}</span>`;
 				card.addEventListener("click", () => select_contract_type(ct.name));
 				grid.appendChild(card);
 			});
