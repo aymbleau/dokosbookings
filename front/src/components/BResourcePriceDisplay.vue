@@ -11,7 +11,7 @@ defineProps<{
 <template>
   <div class="h-full gap-2 flex items-center truncate">
     <BRichIcon
-      :name="price.target_type == 'Minute' ? 'Clock' : 'Date Range'"
+      :name="price.target_type == 'Minute' ? 'clock' : 'calendar-range'"
       class="size-6"
     />
 

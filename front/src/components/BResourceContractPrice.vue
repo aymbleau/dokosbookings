@@ -21,7 +21,7 @@ const show = ref(false);
   >
     <template #body>
       <div class="h-full gap-2 flex items-center truncate">
-        <BRichIcon name="Date Range" class="size-6" />
+        <BRichIcon name="calendar-range" class="size-6" />
         <div class="mr-auto font-semibold truncate">
           {{ contractType.label }}
         </div>

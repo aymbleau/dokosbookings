@@ -20,7 +20,9 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 
 {% macro booking_short_price(price) %}
 <button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" {{ booking_price_data_attributes(price) }}>
-	{{ smart_icon("Clock", size_px=24, style="color:var(--primary);") }}
+	<svg class="icon icon-md" aria-hidden="true" style="color:var(--primary);">
+		<use href="#icon-clock"></use>
+	</svg>
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
@@ -43,7 +45,9 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 
 {% macro booking_long_price(price) %}
 <button class="bookings__chip bookings__chip--large btn-reset btn-change-uom" {{ booking_price_data_attributes(price) }}>
-	{{ smart_icon("Date Range", size_px=24, style="color:var(--primary);") }}
+	<svg class="icon icon-md" aria-hidden="true" style="color:var(--primary);">
+		<use href="#icon-calendar-range"></use>
+	</svg>
 
 	{% if price.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">
@@ -63,7 +67,9 @@ data-uom-info="{{ uom_infos.get(price.uom) | json | e }}"
 
 {% macro booking_price_contract(contract_type) %}
 <a class="bookings__chip bookings__chip--large" href="/{{ contract_type.website_item_route | e }}">
-	{{ smart_icon("Date Range", size_px=24, style="color:var(--primary);") }}
+	<svg class="icon icon-md" aria-hidden="true" style="color:var(--primary);">
+		<use href="#icon-calendar-range"></use>
+	</svg>
 
 	{% if contract_type.uom %}
 	<div class="ml-2 mr-auto bookings__price-uom">

@@ -12,7 +12,9 @@
 {% set script = "frappe.msgprint(" ~ (html | json) ~ ", " ~ (service.label | json) ~ ")" if html else "" %}
 <{{ tag }} class="btn-reset bookings__chip" title="{{ title }}" onclick="{{ script | e }}">
 	{%- if service.icon -%}
-	{{- smart_icon(service.icon, size="md", size_px=20, style="color:var(--primary);") -}}
+	<svg class="icon icon-md" aria-hidden="true" style="color:var(--primary);">
+		<use href="#icon-{{ service.icon }}"></use>
+	</svg>
 	&ensp;
 	{%- endif -%}
 	{{ service.label | e }}
@@ -29,13 +31,6 @@
 {%- elif icon.endswith(".svg") -%}
 <span style="display:inline-block;transform:translateY(-2px);{{ style }}">
 	<img height="{{ size_px }}" width="{{ size_px }}" src="{{ icon }}" alt="" />
-</span>
-{%- elif (icon != (icon | lower)) %} {# If icon contains uppercase letters #}
-<span style="display:inline-block;transform:translateY(-2px);{{ style }}">
-	{# <img height="{{ size_px }}" width="{{ size_px }}" src="/images/bookings/icons/{{ icon | replace(' ', '-') | lower }}.svg" alt="" /> #}
-	<svg height="{{ size_px }}" width="{{ size_px }}" alt="">
-		<use xlink:href="/images/bookings/icons.svg#{{ icon | replace(' ', '-') | lower }}"></use>
-	</svg>
 </span>
 {%- else -%}
 <svg class="es-icon es-line icon-{{ size }}" aria-hidden="true" style="{{ style }}">
