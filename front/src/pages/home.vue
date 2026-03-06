@@ -57,7 +57,7 @@ const screen = useScreenSize()
             :to="{ name: 'Resources' }"
             theme="white"
             icon="clock#shade.text-primary"
-            title="Réservations"
+            title="Bookings"
           >
             Réserver des salles, du matériel
           </BButtonCard>
@@ -101,7 +101,7 @@ const screen = useScreenSize()
           </BLayoutGrid>
         </template>
         <template v-else-if="resources?.length">
-          <BHeader2> Réservations </BHeader2>
+          <BHeader2> Bookings </BHeader2>
           <BLayoutGrid>
             <BResourceCard
               compact
