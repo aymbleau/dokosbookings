@@ -1,14 +1,14 @@
 frappe.ui.form.on("Event", {
 	setup(frm) {
 		frm.custom_make_buttons = {
-			"Resource Booking": "Book an item",
+			"Resource Booking": "Book a resource",
 		};
 	},
 	refresh(frm) {
-		frm.trigger("add_item_booking_details");
+		frm.trigger("add_resource_booking_details");
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Book an item"), function () {
-				itemBookingDialog(frm);
+			frm.add_custom_button(__("Book a resource"), function () {
+				resourceBookingDialog(frm);
 			});
 		}
 
@@ -23,7 +23,7 @@ frappe.ui.form.on("Event", {
 			};
 		});
 	},
-	add_item_booking_details(frm) {
+	add_resource_booking_details(frm) {
 		if (!frappe.model.can_read("Resource Booking")) {
 			return;
 		}
@@ -35,7 +35,7 @@ frappe.ui.form.on("Event", {
 				})
 				.then((data) => {
 					if (data.length) {
-						const item_booking_section = data.map((d) => {
+						const bookingCards = data.map((d) => {
 							let indicator = frappe.get_indicator(d);
 							let color =
 								indicator && indicator.length
@@ -68,7 +68,7 @@ frappe.ui.form.on("Event", {
 							return $card;
 						});
 						$(".custom").remove();
-						frm.dashboard.add_section(item_booking_section).removeClass("form-dashboard-section");
+						frm.dashboard.add_section(bookingCards).removeClass("form-dashboard-section");
 					}
 				});
 		});
@@ -100,34 +100,33 @@ frappe.ui.form.on("Event", {
 	},
 });
 
-const itemBookingDialog = (frm) => {
+const resourceBookingDialog = (frm) => {
 	const d = new frappe.ui.form.MultiSelectDialog({
-		doctype: "Item",
+		doctype: "Booking Resource",
 		target: "Resource Booking",
 		setters: [
 			{
-				fieldname: "booking_resource",
-				fieldtype: "Data",
-				hidden: 1,
+				fieldname: "venue",
+				fieldtype: "Link",
+				options: "Booking Venue",
 			},
 		],
-		primary_action_label: __("Book Item·s"),
+		primary_action_label: __("Book Resource·s"),
 		action: function (selections) {
-			const values = selections;
-			if (values.length === 0) {
-				frappe.msgprint(__("Please select at least one item"));
+			if (selections.length === 0) {
+				frappe.msgprint(__("Please select at least one resource"));
 				return;
 			}
-			book_items(frm, values);
+			bookResources(frm, selections);
 			d.dialog.hide();
 		},
 	});
 };
 
-const book_items = (frm, values) => {
+const bookResources = (frm, values) => {
 	const promises = [];
 	values.forEach((value) => {
-		promises.push(new_booking(frm, value));
+		promises.push(createResourceBooking(frm, value));
 	});
 
 	Promise.all(promises).then((r) => {
@@ -135,7 +134,7 @@ const book_items = (frm, values) => {
 	});
 };
 
-const new_booking = (frm, value) => {
+const createResourceBooking = (frm, value) => {
 	return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event", {
 		booking_resource: value,
 		start: frm.doc.starts_on,
