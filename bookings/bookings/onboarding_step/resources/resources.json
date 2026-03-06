@@ -1,6 +1,8 @@
 {
  "action": "Create Entry",
+ "action_label": "Create a Resource",
  "creation": "2025-02-18 09:42:58.369570",
+ "description": "A resource is anything that can be booked: a meeting room, a desk, a piece of equipment, a court, etc.",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,
@@ -8,12 +10,13 @@
  "is_single": 0,
  "is_skipped": 0,
  "language": "en",
- "modified": "2025-02-18 09:42:58.369570",
+ "modified": "2026-03-06 17:00:00.000000",
  "modified_by": "Administrator",
  "name": "Resources",
  "owner": "Administrator",
+ "reference_document": "Booking Resource",
  "show_form_tour": 0,
- "show_full_form": 0,
+ "show_full_form": 1,
  "title": "Create your first resource",
  "validate_action": 1
 }
