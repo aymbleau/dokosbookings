@@ -309,12 +309,11 @@ frappe.ui.form.on("Booking Contract", {
 		const wrapper = dialog.get_field("content").wrapper;
 		const style = document.createElement("style");
 		style.textContent = `.contract-type-card {
-			transition: box-shadow 0.2s ease, transform 0.2s ease;
+			transition: background-color 0.2s ease;
 			cursor: pointer;
 		}
 		.contract-type-card:hover {
-			box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.075);
-			transform: translateY(-2px);
+			background-color: var(--bg-light-gray) !important;
 		}`;
 		dialog.$wrapper[0].appendChild(style);
 
