@@ -287,60 +287,213 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	async display_setup_options(frm) {
-		const contract_types = await frappe.xcall(
-			"frappe.client.get_list",
-			{
-				doctype: "Booking Contract Type",
-				filters: { disabled: 0 },
-				fields: ["name", "contract_type"],
-				order_by: "contract_type asc",
+		const contract_types = await frappe.xcall("frappe.client.get_list", {
+			doctype: "Booking Contract Type",
+			filters: { disabled: 0 },
+			fields: ["name", "contract_type"],
+			order_by: "contract_type asc",
+			limit_page_length: 0,
+		});
+
+		const needs_customer = !frm.doc.customer;
+		const total_steps = needs_customer ? 2 : 1;
+		let current_step = 0;
+		const data = {};
+
+		const dialog = new frappe.ui.Dialog({
+			fields: [{ fieldtype: "HTML", fieldname: "content" }],
+			size: "large",
+		});
+		dialog.header.hide();
+
+		const wrapper = dialog.get_field("content").wrapper;
+
+		let customer_control_ref = null;
+
+		function render() {
+			// Preserve customer value before clearing
+			if (customer_control_ref) {
+				data.customer = customer_control_ref.get_value();
 			}
-		);
+			wrapper.innerHTML = "";
 
-		if (!contract_types?.length) return;
+			const container = document.createElement("div");
+			container.className = "p-4";
 
-		const steps = [
-			{
-				title: __("Select a contract type"),
-				type: "options",
-				fieldname: "contract_type",
-				options: contract_types.map((ct) => ({
-					label: ct.contract_type,
-					value: ct.name,
-					icon: "es-line-text-document",
-				})),
-			},
-		];
+			if (total_steps > 1) {
+				// Progress dots
+				const progress = document.createElement("div");
+				progress.className = "slides-progress d-flex justify-content-center mb-4";
+				progress.style.marginTop = "0";
+				for (let i = 0; i < total_steps; i++) {
+					const dot = document.createElement("div");
+					dot.className = "slide-step";
+					if (i === current_step) dot.classList.add("active");
+					if (i < current_step) dot.classList.add("step-success");
+					dot.innerHTML = `
+						<div class="slide-step-indicator"></div>
+						<div class="slide-step-complete">${frappe.utils.icon("tick", "xs")}</div>
+					`;
+					progress.appendChild(dot);
+				}
+				container.appendChild(progress);
 
-		if (!frm.doc.customer) {
-			steps.push({
-				title: __("Customer Selection"),
-				type: "form",
-				fields: [
-					{
-						fieldname: "customer",
-						label: __("Customer"),
-						fieldtype: "Link",
-						options: "Customer",
-						reqd: true,
-						placeholder: __("Select a customer..."),
-					},
-				],
-			});
+				// Step counter
+				const step_number = document.createElement("div");
+				step_number.className = "small text-muted";
+				step_number.textContent = __("Step {0} of {1}", [current_step + 1, total_steps]);
+				container.appendChild(step_number);
+			}
+
+			if (current_step === 0) {
+				render_contract_type_step(container);
+			} else {
+				render_customer_step(container);
+			}
+
+			wrapper.appendChild(container);
 		}
 
-		new frappe.ui.form.MultiStepOptionsDialog({
-			dialog_title: __("Contract Creation Assistant"),
-			size: "large",
-			steps: steps,
-			onComplete(data) {
-				frm.set_value("contract_type", data.contract_type);
+		function render_contract_type_step(container) {
+			const title = document.createElement("h3");
+			title.className = "fw-semibold mb-4";
+			title.textContent = __("Select a contract type");
+			container.appendChild(title);
 
-				if (data.customer) {
-					frm.set_value("customer", data.customer);
+			if (!contract_types?.length) {
+				const empty = document.createElement("div");
+				empty.className = "text-center py-5";
+				empty.innerHTML = `
+					<p class="text-muted mb-3">${__("No contract type found")}</p>
+				`;
+				const create_btn = document.createElement("button");
+				create_btn.className = "btn btn-primary btn-sm";
+				create_btn.textContent = __("Create a Contract Type");
+				create_btn.addEventListener("click", () => {
+					dialog.hide();
+					frappe.set_route("Form", "Booking Contract Type", "new");
+				});
+				empty.appendChild(create_btn);
+				container.appendChild(empty);
+				return;
+			}
+
+			// Search bar
+			const search_input = document.createElement("input");
+			search_input.type = "text";
+			search_input.className = "form-control mb-3";
+			search_input.placeholder = __("Search...");
+			search_input.setAttribute("aria-label", __("Search contract types"));
+			search_input.addEventListener("input", () => {
+				const query = search_input.value.toLowerCase();
+				grid.querySelectorAll(".contract-type-card").forEach((card) => {
+					const match = card.dataset.label.toLowerCase().includes(query);
+					card.style.display = match ? "" : "none";
+				});
+			});
+			container.appendChild(search_input);
+
+			// Grid of contract type cards
+			const grid = document.createElement("div");
+			grid.className = "d-flex flex-wrap gap-3 mb-4";
+			grid.style.maxHeight = "340px";
+			grid.style.overflowY = "auto";
+
+			contract_types.forEach((ct) => {
+				const card = document.createElement("button");
+				card.className =
+					"contract-type-card d-flex align-items-center gap-2 rounded border p-3 text-start bg-white";
+				card.style.cssText = "min-width: 180px; flex: 1 1 calc(33.333% - 1rem);";
+				card.dataset.label = ct.contract_type;
+				card.innerHTML = `
+					<div class="text-primary d-flex align-items-center justify-content-center"
+						style="width: 32px; height: 32px; background-color: var(--subtle-accent); border-radius: .375rem;">
+						${frappe.utils.icon("es-line-text-document", "md")}
+					</div>
+					<span class="fw-semibold text-truncate">${frappe.utils.escape_html(ct.contract_type)}</span>
+				`;
+				card.addEventListener("click", () => {
+					data.contract_type = ct.name;
+					if (needs_customer) {
+						current_step = 1;
+						render();
+					} else {
+						finish();
+					}
+				});
+				grid.appendChild(card);
+			});
+
+			container.appendChild(grid);
+		}
+
+		function render_customer_step(container) {
+			const title = document.createElement("h3");
+			title.className = "fw-semibold mb-4";
+			title.textContent = __("Select a customer");
+			container.appendChild(title);
+
+			const field_wrapper = document.createElement("div");
+			field_wrapper.className = "mb-4";
+			container.appendChild(field_wrapper);
+
+			customer_control_ref = frappe.ui.form.make_control({
+				df: {
+					fieldname: "customer",
+					label: __("Customer"),
+					fieldtype: "Link",
+					options: "Customer",
+					reqd: true,
+					placeholder: __("Select a customer..."),
+				},
+				parent: field_wrapper,
+				render_input: true,
+			});
+
+			if (data.customer) {
+				customer_control_ref.set_value(data.customer);
+			}
+
+			// Navigation
+			const nav = document.createElement("div");
+			nav.className = "d-flex justify-content-end gap-2 pt-2";
+
+			const prev_btn = document.createElement("button");
+			prev_btn.className = "btn btn-default";
+			prev_btn.textContent = __("Previous");
+			prev_btn.addEventListener("click", () => {
+				current_step = 0;
+				render();
+			});
+			nav.appendChild(prev_btn);
+
+			const save_btn = document.createElement("button");
+			save_btn.className = "btn btn-primary";
+			save_btn.textContent = __("Save");
+			save_btn.addEventListener("click", () => {
+				const value = customer_control_ref.get_value();
+				if (!value) {
+					frappe.msgprint(__("Field {0} is required", [__("Customer")]));
+					return;
 				}
-			},
-		});
+				data.customer = value;
+				finish();
+			});
+			nav.appendChild(save_btn);
+
+			container.appendChild(nav);
+		}
+
+		function finish() {
+			dialog.hide();
+			frm.set_value("contract_type", data.contract_type);
+			if (data.customer) {
+				frm.set_value("customer", data.customer);
+			}
+		}
+
+		render();
+		dialog.show();
 	},
 
 	setup_headline(frm) {
