@@ -14,7 +14,7 @@
  "modified": "2025-03-17 09:43:54.552091",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "R\u00e9servations",
+ "name": "Bookings (FR)",
  "owner": "Administrator",
  "reference_module_onboarding": "Bookings",
  "steps": [
@@ -22,7 +22,7 @@
    "step": "Ressources"
   }
  ],
- "subtitle": "Configurez le module de r\u00e9servations",
- "success_message": "Vous \u00eates pr\u00eat\u00b7e \u00e0 utiliser le module de r\u00e9servations",
- "title": "R\u00e9servations"
+ "subtitle": "Configurez le module Bookings",
+ "success_message": "Vous \u00eates pr\u00eat\u00b7e \u00e0 utiliser le module Bookings",
+ "title": "Bookings"
 }

@@ -921,7 +921,7 @@ msgstr "Taux de réservation"
 #: bookings/desktop_icon/bookings.json bookings/install.py:334
 #: bookings/overrides/item.py:7 bookings/workspace_sidebar/bookings.json
 msgid "Bookings"
-msgstr "Réservations"
+msgstr "Bookings"
 
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:301
 msgid "Bookings (Hours)"
@@ -3457,7 +3457,7 @@ msgstr "Configurer le planning"
 #. Subtitle of the Module Onboarding 'Bookings'
 #: bookings/bookings/module_onboarding/bookings/bookings.json
 msgid "Setup the Bookings module"
-msgstr "Configurer le module Réservations"
+msgstr "Configurer le module Bookings"
 
 #. Label of the short_bookings_section (Section Break) field in DocType
 #. 'Booking Settings'
