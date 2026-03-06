@@ -378,20 +378,38 @@ frappe.ui.form.on("Booking Contract", {
 				return;
 			}
 
-			// Search bar
-			const search_input = document.createElement("input");
-			search_input.type = "text";
-			search_input.className = "form-control mb-3";
-			search_input.placeholder = __("Search...");
-			search_input.setAttribute("aria-label", __("Search contract types"));
-			search_input.addEventListener("input", () => {
-				const query = search_input.value.toLowerCase();
-				grid.querySelectorAll(".contract-type-card").forEach((card) => {
-					const match = card.dataset.label.toLowerCase().includes(query);
-					card.style.display = match ? "" : "none";
-				});
+			// Search via Link field
+			const search_wrapper = document.createElement("div");
+			search_wrapper.className = "mb-3";
+			container.appendChild(search_wrapper);
+
+			function select_contract_type(value) {
+				if (!value) return;
+				data.contract_type = value;
+				if (needs_customer) {
+					current_step = 1;
+					render();
+				} else {
+					finish();
+				}
+			}
+
+			const search_control = frappe.ui.form.make_control({
+				df: {
+					fieldname: "contract_type_search",
+					label: __("Search"),
+					fieldtype: "Link",
+					options: "Booking Contract Type",
+					placeholder: __("Search..."),
+					get_query: () => ({ filters: { disabled: 0 } }),
+				},
+				parent: search_wrapper,
+				render_input: true,
 			});
-			container.appendChild(search_input);
+			search_control.$input?.on("change", () => {
+				const value = search_control.get_value();
+				if (value) select_contract_type(value);
+			});
 
 			// Grid of contract type cards
 			const grid = document.createElement("div");
@@ -412,15 +430,7 @@ frappe.ui.form.on("Booking Contract", {
 					</div>
 					<span class="fw-semibold text-truncate">${frappe.utils.escape_html(ct.contract_type)}</span>
 				`;
-				card.addEventListener("click", () => {
-					data.contract_type = ct.name;
-					if (needs_customer) {
-						current_step = 1;
-						render();
-					} else {
-						finish();
-					}
-				});
+				card.addEventListener("click", () => select_contract_type(ct.name));
 				grid.appendChild(card);
 			});
 
