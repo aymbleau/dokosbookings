@@ -1,0 +1,12 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 1095,
+ "disabled": 1,
+ "doc_type": "Event Slot Booking",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "Bookings",
+ "name": "RET-RULE-EVENT-SLOT-BOOKING",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Creation"
+}

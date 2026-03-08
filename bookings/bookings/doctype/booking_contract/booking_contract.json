@@ -186,6 +186,7 @@
    "fetch_from": "contact_person.email_id",
    "fieldname": "email",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Email",
    "options": "Email",
    "read_only": 1
@@ -205,6 +206,7 @@
    "allow_on_submit": 1,
    "fieldname": "signature",
    "fieldtype": "Signature",
+   "is_personal_identification_data": 1,
    "label": "Signature",
    "no_copy": 1,
    "read_only": 1
@@ -319,6 +321,7 @@
   {
    "fieldname": "address_display",
    "fieldtype": "Text Editor",
+   "is_personal_identification_data": 1,
    "label": "Address",
    "read_only": 1
   },

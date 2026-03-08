@@ -1,0 +1,12 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 3650,
+ "disabled": 1,
+ "doc_type": "Booking Contract",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "Bookings",
+ "name": "RET-RULE-BOOKING-CONTRACT",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Last Modification"
+}

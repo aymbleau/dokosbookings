@@ -33,6 +33,7 @@
    "fieldname": "first_name",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "reqd": 1
   },
@@ -40,6 +41,7 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Last Name",
    "reqd": 1
   },
@@ -51,6 +53,7 @@
    "fieldname": "email",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Email Address",
    "options": "Email",
    "reqd": 1
@@ -58,6 +61,7 @@
   {
    "fieldname": "mobile_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Mobile Number",
    "options": "Phone"
   },
