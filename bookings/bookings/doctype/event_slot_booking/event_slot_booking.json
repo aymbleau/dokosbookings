@@ -62,6 +62,7 @@
    "fetch_from": "user.full_name",
    "fieldname": "user_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "User Name",
    "read_only": 1
   }
