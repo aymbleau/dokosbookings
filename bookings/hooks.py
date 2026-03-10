@@ -50,7 +50,9 @@ doctype_list_js = {
 	"Event": "public/js/event_list.js",
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+doctype_calendar_js = {
+	"Event": "public/js/event_calendar.js",
+}
 
 calendars = [
 	"Resource Booking",
@@ -77,6 +79,9 @@ calendars = [
 
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
+
+# automatically load and sync documents of this doctype from downstream apps
+importable_doctypes = ["Dashboard"]
 
 # Jinja
 # ----------

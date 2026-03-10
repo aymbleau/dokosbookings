@@ -497,6 +497,11 @@ msgstr "Crédits de réservation disponibles"
 msgid "Available slots"
 msgstr "Créneaux disponibles"
 
+#. Label of a Workspace Sidebar Item
+#: bookings/workspace_sidebar/bookings.json
+msgid "Availability"
+msgstr "Disponibilité"
+
 #. Label of a number card in the Dashboard Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Average Bookings Rate (last 3 months)"
@@ -917,12 +922,6 @@ msgstr "Taux de réservation"
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:189
 #: bookings/bookings/doctype/event_slot/event_slot.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:538
-#: bookings/bookings/module_onboarding/bookings/bookings.json
-#: bookings/desktop_icon/bookings.json bookings/install.py:334
-#: bookings/overrides/item.py:7 bookings/workspace_sidebar/bookings.json
-msgid "Bookings"
-msgstr "Bookings"
-
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:301
 msgid "Bookings (Hours)"
 msgstr "Réservations (Heures)"
@@ -935,6 +934,11 @@ msgstr "Permission du portail de réservations"
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:455
 msgid "By default the color set in the item master data. Used to visualize the booking in your calendar."
 msgstr "Par défaut, la couleur définie dans les données maîtres d'article. Utilisée pour visualiser la réservation dans votre calendrier."
+
+#. Label of a Workspace Sidebar Item
+#: bookings/workspace_sidebar/bookings.json
+msgid "Calendar"
+msgstr "Calendrier"
 
 #. Label of the calendar_color (Color) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -3339,6 +3343,11 @@ msgstr "Facture de vente"
 msgid "Sales Invoices"
 msgstr "Factures de vente"
 
+#. Label of a Workspace Sidebar Section
+#: bookings/workspace_sidebar/bookings.json
+msgid "Sales"
+msgstr "Ventes"
+
 #. Name of a role
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 msgid "Sales Manager"
@@ -4519,3 +4528,28 @@ msgstr "Aucune ressource liée"
 #: bookings/public/js/linked_resources_editor.js
 msgid "When this resource is booked, child bookings will be automatically created for each linked resource."
 msgstr "Lorsque cette ressource est réservée, des réservations enfants seront automatiquement créées pour chaque ressource liée."
+
+#. Labels of Workspace Sidebar Items
+#: bookings/workspace_sidebar/bookings.json
+msgid "Customers"
+msgstr "Clients"
+
+#: bookings/workspace_sidebar/bookings.json
+msgid "Items"
+msgstr "Articles"
+
+#: bookings/workspace_sidebar/bookings.json
+msgid "Planning"
+msgstr "Planning"
+
+#: bookings/workspace_sidebar/bookings.json
+msgid "Contract Types"
+msgstr "Types de contrats"
+
+#: bookings/workspace_sidebar/bookings.json
+msgid "Badge Types"
+msgstr "Types de badges"
+
+#: bookings/workspace_sidebar/bookings.json
+msgid "Reservations"
+msgstr "Réservations"
