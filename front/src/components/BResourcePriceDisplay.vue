@@ -16,7 +16,7 @@ defineProps<{
     />
 
     <div class="mr-auto font-semibold truncate">
-      {{ price.from_uom }}
+      {{ price.from_uom_label || price.from_uom }}
     </div>
 
     <BChevron v-if="chevron" title="Click to select this price" />
