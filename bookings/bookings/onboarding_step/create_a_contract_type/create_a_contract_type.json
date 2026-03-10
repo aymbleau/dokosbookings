@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create a Contract Type",
+ "creation": "2025-03-05 14:00:00.000000",
+ "description": "A contract type defines the terms of a subscription or membership: billing frequency, duration, included resources, and fees.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "en",
+ "modified": "2026-03-06 17:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Create a Contract Type",
+ "owner": "Administrator",
+ "reference_document": "Booking Contract Type",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create a contract type",
+ "validate_action": 1
+}

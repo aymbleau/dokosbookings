@@ -4553,3 +4553,147 @@ msgstr "Types de badges"
 #: bookings/workspace_sidebar/bookings.json
 msgid "Reservations"
 msgstr "Réservations"
+
+#. Module Onboarding: Bookings — action_labels
+#: bookings/bookings/onboarding_step/create_a_venue/create_a_venue.json
+msgid "Create a Venue"
+msgstr "Créer un lieu"
+
+#: bookings/bookings/onboarding_step/resources/resources.json
+msgid "Create a Resource"
+msgstr "Créer une ressource"
+
+#: bookings/bookings/onboarding_step/set_up_availability/set_up_availability.json
+msgid "Set up Availability"
+msgstr "Configurer les disponibilités"
+
+#: bookings/bookings/onboarding_step/create_a_customer/create_a_customer.json
+msgid "Create a Customer"
+msgstr "Créer un client"
+
+#: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
+msgid "Create a Contract Type"
+msgstr "Créer un type de contrat"
+
+#: bookings/bookings/onboarding_step/create_a_contract/create_a_contract.json
+msgid "Create a Contract"
+msgstr "Créer un contrat"
+
+#: bookings/bookings/onboarding_step/create_a_credit_type/create_a_credit_type.json
+msgid "Create a Credit Type"
+msgstr "Créer un type de crédit"
+
+#: bookings/bookings/onboarding_step/create_your_first_booking/create_your_first_booking.json
+msgid "Create your first Booking"
+msgstr "Créer votre première réservation"
+
+#: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
+msgid "Review Booking Settings"
+msgstr "Revoir les paramètres de réservation"
+
+#. Module Onboarding: Bookings — titles
+#: bookings/bookings/onboarding_step/create_a_venue/create_a_venue.json
+msgid "Create a venue"
+msgstr "Créez un lieu"
+
+#: bookings/bookings/onboarding_step/set_up_availability/set_up_availability.json
+msgid "Set up availability"
+msgstr "Configurez les disponibilités"
+
+#: bookings/bookings/onboarding_step/create_a_customer/create_a_customer.json
+msgid "Create a customer"
+msgstr "Créez un client"
+
+#: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
+msgid "Create a contract type"
+msgstr "Créez un type de contrat"
+
+#: bookings/bookings/onboarding_step/create_a_contract/create_a_contract.json
+msgid "Create a contract"
+msgstr "Créez un contrat"
+
+#: bookings/bookings/onboarding_step/create_a_credit_type/create_a_credit_type.json
+msgid "Create a credit type"
+msgstr "Créez un type de crédit"
+
+#: bookings/bookings/onboarding_step/create_your_first_booking/create_your_first_booking.json
+msgid "Create your first booking"
+msgstr "Créez votre première réservation"
+
+#: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
+msgid "Review booking settings"
+msgstr "Revoyez les paramètres de réservation"
+
+#. Module Onboarding: Bookings — descriptions
+#: bookings/bookings/onboarding_step/create_a_venue/create_a_venue.json
+msgid ""
+"A venue represents a physical location where your bookable resources are "
+"hosted (e.g. a coworking space, a sports facility, an event hall)."
+msgstr ""
+"Un lieu représente un espace physique où sont hébergées vos ressources "
+"réservables (ex. un espace de coworking, une salle de sport, une salle "
+"événementielle)."
+
+#: bookings/bookings/onboarding_step/resources/resources.json
+msgid ""
+"A resource is anything that can be booked: a meeting room, a desk, a piece "
+"of equipment, a court, etc."
+msgstr ""
+"Une ressource est tout ce qui peut être réservé : une salle de réunion, un "
+"bureau, un équipement, un terrain, etc."
+
+#: bookings/bookings/onboarding_step/set_up_availability/set_up_availability.json
+msgid ""
+"Define the weekly opening hours for your resources. You can also add "
+"exceptions for holidays or special closures."
+msgstr ""
+"Définissez les horaires d'ouverture hebdomadaires de vos ressources. Vous "
+"pouvez aussi ajouter des exceptions pour les jours fériés ou fermetures "
+"exceptionnelles."
+
+#: bookings/bookings/onboarding_step/create_a_customer/create_a_customer.json
+msgid ""
+"Create a customer who will book resources or subscribe to contracts."
+msgstr ""
+"Créez un client qui réservera des ressources ou souscrira à des contrats."
+
+#: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
+msgid ""
+"A contract type defines the terms of a subscription or membership: billing "
+"frequency, duration, included resources, and fees."
+msgstr ""
+"Un type de contrat définit les conditions d'un abonnement ou d'une "
+"adhésion : fréquence de facturation, durée, ressources incluses et tarifs."
+
+#: bookings/bookings/onboarding_step/create_a_contract/create_a_contract.json
+msgid ""
+"Subscribe a customer to a contract type. This grants them access to the "
+"resources included in the contract and sets up recurring billing."
+msgstr ""
+"Abonnez un client à un type de contrat. Cela lui donne accès aux ressources "
+"incluses dans le contrat et met en place la facturation récurrente."
+
+#: bookings/bookings/onboarding_step/create_a_credit_type/create_a_credit_type.json
+msgid ""
+"A credit type defines a prepaid package that customers can purchase and "
+"consume when booking resources (e.g. \"10 coworking days\")."
+msgstr ""
+"Un type de crédit définit un forfait prépayé que les clients peuvent "
+"acheter et consommer lors de la réservation de ressources (ex. « 10 "
+"journées de coworking »)."
+
+#: bookings/bookings/onboarding_step/create_your_first_booking/create_your_first_booking.json
+msgid ""
+"Everything is set up! Create a resource booking to verify that your "
+"configuration works end-to-end."
+msgstr ""
+"Tout est en place ! Créez une réservation de ressource pour vérifier que "
+"votre configuration fonctionne de bout en bout."
+
+#: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
+msgid ""
+"Fine-tune global settings: booking confirmation modes, credit validation, "
+"cancellation policies, and units of measure."
+msgstr ""
+"Ajustez les paramètres globaux : modes de confirmation des réservations, "
+"validation des crédits, politiques d'annulation et unités de mesure."

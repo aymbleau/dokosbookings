@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Create a Customer",
+ "creation": "2025-03-05 14:00:00.000000",
+ "description": "Create a customer who will book resources or subscribe to contracts.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "en",
+ "modified": "2026-03-06 17:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Create a Customer",
+ "owner": "Administrator",
+ "reference_document": "Customer",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Create a customer",
+ "validate_action": 1
+}
