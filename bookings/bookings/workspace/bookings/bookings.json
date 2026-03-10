@@ -212,7 +212,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-18 10:48:29.381347",
+ "modified": "2026-03-10 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
@@ -237,6 +237,6 @@
  "roles": [],
  "sequence_id": 1.0,
  "shortcuts": [],
- "title": "Dashboard",
+ "title": "Bookings",
  "type": "Workspace"
 }
