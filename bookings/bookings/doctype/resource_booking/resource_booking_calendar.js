@@ -27,6 +27,9 @@ frappe.views.calendar["Resource Booking"] = {
 	},
 	planning_options: {
 		initialView: "resourceTimelineWeek",
+		slotMinWidth: 40,
+		slotMinTime: "09:00:00",
+		slotMaxTime: "18:00:00",
 	},
 	get_events_method: "bookings.bookings.doctype.resource_booking.resource_booking.get_events_for_calendar",
 	calendar_print_config: {
