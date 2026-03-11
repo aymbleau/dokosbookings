@@ -3,3 +3,7 @@ import "./services_editor";
 import "./linked_resources_editor";
 import "./sales_common";
 import "./calendar_pages/workspace_calendar";
+import "./widgets/booking_heatmap";
+import "./widgets/occupancy_gauges";
+import "./widgets/credit_burndown";
+import "./widgets/availability_matrix";
