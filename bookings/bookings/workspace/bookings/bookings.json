@@ -7,12 +7,28 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}}]",
+ "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"wdg_occupancy\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Occupancy Gauges\",\"col\":6}},{\"id\":\"wdg_matrix\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Availability Matrix\",\"col\":6}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"wdg_heatmap\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Booking Heatmap\",\"col\":12}},{\"id\":\"wdg_burndown\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Credit Burndown\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [
   {
    "custom_block_name": "Bookings Workspace Calendar",
    "label": "Calendrier Global"
+  },
+  {
+   "custom_block_name": "Occupancy Gauges",
+   "label": "Occupancy Gauges"
+  },
+  {
+   "custom_block_name": "Availability Matrix",
+   "label": "Availability Matrix"
+  },
+  {
+   "custom_block_name": "Booking Heatmap",
+   "label": "Booking Heatmap"
+  },
+  {
+   "custom_block_name": "Credit Burndown",
+   "label": "Credit Burndown"
   }
  ],
  "docstatus": 0,
@@ -212,7 +228,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-10 18:00:00.000000",
+ "modified": "2026-03-10 18:01:21.037569",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",

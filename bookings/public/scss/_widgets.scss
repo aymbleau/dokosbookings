@@ -1,0 +1,375 @@
+/* Bookings Dashboard Widgets */
+/* Copyright (c) 2025, Dokos SAS and Contributors */
+
+:root {
+	--widget-radius: var(--border-radius-xl, 12px);
+	--widget-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+	--widget-bg: var(--fg-color, #fff);
+	--widget-accent: #0EA5A0;
+	--widget-accent-light: rgba(14, 165, 160, 0.08);
+}
+
+/* ─── Shared ─────────────────────────────────────────────────── */
+
+.booking-heatmap,
+.occupancy-gauges,
+.credit-burndown,
+.availability-matrix {
+	background: var(--widget-bg);
+	border-radius: var(--widget-radius);
+	box-shadow: var(--widget-shadow);
+	padding: var(--padding-lg, 20px);
+}
+
+.heatmap-header,
+.occupancy-header,
+.burndown-header,
+.matrix-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--padding-md, 15px);
+}
+
+.widget-filter-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+
+	.filter-chart {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		cursor: pointer;
+		padding: 4px 6px;
+		height: 28px;
+		min-width: max-content;
+		border: none;
+		border-radius: 8px;
+		background-color: var(--control-bg, #f4f5f6);
+		box-shadow: none;
+		color: rgb(124, 124, 124);
+		font-size: 12px;
+		transition: color 0.15s, background 0.15s;
+
+		&:hover {
+			color: var(--text-color, #1f272e);
+			background: var(--bg-light-gray, #f4f5f6);
+		}
+
+		&.active {
+			color: var(--primary, #2490ef);
+			background: var(--control-bg, #f4f5f6);
+		}
+	}
+}
+
+.heatmap-title,
+.occupancy-title,
+.burndown-title,
+.matrix-title {
+	font-size: var(--text-lg, 16px);
+	font-weight: 600;
+	color: var(--heading-color, #1f272e);
+}
+
+/* ─── Booking Heatmap ────────────────────────────────────────── */
+
+.booking-heatmap {
+	overflow-x: auto;
+
+	.chart-container {
+		display: flex;
+		justify-content: center;
+	}
+}
+
+.heatmap-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* ─── Occupancy Gauges ───────────────────────────────────────── */
+
+.occupancy-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: var(--padding-md, 15px);
+}
+
+.occupancy-gauge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+
+.gauge-ring-wrapper {
+	position: relative;
+	width: 72px;
+	height: 72px;
+}
+
+.gauge-ring {
+	width: 100%;
+	height: 100%;
+	transform: rotate(-90deg);
+}
+
+.gauge-bg {
+	stroke: var(--gray-200, #e2e6e9);
+	stroke-linecap: round;
+}
+
+.gauge-fill {
+	stroke-linecap: round;
+	transition: stroke-dasharray 0.6s ease;
+}
+
+.gauge-pct {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--text-color, #1f272e);
+}
+
+.gauge-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-color, #1f272e);
+	text-align: center;
+	max-width: 120px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.gauge-detail {
+	font-size: 11px;
+	color: var(--text-muted, #74808b);
+}
+
+.occupancy-empty {
+	padding: var(--padding-md, 15px);
+	text-align: center;
+}
+
+/* ─── Credit Burn-down ───────────────────────────────────────── */
+
+.burndown-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: var(--padding-md, 15px);
+}
+
+.burndown-card {
+	border: 1px solid var(--gray-200, #e2e6e9);
+	border-radius: var(--border-radius-lg, 8px);
+	padding: var(--padding-sm, 10px) var(--padding-md, 15px);
+}
+
+.burndown-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: 6px;
+}
+
+.burndown-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-color, #1f272e);
+}
+
+.burndown-balance {
+	font-size: 12px;
+	color: var(--text-muted, #74808b);
+}
+
+.burndown-sparkline {
+	width: 100%;
+	height: 40px;
+	display: block;
+}
+
+.sparkline-area {
+	fill: var(--widget-accent-light);
+}
+
+.sparkline-line {
+	stroke: var(--widget-accent);
+	stroke-width: 1.5;
+}
+
+.burndown-card-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 4px;
+	font-size: 11px;
+}
+
+.burndown-delta {
+	font-weight: 600;
+}
+
+.delta-down {
+	color: var(--red-500, #e24c4c);
+}
+
+.delta-stable {
+	color: var(--text-muted, #74808b);
+}
+
+.burndown-depletion-warning {
+	color: var(--orange-500, #e8891c);
+	font-weight: 600;
+}
+
+.burndown-depletion-ok {
+	color: var(--green-500, #29cd42);
+}
+
+.burndown-empty {
+	padding: var(--padding-md, 15px);
+	text-align: center;
+}
+
+/* ─── Availability Matrix ────────────────────────────────────── */
+
+.matrix-table {
+	overflow-x: auto;
+}
+
+.matrix-row {
+	display: grid;
+	grid-template-columns: minmax(120px, 160px) repeat(7, 1fr);
+	gap: 4px;
+	margin-bottom: 4px;
+}
+
+.matrix-row-header {
+	margin-bottom: 8px;
+}
+
+.matrix-resource-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-color, #1f272e);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	display: flex;
+	align-items: center;
+	padding-right: 8px;
+}
+
+.matrix-day-header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 4px 0;
+}
+
+.matrix-day-header.matrix-today {
+	color: var(--widget-accent);
+	font-weight: 700;
+}
+
+.matrix-day-name {
+	font-size: 11px;
+	text-transform: uppercase;
+	color: var(--text-muted, #74808b);
+	letter-spacing: 0.05em;
+}
+
+.matrix-today .matrix-day-name {
+	color: var(--widget-accent);
+}
+
+.matrix-day-num {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.matrix-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 36px;
+	border-radius: var(--border-radius-sm, 4px);
+	font-size: 12px;
+	font-weight: 500;
+	transition: transform 0.1s ease;
+}
+
+.matrix-cell:hover {
+	transform: scale(1.05);
+}
+
+.matrix-cell-open {
+	background: rgba(41, 205, 66, 0.12);
+	color: var(--green-600, #1f9c33);
+}
+
+.matrix-cell-partial {
+	background: rgba(236, 173, 64, 0.15);
+	color: var(--yellow-700, #a97b15);
+}
+
+.matrix-cell-full {
+	background: rgba(226, 76, 76, 0.12);
+	color: var(--red-600, #c73a3a);
+}
+
+.matrix-cell-closed {
+	background: var(--gray-100, #f4f5f6);
+	color: var(--text-light, #acb1b6);
+}
+
+.matrix-cell-text {
+	font-variant-numeric: tabular-nums;
+}
+
+.matrix-legend {
+	display: flex;
+	gap: var(--padding-md, 15px);
+	margin-top: var(--padding-md, 15px);
+	justify-content: flex-end;
+}
+
+.matrix-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	color: var(--text-muted, #74808b);
+}
+
+.matrix-legend-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+.matrix-empty {
+	padding: var(--padding-md, 15px);
+	text-align: center;
+}
+
+/* ─── Loading states ─────────────────────────────────────────── */
+
+.booking-heatmap-loading,
+.occupancy-loading,
+.burndown-loading,
+.matrix-loading {
+	padding: var(--padding-xl, 30px);
+	text-align: center;
+	color: var(--text-muted, #74808b);
+	font-size: 13px;
+}
