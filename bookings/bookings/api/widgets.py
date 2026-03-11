@@ -1,0 +1,255 @@
+# Copyright (c) 2025, Dokos SAS and Contributors
+# See license.txt
+
+from datetime import datetime
+
+import frappe
+from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
+
+
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+@frappe.whitelist()
+def get_booking_heatmap_data(start, end):
+	"""Return {date_str: booking_count} for confirmed bookings in the range."""
+	data = frappe.db.sql(
+		"""
+		SELECT DATE(starts_on) as day, COUNT(*) as cnt
+		FROM `tabResource Booking`
+		WHERE status IN ('Confirmed', 'Not confirmed')
+		AND starts_on >= %(start)s AND starts_on <= %(end)s
+		GROUP BY DATE(starts_on)
+		""",
+		{"start": start, "end": end},
+		as_dict=True,
+	)
+
+	return {str(row.day): row.cnt for row in data}
+
+
+def _get_daily_available_hours(resource_name, weekday):
+	"""Return total available hours for a resource on a given weekday.
+
+	Finds all Booking Availability records linked via Booking Resource Pricing,
+	collects their time slots for the weekday, merges overlapping intervals,
+	and returns the sum of merged durations in hours.
+	"""
+	day_name = DAY_NAMES[weekday]
+
+	slots = frappe.db.sql(
+		"""
+		SELECT DISTINCT bas.day, bas.start_time, bas.end_time
+		FROM `tabBooking Resource Pricing` brp
+		JOIN `tabBooking Availability Slot` bas ON bas.parent = brp.availability
+		WHERE brp.parent = %(resource)s
+		AND brp.parenttype = 'Booking Resource'
+		AND bas.day = %(day)s
+		""",
+		{"resource": resource_name, "day": day_name},
+		as_dict=True,
+	)
+
+	if not slots:
+		return 0.0
+
+	# Convert timedelta start_time/end_time to (start_seconds, end_seconds)
+	intervals = []
+	for slot in slots:
+		start_sec = slot.start_time.total_seconds()
+		end_sec = slot.end_time.total_seconds()
+		if end_sec > start_sec:
+			intervals.append((start_sec, end_sec))
+
+	if not intervals:
+		return 0.0
+
+	# Merge overlapping intervals
+	intervals.sort()
+	merged = [intervals[0]]
+	for start_sec, end_sec in intervals[1:]:
+		prev_start, prev_end = merged[-1]
+		if start_sec <= prev_end:
+			merged[-1] = (prev_start, max(prev_end, end_sec))
+		else:
+			merged.append((start_sec, end_sec))
+
+	return sum((end - start) / 3600.0 for start, end in merged)
+
+
+def _get_booked_hours(resource_name, day_start, day_end):
+	"""Return total booked hours for a resource on a given day.
+
+	Each booking is clipped to the day boundaries before summing.
+	"""
+	bookings = frappe.db.sql(
+		"""
+		SELECT starts_on, ends_on FROM `tabResource Booking`
+		WHERE booking_resource = %(resource)s
+		AND status IN ('Confirmed', 'Not confirmed')
+		AND starts_on <= %(day_end)s AND ends_on >= %(day_start)s
+		""",
+		{"resource": resource_name, "day_start": day_start, "day_end": day_end},
+		as_dict=True,
+	)
+
+	total_hours = 0.0
+	for booking in bookings:
+		effective_start = max(booking.starts_on, day_start)
+		effective_end = min(booking.ends_on, day_end)
+		delta = (effective_end - effective_start).total_seconds()
+		if delta > 0:
+			total_hours += delta / 3600.0
+
+	return total_hours
+
+
+@frappe.whitelist()
+def get_occupancy_data():
+	"""Return per-resource occupancy for today (in hours)."""
+	now = now_datetime()
+	today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+	today_end = now.replace(hour=23, minute=59, second=59, microsecond=0)
+
+	resources = frappe.get_all(
+		"Booking Resource",
+		filters={"disabled": 0},
+		fields=["name", "label", "simultaneous_bookings_allowed"],
+	)
+
+	result = []
+	for resource in resources:
+		simultaneous = cint(resource.simultaneous_bookings_allowed) or 1
+		available_hours = _get_daily_available_hours(resource.name, now.weekday())
+		booked_hours = _get_booked_hours(resource.name, today_start, today_end)
+
+		result.append({
+			"label": resource.label,
+			"booked": flt(booked_hours, 2),
+			"capacity": flt(available_hours * simultaneous, 2),
+		})
+
+	return result
+
+
+@frappe.whitelist()
+def get_credit_burndown_data(days=30):
+	"""Return per-credit-type consumption sparkline data."""
+	days = cint(days) or 30
+	end_date = getdate(today())
+	start_date = add_days(end_date, -days)
+
+	credit_types = frappe.get_all(
+		"Booking Credit Type",
+		filters={"disabled": 0},
+		fields=["name", "label"],
+	)
+
+	result = []
+	for ct in credit_types:
+		ledger_entries = frappe.db.sql(
+			"""
+			SELECT DATE(date) as day, SUM(credits) as net
+			FROM `tabBooking Credit Ledger`
+			WHERE booking_credit_type = %(ct)s
+			AND date >= %(start)s AND date <= %(end)s
+			GROUP BY DATE(date)
+			ORDER BY DATE(date) ASC
+			""",
+			{"ct": ct.name, "start": start_date, "end": end_date},
+			as_dict=True,
+		)
+
+		total_available = cint(
+			frappe.db.sql(
+				"""
+				SELECT COALESCE(SUM(balance), 0) FROM `tabBooking Credit`
+				WHERE booking_credit_type = %s AND docstatus = 1
+				AND (expiration_date IS NULL OR expiration_date >= %s)
+				""",
+				(ct.name, today()),
+			)[0][0]
+		)
+
+		credits_before = cint(
+			frappe.db.sql(
+				"""
+				SELECT COALESCE(SUM(credits), 0) FROM `tabBooking Credit Ledger`
+				WHERE booking_credit_type = %s AND date < %s
+				""",
+				(ct.name, start_date),
+			)[0][0]
+		)
+
+		daily_map = {str(e.day): cint(e.net) for e in ledger_entries}
+		series = []
+		running = credits_before
+		cursor = start_date
+
+		while cursor <= end_date:
+			day_str = str(cursor)
+			running += daily_map.get(day_str, 0)
+			series.append({"date": day_str, "balance": max(0, running)})
+			cursor = add_days(cursor, 1)
+
+		projected_depletion_days = None
+		if len(series) >= 2:
+			first_balance = series[0]["balance"]
+			last_balance = series[-1]["balance"]
+			consumed = first_balance - last_balance
+			if consumed > 0 and last_balance > 0:
+				daily_rate = consumed / days
+				projected_depletion_days = round(last_balance / daily_rate)
+			elif consumed > 0 and last_balance <= 0:
+				projected_depletion_days = 0
+
+		result.append({
+			"label": ct.label,
+			"series": series,
+			"total_available": total_available,
+			"projected_depletion_days": projected_depletion_days,
+		})
+
+	return result
+
+
+@frappe.whitelist()
+def get_availability_matrix_data(start):
+	"""Return 7-day availability matrix for all resources (in hours)."""
+	start_date = getdate(start)
+	days = [str(add_days(start_date, i)) for i in range(7)]
+
+	resources = frappe.get_all(
+		"Booking Resource",
+		filters={"disabled": 0},
+		fields=["name", "label", "simultaneous_bookings_allowed"],
+		order_by="label asc",
+	)
+
+	matrix = {}
+	resource_labels = []
+
+	for resource in resources:
+		resource_labels.append(resource.label)
+		matrix[resource.label] = {}
+
+		simultaneous = cint(resource.simultaneous_bookings_allowed) or 1
+
+		for day_str in days:
+			day_date = getdate(day_str)
+			day_start = datetime(day_date.year, day_date.month, day_date.day, 0, 0, 0)
+			day_end = datetime(day_date.year, day_date.month, day_date.day, 23, 59, 59)
+
+			available_hours = _get_daily_available_hours(resource.name, day_date.weekday())
+			booked_hours = _get_booked_hours(resource.name, day_start, day_end)
+
+			matrix[resource.label][day_str] = {
+				"booked": flt(booked_hours, 2),
+				"capacity": flt(available_hours * simultaneous, 2),
+			}
+
+	return {
+		"resources": resource_labels,
+		"days": days,
+		"matrix": matrix,
+	}
