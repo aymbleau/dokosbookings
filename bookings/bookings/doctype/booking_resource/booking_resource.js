@@ -351,6 +351,7 @@ class ResourcePricingTable {
 					this.frm.add_child("prices", new_item);
 				});
 				this.refresh();
+				frm.dirty();
 			});
 
 			const upDownButtons = document.createElement("div");
