@@ -73,7 +73,7 @@ const title = computed(
 useTitle(title);
 
 const can_be_booked = computed(() => {
-  return res.data.prices.length && !missing_badges.value.length
+  return res.data?.prices?.length && !missing_badges.value.length
 })
 
 const missing_badges = computed(() => {
