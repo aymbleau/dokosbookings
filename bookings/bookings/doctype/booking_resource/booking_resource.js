@@ -350,8 +350,8 @@ class ResourcePricingTable {
 				new_items.forEach((new_item) => {
 					this.frm.add_child("prices", new_item);
 				});
+				this.frm.dirty();
 				this.refresh();
-				frm.dirty();
 			});
 
 			const upDownButtons = document.createElement("div");
@@ -420,7 +420,7 @@ class ResourcePricingTable {
 
 	get_secondary_action() {
 		const secondary_action = () => openCreateUomDialog((name) => {
-			const row = frm.get_field("prices").grid.add_new_row(null, null, null, { uom: name });
+			const row = this.frm.get_field("prices").grid.add_new_row(null, null, null, { uom: name });
 			frappe.model.set_value(row.doctype, row.name, "uom", name);
 		});
 		const label = __("Create {0}", [__("UOM")]);
