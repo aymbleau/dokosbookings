@@ -64,7 +64,7 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <div v-if="venueOptions.length" class="text-[16px] leading-normal shadow-input rounded-sm px-2 py-1 font-medium">
+          <div v-if="venueOptions.length > 1" class="venue-dropdown text-[16px] leading-normal shadow-input rounded-sm px-2 py-1">
             <BAutocomplete
               v-model="selectedVenue"
               placeholder="Tous les lieux"
@@ -137,3 +137,10 @@ const filteredEvents = computed(() => {
     </BLayoutPage>
   </BLayout>
 </template>
+
+<style scoped>
+.venue-dropdown :deep(.opacity-60) {
+  opacity: 1;
+  color: #9ca3af;
+}
+</style>
