@@ -22,15 +22,31 @@ const { res, data } = useCachedResource<booking_event_t[]>(
 );
 
 const categoryFiltered = ref<booking_event_t[]>([]);
-const filteredEvents = ref<booking_event_t[]>([]);
+const selectedVenue = ref("");
+
+const hasCategories = computed(() => data.value?.some((e) => e.category_label));
 
 function handleCategoryFiltered(items: booking_event_t[]) {
   categoryFiltered.value = items;
 }
 
-function handleVenueFiltered(items: booking_event_t[]) {
-  filteredEvents.value = items;
-}
+const afterCategoryFilter = computed(() =>
+  hasCategories.value ? categoryFiltered.value : (data.value || []),
+);
+
+const venueOptions = computed(() => {
+  if (!afterCategoryFilter.value?.length) return [];
+  const venues = new Set<string>();
+  for (const item of afterCategoryFilter.value) {
+    if (item.venue_label) venues.add(item.venue_label);
+  }
+  return Array.from(venues).sort().map((v) => ({ label: v, value: v }));
+});
+
+const filteredEvents = computed(() => {
+  if (!selectedVenue.value) return afterCategoryFilter.value;
+  return afterCategoryFilter.value.filter((e) => e.venue_label === selectedVenue.value);
+});
 </script>
 
 <template>
@@ -52,16 +68,26 @@ function handleVenueFiltered(items: booking_event_t[]) {
       <template v-if="res.loading"> Chargement… </template>
       <template v-else-if="!data?.length"> Aucun évènement </template>
       <template v-else>
-        <BBadgeFilters
-          :items="data"
-          filter-key="category_label"
-          @filtered="handleCategoryFiltered"
-        />
-        <BBadgeFilters
-          :items="categoryFiltered"
-          filter-key="venue_label"
-          @filtered="handleVenueFiltered"
-        />
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div v-if="hasCategories" class="flex-1 min-w-0">
+            <label class="block text-sm font-semibold mb-1">Catégorie</label>
+            <BBadgeFilters
+              class="!mb-0"
+              :items="data"
+              filter-key="category_label"
+              @filtered="handleCategoryFiltered"
+            />
+          </div>
+          <div v-if="venueOptions.length" class="w-48 shrink-0">
+            <BInput
+              v-model="selectedVenue"
+              type="select"
+              label="Lieu"
+              placeholder="Tous les lieux"
+              :options="venueOptions"
+            />
+          </div>
+        </div>
 
         <template v-for="group in groupEvents(filteredEvents)">
           <div v-if="group.events.length">
