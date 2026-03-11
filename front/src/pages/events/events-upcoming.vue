@@ -69,6 +69,7 @@ const filteredEvents = computed(() => {
               v-model="selectedVenue"
               placeholder="Tous les lieux"
               :options="venueOptions"
+              :filterable="false"
             >
               <template #prefix>
                 <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 opacity-60 shrink-0" />
@@ -142,5 +143,10 @@ const filteredEvents = computed(() => {
 .venue-dropdown :deep(.opacity-60) {
   opacity: 1;
   color: #9ca3af;
+}
+.venue-dropdown :deep(.relative.px-1\.5) {
+  height: 0;
+  overflow: hidden;
+  padding: 0;
 }
 </style>
