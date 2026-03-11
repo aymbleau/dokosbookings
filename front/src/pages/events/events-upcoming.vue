@@ -63,18 +63,19 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <div v-if="venueOptions.length > 1" class="venue-select flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1">
+          <label v-if="venueOptions.length > 1" class="venue-select relative flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1 cursor-pointer">
             <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-gray-400 shrink-0" />
             <select
               v-model="selectedVenue"
-              class="appearance-none bg-transparent outline-none cursor-pointer p-0 border-0"
+              class="appearance-none bg-transparent outline-none cursor-pointer p-0 border-0 pr-5"
             >
               <option value="">Tous les lieux</option>
               <option v-for="opt in venueOptions" :key="opt.value" :value="opt.value">
                 {{ opt.label }}
               </option>
             </select>
-          </div>
+            <FeatherIcon name="chevron-down" class="h-4 w-4 text-gray-400 shrink-0 absolute right-2 pointer-events-none" />
+          </label>
         </BHeaderActions>
       </BHeader>
 
