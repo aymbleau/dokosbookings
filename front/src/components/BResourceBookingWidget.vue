@@ -94,10 +94,6 @@ watch(price, () => {
   }
 })
 
-const can_be_booked = computed(() => {
-  return res.resource?.data.prices.length && !missing_badges.value.length
-})
-
 const missing_badges = computed(() => {
   const required_badges = res.resource?.data?.badges;
   return required_badges?.filter(badge => {
@@ -171,7 +167,7 @@ useTitle(computed(() => "Réserver - " + title.value));
         </BButton>
       </div>
     </div>
-    <div v-else-if="!can_be_booked">
+    <div v-else-if="missing_badges.length">
       <BHeader2> Vous n'êtes pas autorisé·e à réserver cette ressource </BHeader2>
       <div>Il vous manque les badges suivants :</div>
       <BLayoutGrid>
@@ -181,7 +177,7 @@ useTitle(computed(() => "Réserver - " + title.value));
         />
       </BLayoutGrid>
     </div>
-    <div v-else class="flex flex-col gap-2">
+    <div v-else-if="resource.prices?.length" class="flex flex-col gap-2">
       <BHeader2> Choisissez un tarif </BHeader2>
       <BLayoutGrid>
         <BResourcePrice
