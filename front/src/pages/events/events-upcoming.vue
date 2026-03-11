@@ -44,6 +44,10 @@ const venueOptions = computed(() => {
   return Array.from(venues).sort().map((v) => ({ label: v, value: v }));
 });
 
+const selectedVenueLabel = computed(() =>
+  venueOptions.value.find((o) => o.value === selectedVenue.value)?.label || "Tous les lieux",
+);
+
 const filteredEvents = computed(() => {
   if (!selectedVenue.value) return afterCategoryFilter.value;
   return afterCategoryFilter.value.filter((e) => e.venue_label === selectedVenue.value);
@@ -65,16 +69,17 @@ const filteredEvents = computed(() => {
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
           <label v-if="venueOptions.length > 1" class="venue-select relative flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1 cursor-pointer">
             <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-gray-400 shrink-0" />
+            <span :class="selectedVenue ? 'text-current' : 'text-gray-400'">{{ selectedVenueLabel }}</span>
+            <FeatherIcon name="chevron-down" class="h-4 w-4 ml-1.5 text-gray-400 shrink-0" />
             <select
               v-model="selectedVenue"
-              class="appearance-none bg-transparent outline-none cursor-pointer p-0 border-0 pr-5"
+              class="absolute inset-0 opacity-0 cursor-pointer"
             >
               <option value="">Tous les lieux</option>
               <option v-for="opt in venueOptions" :key="opt.value" :value="opt.value">
                 {{ opt.label }}
               </option>
             </select>
-            <FeatherIcon name="chevron-down" class="h-4 w-4 text-gray-400 shrink-0 absolute right-2 pointer-events-none" />
           </label>
         </BHeaderActions>
       </BHeader>
@@ -139,11 +144,3 @@ const filteredEvents = computed(() => {
   </BLayout>
 </template>
 
-<style scoped>
-.venue-select select {
-  color: inherit;
-}
-.venue-select select:has(option[value=""]:checked) {
-  color: #9ca3af;
-}
-</style>
