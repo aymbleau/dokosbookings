@@ -68,9 +68,9 @@ const filteredEvents = computed(() => {
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
           <label v-if="venueOptions.length > 1" class="venue-select relative flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1 cursor-pointer">
-            <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-gray-400 shrink-0" />
-            <span :class="selectedVenue ? 'text-current' : 'text-gray-400'">{{ selectedVenueLabel }}</span>
-            <FeatherIcon name="chevron-down" class="h-4 w-4 ml-1.5 text-gray-400 shrink-0" />
+            <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-[#999] shrink-0" />
+            <span :class="selectedVenue ? 'text-current' : 'text-[#999]'">{{ selectedVenueLabel }}</span>
+            <FeatherIcon name="chevron-down" class="h-4 w-4 ml-1.5 text-[#999] shrink-0" />
             <select
               v-model="selectedVenue"
               class="absolute inset-0 opacity-0 cursor-pointer"
