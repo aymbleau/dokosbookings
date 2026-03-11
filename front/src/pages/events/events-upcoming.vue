@@ -62,31 +62,28 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
+          <div v-if="venueOptions.length" class="w-48">
+            <BInput
+              v-model="selectedVenue"
+              type="select"
+              placeholder="Tous les lieux"
+              :options="venueOptions"
+            />
+          </div>
         </BHeaderActions>
       </BHeader>
 
       <template v-if="res.loading"> Chargement… </template>
       <template v-else-if="!data?.length"> Aucun évènement </template>
       <template v-else>
-        <div class="flex flex-wrap items-end gap-4 mb-4">
-          <div v-if="hasCategories" class="flex-1 min-w-0">
-            <label class="block text-sm font-semibold mb-1">Catégorie</label>
-            <BBadgeFilters
-              class="!mb-0"
-              :items="data"
-              filter-key="category_label"
-              @filtered="handleCategoryFiltered"
-            />
-          </div>
-          <div v-if="venueOptions.length" class="w-48 shrink-0">
-            <BInput
-              v-model="selectedVenue"
-              type="select"
-              label="Lieu"
-              placeholder="Tous les lieux"
-              :options="venueOptions"
-            />
-          </div>
+        <div v-if="hasCategories" class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="text-sm text-gray-500">Catégorie</span>
+          <BBadgeFilters
+            class="!mb-0"
+            :items="data"
+            filter-key="category_label"
+            @filtered="handleCategoryFiltered"
+          />
         </div>
 
         <template v-for="group in groupEvents(filteredEvents)">
