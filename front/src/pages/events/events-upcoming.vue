@@ -5,7 +5,6 @@ import { formatDateTimeRange } from "@/composables/datetime";
 import { groupEvents } from "@/composables/events";
 import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
-import BAutocomplete from "@/dokos-ui/components/inputs/BAutocomplete.vue";
 import { BHeader, BHeader2, BHeaderActions, BInput, BLayout, BLayoutGrid, BLayoutPage, BRichCard } from "@/dokos-ui";
 import { booking_event_t } from "@/types";
 import { useUrlSearchParams } from "@vueuse/core";
@@ -64,17 +63,17 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <div v-if="venueOptions.length > 1" class="venue-dropdown text-[16px] leading-normal shadow-input rounded-sm px-2 py-1">
-            <BAutocomplete
+          <div v-if="venueOptions.length > 1" class="venue-select flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1">
+            <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-gray-400 shrink-0" />
+            <select
               v-model="selectedVenue"
-              placeholder="Tous les lieux"
-              :options="venueOptions"
-              :filterable="false"
+              class="appearance-none bg-transparent outline-none cursor-pointer pr-4"
             >
-              <template #prefix>
-                <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 opacity-60 shrink-0" />
-              </template>
-            </BAutocomplete>
+              <option value="">Tous les lieux</option>
+              <option v-for="opt in venueOptions" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </option>
+            </select>
           </div>
         </BHeaderActions>
       </BHeader>
@@ -140,13 +139,10 @@ const filteredEvents = computed(() => {
 </template>
 
 <style scoped>
-.venue-dropdown :deep(.opacity-60) {
-  opacity: 1;
-  color: #9ca3af;
+.venue-select select {
+  color: inherit;
 }
-.venue-dropdown :deep(.relative.px-1\.5) {
-  height: 0;
-  overflow: hidden;
-  padding: 0;
+.venue-select select:has(option[value=""]:checked) {
+  color: #9ca3af;
 }
 </style>
