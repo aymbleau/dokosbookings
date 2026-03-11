@@ -59,6 +59,8 @@ def ui_get_cart():
 		return None
 
 	cart = _get_cart_quotation(party=party)
+	for item in cart.get("items", []):
+		item.uom = frappe._(item.uom or "")
 	return cart
 
 
