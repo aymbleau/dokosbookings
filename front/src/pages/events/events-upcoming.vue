@@ -67,7 +67,7 @@ const filteredEvents = computed(() => {
             <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-gray-400 shrink-0" />
             <select
               v-model="selectedVenue"
-              class="appearance-none bg-transparent outline-none cursor-pointer p-0"
+              class="appearance-none bg-transparent outline-none cursor-pointer p-0 border-0"
             >
               <option value="">Tous les lieux</option>
               <option v-for="opt in venueOptions" :key="opt.value" :value="opt.value">
