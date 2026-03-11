@@ -64,7 +64,7 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <div v-if="venueOptions.length" class="text-sm">
+          <div v-if="venueOptions.length" class="text-base">
             <BAutocomplete
               v-model="selectedVenue"
               class="shadow-input rounded-sm px-2 py-1.5 font-medium"
