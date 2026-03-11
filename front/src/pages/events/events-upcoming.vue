@@ -64,17 +64,18 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <BAutocomplete
-            v-if="venueOptions.length"
-            v-model="selectedVenue"
-            class="w-48 shadow-input rounded-sm px-2 py-1 font-medium"
-            placeholder="Tous les lieux"
-            :options="venueOptions"
-          >
-            <template #prefix>
-              <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 opacity-60 shrink-0" />
-            </template>
-          </BAutocomplete>
+          <div v-if="venueOptions.length" class="text-sm">
+            <BAutocomplete
+              v-model="selectedVenue"
+              class="shadow-input rounded-sm px-2 py-1.5 font-medium"
+              placeholder="Tous les lieux"
+              :options="venueOptions"
+            >
+              <template #prefix>
+                <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 opacity-60 shrink-0" />
+              </template>
+            </BAutocomplete>
+          </div>
         </BHeaderActions>
       </BHeader>
 
