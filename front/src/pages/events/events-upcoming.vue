@@ -36,9 +36,9 @@ const afterCategoryFilter = computed(() =>
 );
 
 const venueOptions = computed(() => {
-  if (!afterCategoryFilter.value?.length) return [];
+  if (!data.value?.length) return [];
   const venues = new Set<string>();
-  for (const item of afterCategoryFilter.value) {
+  for (const item of data.value) {
     if (item.venue_label) venues.add(item.venue_label);
   }
   return Array.from(venues).sort().map((v) => ({ label: v, value: v }));
