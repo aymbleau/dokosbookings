@@ -67,7 +67,7 @@ const filteredEvents = computed(() => {
           <BAutocomplete
             v-if="venueOptions.length"
             v-model="selectedVenue"
-            class="text-base w-48 shadow-input rounded-sm px-2 py-1 font-medium"
+            class="w-48 shadow-input rounded-sm px-2 py-1 font-medium"
             placeholder="Tous les lieux"
             :options="venueOptions"
           >
