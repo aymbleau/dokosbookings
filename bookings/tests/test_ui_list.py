@@ -72,3 +72,50 @@ class TestListEndpoints(IntegrationTestCase):
 
 		result = list_bookings()
 		self.assertIsInstance(result, list)
+
+	def test_list_events_returns_category_and_venue_labels(self):
+		from bookings.ui.api_handlers.event import list_events
+
+		if not frappe.db.exists("Booking Event Category", "_Test Category"):
+			frappe.get_doc({"doctype": "Booking Event Category", "label": "_Test Category"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Booking Venue", "_Test Venue"):
+			frappe.get_doc({"doctype": "Booking Venue", "label": "_Test Venue"}).insert(ignore_permissions=True)
+
+		event = frappe.get_doc({
+			"doctype": "Event",
+			"subject": "_Test Event With Filters",
+			"starts_on": frappe.utils.now_datetime(),
+			"ends_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=1),
+			"event_type": "Public",
+			"category": "_Test Category",
+			"venue": "_Test Venue",
+		}).insert(ignore_permissions=True)
+
+		try:
+			result = list_events()
+			matching = [e for e in result if e["id"] == event.name]
+			self.assertEqual(len(matching), 1)
+			self.assertEqual(matching[0]["category_label"], "_Test Category")
+			self.assertEqual(matching[0]["venue_label"], "_Test Venue")
+		finally:
+			event.delete(force=True)
+
+	def test_list_events_empty_category_and_venue(self):
+		from bookings.ui.api_handlers.event import list_events
+
+		event = frappe.get_doc({
+			"doctype": "Event",
+			"subject": "_Test Event No Filters",
+			"starts_on": frappe.utils.now_datetime(),
+			"ends_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=1),
+			"event_type": "Public",
+		}).insert(ignore_permissions=True)
+
+		try:
+			result = list_events()
+			matching = [e for e in result if e["id"] == event.name]
+			self.assertEqual(len(matching), 1)
+			self.assertEqual(matching[0]["category_label"], "")
+			self.assertEqual(matching[0]["venue_label"], "")
+		finally:
+			event.delete(force=True)
