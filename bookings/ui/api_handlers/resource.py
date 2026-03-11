@@ -70,7 +70,7 @@ def get_resource(route: str):
 		"can_write": can_write,
 		"services": resource.render_services(),
 		"prices": sorted(
-			[{**x.__dict__, "from_uom": frappe._(x.from_uom)} for x in resource.get_website_prices()],
+			[{**x.__dict__, "from_uom_label": frappe._(x.from_uom)} for x in resource.get_website_prices()],
 			key=lambda p: (p.get("price_doc") or {}).get("rate") or 0,
 		),
 		"contracts": resource.grab_contract_types(),

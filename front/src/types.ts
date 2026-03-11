@@ -78,6 +78,7 @@ export interface book_resource_param_t {
 }
 export interface booking_resource_price_t {
   from_uom: string
+  from_uom_label?: string
   to_uom: string
   target_type: "Minute" | "Day" | "Week" | "Month" | "Year"
   conversion_factor: number
