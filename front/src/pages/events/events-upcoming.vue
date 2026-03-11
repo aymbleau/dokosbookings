@@ -5,9 +5,11 @@ import { formatDateTimeRange } from "@/composables/datetime";
 import { groupEvents } from "@/composables/events";
 import { useCachedResource } from "@/composables/resource";
 import { strip } from "@/composables/strip";
+import BAutocomplete from "@/dokos-ui/components/inputs/BAutocomplete.vue";
 import { BHeader, BHeader2, BHeaderActions, BInput, BLayout, BLayoutGrid, BLayoutPage, BRichCard } from "@/dokos-ui";
 import { booking_event_t } from "@/types";
 import { useUrlSearchParams } from "@vueuse/core";
+import { FeatherIcon } from "frappe-ui";
 import { computed, ref } from "vue";
 
 const search = useUrlSearchParams<{ q: string }>();
@@ -62,14 +64,17 @@ const filteredEvents = computed(() => {
             Voir mes inscriptions
           </BButton>
           <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
-          <div v-if="venueOptions.length" class="w-48">
-            <BInput
-              v-model="selectedVenue"
-              type="select"
-              placeholder="Tous les lieux"
-              :options="venueOptions"
-            />
-          </div>
+          <BAutocomplete
+            v-if="venueOptions.length"
+            v-model="selectedVenue"
+            class="text-base w-48 shadow-input rounded-sm px-2 py-1 font-medium"
+            placeholder="Tous les lieux"
+            :options="venueOptions"
+          >
+            <template #prefix>
+              <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 opacity-60 shrink-0" />
+            </template>
+          </BAutocomplete>
         </BHeaderActions>
       </BHeader>
 
@@ -77,7 +82,6 @@ const filteredEvents = computed(() => {
       <template v-else-if="!data?.length"> Aucun évènement </template>
       <template v-else>
         <div v-if="hasCategories" class="flex flex-wrap items-center gap-2 mb-4">
-          <span class="text-sm text-gray-500">Catégorie</span>
           <BBadgeFilters
             class="!mb-0"
             :items="data"
