@@ -28,102 +28,131 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 		item_group = frappe.get_value("Item Group", {"parent_item_group": ""})
 
 		# Calendar with weekday 08:00–18:00 (10h/day)
-		cls.calendar_weekday = frappe.get_doc({
-			"doctype": "Booking Availability",
-			"title": "_Test Widget Calendar Weekday",
-			"slots": [
-				{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"}
-				for d in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-			],
-		}).insert(ignore_if_duplicate=True)
+		cls.calendar_weekday = frappe.get_doc(
+			{
+				"doctype": "Booking Availability",
+				"title": "_Test Widget Calendar Weekday",
+				"slots": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"}
+					for d in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+				],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Calendar with evening slots 18:00–22:00 (4h/day) on weekdays
-		cls.calendar_evening = frappe.get_doc({
-			"doctype": "Booking Availability",
-			"title": "_Test Widget Calendar Evening",
-			"slots": [
-				{"day": d, "start_time": "18:00:00", "end_time": "22:00:00"}
-				for d in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-			],
-		}).insert(ignore_if_duplicate=True)
+		cls.calendar_evening = frappe.get_doc(
+			{
+				"doctype": "Booking Availability",
+				"title": "_Test Widget Calendar Evening",
+				"slots": [
+					{"day": d, "start_time": "18:00:00", "end_time": "22:00:00"}
+					for d in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+				],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Calendar with overlapping slot: 09:00–14:00 on Monday (overlaps with weekday 08:00–18:00)
-		cls.calendar_overlap = frappe.get_doc({
-			"doctype": "Booking Availability",
-			"title": "_Test Widget Calendar Overlap",
-			"slots": [
-				{"day": "Monday", "start_time": "09:00:00", "end_time": "14:00:00"},
-			],
-		}).insert(ignore_if_duplicate=True)
+		cls.calendar_overlap = frappe.get_doc(
+			{
+				"doctype": "Booking Availability",
+				"title": "_Test Widget Calendar Overlap",
+				"slots": [
+					{"day": "Monday", "start_time": "09:00:00", "end_time": "14:00:00"},
+				],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Resource A: single pricing row → weekday calendar, simultaneous=1
-		cls.resource_a = frappe.get_doc({
-			"doctype": "Booking Resource",
-			"label": "_Test Widget Resource A",
-			"item_group": item_group,
-			"simultaneous_bookings_allowed": 1,
-			"disabled": 0,
-			"prices": [{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name}],
-		}).insert(ignore_if_duplicate=True)
+		cls.resource_a = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "_Test Widget Resource A",
+				"item_group": item_group,
+				"simultaneous_bookings_allowed": 1,
+				"disabled": 0,
+				"prices": [{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name}],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Resource B: two pricing rows → disjoint availabilities, simultaneous=2
-		cls.resource_b = frappe.get_doc({
-			"doctype": "Booking Resource",
-			"label": "_Test Widget Resource B",
-			"item_group": item_group,
-			"simultaneous_bookings_allowed": 2,
-			"disabled": 0,
-			"prices": [
-				{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
-				{"uom": "Half-day", "rate": 30, "availability": cls.calendar_evening.name},
-			],
-		}).insert(ignore_if_duplicate=True)
+		cls.resource_b = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "_Test Widget Resource B",
+				"item_group": item_group,
+				"simultaneous_bookings_allowed": 2,
+				"disabled": 0,
+				"prices": [
+					{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
+					{"uom": "Half-day", "rate": 30, "availability": cls.calendar_evening.name},
+				],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Resource C: two pricing rows with overlapping availability, simultaneous=1
-		cls.resource_c = frappe.get_doc({
-			"doctype": "Booking Resource",
-			"label": "_Test Widget Resource C",
-			"item_group": item_group,
-			"simultaneous_bookings_allowed": 1,
-			"disabled": 0,
-			"prices": [
-				{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
-				{"uom": "Half-day", "rate": 30, "availability": cls.calendar_overlap.name},
-			],
-		}).insert(ignore_if_duplicate=True)
+		cls.resource_c = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "_Test Widget Resource C",
+				"item_group": item_group,
+				"simultaneous_bookings_allowed": 1,
+				"disabled": 0,
+				"prices": [
+					{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
+					{"uom": "Half-day", "rate": 30, "availability": cls.calendar_overlap.name},
+				],
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Resource D: no pricing rows → should return 0 capacity
-		cls.resource_d = frappe.get_doc({
-			"doctype": "Booking Resource",
-			"label": "_Test Widget Resource D",
-			"item_group": item_group,
-			"simultaneous_bookings_allowed": 1,
-			"disabled": 0,
-		}).insert(ignore_if_duplicate=True)
+		cls.resource_d = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "_Test Widget Resource D",
+				"item_group": item_group,
+				"simultaneous_bookings_allowed": 1,
+				"disabled": 0,
+			}
+		).insert(ignore_if_duplicate=True)
 
 		# Disabled resource — should be excluded from widget results
-		cls.resource_disabled = frappe.get_doc({
-			"doctype": "Booking Resource",
-			"label": "_Test Widget Resource Disabled",
-			"item_group": item_group,
-			"simultaneous_bookings_allowed": 1,
-			"disabled": 1,
-		}).insert(ignore_if_duplicate=True)
+		cls.resource_disabled = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"label": "_Test Widget Resource Disabled",
+				"item_group": item_group,
+				"simultaneous_bookings_allowed": 1,
+				"disabled": 1,
+			}
+		).insert(ignore_if_duplicate=True)
 
 	@classmethod
 	def tearDownClass(cls):
 		# Delete bookings first (foreign key refs)
 		for name in frappe.get_all(
 			"Resource Booking",
-			filters={"booking_resource": ["in", [
-				cls.resource_a.name, cls.resource_b.name,
-				cls.resource_c.name, cls.resource_d.name,
-			]]},
+			filters={
+				"booking_resource": [
+					"in",
+					[
+						cls.resource_a.name,
+						cls.resource_b.name,
+						cls.resource_c.name,
+						cls.resource_d.name,
+					],
+				]
+			},
 			pluck="name",
 		):
 			frappe.delete_doc("Resource Booking", name, ignore_permissions=True, force=True)
 
-		for resource in [cls.resource_disabled, cls.resource_d, cls.resource_c, cls.resource_b, cls.resource_a]:
+		for resource in [
+			cls.resource_disabled,
+			cls.resource_d,
+			cls.resource_c,
+			cls.resource_b,
+			cls.resource_a,
+		]:
 			resource.reload()
 			resource.delete(ignore_permissions=True)
 
@@ -135,13 +164,15 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 	# ─── Helpers ──────────────────────────────────────────────────
 
 	def _make_booking(self, resource, starts_on, ends_on, status="Confirmed"):
-		booking = frappe.get_doc({
-			"doctype": "Resource Booking",
-			"booking_resource": resource.name,
-			"starts_on": starts_on,
-			"ends_on": ends_on,
-			"status": status,
-		})
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": resource.name,
+				"starts_on": starts_on,
+				"ends_on": ends_on,
+				"status": status,
+			}
+		)
 		booking.insert(ignore_permissions=True)
 		self.addCleanup(booking.delete, ignore_permissions=True)
 		return booking
@@ -300,6 +331,9 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 	def test_heatmap_counts_bookings_per_day(self):
 		"""Two bookings on the same day count as 2."""
 		monday = self._next_weekday(0)
+		end_of_day = str(datetime(monday.year, monday.month, monday.day, 23, 59, 59))
+		baseline = get_booking_heatmap_data(start=str(monday), end=end_of_day).get(str(monday), 0)
+
 		self._make_booking(
 			self.resource_a,
 			datetime(monday.year, monday.month, monday.day, 9, 0, 0),
@@ -311,13 +345,15 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 			datetime(monday.year, monday.month, monday.day, 15, 0, 0),
 		)
 
-		end_of_day = str(datetime(monday.year, monday.month, monday.day, 23, 59, 59))
 		result = get_booking_heatmap_data(start=str(monday), end=end_of_day)
-		self.assertEqual(result.get(str(monday), 0), 2)
+		self.assertEqual(result.get(str(monday), 0), baseline + 2)
 
 	def test_heatmap_excludes_cancelled(self):
 		"""Cancelled bookings don't appear in heatmap counts."""
 		monday = self._next_weekday(0)
+		end_of_day = str(datetime(monday.year, monday.month, monday.day, 23, 59, 59))
+		baseline = get_booking_heatmap_data(start=str(monday), end=end_of_day).get(str(monday), 0)
+
 		self._make_booking(
 			self.resource_a,
 			datetime(monday.year, monday.month, monday.day, 9, 0, 0),
@@ -325,6 +361,5 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 			status="Cancelled",
 		)
 
-		end_of_day = str(datetime(monday.year, monday.month, monday.day, 23, 59, 59))
 		result = get_booking_heatmap_data(start=str(monday), end=end_of_day)
-		self.assertEqual(result.get(str(monday), 0), 0)
+		self.assertEqual(result.get(str(monday), 0), baseline)
