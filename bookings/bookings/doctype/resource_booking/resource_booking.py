@@ -384,14 +384,17 @@ class ResourceBooking(Document):
 			return
 
 		if not self.title:
-			self.title = self.booking_resource or ""
+			prefix = ""
 			if self.user:
-				user_name = frappe.db.get_value("User", self.user, "full_name") or self.user
-				self.title = (f"{self.title} - " + user_name) if self.title else user_name
-
+				prefix = frappe.db.get_value("User", self.user, "full_name") or self.user
 			elif self.party_name and self.party_type:
-				party_name = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
-				self.title = (f"{self.title} - " + party_name) if self.title else party_name
+				prefix = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
+
+			resource = self.booking_resource or ""
+			if prefix and resource:
+				self.title = f"{prefix} - {resource}"
+			else:
+				self.title = prefix or resource
 
 	def set_status(self, status):
 		self.db_set("status", status, update_modified=True, notify=True)
