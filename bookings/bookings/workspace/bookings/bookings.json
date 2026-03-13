@@ -1,13 +1,8 @@
 {
  "app": "bookings",
- "charts": [
-  {
-   "chart_name": "Resource Booking Rate",
-   "label": "Resource Booking Rate"
-  }
- ],
+ "charts": [],
  "color": "#eeb867",
- "content": "[{\"id\":\"VvUUf_VFC8\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Bookings Rate (last 3 months)\",\"col\":4}},{\"id\":\"alEHNy6Zfq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today's Bookings\",\"col\":4}},{\"id\":\"b994D08ftN\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Available Booking Credits\",\"col\":4}},{\"id\":\"ht10XG2S6f\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Quotation Status Donut\",\"col\":4}},{\"id\":\"GUohwOWohW\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Sales Order Status Donut\",\"col\":4}},{\"id\":\"5JFC3vzz_0\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Sales Invoice Status Donut\",\"col\":4}},{\"id\":\"wdg_occupancy\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Occupancy Gauges\",\"col\":6}},{\"id\":\"wdg_matrix\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Availability Matrix\",\"col\":6}},{\"id\":\"wdg_heatmap\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Booking Heatmap\",\"col\":12}},{\"id\":\"wdg_burndown\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Credit Burndown\",\"col\":12}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}},{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Resource Booking Rate\",\"col\":12}}]",
+ "content": "[{\"id\":\"bMRajEwBR9\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Bookings Greeting\",\"col\":12}},{\"id\":\"aj5ELfHwaG\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Today's Bookings\",\"col\":6}},{\"id\":\"zcqMFJ4UtF\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Events this Week\",\"col\":6}},{\"id\":\"-4SAjVcmD-\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Open Quotations\",\"col\":4}},{\"id\":\"WAM9sQLbj4\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Sales Order to Invoice\",\"col\":4}},{\"id\":\"9iesk32r4t\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Unpaid Sales Invoice\",\"col\":4}},{\"id\":\"ZvQCbQ8A64\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Calendrier Global\",\"col\":12}}]",
  "creation": "2024-01-23 20:29:09.531963",
  "custom_blocks": [
   {
@@ -15,20 +10,8 @@
    "label": "Calendrier Global"
   },
   {
-   "custom_block_name": "Occupancy Gauges",
-   "label": "Occupancy Gauges"
-  },
-  {
-   "custom_block_name": "Availability Matrix",
-   "label": "Availability Matrix"
-  },
-  {
-   "custom_block_name": "Booking Heatmap",
-   "label": "Booking Heatmap"
-  },
-  {
-   "custom_block_name": "Credit Burndown",
-   "label": "Credit Burndown"
+   "custom_block_name": "Bookings Greeting",
+   "label": "Bookings Greeting"
   }
  ],
  "docstatus": 0,
@@ -228,28 +211,41 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-13 15:13:25.785765",
+ "modified": "2026-03-13 19:01:16.688901",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings",
- "number_cards": [
-  {
-   "label": "Available Booking Credits",
-   "number_card_name": "Available Booking Credits"
-  },
-  {
-   "label": "Average Bookings Rate (last 3 months)",
-   "number_card_name": "Average Bookings Rate (last 3 months)"
-  },
-  {
-   "label": "Today's Bookings",
-   "number_card_name": "Current Bookings"
-  }
- ],
+ "number_cards": [],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
- "quick_lists": [],
+ "quick_lists": [
+  {
+   "document_type": "Event",
+   "label": "Events this Week",
+   "quick_list_filter": "[[\"Event\",\"starts_on\",\"Timespan\",\"this week\"]]"
+  },
+  {
+   "document_type": "Quotation",
+   "label": "Open Quotations",
+   "quick_list_filter": "[[\"Quotation\",\"status\",\"=\",\"Open\"]]"
+  },
+  {
+   "document_type": "Resource Booking",
+   "label": "Today's Bookings",
+   "quick_list_filter": "[[\"Resource Booking\",\"starts_on\",\"Timespan\",\"today\"]]"
+  },
+  {
+   "document_type": "Sales Order",
+   "label": "Sales Order to Invoice",
+   "quick_list_filter": "[[\"Sales Order\",\"status\",\"=\",\"To Bill\"]]"
+  },
+  {
+   "document_type": "Sales Invoice",
+   "label": "Unpaid Sales Invoice",
+   "quick_list_filter": "[[\"Sales Invoice\",\"status\",\"in\",[\"Unpaid\",\"Partly Paid\",\"Overdue\",null]]]"
+  }
+ ],
  "roles": [],
  "sequence_id": 1.0,
  "shortcuts": [],
