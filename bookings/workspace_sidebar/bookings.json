@@ -27,8 +27,8 @@
    "indent": 0,
    "keep_closed": 0,
    "label": "Dashboard",
-   "link_to": "Bookings Dashboard",
-   "link_type": "Workspace",
+   "link_to": "Selling",
+   "link_type": "Dashboard",
    "show_arrow": 0,
    "type": "Link"
   },
