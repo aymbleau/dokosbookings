@@ -1,0 +1,22 @@
+{
+ "action": "Update Settings",
+ "action_label": "Vérifier les paramètres de réservation",
+ "creation": "2026-03-13 00:00:00.000000",
+ "description": "Affinez les paramètres globaux : modes de confirmation de réservation, validation des crédits, politiques d'annulation et unités de mesure.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 1,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-03-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Vérifier les paramètres de réservation",
+ "owner": "Administrator",
+ "reference_document": "Booking Settings",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Vérifier les paramètres de réservation",
+ "validate_action": 0
+}

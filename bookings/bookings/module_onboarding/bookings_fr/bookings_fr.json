@@ -1,0 +1,52 @@
+{
+ "allow_roles": [
+  {
+   "role": "Venue Manager"
+  }
+ ],
+ "creation": "2026-03-13 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/lieu",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Bookings FR",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Bookings",
+ "steps": [
+  {
+   "step": "Créer un lieu"
+  },
+  {
+   "step": "Ressources FR"
+  },
+  {
+   "step": "Configurer les disponibilités"
+  },
+  {
+   "step": "Créer un client"
+  },
+  {
+   "step": "Créer un type de contrat"
+  },
+  {
+   "step": "Créer un contrat"
+  },
+  {
+   "step": "Créer un type de crédit"
+  },
+  {
+   "step": "Créer votre première réservation"
+  },
+  {
+   "step": "Vérifier les paramètres de réservation"
+  }
+ ],
+ "subtitle": "Configurez le module Réservations",
+ "success_message": "Tout est prêt !",
+ "title": "Réservations"
+}

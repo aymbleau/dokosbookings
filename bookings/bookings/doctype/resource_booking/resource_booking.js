@@ -135,7 +135,7 @@ frappe.ui.form.on("Resource Booking", {
 	},
 	get_google_calendar_and_color(frm) {
 		if (frm.doc.item) {
-			frappe.db.get_value("Item", frm.doc.item, ["google_calendar", "calendar_color"], (r) => {
+			frappe.db.get_value("Booking Resource", frm.doc.booking_resource, ["google_calendar", "calendar_color"], (r) => {
 				if (r) {
 					r.google_calendar && frm.set_value("google_calendar", r.google_calendar);
 					r.calendar_color && frm.set_value("color", r.calendar_color);
@@ -204,6 +204,7 @@ frappe.ui.form.on("Resource Booking", {
 						color = "red";
 					}
 					if (r.capacity > 0) {
+						frm.set_intro(null);
 						frm.set_intro(message, color);
 					}
 				}
