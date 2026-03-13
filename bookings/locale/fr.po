@@ -2188,6 +2188,11 @@ msgstr "Objet de l'événement"
 msgid "Event Synced with Google Calendar."
 msgstr "Événement synchronisé avec Google Agenda."
 
+#. Label of a quick list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Events this Week"
+msgstr "Événements de la semaine"
+
 #. Group in Contact's connections
 #. Label of a Workspace Sidebar Item
 #: bookings/bookings/custom/contact.json
@@ -2428,6 +2433,18 @@ msgstr "Général - Jours et heures"
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
 msgstr "Générer un créneau de réservation couvrant toute la durée de ce créneau horaire, au lieu de le remplir avec des créneaux de réservation d'une durée déterminée par les facteurs de conversion d'UdM."
+
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+msgid "Good afternoon"
+msgstr "Bon après-midi"
+
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+msgid "Good evening"
+msgstr "Bonsoir"
+
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+msgid "Good morning"
+msgstr "Bonjour"
 
 #. Label of the google_calendar (Link) field in DocType 'Booking Resource'
 #. Label of the google_calendar_tab (Tab Break) field in DocType 'Resource
@@ -3203,6 +3220,11 @@ msgstr "Ouvrir le document"
 msgid "Open in a new tab"
 msgstr "Ouvrir dans un nouvel onglet"
 
+#. Label of a quick list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Open Quotations"
+msgstr "Devis Ouverts"
+
 #. Label of the bookings_tab (Tab Break) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 msgid "Overview"
@@ -3805,6 +3827,11 @@ msgstr "Gestionnaire des ventes"
 #: bookings/workspace_sidebar/bookings.json
 msgid "Sales Orders"
 msgstr "Commandes client"
+
+#. Label of a quick list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Sales Order to Invoice"
+msgstr "Commandes à facturer"
 
 #. Label of the sales_uom (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -4569,6 +4596,11 @@ msgstr "Unités de mesure"
 #: bookings/bookings/doctype/event_registration/event_registration.json
 msgid "Unpaid"
 msgstr "Impayé"
+
+#. Label of a quick list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Unpaid Sales Invoice"
+msgstr "Factures impayées"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:517
 msgid "Upcoming Events"
