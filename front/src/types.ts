@@ -141,6 +141,8 @@ export interface booking_event_t {
   };
   registrations?: event_registration_t[];
   capacity_info?: event_capacity_info_t;
+  category_label?: string;
+  venue_label?: string;
   liked_by_me: boolean;
   registered_by_me: boolean;
 }
