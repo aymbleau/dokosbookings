@@ -1247,6 +1247,28 @@ class ResourceBookingAvailabilities:
 
 
 @frappe.whitelist()
+def get_resource_ids_for_planning(doctype: str, resource: str, filters=None):
+	"""Return resource rows for the planning view.
+
+	When the selected resource field is ``booking_resource``, all Booking
+	Resource records are returned so that the timeline is never empty.
+	For any other resource field the standard frappe helper is used.
+	"""
+	if resource == "booking_resource":
+		title_field = frappe.get_meta("Booking Resource").get_title_field()
+		R = frappe.qb.DocType("Booking Resource")
+		return (
+			frappe.qb.from_(R)
+			.where(R.disabled == 0)
+			.select(R.name.as_("id"), R[title_field].as_("title"))
+			.run(as_dict=True)
+		)
+
+	from frappe.desk.calendar import get_resource_ids
+	return get_resource_ids(doctype=doctype, resource=resource, filters=filters)
+
+
+@frappe.whitelist()
 def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields=None):
 	assert doctype in (
 		None,

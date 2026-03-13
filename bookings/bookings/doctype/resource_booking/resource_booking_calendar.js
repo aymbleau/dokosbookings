@@ -32,6 +32,8 @@ frappe.views.calendar["Resource Booking"] = {
 		slotMaxTime: "18:00:00",
 	},
 	get_events_method: "bookings.bookings.doctype.resource_booking.resource_booking.get_events_for_calendar",
+	get_resources_method: "bookings.bookings.doctype.resource_booking.resource_booking.get_resource_ids_for_planning",
+	default_resource: "booking_resource",
 	calendar_print_config: {
 		no_title: false,
 		shown_filter: "booking_resource",
@@ -40,7 +42,6 @@ frappe.views.calendar["Resource Booking"] = {
 			shown_filter: null,
 		},
 	},
-	default_resource: "booking_resource",
 	resourceView: {
 		eventDidMount: (view, info) => {
 			const doctype = info.event.extendedProps.doctype ?? "Resource Booking";
@@ -50,7 +51,7 @@ frappe.views.calendar["Resource Booking"] = {
 			return true;
 		},
 		resourceCellContent: (view, arg) => {
-			if (view.resource !== "item") return;
+			if (view.resource !== "booking_resource") return;
 
 			const title = document.createElement("a");
 			const capa = document.createElement("div");
@@ -75,7 +76,7 @@ frappe.views.calendar["Resource Booking"] = {
 				// const doc = await frappe.model.with_doc("Item", item_code);
 				const now = frappe.datetime.now_date();
 				const avails = await frappe.call(
-					"bookings.venue.bookings.resource_booking.resource_booking.get_availabilities",
+					"bookings.bookings.doctype.resource_booking.resource_booking.get_availabilities",
 					{
 						start: now,
 						end: frappe.datetime.add_days(now, 7),
@@ -117,7 +118,7 @@ frappe.views.calendar["Resource Booking"] = {
 						color = "yellow";
 					}
 					capa.innerHTML = `<div class="indicator-pill whitespace-nowrap small no-indicator-dot user-select-none ${color}">
-						${frappe.utils.icon("uil uil-users-alt", "xs")}
+						${frappe.utils.icon("users", "xs")}
 						&nbsp;
 						${current.current} / ${current.capacity}
 					</div>`;
