@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Configurer les disponibilités",
+ "creation": "2026-03-13 00:00:00.000000",
+ "description": "Définissez les horaires d'ouverture hebdomadaires de vos ressources. Vous pouvez aussi ajouter des exceptions pour les jours fériés ou fermetures exceptionnelles.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-03-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Configurer les disponibilités",
+ "owner": "Administrator",
+ "reference_document": "Booking Availability",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Configurer les disponibilités",
+ "validate_action": 1
+}
