@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 
 class event_t(TypedDict):
@@ -9,7 +9,10 @@ class event_t(TypedDict):
 	starts_on: str
 	ends_on: str
 	image: str
-	venue: Any
+	# Populated by get_event only; absent in list_events responses
+	venue: NotRequired[Any]
+	category_label: str
+	venue_label: str
 	registration_item: Any
 	liked_by_me: bool
 	registered_by_me: bool

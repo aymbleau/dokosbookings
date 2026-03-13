@@ -76,6 +76,8 @@ def list_events(
 			"visible_for": "visible_for",
 			"role": "role",
 			"_liked_by": "_liked_by",
+			"category": "category",
+			"venue": "venue",
 		},
 		limit_page_length=limit,
 		ignore_permissions=True,  # Ignore field-level read permission
@@ -100,7 +102,8 @@ def list_events(
 				"starts_on": get_datetime(event.starts_on).isoformat() if event.starts_on else "",
 				"ends_on": get_datetime(event.ends_on).isoformat() if event.ends_on else "",
 				"image": str(event.image or ""),
-				"venue": None,
+				"category_label": str(event.category or ""),
+				"venue_label": str(event.venue or ""),
 				"registration_item": item_infos.get(event.registration_item_code),
 				"liked_by_me": frappe.session.user in get_liked_by(event),
 				"registered_by_me": event.name in registered_events,
