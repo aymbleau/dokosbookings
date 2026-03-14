@@ -7,18 +7,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-03-13 19:18+0009\n"
-"PO-Revision-Date: 2026-02-04 16:06+0100\n"
+"POT-Creation-Date: 2026-03-14 10:15+0009\n"
+"PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
-"Language: fr\n"
 "Language-Team: hello@dokos.io\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.16.0\n"
+"X-Generator: Poedit 3.4.2\n"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1868
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1871
 msgid "- Event deleted from Google Calendar."
 msgstr "- Événement supprimé de Google Agenda."
 
@@ -643,7 +644,7 @@ msgstr "Applicable pour les réservations de panier d'achat"
 msgid "Apply"
 msgstr "Appliquer"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2029
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2032
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
@@ -687,9 +688,7 @@ msgstr "Disponibilité : {0}"
 msgid "Available"
 msgstr "Disponible"
 
-#. Label of a number card in the Bookings Workspace
 #. Label of a number card in the Bookings Dashboard Workspace
-#: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/bookings/workspace/bookings_dashboard/bookings_dashboard.json
 msgid "Available Booking Credits"
 msgstr "Crédits de réservation disponibles"
@@ -699,9 +698,7 @@ msgstr "Crédits de réservation disponibles"
 msgid "Available slots"
 msgstr "Créneaux disponibles"
 
-#. Label of a number card in the Bookings Workspace
 #. Label of a number card in the Bookings Dashboard Workspace
-#: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/bookings/workspace/bookings_dashboard/bookings_dashboard.json
 msgid "Average Bookings Rate (last 3 months)"
 msgstr "Taux moyen de réservations (3 derniers mois)"
@@ -1147,7 +1144,7 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2060
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2063
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
 
@@ -1165,7 +1162,7 @@ msgstr "Taux de réservation"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:200
 #: bookings/bookings/doctype/event_slot/event_slot.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:584
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:587
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/desktop_icon/bookings.json bookings/install.py:334
 #: bookings/overrides/item.py:7 bookings/workspace_sidebar/bookings.json
@@ -1239,7 +1236,7 @@ msgstr "Annuler votre inscription"
 msgid "Cancellation delay"
 msgstr "Délai d'annulation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:528
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:531
 msgid "Cancellation is only possible up to {0} before the start of the booking"
 msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la réservation"
 
@@ -1816,7 +1813,7 @@ msgstr "Date"
 msgid "Date Range"
 msgstr "Plage de dates"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:558
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:561
 msgid "Date must be between {0} and {1}"
 msgstr "La date doit être entre {0} et {1}"
 
@@ -2183,15 +2180,10 @@ msgstr "Poste d'événement"
 msgid "Event Subject"
 msgstr "Objet de l'événement"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1903
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1956
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1906
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1959
 msgid "Event Synced with Google Calendar."
 msgstr "Événement synchronisé avec Google Agenda."
-
-#. Label of a quick list in the Bookings Workspace
-#: bookings/bookings/workspace/bookings/bookings.json
-msgid "Events this Week"
-msgstr "Événements de la semaine"
 
 #. Group in Contact's connections
 #. Label of a Workspace Sidebar Item
@@ -2199,6 +2191,11 @@ msgstr "Événements de la semaine"
 #: bookings/workspace_sidebar/bookings.json
 msgid "Events"
 msgstr "Événements"
+
+#. Label of a quick_list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Events this Week"
+msgstr "Événements de la semaine"
 
 #. Option for the 'Recurrence' (Select) field in DocType 'Booking Credit
 #. Allocation Rule'
@@ -2434,15 +2431,18 @@ msgstr "Général - Jours et heures"
 msgid "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
 msgstr "Générer un créneau de réservation couvrant toute la durée de ce créneau horaire, au lieu de le remplir avec des créneaux de réservation d'une durée déterminée par les facteurs de conversion d'UdM."
 
-#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+#. In Custom HTML Block 'Bookings Greeting' (script)
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json:16
 msgid "Good afternoon"
 msgstr "Bon après-midi"
 
-#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+#. In Custom HTML Block 'Bookings Greeting' (script)
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json:17
 msgid "Good evening"
 msgstr "Bonsoir"
 
-#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json
+#. In Custom HTML Block 'Bookings Greeting' (script)
+#: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json:15
 msgid "Good morning"
 msgstr "Bonjour"
 
@@ -2455,15 +2455,15 @@ msgstr "Bonjour"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1999
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2002
 msgid "Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}."
 msgstr "Google Agenda - Impossible de supprimer l'événement {0} de Google Agenda, code d'erreur {1}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1908
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1911
 msgid "Google Calendar - Could not insert event in Google Calendar {0}, error code {1}."
 msgstr "Google Agenda - Impossible d'insérer l'événement dans Google Agenda {0}, code d'erreur {1}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1961
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1964
 msgid "Google Calendar - Could not update Event {0} in Google Calendar, error code {1}."
 msgstr "Google Agenda - Impossible de mettre à jour l'événement {0} dans Google Agenda, code d'erreur {1}."
 
@@ -2478,9 +2478,9 @@ msgstr "ID d'événement Google Agenda"
 msgid "Google Calendar ID"
 msgstr "ID Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1906
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1959
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1997
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1909
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1962
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2000
 msgid "Google Error"
 msgstr "Erreur Google"
 
@@ -2696,7 +2696,7 @@ msgstr "Les réservations d'articles avec le statut \"Non confirmé\" bloquent t
 msgid "Item code not specified for Event Registration"
 msgstr "Code article non spécifié pour l'inscription à l'événement"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1776
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1779
 msgid "Item not found for Google Calendar {0}"
 msgstr "Article introuvable pour Google Agenda {0}"
 
@@ -2990,7 +2990,7 @@ msgstr "Paramètres d'intégration Neop"
 msgid "Never"
 msgstr "Jamais"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:813
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:816
 #: bookings/ui/api_handlers/book.py:95
 msgid "New resource booking error"
 msgstr "Erreur de nouvelle réservation de ressource"
@@ -3128,7 +3128,7 @@ msgstr "Nombre de semaines à venir à inclure dans chaque résumé"
 msgid "Number of weeks ahead to include in the digest"
 msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2034
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2037
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
@@ -3214,16 +3214,16 @@ msgstr "Ouvert"
 msgid "Open Document"
 msgstr "Ouvrir le document"
 
+#. Label of a quick_list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Open Quotations"
+msgstr "Devis Ouverts"
+
 #. Label of the open_in_a_new_tab (Check) field in DocType 'Booking Portal
 #. Links'
 #: bookings/bookings/doctype/booking_portal_links/booking_portal_links.json
 msgid "Open in a new tab"
 msgstr "Ouvrir dans un nouvel onglet"
-
-#. Label of a quick list in the Bookings Workspace
-#: bookings/bookings/workspace/bookings/bookings.json
-msgid "Open Quotations"
-msgstr "Devis Ouverts"
 
 #. Label of the bookings_tab (Tab Break) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -3714,7 +3714,6 @@ msgid "Resource Booking"
 msgstr "Réservation de ressource"
 
 #. Name of a report
-#. Label of a chart in the Bookings Workspace
 #. Label of a Link in the Bookings Workspace
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.json
 #: bookings/bookings/workspace/bookings/bookings.json
@@ -3818,6 +3817,11 @@ msgstr "Factures de vente"
 msgid "Sales Manager"
 msgstr "Gestionnaire des ventes"
 
+#. Label of a quick_list in the Bookings Workspace
+#: bookings/bookings/workspace/bookings/bookings.json
+msgid "Sales Order to Invoice"
+msgstr "Commandes à facturer"
+
 #. Group in Booking Contract's connections
 #. Group in Booking Deposit's connections
 #. Label of a Workspace Sidebar Item
@@ -3827,11 +3831,6 @@ msgstr "Gestionnaire des ventes"
 #: bookings/workspace_sidebar/bookings.json
 msgid "Sales Orders"
 msgstr "Commandes client"
-
-#. Label of a quick list in the Bookings Workspace
-#: bookings/bookings/workspace/bookings/bookings.json
-msgid "Sales Order to Invoice"
-msgstr "Commandes à facturer"
 
 #. Label of the sales_uom (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -4184,7 +4183,7 @@ msgstr "Abonné.e"
 #. Rule'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1408
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1411
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -4510,7 +4509,7 @@ msgstr "À rembourser"
 msgid "Today"
 msgstr "Aujourd'hui"
 
-#. Label of a number card in the Bookings Workspace
+#. Label of a quick_list in the Bookings Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Today's Bookings"
 msgstr "Réservations du jour"
@@ -4547,11 +4546,11 @@ msgstr "Type"
 msgid "UOM"
 msgstr "Unité de mesure"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:915
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:918
 msgid "UOM is not set for resource {0}"
 msgstr "L'UdM n'est pas définie pour la ressource {0}"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:916
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:919
 msgid "UOM {0} is not supported"
 msgstr "L'UdM {0} n'est pas prise en charge"
 
@@ -4597,7 +4596,7 @@ msgstr "Unités de mesure"
 msgid "Unpaid"
 msgstr "Impayé"
 
-#. Label of a quick list in the Bookings Workspace
+#. Label of a quick_list in the Bookings Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Unpaid Sales Invoice"
 msgstr "Factures impayées"
@@ -4848,7 +4847,7 @@ msgstr "Entier"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2028
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2031
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
 
@@ -5045,7 +5044,7 @@ msgstr "{0}/{1}"
 #: bookings/bookings/doctype/event_registration/event_registration.py:513
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:95
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1407
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1410
 #: bookings/public/js/event.js:178
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
@@ -5053,4 +5052,3 @@ msgstr "{0} : {1}"
 #: bookings/public/js/widgets/credit_burndown.js:85
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
-
