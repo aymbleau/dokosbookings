@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-03-14 18:03+0009\n"
+"POT-Creation-Date: 2026-03-15 11:18+0009\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -2879,6 +2879,11 @@ msgstr "Masque de numérotation"
 msgid "Necessary Badges"
 msgstr "Badges Requis"
 
+#. Label of a Workspace Sidebar Item
+#: bookings/workspace_sidebar/bookings.json
+msgid "Neop Integration"
+msgstr "Intégration Neop"
+
 #. Name of a DocType
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
 msgid "Neop Integration Settings"
@@ -2979,7 +2984,7 @@ msgid "Non"
 msgstr "Non"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:583
-#: bookings/public/js/calendar_pages/workspace_calendar.js:126
+#: bookings/public/js/calendar_pages/workspace_calendar.js:125
 msgid "None"
 msgstr "Aucun"
 
@@ -3632,7 +3637,7 @@ msgstr "Taux de réservation de ressource"
 #. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
-#: bookings/public/js/calendar_pages/workspace_calendar.js:141
+#: bookings/public/js/calendar_pages/workspace_calendar.js:140
 #: bookings/public/js/widgets/availability_matrix.js:161
 #: bookings/public/js/widgets/occupancy_gauges.js:93
 #: bookings/workspace_sidebar/bookings.json
