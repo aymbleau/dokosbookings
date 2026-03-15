@@ -121,7 +121,6 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 						resource: RESOURCE_KEY,
 					})
 					.then((r) => {
-						console.log(r)
 						if (!r.length) {
 							r.push({ id: null, title: __("None") });
 						}

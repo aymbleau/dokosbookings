@@ -277,6 +277,19 @@
    "url": "/desk/booking-settings#unit_of_measure_tab"
   },
   {
+   "child": 1,
+   "collapsible": 1,
+   "doc_view": "",
+   "icon": "qr-code",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Neop Integration",
+   "link_to": "Neop Integration Settings",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
    "child": 0,
    "collapsible": 1,
    "doc_view": "",
@@ -290,7 +303,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-10 18:00:00.000000",
+ "modified": "2026-03-15 11:14:24.466577",
  "modified_by": "Administrator",
  "module": "Bookings",
  "module_onboarding": "Bookings",
