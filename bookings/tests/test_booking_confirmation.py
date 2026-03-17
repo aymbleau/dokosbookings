@@ -240,6 +240,48 @@ class TestBookingConfirmation(BookingsTestSuite):
 		booking2_status = frappe.db.get_value("Resource Booking", booking2.name, "status")
 		self.assertEqual(booking2_status, "Not confirmed")
 
+	def test_quotation_syncs_booking_dates(self):
+		"""Test that saving a quotation syncs starts_on/ends_on from the resource booking."""
+		booking = self.create_test_booking()
+		qtn, _ = self.create_quotation_with_booking(booking)
+
+		item = qtn.items[0]
+		self.assertEqual(item.booking_starts_on, get_datetime(booking.starts_on))
+		self.assertEqual(item.booking_ends_on, get_datetime(booking.ends_on))
+
+	def test_sales_order_syncs_booking_dates(self):
+		"""Test that saving a sales order syncs starts_on/ends_on from the resource booking."""
+		booking = self.create_test_booking()
+		so, _ = self.create_sales_order_with_booking(booking)
+
+		item = so.items[0]
+		self.assertEqual(item.booking_starts_on, get_datetime(booking.starts_on))
+		self.assertEqual(item.booking_ends_on, get_datetime(booking.ends_on))
+
+	def test_booking_dates_update_on_resave(self):
+		"""Test that dates are refreshed when the transaction is re-saved after booking changes."""
+		booking = self.create_test_booking()
+		qtn, _ = self.create_quotation_with_booking(booking)
+
+		# Modify the booking dates directly
+		new_start = add_days(nowdate(), 3) + " 14:00:00"
+		new_end = add_days(nowdate(), 3) + " 16:00:00"
+		frappe.db.set_value(
+			"Resource Booking",
+			booking.name,
+			{
+				"starts_on": new_start,
+				"ends_on": new_end,
+			},
+		)
+
+		# Re-save the quotation
+		qtn.save()
+
+		item = qtn.items[0]
+		self.assertEqual(item.booking_starts_on, get_datetime(new_start))
+		self.assertEqual(item.booking_ends_on, get_datetime(new_end))
+
 
 # Test data records
 BOOKING_RESOURCE = {
