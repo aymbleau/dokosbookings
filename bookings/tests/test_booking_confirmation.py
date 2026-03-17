@@ -6,9 +6,6 @@ from frappe.tests.utils import make_test_objects
 
 from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
-from erpnext.selling.doctype.quotation.quotation import make_sales_order
-from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
 test_dependencies = ["Customer", "Item", "Company"]
 
@@ -182,6 +179,9 @@ class TestBookingConfirmation(BookingsTestSuite):
 		# Submit quotation (portal context)
 		so.submit()
 
+		# Booking should be confirmed
+		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
+		self.assertEqual(booking_status, "Confirmed")
 
 		# Booking should be confirmed
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
