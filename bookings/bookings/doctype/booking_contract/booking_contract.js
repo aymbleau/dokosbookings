@@ -669,18 +669,41 @@ class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
 		const columns = stepConfig.columns || 1;
 		const pageSize = stepConfig.page_size || 0;
 		const allOptions = stepConfig.options;
-		const totalPages = pageSize > 0 ? Math.ceil(allOptions.length / pageSize) : 1;
+		let filteredOptions = allOptions;
 		let currentPage = 0;
 
 		const wrapper = document.createElement("div");
 		wrapper.className = "w-100 mb-4";
 
-		const renderPage = () => {
-			wrapper.innerHTML = "";
+		const searchInput = document.createElement("input");
+		searchInput.type = "text";
+		searchInput.className = "form-control mb-3";
+		searchInput.placeholder = __("Search...");
+		searchInput.addEventListener("input", () => {
+			const query = searchInput.value.toLowerCase().trim();
+			filteredOptions = query
+				? allOptions.filter((o) => o.label.toLowerCase().includes(query))
+				: allOptions;
+			currentPage = 0;
+			renderGrid();
+		});
+		wrapper.appendChild(searchInput);
+
+		const gridWrapper = document.createElement("div");
+		wrapper.appendChild(gridWrapper);
+
+		const renderGrid = () => {
+			gridWrapper.innerHTML = "";
+			const totalPages = pageSize > 0 ? Math.ceil(filteredOptions.length / pageSize) : 1;
 
 			const pageOptions = pageSize > 0
-				? allOptions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
-				: allOptions;
+				? filteredOptions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
+				: filteredOptions;
+
+			if (!pageOptions.length) {
+				gridWrapper.innerHTML = `<p class="text-muted text-center py-3">${__("No results")}</p>`;
+				return;
+			}
 
 			const grid = document.createElement("div");
 			grid.className = "w-100 d-flex flex-wrap gap-3";
@@ -711,7 +734,7 @@ class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
 				grid.appendChild(optionBtn);
 			});
 
-			wrapper.appendChild(grid);
+			gridWrapper.appendChild(grid);
 
 			if (totalPages > 1) {
 				const pagination = document.createElement("div");
@@ -724,7 +747,7 @@ class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
 				prevBtn.addEventListener("click", () => {
 					if (currentPage > 0) {
 						currentPage--;
-						renderPage();
+						renderGrid();
 					}
 				});
 
@@ -739,18 +762,18 @@ class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
 				nextBtn.addEventListener("click", () => {
 					if (currentPage < totalPages - 1) {
 						currentPage++;
-						renderPage();
+						renderGrid();
 					}
 				});
 
 				pagination.appendChild(prevBtn);
 				pagination.appendChild(pageInfo);
 				pagination.appendChild(nextBtn);
-				wrapper.appendChild(pagination);
+				gridWrapper.appendChild(pagination);
 			}
 		};
 
-		renderPage();
+		renderGrid();
 		return wrapper;
 	}
 
