@@ -11,6 +11,8 @@
   "template_section",
   "disabled",
   "contract_type",
+  "display_section",
+  "icon",
   "contract_template_selector",
   "contract_template",
   "section_break_mirk",
@@ -91,6 +93,17 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "display_section",
+   "fieldtype": "Section Break",
+   "label": "Display"
+  },
+  {
+   "default": "file",
+   "fieldname": "icon",
+   "fieldtype": "Data",
+   "label": "Icon"
   },
   {
    "depends_on": "eval:!doc.disabled",
@@ -203,7 +216,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2025-02-25 10:12:09.753686",
+ "modified": "2026-03-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
