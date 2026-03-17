@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "creation": "2026-03-17 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "booking_credit_type",
+  "recurrence",
+  "column_break_qty",
+  "quantity",
+  "expiration_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "booking_credit_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Booking Credit Type",
+   "options": "Booking Credit Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recurrence",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Recurrence",
+   "options": "Once\nEvery Day\nEvery Week\nEvery Month\nEvery 3 Months\nEvery Billing Period",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_qty",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Quantity",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "description": "Leave empty if no expiration",
+   "fieldname": "expiration_days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Expiration (Days)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-03-17 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Contract Type Credit Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
