@@ -253,6 +253,10 @@ msgstr "Ajouter un prix"
 msgid "Add a resource"
 msgstr "Ajouter une ressource"
 
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js
+msgid "Add a credit rule"
+msgstr "Ajouter une règle de crédits"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:660
 msgid "Add a rule"
 msgstr "Ajouter une règle"
@@ -1577,6 +1581,10 @@ msgstr "Créer {0}"
 msgid "Create/Update Role Profile Fields in Customer and Subscription"
 msgstr "Créer/Mettre à jour les champs de profil de rôle dans Client et Abonnement"
 
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Credit Allocation Rules"
+msgstr "Règles d'allocation de crédits"
+
 #: bookings/public/js/widgets/credit_burndown.js:36
 msgid "Credit Consumption"
 msgstr "Consommation de crédits"
@@ -1593,6 +1601,10 @@ msgstr "Types de crédits"
 #: bookings/bookings/doctype/booking_credit_type_conversions/booking_credit_type_conversions.json
 msgid "Credits"
 msgstr "Crédits"
+
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js
+msgid "credit(s)"
+msgstr "crédit(s)"
 
 #. Label of the check_credits_valid_at_booking_date (Check) field in DocType
 #. 'Booking Settings'
@@ -1915,6 +1927,9 @@ msgid "Edit"
 msgstr "Modifier"
 
 #: bookings/public/js/linked_resources_editor.js:176
+msgid "Edit credit rule"
+msgstr "Modifier la règle de crédits"
+
 msgid "Edit linked resource"
 msgstr "Modifier la ressource liée"
 
@@ -2178,6 +2193,10 @@ msgstr "Expiration (Jours)"
 #: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.json
 msgid "Expiration Date"
 msgstr "Date d'expiration"
+
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js
+msgid "expires after {0} days"
+msgstr "expire après {0} jours"
 
 #. Label of the repeat (HTML) field in DocType 'Booking Document Template'
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json
@@ -2930,6 +2949,9 @@ msgid "No credit types configured"
 msgstr "Aucun type de crédit configuré"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:650
+msgid "No credit rules configured"
+msgstr "Aucune règle de crédits configurée"
+
 msgid "No credits allocations for this contract"
 msgstr "Aucune allocation de crédits pour ce contrat"
 
