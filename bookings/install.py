@@ -242,6 +242,33 @@ def get_custom_fields():
 			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
 			if not frappe.db.field_exists(dt, "event_registration")
 		},
+		**{
+			dt: [
+				{
+					"fieldname": "booking_cb",
+					"fieldtype": "Column Break",
+					"insert_after": "event_registration",
+				},
+				{
+					"fieldname": "booking_starts_on",
+					"fieldtype": "Datetime",
+					"label": "Starts On",
+					"insert_after": "booking_cb",
+					"read_only": 1,
+					"print_hide": 1,
+				},
+				{
+					"fieldname": "booking_ends_on",
+					"fieldtype": "Datetime",
+					"label": "Ends On",
+					"insert_after": "booking_starts_on",
+					"read_only": 1,
+					"print_hide": 1,
+				},
+			]
+			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
+			if not frappe.db.field_exists(dt, "booking_starts_on")
+		},
 		"Event": [
 			{
 				"fieldname": "registration_item_code",
