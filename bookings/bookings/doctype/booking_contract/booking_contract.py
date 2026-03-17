@@ -88,6 +88,9 @@ class BookingContract(WebsiteGenerator):
 		self.contract = ""
 		self.status = "Draft"
 
+	def after_insert(self):
+		self.create_credit_allocation_rules_from_type()
+
 	def validate(self):
 		super().validate()
 		self.validate_dates()
@@ -487,14 +490,45 @@ class BookingContract(WebsiteGenerator):
 			self.one_time_fees = contract_pricing.get("one_time_fee", 0.0)
 			self.deposit = contract_pricing.get("deposit", 0.0)
 
+	def create_credit_allocation_rules_from_type(self):
+		if not self.contract_type:
+			return
+
+		credit_rules = frappe.get_all(
+			"Booking Contract Type Credit Rule",
+			filters={"parent": self.contract_type, "parenttype": "Booking Contract Type"},
+			fields=["booking_credit_type", "recurrence", "quantity", "expiration_days"],
+		)
+
+		for rule in credit_rules:
+			bcar = frappe.new_doc("Booking Credit Allocation Rule")
+			bcar.customer = self.customer
+			bcar.booking_contract = self.name
+			bcar.start_date = self.contract_start_date
+			bcar.booking_credit_type = rule.booking_credit_type
+			bcar.recurrence = rule.recurrence
+			bcar.quantity = rule.quantity
+			bcar.expiration_days = rule.expiration_days
+			bcar.flags.ignore_permissions = True
+			bcar.insert()
+
 	def submit_booking_credit_allocation_rules(self):
-		for allocation_rule in frappe.get_all("Booking Credit Allocation Rule"):
+		for allocation_rule in frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": self.name, "docstatus": 0},
+		):
 			bcar = frappe.get_doc("Booking Credit Allocation Rule", allocation_rule.name)
+			bcar.flags.ignore_permissions = True
 			bcar.submit()
 
 	def cancel_booking_credit_allocation_rules(self):
-		for allocation_rule in frappe.get_all("Booking Credit Allocation Rule"):
+		for allocation_rule in frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": self.name, "docstatus": 1},
+		):
 			bcar = frappe.get_doc("Booking Credit Allocation Rule", allocation_rule.name)
+			bcar.flags.ignore_permissions = True
+			bcar.ignore_linked_doctypes = ("Booking Credit",)
 			bcar.cancel()
 
 
