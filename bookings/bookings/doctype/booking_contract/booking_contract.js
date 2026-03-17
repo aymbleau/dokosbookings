@@ -86,6 +86,11 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	async set_unit_price(frm) {
+		if (frm._skip_pricing_fetch) {
+			delete frm._skip_pricing_fetch;
+			return;
+		}
+
 		const r = await frappe.xcall("bookings.bookings.doctype.booking_contract.booking_contract.get_contract_pricing", {
 			doc: frm.doc,
 		});
@@ -414,6 +419,9 @@ frappe.ui.form.on("Booking Contract", {
 			size: "large",
 			steps: steps,
 			onComplete(data) {
+				// Skip the automatic pricing fetch triggered by contract_type change
+				// since the wizard already collected pricing values
+				frm._skip_pricing_fetch = true;
 				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees", "deposit"]) {
 					if (data[field] != null) frm.set_value(field, data[field]);
 				}
