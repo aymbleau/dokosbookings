@@ -83,6 +83,8 @@ def get_custom_fields():
 	__ = _("Booking Resource")
 	__ = _("Booking Deposit Account")
 	__ = _("Event Registration")
+	__ = _("Starts On")
+	__ = _("Ends On")
 	__ = _("Registration Item")
 	__ = _("Venue")
 	__ = _("Category")
