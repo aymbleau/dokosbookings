@@ -86,6 +86,11 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	async set_unit_price(frm) {
+		if (frm._skip_pricing_fetch) {
+			delete frm._skip_pricing_fetch;
+			return;
+		}
+
 		const r = await frappe.xcall("bookings.bookings.doctype.booking_contract.booking_contract.get_contract_pricing", {
 			doc: frm.doc,
 		});
@@ -290,230 +295,138 @@ frappe.ui.form.on("Booking Contract", {
 		const contract_types = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Booking Contract Type",
 			filters: { disabled: 0 },
-			fields: ["name", "contract_type"],
+			fields: ["name", "contract_type", "icon", "deposit"],
 			order_by: "contract_type asc",
 			limit_page_length: 0,
 		});
 
-		const needs_customer = !frm.doc.customer;
-		const total_steps = needs_customer ? 2 : 1;
-		let current_step = 0;
-		const data = {};
+		if (!contract_types?.length) {
+			const dialog = new frappe.ui.Dialog({
+				fields: [{ fieldtype: "HTML", fieldname: "content" }],
+				size: "large",
+			});
+			dialog.header.hide();
 
-		const dialog = new frappe.ui.Dialog({
-			fields: [{ fieldtype: "HTML", fieldname: "content" }],
-			size: "large",
-		});
-		dialog.header.hide();
+			const body = document.createElement("div");
+			body.className = "p-4 text-center py-5";
+			body.innerHTML = `<p class="text-muted mb-3">${__("No contract type found")}</p>`;
 
-		const wrapper = dialog.get_field("content").wrapper;
-		const style = document.createElement("style");
-		style.textContent = `.contract-type-card {
-			transition: background-color 0.2s ease;
-			cursor: pointer;
+			const create_btn = document.createElement("button");
+			create_btn.className = "btn btn-primary btn-sm";
+			create_btn.textContent = __("Create a Contract Type");
+			create_btn.addEventListener("click", () => {
+				dialog.hide();
+				frappe.set_route("Form", "Booking Contract Type", "new");
+			});
+
+			body.appendChild(create_btn);
+			dialog.get_field("content").wrapper.appendChild(body);
+			dialog.show();
+			return;
 		}
-		.contract-type-card:hover {
-			background-color: var(--bg-light-gray) !important;
-		}`;
-		dialog.$wrapper[0].appendChild(style);
 
-		let customer_control_ref = null;
+		const PAGE_SIZE = 20;
+		const options = contract_types.map((ct) => ({
+			label: ct.contract_type,
+			value: ct.name,
+			icon: ct.icon || "file",
+			deposit: ct.deposit,
+		}));
 
-		function render() {
-			// Preserve customer value before clearing
-			if (customer_control_ref) {
-				data.customer = customer_control_ref.get_value();
-			}
-			wrapper.innerHTML = "";
+		const steps = [
+			{
+				title: __("Select a contract type"),
+				type: "options",
+				fieldname: "contract_type",
+				options: options,
+				columns: 2,
+				page_size: PAGE_SIZE,
+			},
+		];
 
-			const container = document.createElement("div");
-			container.className = "p-4";
+		if (!frm.doc.customer) {
+			steps.push({
+				title: __("Select a customer"),
+				type: "form",
+				fields: [
+					{
+						fieldname: "customer",
+						label: __("Customer"),
+						fieldtype: "Link",
+						options: "Customer",
+						reqd: true,
+						placeholder: __("Select a customer..."),
+					},
+				],
+			});
+		}
 
-			if (total_steps > 1) {
-				// Progress dots
-				const progress = document.createElement("div");
-				progress.className = "slides-progress d-flex justify-content-center mb-4";
-				progress.style.marginTop = "0";
-				for (let i = 0; i < total_steps; i++) {
-					const dot = document.createElement("div");
-					dot.className = "slide-step";
-					dot.style.cursor = "pointer";
-					if (i === current_step) dot.classList.add("active");
-					if (i < current_step) dot.classList.add("step-success");
-					dot.innerHTML = `
-						<div class="slide-step-indicator"></div>
-						<div class="slide-step-complete">${frappe.utils.icon("tick", "xs")}</div>
-					`;
-					const step_index = i;
-					dot.addEventListener("click", () => {
-						if (step_index < current_step) {
-							current_step = step_index;
-							render();
-						}
+		steps.push({
+			title: __("Pricing"),
+			type: "form",
+			fields: [
+				{
+					fieldname: "recurring_rate",
+					label: __("Billing Rate"),
+					fieldtype: "Currency",
+				},
+				{
+					fieldname: "one_time_fees",
+					label: __("One-time Fees"),
+					fieldtype: "Currency",
+				},
+				{
+					fieldname: "deposit",
+					label: __("Deposit"),
+					fieldtype: "Currency",
+				},
+			],
+			onShow: async (stepData, controls) => {
+				// Only pre-fill on first visit (values are all 0)
+				const already_filled = flt(controls.recurring_rate.get_value())
+					|| flt(controls.one_time_fees.get_value())
+					|| flt(controls.deposit.get_value());
+				if (already_filled) return;
+
+				const customer = stepData.customer || frm.doc.customer;
+				if (customer && stepData.contract_type) {
+					const doc = Object.assign({}, frm.doc, {
+						contract_type: stepData.contract_type,
+						customer: customer,
 					});
-					progress.appendChild(dot);
+					const pricing = await frappe.xcall(
+						"bookings.bookings.doctype.booking_contract.booking_contract.get_contract_pricing",
+						{ doc },
+					);
+					if (pricing && !pricing.exc) {
+						controls.recurring_rate.set_value(pricing.recurring_fee);
+						controls.one_time_fees.set_value(pricing.one_time_fee);
+						controls.deposit.set_value(pricing.deposit);
+						return;
+					}
 				}
-				container.appendChild(progress);
 
-				// Step counter
-				const step_number = document.createElement("div");
-				step_number.className = "small text-muted";
-				step_number.textContent = __("Step {0} of {1}", [current_step + 1, total_steps]);
-				container.appendChild(step_number);
-			}
-
-			if (current_step === 0) {
-				render_contract_type_step(container);
-			} else {
-				render_customer_step(container);
-			}
-
-			wrapper.appendChild(container);
-		}
-
-		function render_contract_type_step(container) {
-			const title = document.createElement("h3");
-			title.className = "fw-semibold mb-4";
-			title.textContent = __("Select a contract type");
-			container.appendChild(title);
-
-			if (!contract_types?.length) {
-				const empty = document.createElement("div");
-				empty.className = "text-center py-5";
-				empty.innerHTML = `
-					<p class="text-muted mb-3">${__("No contract type found")}</p>
-				`;
-				const create_btn = document.createElement("button");
-				create_btn.className = "btn btn-primary btn-sm";
-				create_btn.textContent = __("Create a Contract Type");
-				create_btn.addEventListener("click", () => {
-					dialog.hide();
-					frappe.set_route("Form", "Booking Contract Type", "new");
-				});
-				empty.appendChild(create_btn);
-				container.appendChild(empty);
-				return;
-			}
-
-			// Search via Link field
-			const search_wrapper = document.createElement("div");
-			search_wrapper.className = "mb-3";
-			container.appendChild(search_wrapper);
-
-			function select_contract_type(value) {
-				if (!value) return;
-				data.contract_type = value;
-				if (needs_customer) {
-					current_step = 1;
-					render();
-				} else {
-					finish();
+				// Fallback: use deposit from contract type if pricing API unavailable
+				const selected = contract_types.find((ct) => ct.name === stepData.contract_type);
+				if (selected?.deposit) {
+					controls.deposit.set_value(selected.deposit);
 				}
-			}
+			},
+		});
 
-			const search_control = frappe.ui.form.make_control({
-				df: {
-					fieldname: "contract_type_search",
-					label: __("Contract Type"),
-					fieldtype: "Link",
-					options: "Booking Contract Type",
-					placeholder: __("Search..."),
-					get_query: () => ({ filters: { disabled: 0 } }),
-				},
-				parent: search_wrapper,
-				render_input: true,
-			});
-			search_control.$input?.on("change", () => {
-				const value = search_control.get_value();
-				if (value) select_contract_type(value);
-			});
-
-			// Grid of contract type cards
-			const grid = document.createElement("div");
-			grid.className = "mb-4";
-			grid.style.cssText =
-				"display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; max-height: 340px; overflow-y: auto;";
-
-			contract_types.forEach((ct) => {
-				const card = document.createElement("button");
-				card.className =
-					"contract-type-card d-flex align-items-center gap-2 rounded border p-3 text-start bg-white";
-				card.dataset.label = ct.contract_type;
-				card.innerHTML = `<span class="fw-semibold text-truncate">${frappe.utils.escape_html(ct.contract_type)}</span>`;
-				card.addEventListener("click", () => select_contract_type(ct.name));
-				grid.appendChild(card);
-			});
-
-			container.appendChild(grid);
-		}
-
-		function render_customer_step(container) {
-			const title = document.createElement("h3");
-			title.className = "fw-semibold mb-4";
-			title.textContent = __("Select a customer");
-			container.appendChild(title);
-
-			const field_wrapper = document.createElement("div");
-			field_wrapper.className = "mb-4";
-			container.appendChild(field_wrapper);
-
-			customer_control_ref = frappe.ui.form.make_control({
-				df: {
-					fieldname: "customer",
-					label: __("Customer"),
-					fieldtype: "Link",
-					options: "Customer",
-					reqd: true,
-					placeholder: __("Select a customer..."),
-				},
-				parent: field_wrapper,
-				render_input: true,
-			});
-
-			if (data.customer) {
-				customer_control_ref.set_value(data.customer);
-			}
-
-			// Navigation
-			const nav = document.createElement("div");
-			nav.className = "d-flex justify-content-end gap-2 pt-2";
-
-			const prev_btn = document.createElement("button");
-			prev_btn.className = "btn btn-default";
-			prev_btn.textContent = __("Previous");
-			prev_btn.addEventListener("click", () => {
-				current_step = 0;
-				render();
-			});
-			nav.appendChild(prev_btn);
-
-			const save_btn = document.createElement("button");
-			save_btn.className = "btn btn-primary";
-			save_btn.textContent = __("Save");
-			save_btn.addEventListener("click", () => {
-				const value = customer_control_ref.get_value();
-				if (!value) {
-					frappe.msgprint(__("Field {0} is required", [__("Customer")]));
-					return;
+		new BookingContractWizard({
+			dialog_title: __("Contract Creation Assistant"),
+			size: "large",
+			steps: steps,
+			onComplete(data) {
+				// Skip the automatic pricing fetch triggered by contract_type change
+				// since the wizard already collected pricing values
+				frm._skip_pricing_fetch = true;
+				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees", "deposit"]) {
+					if (data[field] != null) frm.set_value(field, data[field]);
 				}
-				data.customer = value;
-				finish();
-			});
-			nav.appendChild(save_btn);
-
-			container.appendChild(nav);
-		}
-
-		function finish() {
-			dialog.hide();
-			frm.set_value("contract_type", data.contract_type);
-			if (data.customer) {
-				frm.set_value("customer", data.customer);
-			}
-		}
-
-		render();
-		dialog.show();
+			},
+		});
 	},
 
 	setup_headline(frm) {
@@ -755,5 +668,128 @@ class BookingCreditAllocationRuleTable {
 			}
 		});
 		dialog.show()
+	}
+}
+
+
+class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
+	createOptionsStep(stepConfig) {
+		const columns = stepConfig.columns || 1;
+		const pageSize = stepConfig.page_size || 0;
+		const allOptions = stepConfig.options;
+		let filteredOptions = allOptions;
+		let currentPage = 0;
+
+		const wrapper = document.createElement("div");
+		wrapper.className = "w-100 mb-4";
+
+		const searchInput = document.createElement("input");
+		searchInput.type = "text";
+		searchInput.className = "form-control mb-3";
+		searchInput.placeholder = __("Search...");
+		searchInput.addEventListener("input", () => {
+			const query = searchInput.value.toLowerCase().trim();
+			filteredOptions = query
+				? allOptions.filter((o) => o.label.toLowerCase().includes(query))
+				: allOptions;
+			currentPage = 0;
+			renderGrid();
+		});
+		wrapper.appendChild(searchInput);
+
+		const gridWrapper = document.createElement("div");
+		wrapper.appendChild(gridWrapper);
+
+		const renderGrid = () => {
+			gridWrapper.innerHTML = "";
+			const totalPages = pageSize > 0 ? Math.ceil(filteredOptions.length / pageSize) : 1;
+
+			const pageOptions = pageSize > 0
+				? filteredOptions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
+				: filteredOptions;
+
+			if (!pageOptions.length) {
+				gridWrapper.innerHTML = `<p class="text-muted text-center py-3">${__("No results")}</p>`;
+				return;
+			}
+
+			const grid = document.createElement("div");
+			grid.className = "w-100 d-flex flex-wrap gap-3";
+
+			pageOptions.forEach((option) => {
+				const optionBtn = document.createElement("button");
+				const width = columns > 1
+					? `calc(${100 / columns}% - ${((columns - 1) * 12) / columns}px)`
+					: "100%";
+				optionBtn.style.width = width;
+				optionBtn.className =
+					"d-flex align-items-start gap-3 rounded border p-3 text-start bg-white option-tile";
+				optionBtn.innerHTML = `
+					<div class="text-primary fs-4 d-flex align-items-center justify-content-center"
+						style="width: 40px; height: 40px; background-color: #f1f5ff; border-radius: .375rem; flex-shrink: 0;">
+						${frappe.utils.icon(option.icon || "file", "md")}
+					</div>
+					<div class="flex-grow-1">
+						<div class="fw-semibold">${frappe.utils.escape_html(option.label)}</div>
+						${option.description ? `<div class="text-muted small">${frappe.utils.escape_html(option.description)}</div>` : ""}
+					</div>
+				`;
+				optionBtn.addEventListener("click", () => {
+					this.stepData[stepConfig.fieldname] = option.value || option.label;
+					if (option.action) option.action();
+					this.getNextStepIndex() !== -1 ? this.nextStep() : this.finish();
+				});
+				grid.appendChild(optionBtn);
+			});
+
+			gridWrapper.appendChild(grid);
+
+			if (totalPages > 1) {
+				const pagination = document.createElement("div");
+				pagination.className = "d-flex justify-content-center align-items-center gap-2 mt-3";
+
+				const prevBtn = document.createElement("button");
+				prevBtn.className = "btn btn-default btn-sm";
+				prevBtn.textContent = __("Previous");
+				prevBtn.disabled = currentPage === 0;
+				prevBtn.addEventListener("click", () => {
+					if (currentPage > 0) {
+						currentPage--;
+						renderGrid();
+					}
+				});
+
+				const pageInfo = document.createElement("span");
+				pageInfo.className = "text-muted small";
+				pageInfo.textContent = __("Page {0} of {1}", [currentPage + 1, totalPages]);
+
+				const nextBtn = document.createElement("button");
+				nextBtn.className = "btn btn-default btn-sm";
+				nextBtn.textContent = __("Next");
+				nextBtn.disabled = currentPage === totalPages - 1;
+				nextBtn.addEventListener("click", () => {
+					if (currentPage < totalPages - 1) {
+						currentPage++;
+						renderGrid();
+					}
+				});
+
+				pagination.appendChild(prevBtn);
+				pagination.appendChild(pageInfo);
+				pagination.appendChild(nextBtn);
+				gridWrapper.appendChild(pagination);
+			}
+		};
+
+		renderGrid();
+		return wrapper;
+	}
+
+	renderCurrentStep() {
+		super.renderCurrentStep();
+		const stepConfig = this.getCurrentStepConfig();
+		if (stepConfig.onShow && this.step_controls) {
+			stepConfig.onShow(this.stepData, this.step_controls);
+		}
 	}
 }
