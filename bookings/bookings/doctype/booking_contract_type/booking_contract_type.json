@@ -32,6 +32,10 @@
   "column_break_azoq",
   "one_time_billing_item",
   "deposit",
+  "booking_credits_tab",
+  "booking_credits_section",
+  "booking_credit_rules_html",
+  "booking_credit_rules",
   "print_settings_tab",
   "print_format",
   "amendments_tab",
@@ -210,6 +214,29 @@
    "fieldname": "no_automatic_payment",
    "fieldtype": "Check",
    "label": "Do not process payment automatically"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "booking_credits_tab",
+   "fieldtype": "Tab Break",
+   "label": "Booking Credits"
+  },
+  {
+   "fieldname": "booking_credits_section",
+   "fieldtype": "Section Break",
+   "label": "Credit Allocation Rules"
+  },
+  {
+   "fieldname": "booking_credit_rules_html",
+   "fieldtype": "HTML",
+   "label": "Booking Credit Rules"
+  },
+  {
+   "fieldname": "booking_credit_rules",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Booking Credit Rules",
+   "options": "Booking Contract Type Credit Rule"
   }
  ],
  "index_web_pages_for_search": 1,
