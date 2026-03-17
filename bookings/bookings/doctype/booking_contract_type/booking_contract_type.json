@@ -8,11 +8,12 @@
  "engine": "InnoDB",
  "field_order": [
   "contract_tab",
-  "template_section",
-  "disabled",
   "contract_type",
-  "display_section",
+  "settings_section",
+  "disabled",
+  "column_break_settings",
   "icon",
+  "template_section",
   "contract_template_selector",
   "contract_template",
   "section_break_mirk",
@@ -89,20 +90,23 @@
    "reqd": 1
   },
   {
+   "fieldname": "settings_section",
+   "fieldtype": "Section Break"
+  },
+  {
    "default": "0",
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
   },
   {
-   "fieldname": "display_section",
-   "fieldtype": "Section Break",
-   "label": "Display"
+   "fieldname": "column_break_settings",
+   "fieldtype": "Column Break"
   },
   {
    "default": "file",
    "fieldname": "icon",
-   "fieldtype": "Data",
+   "fieldtype": "Icon",
    "label": "Icon"
   },
   {
