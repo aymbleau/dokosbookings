@@ -396,9 +396,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 					)
 					self.assertEqual(len(availabilities), expected)  # 10 hours between 8:00-18:00
 					break
-			except Exception:
-				print("Case:", start, end, op, expected)
-				raise
+			except Exception as exc:
+				raise AssertionError(f"Case: {start}, {end}, {op}, {expected}") from exc
 
 	@IntegrationTestCase.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1266,9 +1265,8 @@ class TestAvailability(IntegrationTestCase):
 			actual = get_availability(booking_resource, uom)["name"]
 			try:
 				self.assertEqual(actual, expected)
-			except AssertionError:
-				print(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})")
-				raise
+			except AssertionError as exc:
+				raise AssertionError(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})") from exc
 
 		check("cal1", self.res.name, "Hour")
 		check("cal2", self.res.name, "Half-day")
