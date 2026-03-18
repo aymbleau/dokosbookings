@@ -7,5 +7,6 @@ def get_data():
 		"transactions": [
 			{"label": _("Quotations"), "items": ["Quotation"]},
 			{"label": _("Sales Orders"), "items": ["Sales Order"]},
+			{"label": _("Sales Invoices"), "items": ["Sales Invoice"]},
 		],
 	}

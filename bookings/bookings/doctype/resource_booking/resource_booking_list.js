@@ -33,7 +33,10 @@ frappe.listview_settings["Resource Booking"] = {
 					}
 				}
 
-				frappe.new_doc("Quotation").then(() => {
+				const init_callback = doctype === "Sales Invoice"
+					? (doc) => { doc.__run_link_triggers = false; }
+					: undefined;
+				frappe.new_doc(doctype, null, init_callback).then(() => {
 					cur_frm.set_value("items", []);
 
 					frappe.call({
@@ -73,6 +76,17 @@ frappe.listview_settings["Resource Booking"] = {
 				create_transaction(
 					"Sales Order",
 					"bookings.bookings.doctype.resource_booking.resource_booking.make_sales_order"
+				);
+			},
+			false
+		);
+
+		list_view.page.add_action_item(
+			__("Create Sales Invoice"),
+			() => {
+				create_transaction(
+					"Sales Invoice",
+					"bookings.bookings.doctype.resource_booking.resource_booking.make_sales_invoice"
 				);
 			},
 			false

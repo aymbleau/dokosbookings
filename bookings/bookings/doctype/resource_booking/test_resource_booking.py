@@ -396,9 +396,8 @@ class TestResourceBooking(BaseTestWithBookableItem):
 					)
 					self.assertEqual(len(availabilities), expected)  # 10 hours between 8:00-18:00
 					break
-			except Exception:
-				print("Case:", start, end, op, expected)
-				raise
+			except Exception as exc:
+				raise AssertionError(f"Case: {start}, {end}, {op}, {expected}") from exc
 
 	@IntegrationTestCase.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1266,14 +1265,71 @@ class TestAvailability(IntegrationTestCase):
 			actual = get_availability(booking_resource, uom)["name"]
 			try:
 				self.assertEqual(actual, expected)
-			except AssertionError:
-				print(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})")
-				raise
+			except AssertionError as exc:
+				raise AssertionError(f"({booking_resource=}, {uom=}) -> {actual} ({expected=})") from exc
 
 		check("cal1", self.res.name, "Hour")
 		check("cal2", self.res.name, "Half-day")
 		check("cal3", self.res.name, "Day")
 		check("cal4", self.res.name, "Month")
+
+
+class TestMakeTransactions(BaseTestWithBookableItem):
+	"""Tests for creating transactions (Quotation, Sales Order, Sales Invoice) from Resource Bookings."""
+
+	def _make_booking(self):
+		dt_start = add_to_date(getdate(), days=4, hours=9)
+		dt_end = add_to_date(dt_start, hours=2)
+		booking = self.makeBookingWithAutocleanup(
+			self.RESOURCE_1.name, dt_start, dt_end, user=TEST_USER_1
+		)
+		booking.party_type = "Customer"
+		booking.party_name = TEST_CUSTOMER
+		booking.save()
+		return booking
+
+	def test_make_quotation(self):
+		from bookings.bookings.doctype.resource_booking.resource_booking import make_quotation
+
+		booking = self._make_booking()
+		quotation = make_quotation(booking.name)
+		self.addCleanup(quotation.delete)
+
+		self.assertEqual(quotation.doctype, "Quotation")
+		self.assertEqual(quotation.quotation_to, "Customer")
+		self.assertEqual(quotation.party_name, TEST_CUSTOMER)
+		self.assertEqual(len(quotation.items), 1)
+		self.assertEqual(quotation.items[0].item_code, self.ITEM_BOOKABLE_1.name)
+		self.assertEqual(quotation.items[0].resource_booking, booking.name)
+		self.assertGreater(quotation.items[0].qty, 0)
+
+	def test_make_sales_order(self):
+		from bookings.bookings.doctype.resource_booking.resource_booking import make_sales_order
+
+		booking = self._make_booking()
+		sales_order = make_sales_order(booking.name)
+		self.addCleanup(sales_order.delete)
+
+		self.assertEqual(sales_order.doctype, "Sales Order")
+		self.assertEqual(sales_order.customer, TEST_CUSTOMER)
+		self.assertEqual(len(sales_order.items), 1)
+		self.assertEqual(sales_order.items[0].item_code, self.ITEM_BOOKABLE_1.name)
+		self.assertEqual(sales_order.items[0].resource_booking, booking.name)
+		self.assertGreater(sales_order.items[0].qty, 0)
+
+	def test_make_sales_invoice(self):
+		from bookings.bookings.doctype.resource_booking.resource_booking import make_sales_invoice
+
+		booking = self._make_booking()
+		sales_invoice = make_sales_invoice(booking.name)
+		self.addCleanup(sales_invoice.delete)
+
+		self.assertEqual(sales_invoice.doctype, "Sales Invoice")
+		self.assertEqual(sales_invoice.customer, TEST_CUSTOMER)
+		self.assertEqual(len(sales_invoice.items), 1)
+		self.assertEqual(sales_invoice.items[0].item_code, self.ITEM_BOOKABLE_1.name)
+		self.assertEqual(sales_invoice.items[0].resource_booking, booking.name)
+		self.assertGreater(sales_invoice.items[0].qty, 0)
 
 
 def setup_booking_settings():
