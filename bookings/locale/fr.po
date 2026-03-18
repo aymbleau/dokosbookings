@@ -292,6 +292,10 @@ msgstr "Ajouter à un devis existant"
 msgid "Add to an existing sales order"
 msgstr "Ajouter à une commande client existante"
 
+#: bookings/bookings/doctype/resource_booking/resource_booking.js:166
+msgid "Add to an existing sales invoice"
+msgstr "Ajouter à une facture de vente existante"
+
 #. Label of the published_address (Link) field in DocType 'Event'
 #. Label of the address_display (Text Editor) field in DocType 'Booking
 #. Contract'
