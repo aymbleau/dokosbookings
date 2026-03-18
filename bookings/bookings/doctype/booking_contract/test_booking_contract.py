@@ -243,6 +243,95 @@ class TestBookingContract(IntegrationTestCase):
 		)
 		self.assertEqual(contact_person, secondary_contact.name)
 
+	# --- Credit allocation rule auto-creation tests ---
+
+	def test_credit_rules_created_from_contract_type(self):
+		"""BCARs are auto-created from the contract type's credit rules on insert."""
+		credit_type = _ensure_booking_credit_type("_Test Coworking Pass")
+
+		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+		contract_type.append("booking_credit_rules", {
+			"booking_credit_type": credit_type,
+			"recurrence": "Every Month",
+			"quantity": 10,
+			"expiration_days": 30,
+		})
+		contract_type.save()
+		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
+
+		contract = self._create_contract_directly()
+
+		bcars = frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": contract.name},
+			fields=["booking_credit_type", "recurrence", "quantity", "expiration_days", "customer", "start_date"],
+		)
+		self.assertEqual(len(bcars), 1)
+		self.assertEqual(bcars[0].booking_credit_type, credit_type)
+		self.assertEqual(bcars[0].recurrence, "Every Month")
+		self.assertEqual(bcars[0].quantity, 10)
+		self.assertEqual(bcars[0].expiration_days, 30)
+		self.assertEqual(bcars[0].customer, contract.customer)
+		self.assertEqual(getdate(bcars[0].start_date), getdate(contract.contract_start_date))
+
+	def test_no_credit_rules_when_type_has_none(self):
+		"""No BCARs are created when the contract type has no credit rules."""
+		contract = self._create_contract_directly()
+
+		bcars = frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": contract.name},
+		)
+		self.assertEqual(len(bcars), 0)
+
+	def test_submit_cancel_only_affects_own_bcars(self):
+		"""Submit/cancel only touches BCARs linked to this contract, not all."""
+		credit_type = _ensure_booking_credit_type("_Test Submit Cancel Pass")
+
+		# Create a standalone BCAR not linked to any contract
+		standalone = frappe.get_doc({
+			"doctype": "Booking Credit Allocation Rule",
+			"customer": "_Test Customer",
+			"booking_credit_type": credit_type,
+			"recurrence": "Once",
+			"quantity": 1,
+			"start_date": nowdate(),
+		})
+		standalone.insert(ignore_permissions=True)
+
+		# Create contract type with a credit rule
+		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+		contract_type.append("booking_credit_rules", {
+			"booking_credit_type": credit_type,
+			"recurrence": "Once",
+			"quantity": 5,
+		})
+		contract_type.save()
+		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
+		self.addCleanup(lambda: standalone.delete())
+
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			email="jean@dupond.com",
+			recurring_rate=100,
+		)
+		contract.submit()
+
+		# The contract's BCAR should be submitted, the standalone should remain draft
+		standalone.reload()
+		self.assertEqual(standalone.docstatus, 0)
+
+		contract_bcars = frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": contract.name, "docstatus": 1},
+		)
+		self.assertEqual(len(contract_bcars), 1)
+
+		# Cancel the contract — only its BCARs should be cancelled
+		contract.cancel()
+		standalone.reload()
+		self.assertEqual(standalone.docstatus, 0)
+
 	# --- Minimum termination date tests ---
 
 	def test_min_termination_date_within_minimum_duration(self):
@@ -296,6 +385,37 @@ CONTACT_RECORDS = [
 		],
 	}
 ]
+
+def _clear_contract_type_credit_rules(contract_type):
+	contract_type.reload()
+	contract_type.booking_credit_rules = []
+	contract_type.save()
+
+
+def _ensure_booking_credit_type(label):
+	"""Create a Booking Credit Type if it doesn't exist, return its name."""
+	if frappe.db.exists("Booking Credit Type", label):
+		return label
+
+	item_code = f"{label} Item"
+	if not frappe.db.exists("Item", item_code):
+		frappe.get_doc({
+			"doctype": "Item",
+			"item_code": item_code,
+			"item_name": item_code,
+			"item_group": "All Item Groups",
+			"is_stock_item": 0,
+		}).insert(ignore_permissions=True)
+
+	frappe.get_doc({
+		"doctype": "Booking Credit Type",
+		"label": label,
+		"item": item_code,
+		"uom": "Unit",
+		"credits": 1,
+	}).insert(ignore_permissions=True)
+	return label
+
 
 ITEM_RECORDS = [
 	{

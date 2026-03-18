@@ -86,6 +86,98 @@
 	}
 }
 
+/* Shared pricing/credit-rule card layout — used by Booking Resource, Contract Type, etc. */
+.booking-resource-pricing {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 0 16px;
+
+	.booking-pricing-table-row {
+		background: var(--control-bg, #f8f8f8);
+		border: 1px solid var(--border-color, #e0e0e0);
+		border-radius: var(--border-radius-md);
+		padding: 12px 16px;
+		display: flex;
+		align-items: center;
+		transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+		&:hover {
+			border-color: var(--dark-border-color);
+			box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.07));
+		}
+	}
+
+	.pricing-row-icon {
+		margin-right: 12px;
+		color: var(--text-muted);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.pricing-row-main {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.pricing-row-title {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--text-muted);
+		margin-bottom: 2px;
+	}
+
+	.pricing-row-subtitle {
+		font-size: var(--text-lg);
+		font-weight: 600;
+		color: var(--text-color);
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 4px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.pricing-row-actions {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-left: 12px;
+		flex-shrink: 0;
+
+		.btn-link {
+			padding: 4px;
+			color: var(--text-muted);
+			text-decoration: none;
+			border-radius: var(--border-radius-sm);
+			transition: background-color 0.1s ease, color 0.1s ease;
+
+			&:hover {
+				color: var(--text-color);
+				background-color: var(--bg-light-gray);
+			}
+		}
+	}
+
+	.empty-pricing-table {
+		background-color: var(--bg-color);
+		border: 1px dashed var(--border-color);
+		border-radius: var(--border-radius-md);
+		padding: 24px;
+		text-align: center;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.pricing-table-actions {
+		display: flex;
+		gap: 8px;
+		margin-top: 8px;
+	}
+}
+
 .booking-credit-rules {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
