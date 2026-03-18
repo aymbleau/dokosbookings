@@ -25,6 +25,9 @@ frappe.ui.form.on("Resource Booking", {
 			"Sales Order": () => {
 				make_sales_order(frm);
 			},
+			"Sales Invoice": () => {
+				make_sales_invoice(frm);
+			},
 			"Booking Credit Usage": () => {
 				make_booking_credit_usage(frm);
 			},
@@ -41,6 +44,7 @@ frappe.ui.form.on("Resource Booking", {
 
 			frm.trigger("add_to_quotation");
 			frm.trigger("add_to_sales_order");
+			frm.trigger("add_to_sales_invoice");
 		}
 
 		frm.set_query("party_type", () => {
@@ -158,6 +162,11 @@ frappe.ui.form.on("Resource Booking", {
 			add_to_transaction(frm, "Sales Order");
 		});
 	},
+	add_to_sales_invoice(frm) {
+		frm.page.add_action_item(__("Add to an existing sales invoice"), () => {
+			add_to_transaction(frm, "Sales Invoice");
+		});
+	},
 	user(frm) {
 		if (frm.doc.user) {
 			frappe
@@ -234,15 +243,16 @@ frappe.ui.form.on("Resource Booking", {
 });
 
 const add_to_transaction = (frm, transaction_type) => {
+	const date_field = transaction_type === "Sales Invoice" ? "posting_date" : "transaction_date";
 	const d = new frappe.ui.form.MultiSelectDialog({
 		doctype: transaction_type,
 		target: "Resource Booking",
-		date_field: "transaction_date" || undefined,
+		date_field: date_field,
 		setters: transaction_type === "Quotation" ? { party_name: "" } : { customer: "" },
 		get_query: () => {
 			return {
 				filters: {
-					docstatus: ["!=", 2],
+					docstatus: transaction_type === "Sales Invoice" ? 0 : ["!=", 2],
 				},
 			};
 		},
@@ -296,7 +306,7 @@ class ItemSelector {
 						.then((r) => {
 							if (!r) {
 								frappe.show_alert({
-									message: __("The quotation has been updated", [
+									message: __("The {0} has been updated", [
 										__(me.transaction_type).toLowerCase(),
 									]),
 									indicator: "green",
@@ -420,6 +430,20 @@ const make_sales_order = (frm) => {
 		})
 		.then((r) => {
 			if (r) {
+				const doclist = frappe.model.sync(r);
+				frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
+			}
+		});
+};
+
+const make_sales_invoice = (frm) => {
+	frappe
+		.xcall("bookings.bookings.doctype.resource_booking.resource_booking.make_sales_invoice", {
+			source_name: frm.doc.name,
+		})
+		.then((r) => {
+			if (r) {
+				r.__run_link_triggers = false;
 				const doclist = frappe.model.sync(r);
 				frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
 			}
