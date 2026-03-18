@@ -1619,7 +1619,7 @@ def clear_draft_bookings():
 
 
 @frappe.whitelist()
-def make_quotation(source_name, target_doc=None):
+def make_quotation(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		quotation: "Quotation" = frappe.get_doc(target)  # type: ignore
 		quotation.order_type = "Maintenance"
@@ -1676,7 +1676,7 @@ def make_quotation(source_name, target_doc=None):
 
 
 @frappe.whitelist()
-def make_sales_order(source_name, target_doc=None):
+def make_sales_order(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
@@ -1736,7 +1736,7 @@ def make_sales_order(source_name, target_doc=None):
 
 
 @frappe.whitelist()
-def make_sales_invoice(source_name, target_doc=None):
+def make_sales_invoice(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
@@ -1793,7 +1793,7 @@ def make_sales_invoice(source_name, target_doc=None):
 
 
 @frappe.whitelist()
-def make_booking_credit_usage(source_name, target_doc=None):
+def make_booking_credit_usage(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		result = get_booking_credit_types_for_resource(source.booking_resource, source.uom)
 		if result:
