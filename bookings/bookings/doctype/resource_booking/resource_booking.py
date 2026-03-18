@@ -1665,7 +1665,7 @@ def make_quotation(source_name, target_doc=None):
 			"Resource Booking": {
 				"doctype": "Quotation",
 				"field_map": {"party_type": "quotation_to"},
-				"field_no_map": ["status"],
+				"field_no_map": ["status", "naming_series"],
 			}
 		},
 		target_doc,
@@ -1721,7 +1721,70 @@ def make_sales_order(source_name, target_doc=None):
 	doclist = get_mapped_doc(
 		"Resource Booking",
 		source_name,
-		{"Resource Booking": {"doctype": "Sales Order", "field_map": {"party_name": "customer"}}},
+		{
+			"Resource Booking": {
+				"doctype": "Sales Order",
+				"field_map": {"party_name": "customer"},
+				"field_no_map": ["status", "naming_series"],
+			}
+		},
+		target_doc,
+		set_missing_values,
+	)
+
+	return doclist
+
+
+@frappe.whitelist()
+def make_sales_invoice(source_name, target_doc=None):
+	def set_missing_values(source, target):
+		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
+
+		sales_invoice: "SalesInvoice" = frappe.get_doc(target)
+		company_currency = frappe.get_cached_value("Company", sales_invoice.company, "default_currency")
+
+		party_account_currency = get_party_account_currency(
+			"Customer", sales_invoice.customer, sales_invoice.company
+		)
+
+		sales_invoice.currency = party_account_currency or company_currency
+
+		if company_currency == sales_invoice.currency:
+			exchange_rate = 1
+		else:
+			exchange_rate = get_exchange_rate(
+				sales_invoice.currency, company_currency, sales_invoice.posting_date, args="for_selling"
+			)
+
+		sales_invoice.conversion_rate = exchange_rate
+
+		sales_invoice.append(
+			"items",
+			{
+				"item_code": source.item,
+				"qty": get_sales_qty(source.item, source.starts_on, source.ends_on),
+				"uom": frappe.get_cached_value("Item", source.item, "sales_uom"),
+				"resource_booking": source.name,
+			},
+		)
+
+		taxes = get_default_taxes_and_charges("Sales Taxes and Charges Template", company=sales_invoice.company)
+		if taxes.get("taxes"):
+			sales_invoice.update(taxes)
+
+		sales_invoice.run_method("set_missing_values")
+		sales_invoice.run_method("calculate_taxes_and_totals")
+
+	doclist = get_mapped_doc(
+		"Resource Booking",
+		source_name,
+		{
+			"Resource Booking": {
+				"doctype": "Sales Invoice",
+				"field_map": {"party_name": "customer"},
+				"field_no_map": ["status", "naming_series"],
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)
