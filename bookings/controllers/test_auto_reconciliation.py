@@ -83,20 +83,22 @@ class TestAutoReconciliation(IntegrationTestCase):
 	# --- extraction tests ---
 
 	def test_extract_contract_names_from_reference_number(self):
+		"""Contract name embedded in a typical SEPA bank reference."""
 		bt = _make_bank_transaction(
 			bank_account=self.bank_account,
 			deposit=100,
-			reference_number=f"Payment for {self.contract.name}",
+			reference_number=f"VIR SEPA {self.contract.name} LOYER MARS 2026",
 		)
 
 		names = _extract_contract_names(bt)
 		self.assertEqual(names, {self.contract.name})
 
 	def test_extract_contract_names_from_description(self):
+		"""Contract name in a verbose bank description with customer info."""
 		bt = _make_bank_transaction(
 			bank_account=self.bank_account,
 			deposit=100,
-			description=f"VIR {self.contract.name} monthly subscription",
+			description=(f"VIR SEPA RECU /MOTIF {self.contract.name}" " /DE DUPONT JEAN /REF NOTPROVIDED"),
 		)
 
 		names = _extract_contract_names(bt)
@@ -106,11 +108,22 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt = _make_bank_transaction(
 			bank_account=self.bank_account,
 			deposit=100,
-			reference_number="Random payment REF-123",
+			reference_number="VIR SEPA LOYER MARS 2026 REF-123",
 		)
 
 		names = _extract_contract_names(bt)
 		self.assertEqual(names, set())
+
+	def test_extract_contract_names_case_insensitive(self):
+		"""Bank feeds may normalize casing — matching should still work."""
+		bt = _make_bank_transaction(
+			bank_account=self.bank_account,
+			deposit=100,
+			reference_number=f"vir sepa {self.contract.name.lower()} loyer",
+		)
+
+		names = _extract_contract_names(bt)
+		self.assertEqual(names, {self.contract.name})
 
 	# --- invoice query tests ---
 
