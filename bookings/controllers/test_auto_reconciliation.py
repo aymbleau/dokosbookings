@@ -144,7 +144,8 @@ class TestAutoReconciliation(IntegrationTestCase):
 			posting_date=nowdate(),
 		)
 
-		invoice_names = _get_unpaid_invoice_names_for_contracts({self.contract.name})
+		invoices = _get_unpaid_invoice_names_for_contracts({self.contract.name})
+		invoice_names = [inv.name for inv in invoices]
 		self.assertGreaterEqual(len(invoice_names), 2)
 		self.assertIn(si_old.name, invoice_names)
 		self.assertIn(si_new.name, invoice_names)
@@ -155,7 +156,7 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 	def test_reconcile_single_invoice_exact_amount(self):
 		"""A bank transaction matching the exact invoice amount should fully reconcile."""
-		_create_and_submit_invoice(
+		si = _create_and_submit_invoice(
 			self.company,
 			self.customer,
 			self.contract.name,
@@ -173,16 +174,22 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt.reload()
 		self.assertEqual(len(bt.payment_entries), 1)
 
+		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		self.assertEqual(pe.paid_amount, 500)
+		self.assertEqual(len(pe.references), 1)
+		self.assertEqual(pe.references[0].reference_name, si.name)
+		self.assertEqual(pe.references[0].allocated_amount, 500)
+
 	def test_reconcile_multiple_invoices_fifo(self):
-		"""When the bank amount covers multiple invoices, oldest should be allocated first."""
-		_create_and_submit_invoice(
+		"""When the bank amount covers multiple invoices, a single PE with multiple refs is created."""
+		si_old = _create_and_submit_invoice(
 			self.company,
 			self.customer,
 			self.contract.name,
 			rate=100,
 			posting_date=add_days(nowdate(), -20),
 		)
-		_create_and_submit_invoice(
+		si_new = _create_and_submit_invoice(
 			self.company,
 			self.customer,
 			self.contract.name,
@@ -199,7 +206,61 @@ class TestAutoReconciliation(IntegrationTestCase):
 		reconcile_booking_contracts(bt)
 
 		bt.reload()
-		self.assertEqual(len(bt.payment_entries), 2)
+		# Single PE linked to bank transaction
+		self.assertEqual(len(bt.payment_entries), 1)
+
+		# PE has two reference rows in FIFO order
+		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		refs = [r for r in pe.references if r.reference_doctype == "Sales Invoice"]
+		self.assertEqual(len(refs), 2)
+		self.assertEqual(refs[0].reference_name, si_old.name)
+		self.assertEqual(refs[0].allocated_amount, 100)
+		self.assertEqual(refs[1].reference_name, si_new.name)
+		self.assertEqual(refs[1].allocated_amount, 200)
+
+	def test_reconcile_partial_payment(self):
+		"""When the bank amount is less than total outstanding, FIFO partial allocation."""
+		_create_and_submit_invoice(
+			self.company,
+			self.customer,
+			self.contract.name,
+			rate=100,
+			posting_date=add_days(nowdate(), -30),
+		)
+		_create_and_submit_invoice(
+			self.company,
+			self.customer,
+			self.contract.name,
+			rate=100,
+			posting_date=add_days(nowdate(), -20),
+		)
+		_create_and_submit_invoice(
+			self.company,
+			self.customer,
+			self.contract.name,
+			rate=100,
+			posting_date=add_days(nowdate(), -10),
+		)
+
+		bt = _make_bank_transaction(
+			bank_account=self.bank_account,
+			deposit=250,
+			reference_number=f"{self.contract.name} {frappe.generate_hash(length=6)}",
+		)
+
+		reconcile_booking_contracts(bt)
+
+		bt.reload()
+		self.assertEqual(len(bt.payment_entries), 1)
+
+		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		self.assertEqual(pe.paid_amount, 250)
+		refs = [r for r in pe.references if r.reference_doctype == "Sales Invoice"]
+		# First two invoices fully allocated, third partially
+		self.assertEqual(len(refs), 3)
+		self.assertEqual(refs[0].allocated_amount, 100)
+		self.assertEqual(refs[1].allocated_amount, 100)
+		self.assertEqual(refs[2].allocated_amount, 50)
 
 	def test_no_reconciliation_when_no_unpaid_invoices(self):
 		"""Nothing should happen if all invoices for the contract are already paid."""
