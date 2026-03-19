@@ -41,7 +41,7 @@ def _extract_contract_names(bank_transaction):
 		for field in ("reference_number", "description"):
 			text = bank_transaction.get(field)
 			if text:
-				candidates.update(re.findall(search_regex, text))
+				candidates.update(re.findall(search_regex, text, re.IGNORECASE))
 
 	if not candidates:
 		return set()
