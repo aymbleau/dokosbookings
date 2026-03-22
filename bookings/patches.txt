@@ -4,10 +4,10 @@
 bookings.patches.migrate_booking_credit_allocation_rules
 bookings.patches.remove_v4_custom_fields
 bookings.patches.move_default_calendar_to_prices
+bookings.patches.rename_availability
 bookings.patches.refactor_item_bookings
 bookings.patches.merge_venue_and_booking_settings
 bookings.patches.credit_conversion_item_to_resource
-bookings.patches.rename_availability
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
