@@ -13,14 +13,14 @@ def _rename_doctype(old_name: str, new_name: str, v4_name: str | None = None):
 
 def execute():
 	_rename_doctype(
-		"Resource Booking Calendars", "Booking Availability Slot", v4_name="Item Booking Calendars"
+		"Item Booking Calendars", "Booking Availability Slot", v4_name="Item Booking Calendars"
 	)
 	_rename_doctype(
-		"Resource Booking Calendar Exception",
+		"Item Booking Calendar Exception",
 		"Booking Availability Exception",
 		v4_name="Item Booking Calendar Exception",
 	)
-	_rename_doctype("Resource Booking Calendar", "Booking Availability", v4_name="Item Booking Calendar")
+	_rename_doctype("Item Booking Calendar", "Booking Availability", v4_name="Item Booking Calendar")
 
 	frappe.reload_doc("bookings", "doctype", "booking_availability")
 	rename_field("Booking Availability", "calendar_title", "title")
