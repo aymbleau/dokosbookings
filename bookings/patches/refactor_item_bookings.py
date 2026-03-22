@@ -3,8 +3,6 @@ from frappe.model.utils.rename_field import rename_field
 
 
 def execute():
-	frappe.rename_doc("DocType", "Item Booking Calendars", "Resource Booking Calendars", ignore_if_exists=True)
-	frappe.rename_doc("DocType", "Item Booking Calendar", "Resource Booking Calendar", ignore_if_exists=True)
 	frappe.rename_doc("DocType", "Item Booking", "Resource Booking", ignore_if_exists=True)
 	if frappe.db.exists("Report", "Item Booking Rate"):
 		frappe.db.set_value("Report", "Item Booking Rate", "disabled", True)
@@ -17,7 +15,7 @@ def execute():
 	rename_field("Sales Order Item", "item_booking", "resource_booking")
 	rename_field("Sales Invoice Item", "item_booking", "resource_booking")
 	rename_field("Booking Credit Usage", "item_booking", "resource_booking")
-	rename_field("Resource Booking Calendar", "item", "booking_resource")
+	rename_field("Booking Availability", "item", "booking_resource")
 
 
 	frappe.reload_doc("bookings", "doctype", "Booking Resource")
@@ -49,9 +47,9 @@ def execute():
 			frappe.delete_doc("Custom Field", custom_field)
 
 
-	frappe.reload_doc("bookings", "doctype", "Resource Booking Calendar")
-	for booking_calendar in frappe.get_all("Resource Booking Calendar"):
-		item = frappe.get_value("Resource Booking Calendar", booking_calendar.name, "item")
-		resource = frappe.db.get_value("Booking Resource", dict(item=item))
-		if resource:
-			frappe.db.set_value("Resource Booking Calendar", booking_calendar.name, "booking_resource", resource)
+	# frappe.reload_doc("bookings", "doctype", "Booking Availability")
+	# for booking_calendar in frappe.get_all("Booking Availability"):
+	# 	item = frappe.get_value("Booking Availability", booking_calendar.name, "item")
+	# 	resource = frappe.db.get_value("Booking Resource", dict(item=item))
+	# 	if resource:
+	# 		frappe.db.set_value("Booking Availability", booking_calendar.name, "booking_resource", resource)
