@@ -9,6 +9,7 @@ def get_data(*args, **kwargs):
 	str_filters = frappe.parse_json(kwargs).get("filters", {})
 
 	filters = frappe._dict(frappe.parse_json(str_filters))
+
 	if not (data := get_report_data(filters)):
 		return 0.0
 
@@ -16,7 +17,7 @@ def get_data(*args, **kwargs):
 	capacity = sum(d.get("capacity", 0.0) for d in data[0])
 
 	return {
-		"value": (total / capacity if capacity else 0.0) * 100.0,
+		"value": (total / capacity if capacity else 1.0) * 100.0,
 		"fieldtype": "Percent",
 		"route": ["query-report", "Resource Booking Rate"],
 	}

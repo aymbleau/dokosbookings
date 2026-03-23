@@ -21,7 +21,7 @@ def execute(filters=None):
 
 def get_data(filters):
 	if not filters.get("date_range"):
-		return []
+		return [], {}
 
 	status_filter = (
 		"Confirmed, Not confirmed" if filters.get("status") == "Confirmed and not confirmed" else "Confirmed"
@@ -104,7 +104,7 @@ def get_data(filters):
 
 	sorted_list = sorted(
 		[{"item": resource, "booking_resource": resource, **resources_dict[resource]} for resource in resources_dict],
-		key=lambda x: x["item"].lower(),
+		key=lambda x: (x["item"] or "").lower(),
 	)
 
 	if filters.show_bookings:
