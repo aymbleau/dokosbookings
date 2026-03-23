@@ -12,7 +12,7 @@ frappe.views.calendar["Resource Booking"] = {
 		color: "color",
 		status: "status",
 		doctype: "doctype",
-		item: "item",
+		booking_resource: "booking_resource",
 		notes: "notes",
 	},
 	status_color: {
@@ -59,7 +59,7 @@ frappe.views.calendar["Resource Booking"] = {
 			nextAvail.classList.add("text-muted", "small");
 
 			title.textContent = arg.resource.title;
-			title.href = frappe.utils.get_form_link("Item", arg.resource.id);
+			title.href = frappe.utils.get_form_link("Booking Resource", arg.resource.id);
 			nextAvail.innerHTML = "&nbsp;";
 			capa.innerHTML = `<span class=text-muted>${__("Loading...")}</span>`;
 
