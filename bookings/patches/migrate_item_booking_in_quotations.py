@@ -12,3 +12,6 @@ def execute():
 	)
 	if custom_field:
 		frappe.delete_doc("Custom Field", custom_field)
+
+
+	frappe.db.set_single_value("Booking Settings", "not_confirmed_bookings_block_slot", 1)
