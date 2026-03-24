@@ -26,7 +26,9 @@ def execute():
 	rename_field("Booking Availability", "calendar_title", "title")
 	rename_field("Booking Availability", "booking_calendar_section", "slots_section")
 	rename_field("Booking Availability", "booking_calendar_setup_button", "setup_button")
-	rename_field("Booking Availability", "booking_calendar", "slots")
+	# validate=False: Table fields have no DB column on the parent, so the
+	# has_column() check in rename_field returns early before updating parentfield.
+	rename_field("Booking Availability", "booking_calendar", "slots", validate=False)
 
 	frappe.reload_doc("bookings", "doctype", "booking_resource_pricing")
 	rename_field("Booking Resource Pricing", "calendar", "availability")
