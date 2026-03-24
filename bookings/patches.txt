@@ -19,3 +19,5 @@ bookings.patches.display_menu_in_portal
 bookings.patches.update_booking_confirmation_mode
 bookings.patches.migrate_product_bundles_to_resource_bundles
 bookings.patches.migrate_service_icons_to_lucide
+bookings.patches.fix_availability_slot_parentfield
+bookings.patches.migrate_item_booking_in_quotations
