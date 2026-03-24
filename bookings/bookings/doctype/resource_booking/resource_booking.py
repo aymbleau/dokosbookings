@@ -1810,22 +1810,23 @@ def make_booking_credit_usage(source_name: str, target_doc: str | None = None):
 	return doclist
 
 
-def register_google_calendar_item(doc, method, *args, **kwargs):
+def register_google_calendar_resource(doc, method, *args, **kwargs):
 	if method == "on_trash":
-		for item_name in frappe.get_all("Item", filters={"google_calendar": doc.name}):
-			frappe.get_doc("Item", item_name.name).update({"google_calendar": ""}).save()
+		frappe.db.set_value("Booking Resource", {"google_calendar": doc.name}, "google_calendar", "")
 		return
 
 	if doc.reference_document != "Resource Booking":
 		return
-	elif doc.booking_item_code:
-		frappe.get_doc("Item", doc.booking_item_code).update({"google_calendar": doc.name}).save()
-		doc.booking_item_code = ""  # The field is just there to make it easier to setup
+	if not doc.booking_resource:
+		return
+
+	frappe.db.set_value("Booking Resource", doc.booking_resource, "google_calendar", doc.name)
+	doc.booking_resource = ""  # The field is just there to make it easier to setup
 
 
-def get_calendar_item(account):
+def get_calendar_resource(account):
 	return frappe.db.get_value(
-		"Item", dict(google_calendar=account.name, disabled=0), ["item_code", "calendar_color"]
+		"Booking Resource", dict(google_calendar=account.name, disabled=0), ["name", "calendar_color"]
 	)
 
 
@@ -1836,14 +1837,14 @@ def insert_event_to_calendar(account, event, recurrence=None):
 	start = event.get("start")
 	end = event.get("end")
 
-	if item_values := get_calendar_item(account):
-		item, color = item_values
+	if resource_values := get_calendar_resource(account):
+		booking_resource, color = resource_values
 	else:
-		frappe.throw(_("Item not found for Google Calendar {0}").format(repr(account.name)))
+		frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
 
 	calendar_event = {
 		"doctype": "Resource Booking",
-		"item": item,
+		"booking_resource": booking_resource,
 		"color": color,
 		"title": event.get("summary"),
 		"notes": event.get("description"),
@@ -1873,10 +1874,14 @@ def update_event_in_calendar(account, event, recurrence=None):
 	end = event.get("end")
 
 	calendar_event = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event.get("id")})
-	item, _ = get_calendar_item(account)
+
+	if resource_values := get_calendar_resource(account):
+		booking_resource, _ = resource_values
+	else:
+		frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
 
 	updated_event = {
-		"item": item,
+		"booking_resource": booking_resource,
 		"title": event.get("summary"),
 		"notes": event.get("description"),
 		"rrule": recurrence,
