@@ -34,6 +34,7 @@ frappe.ui.form.on("Resource Booking", {
 		};
 	},
 	refresh(frm) {
+		frm.dashboard.clear_headline();
 		if (frm.doc.parent_resource_booking) {
 			frm.trigger("disable_form");
 		} else {
@@ -94,7 +95,7 @@ frappe.ui.form.on("Resource Booking", {
 		frm.trigger("add_end_booking_button");
 
 		if (frm.doc.neop_access_code) {
-			frm.set_intro(
+			frm.dashboard.set_headline_alert(
 				__("{0}: {1}", [
 					__("Neop Access Code"),
 					frm.doc.neop_access_code,
@@ -213,7 +214,6 @@ frappe.ui.form.on("Resource Booking", {
 						color = "red";
 					}
 					if (r.capacity > 0) {
-						frm.set_intro(null);
 						frm.set_intro(message, color);
 					}
 				}
