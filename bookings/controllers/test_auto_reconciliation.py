@@ -179,10 +179,10 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 		reconcile_booking_contracts(bt)
 
-		bt.reload()
-		self.assertEqual(len(bt.payment_entries), 1)
+		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
+		self.assertEqual(len(bt_doc.payment_entries), 1)
 
-		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		pe = frappe.get_doc("Payment Entry", bt_doc.payment_entries[0].payment_entry)
 		self.assertEqual(pe.paid_amount, 500)
 		self.assertEqual(len(pe.references), 1)
 		self.assertEqual(pe.references[0].reference_name, si.name)
@@ -213,12 +213,10 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 		reconcile_booking_contracts(bt)
 
-		bt.reload()
-		# Single PE linked to bank transaction
-		self.assertEqual(len(bt.payment_entries), 1)
+		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
+		self.assertEqual(len(bt_doc.payment_entries), 1)
 
-		# PE has two reference rows in FIFO order
-		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		pe = frappe.get_doc("Payment Entry", bt_doc.payment_entries[0].payment_entry)
 		refs = [r for r in pe.references if r.reference_doctype == "Sales Invoice"]
 		self.assertEqual(len(refs), 2)
 		self.assertEqual(refs[0].reference_name, si_old.name)
@@ -258,13 +256,12 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 		reconcile_booking_contracts(bt)
 
-		bt.reload()
-		self.assertEqual(len(bt.payment_entries), 1)
+		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
+		self.assertEqual(len(bt_doc.payment_entries), 1)
 
-		pe = frappe.get_doc("Payment Entry", bt.payment_entries[0].payment_entry)
+		pe = frappe.get_doc("Payment Entry", bt_doc.payment_entries[0].payment_entry)
 		self.assertEqual(pe.paid_amount, 250)
 		refs = [r for r in pe.references if r.reference_doctype == "Sales Invoice"]
-		# First two invoices fully allocated, third partially
 		self.assertEqual(len(refs), 3)
 		self.assertEqual(refs[0].allocated_amount, 100)
 		self.assertEqual(refs[1].allocated_amount, 100)
@@ -280,8 +277,8 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 		reconcile_booking_contracts(bt)
 
-		bt.reload()
-		self.assertEqual(len(bt.payment_entries), 0)
+		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
+		self.assertEqual(len(bt_doc.payment_entries), 0)
 
 	def test_skip_already_reconciled_transaction(self):
 		"""Transactions with unallocated_amount == 0 should be skipped."""
@@ -290,13 +287,13 @@ class TestAutoReconciliation(IntegrationTestCase):
 			deposit=100,
 			reference_number=f"{self.contract.name} {frappe.generate_hash(length=6)}",
 		)
-		bt.db_set("unallocated_amount", 0)
-		bt.reload()
+		frappe.db.set_value("Bank Transaction", bt["name"], "unallocated_amount", 0)
+		bt["unallocated_amount"] = 0
 
 		reconcile_booking_contracts(bt)
 
-		bt.reload()
-		self.assertEqual(len(bt.payment_entries), 0)
+		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
+		self.assertEqual(len(bt_doc.payment_entries), 0)
 
 	def test_updates_dict_unallocated_amount_after_reconciliation(self):
 		"""After reconciliation, the in-memory dict's unallocated_amount should be synced
@@ -309,16 +306,16 @@ class TestAutoReconciliation(IntegrationTestCase):
 			rate=200,
 		)
 
-		bt_dict = _make_bank_transaction(
+		bt = _make_bank_transaction(
 			bank_account=self.bank_account,
 			deposit=200,
 			reference_number=f"{self.contract.name} {frappe.generate_hash(length=6)}",
 			description=f"VIR {self.contract.name} paiement mensuel",
-		).as_dict()
+		)
 
-		reconcile_booking_contracts(bt_dict)
+		reconcile_booking_contracts(bt)
 
-		self.assertEqual(bt_dict["unallocated_amount"], 0)
+		self.assertEqual(bt["unallocated_amount"], 0)
 
 
 # --- helpers ---
@@ -434,6 +431,11 @@ def _create_and_submit_invoice(company, customer, contract_name, rate=100, posti
 
 
 def _make_bank_transaction(bank_account, deposit=0, reference_number=None, description=None):
+	"""Create a submitted Bank Transaction and return it as a dict.
+
+	The dict mirrors what the client sends to auto_bank_reconciliation:
+	plain dict with `amount` (deposit - withdrawal) and string `date`.
+	"""
 	company = frappe.get_cached_value("Bank Account", bank_account, "company")
 	currency = frappe.get_cached_value("Company", company, "default_currency")
 
@@ -451,4 +453,8 @@ def _make_bank_transaction(bank_account, deposit=0, reference_number=None, descr
 	bt.insert()
 	bt.submit()
 	bt.reload()
-	return bt
+
+	bt_dict = bt.as_dict()
+	bt_dict["amount"] = deposit
+	bt_dict["date"] = str(bt_dict["date"])
+	return bt_dict

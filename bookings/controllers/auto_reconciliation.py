@@ -86,21 +86,6 @@ def _get_unpaid_invoices_for_contracts(contract_names, bank_transaction):
 	return [frappe.get_doc("Sales Invoice", name).as_dict() for name in invoice_names]
 
 
-def _normalize_bank_transaction_dict(bank_transaction):
-	"""Coerce a Bank Transaction Document or plain dict into the shape BankReconciliation expects.
-
-	BankReconciliation (called from the client) expects a plain dict with a numeric `amount`
-	field (deposit - withdrawal) and an ISO-formatted date string. In tests we pass a Document,
-	so we normalise here rather than in every call site.
-	"""
-	bt_dict = bank_transaction if isinstance(bank_transaction, dict) else bank_transaction.as_dict()
-	if not bt_dict.get("amount"):
-		bt_dict["amount"] = flt(bt_dict.get("deposit", 0)) - flt(bt_dict.get("withdrawal", 0))
-	if hasattr(bt_dict.get("date"), "isoformat"):
-		bt_dict["date"] = bt_dict["date"].isoformat()
-	return bt_dict
-
-
 def _reconcile_invoices(bank_transaction, invoices):
 	"""Delegate to erpnext's BankReconciliation to create the PE and link it to the bank transaction.
 
@@ -110,15 +95,11 @@ def _reconcile_invoices(bank_transaction, invoices):
 	from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 
 	bt_name = bank_transaction.get("name")
-	bt_dict = _normalize_bank_transaction_dict(bank_transaction)
 
-	BankReconciliation([bt_dict], invoices).reconcile()
+	BankReconciliation([bank_transaction], invoices).reconcile()
 
-	# Sync the in-memory object so downstream hooks see the reduced unallocated_amount.
+	# Sync the in-memory dict so downstream hooks see the reduced unallocated_amount.
 	# BankReconciliation already set the PE status to "Reconciled" via BT save,
 	# so erpnext's standard AutoBankReconciliation won't re-process paid invoices.
 	bt = frappe.get_doc("Bank Transaction", bt_name)
-	if isinstance(bank_transaction, dict):
-		bank_transaction["unallocated_amount"] = bt.unallocated_amount
-	else:
-		bank_transaction.unallocated_amount = bt.unallocated_amount
+	bank_transaction["unallocated_amount"] = bt.unallocated_amount
