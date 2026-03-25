@@ -209,8 +209,8 @@ doc_events = {
 		]
 	},
 	"Google Calendar": {
-		"on_update": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_item",
-		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_item",
+		"on_update": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_resource",
+		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_resource",
 	},
 }
 

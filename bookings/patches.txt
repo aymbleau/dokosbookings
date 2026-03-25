@@ -21,3 +21,4 @@ bookings.patches.migrate_product_bundles_to_resource_bundles
 bookings.patches.migrate_service_icons_to_lucide
 bookings.patches.fix_availability_slot_parentfield
 bookings.patches.migrate_item_booking_in_quotations
+bookings.patches.rename_gcal_booking_item_code
