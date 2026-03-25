@@ -1,13 +1,15 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
 from bookings.controllers.auto_reconciliation import (
 	_extract_contract_names,
-	_get_unpaid_invoice_names_for_contracts,
+	_get_unpaid_invoices_for_contracts,
 	reconcile_booking_contracts,
 )
 
@@ -75,8 +77,13 @@ class TestAutoReconciliation(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
 		frappe.db.savepoint("test_auto_reconciliation")
+		# BankReconciliation.make_payment_entries calls frappe.db.commit() which
+		# would destroy our savepoint. Neutralize it during tests.
+		self._commit_patcher = patch("frappe.db.commit")
+		self._commit_patcher.start()
 
 	def tearDown(self):
+		self._commit_patcher.stop()
 		frappe.db.rollback(save_point="test_auto_reconciliation")
 		super().tearDown()
 
@@ -108,7 +115,7 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt = _make_bank_transaction(
 			bank_account=self.bank_account,
 			deposit=100,
-			reference_number="VIR SEPA LOYER MARS 2026 REF-123",
+			reference_number=f"VIR SEPA LOYER MARS 2026 REF-{frappe.generate_hash(length=6)}",
 		)
 
 		names = _extract_contract_names(bt)
@@ -144,8 +151,9 @@ class TestAutoReconciliation(IntegrationTestCase):
 			posting_date=nowdate(),
 		)
 
-		invoices = _get_unpaid_invoice_names_for_contracts({self.contract.name})
-		invoice_names = [inv.name for inv in invoices]
+		bt = _make_bank_transaction(bank_account=self.bank_account, deposit=300)
+		invoices = _get_unpaid_invoices_for_contracts({self.contract.name}, bt)
+		invoice_names = [inv["name"] for inv in invoices]
 		self.assertGreaterEqual(len(invoice_names), 2)
 		self.assertIn(si_old.name, invoice_names)
 		self.assertIn(si_new.name, invoice_names)
@@ -290,10 +298,9 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt.reload()
 		self.assertEqual(len(bt.payment_entries), 0)
 
-	def test_clears_dict_references_after_full_reconciliation(self):
-		"""After full reconciliation, description and reference_number are cleared on the
-		in-memory dict to prevent erpnext's standard auto-reconciliation from finding
-		overlapping invoice names and creating a second PE with paid_amount=0.
+	def test_updates_dict_unallocated_amount_after_reconciliation(self):
+		"""After reconciliation, the in-memory dict's unallocated_amount should be synced
+		so downstream hooks see the reduced value.
 		"""
 		_create_and_submit_invoice(
 			self.company,
@@ -311,15 +318,7 @@ class TestAutoReconciliation(IntegrationTestCase):
 
 		reconcile_booking_contracts(bt_dict)
 
-		# In-memory dict should be cleared so downstream code finds no document names
 		self.assertEqual(bt_dict["unallocated_amount"], 0)
-		self.assertEqual(bt_dict["description"], "")
-		self.assertEqual(bt_dict["reference_number"], "")
-
-		# But the DB document retains its original values
-		bt_doc = frappe.get_doc("Bank Transaction", bt_dict["name"])
-		self.assertTrue(bt_doc.description)
-		self.assertTrue(bt_doc.reference_number)
 
 
 # --- helpers ---

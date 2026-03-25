@@ -1,8 +1,7 @@
 import re
 
 import frappe
-from erpnext.accounts.utils import get_account_currency
-from frappe.utils import flt, getdate
+from frappe.utils import flt
 
 
 def reconcile_booking_contracts(bank_transaction):
@@ -19,11 +18,11 @@ def reconcile_booking_contracts(bank_transaction):
 	if not contract_names:
 		return
 
-	invoice_names = _get_unpaid_invoice_names_for_contracts(contract_names)
-	if not invoice_names:
+	invoices = _get_unpaid_invoices_for_contracts(contract_names, bank_transaction)
+	if not invoices:
 		return
 
-	_reconcile_invoices(bank_transaction, invoice_names)
+	_reconcile_invoices(bank_transaction, invoices)
 
 
 def _extract_contract_names(bank_transaction):
@@ -46,6 +45,8 @@ def _extract_contract_names(bank_transaction):
 	if not candidates:
 		return set()
 
+	# Case-insensitive regex may produce lowercase candidates (e.g. "book-ct-00001").
+	# The IN filter still matches because MariaDB's default collation is case-insensitive.
 	return set(
 		frappe.get_all(
 			"Booking Contract",
@@ -55,153 +56,69 @@ def _extract_contract_names(bank_transaction):
 	)
 
 
-def _get_unpaid_invoice_names_for_contracts(contract_names):
-	"""Return unpaid Sales Invoice data for the given Booking Contracts, oldest first."""
-	si = frappe.qb.DocType("Sales Invoice")
+def _get_unpaid_invoices_for_contracts(contract_names, bank_transaction):
+	"""Return unpaid Sales Invoice docs for the given Booking Contracts, oldest first.
 
-	return (
+	Filters to the bank transaction's company currency and returns full document
+	dicts suitable for BankReconciliation.
+	"""
+	company = frappe.get_cached_value("Bank Account", bank_transaction.get("bank_account"), "company")
+	bt_currency = frappe.get_cached_value("Company", company, "default_currency")
+
+	si = frappe.qb.DocType("Sales Invoice")
+	invoice_names = (
 		frappe.qb.from_(si)
-		.select(
-			si.name,
-			si.customer,
-			si.currency,
-			si.debit_to,
-			si.due_date,
-			si.outstanding_amount,
-			si.rounded_total,
-			si.grand_total,
-		)
+		.select(si.name)
 		.where(si.docstatus == 1)
 		.where(si.outstanding_amount > 0)
+		.where(si.currency == bt_currency)
 		.where(si.booking_contract.isin(list(contract_names)))
 		.orderby(si.posting_date)
 		.orderby(si.name)
-		.run(as_dict=True)
+		.run(pluck=True)
 	)
+
+	if not invoice_names:
+		return []
+
+	# BankReconciliation needs the full document shape. N get_doc calls is acceptable
+	# here — a contract typically has a handful of unpaid invoices (monthly billing).
+	return [frappe.get_doc("Sales Invoice", name).as_dict() for name in invoice_names]
+
+
+def _normalize_bank_transaction_dict(bank_transaction):
+	"""Coerce a Bank Transaction Document or plain dict into the shape BankReconciliation expects.
+
+	BankReconciliation (called from the client) expects a plain dict with a numeric `amount`
+	field (deposit - withdrawal) and an ISO-formatted date string. In tests we pass a Document,
+	so we normalise here rather than in every call site.
+	"""
+	bt_dict = bank_transaction if isinstance(bank_transaction, dict) else bank_transaction.as_dict()
+	if not bt_dict.get("amount"):
+		bt_dict["amount"] = flt(bt_dict.get("deposit", 0)) - flt(bt_dict.get("withdrawal", 0))
+	if hasattr(bt_dict.get("date"), "isoformat"):
+		bt_dict["date"] = bt_dict["date"].isoformat()
+	return bt_dict
 
 
 def _reconcile_invoices(bank_transaction, invoices):
-	"""Create a single Payment Entry against matched invoices and link it to the bank transaction.
+	"""Delegate to erpnext's BankReconciliation to create the PE and link it to the bank transaction.
 
-	Follows the same pattern as erpnext's BankReconciliation.get_payment_entry:
-	one PE with multiple reference rows, FIFO allocation.
+	BankReconciliation handles PE creation with FIFO allocation, exchange rates,
+	and BT linkage — no need to duplicate that logic here.
 	"""
+	from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+
 	bt_name = bank_transaction.get("name")
-	bank_account_name = bank_transaction.get("bank_account")
-	bank_account_doc = frappe.get_doc("Bank Account", bank_account_name)
-	company = bank_account_doc.company
-	bt_currency = frappe.get_cached_value("Company", company, "default_currency")
+	bt_dict = _normalize_bank_transaction_dict(bank_transaction)
 
-	# Filter out multi-currency invoices
-	invoices = [si for si in invoices if si.currency == bt_currency and flt(si.outstanding_amount) > 0]
-	if not invoices:
-		return
+	BankReconciliation([bt_dict], invoices).reconcile()
 
-	# All invoices must share the same customer and receivable account (same as BankReconciliation)
-	customers = {si.customer for si in invoices}
-	if len(customers) > 1:
-		frappe.logger().info(f"Auto-reconciliation skipped for {bt_name}: invoices span multiple customers")
-		return
-
-	party_accounts = {si.debit_to for si in invoices}
-	if len(party_accounts) > 1:
-		frappe.logger().info(
-			f"Auto-reconciliation skipped for {bt_name}: invoices span multiple receivable accounts"
-		)
-		return
-
-	customer = invoices[0].customer
-	party_account = invoices[0].debit_to
-	party_account_currency = get_account_currency(party_account)
-	account_currency = get_account_currency(bank_account_doc.account)
-
-	total_outstanding = sum(flt(si.outstanding_amount) for si in invoices)
-	unallocated = flt(bank_transaction.get("unallocated_amount"))
-	amount_to_allocate = min(abs(unallocated), total_outstanding)
-
-	if amount_to_allocate <= 0:
-		return
-
-	bt_date = bank_transaction.get("date")
-	bt_reference_number = bank_transaction.get("reference_number")
-
-	# Build Payment Entry — mirrors BankReconciliation.get_payment_entry
-	pe = frappe.new_doc("Payment Entry")
-	pe.payment_type = "Receive"
-	pe.company = company
-	pe.posting_date = getdate(bt_date)
-	pe.party_type = "Customer"
-	pe.party = customer
-	pe.paid_from = party_account
-	pe.paid_to = bank_account_doc.account
-	pe.paid_from_account_currency = party_account_currency
-	pe.paid_to_account_currency = account_currency
-	pe.paid_amount = amount_to_allocate
-	pe.received_amount = amount_to_allocate
-	pe.reference_no = bt_reference_number or bt_name
-	pe.reference_date = getdate(bt_date)
-	pe.bank_account = bank_account_doc.name
-
-	# Allocate FIFO across invoices
-	total_allocated = 0
-	for si in invoices:
-		remaining = amount_to_allocate - total_allocated
-		if remaining <= 0:
-			break
-
-		outstanding = flt(si.outstanding_amount)
-		allocated = min(outstanding, remaining)
-
-		pe.append(
-			"references",
-			{
-				"reference_doctype": "Sales Invoice",
-				"reference_name": si.name,
-				"due_date": si.due_date,
-				"total_amount": flt(si.rounded_total) or flt(si.grand_total),
-				"outstanding_amount": outstanding,
-				"allocated_amount": allocated,
-			},
-		)
-		total_allocated += allocated
-
-	pe.setup_party_account_field()
-	pe.set_missing_values()
-	pe.flags.ignore_permissions = True
-	pe.insert()
-	pe.submit()
-
-	# Link PE to bank transaction — reload right before saving to avoid
-	# "Document has been modified" errors from concurrent changes.
+	# Sync the in-memory object so downstream hooks see the reduced unallocated_amount.
+	# BankReconciliation already set the PE status to "Reconciled" via BT save,
+	# so erpnext's standard AutoBankReconciliation won't re-process paid invoices.
 	bt = frappe.get_doc("Bank Transaction", bt_name)
-	bt.append(
-		"payment_entries",
-		{
-			"payment_document": "Payment Entry",
-			"payment_entry": pe.name,
-			"allocated_amount": amount_to_allocate,
-			"party": customer,
-			"date": getdate(pe.reference_date),
-		},
-	)
-	bt.save()
-
-	# Update the in-memory dict so downstream code sees the reduced unallocated_amount.
-	# Also clear description/reference_number to prevent erpnext's standard
-	# AutoBankReconciliation from finding overlapping invoice names in the text
-	# and attempting a second PE with paid_amount=0.
-	_update_bank_transaction_dict(bank_transaction, bt)
-
-
-def _update_bank_transaction_dict(bank_transaction, bt):
-	"""Sync the in-memory bank_transaction with the saved Bank Transaction state."""
-	fields = {"unallocated_amount": bt.unallocated_amount}
-	if flt(bt.unallocated_amount) <= 0:
-		fields["description"] = ""
-		fields["reference_number"] = ""
-
-	for key, value in fields.items():
-		if isinstance(bank_transaction, dict):
-			bank_transaction[key] = value
-		else:
-			setattr(bank_transaction, key, value)
+	if isinstance(bank_transaction, dict):
+		bank_transaction["unallocated_amount"] = bt.unallocated_amount
+	else:
+		bank_transaction.unallocated_amount = bt.unallocated_amount
