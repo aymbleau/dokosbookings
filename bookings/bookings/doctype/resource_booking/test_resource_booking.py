@@ -12,7 +12,13 @@ from frappe.test_runner import make_test_records_for_doctype
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_to_date, get_datetime, getdate
 
-from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities, get_booking_count
+from bookings.bookings.doctype.resource_booking.resource_booking import (
+	get_availabilities,
+	get_booking_count,
+	get_calendar_resource,
+	insert_event_to_calendar,
+	update_event_in_calendar,
+)
 
 TEST_CUSTOMER = "_Test Customer 1"
 TEST_USER_1 = "test@example.com"
@@ -1330,6 +1336,94 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 		self.assertEqual(sales_invoice.items[0].item_code, self.ITEM_BOOKABLE_1.name)
 		self.assertEqual(sales_invoice.items[0].resource_booking, booking.name)
 		self.assertGreater(sales_invoice.items[0].qty, 0)
+
+
+class TestGoogleCalendarSync(BaseTestWithBookableItem):
+	"""Verify that Google Calendar pull sync uses Booking Resource, not Item."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		google_settings = frappe.get_single("Google Settings")
+		google_settings.enable = 1
+		google_settings.client_id = "_test_client_id"
+		google_settings.client_secret = "_test_client_secret"
+		google_settings.save()
+
+		cls.GCAL = frappe.get_doc(
+			{
+				"doctype": "Google Calendar",
+				"calendar_name": "_Test GCal for Resource Booking",
+				"reference_document": "Resource Booking",
+				"user": TEST_USER_1,
+				"google_calendar_id": "_test_gcal_rb@group.calendar.google.com",
+				"enable": 0,
+			}
+		)
+		cls.GCAL.insert(ignore_if_duplicate=True)
+
+		# Link the Booking Resource to the Google Calendar
+		frappe.db.set_value("Booking Resource", cls.RESOURCE_1.name, "google_calendar", cls.GCAL.name)
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.set_value("Booking Resource", cls.RESOURCE_1.name, "google_calendar", "")
+		frappe.delete_doc("Google Calendar", cls.GCAL.name, force=True)
+		google_settings = frappe.get_single("Google Settings")
+		google_settings.enable = 0
+		google_settings.client_id = ""
+		google_settings.client_secret = ""
+		google_settings.save()
+		super().tearDownClass()
+
+	def test_get_calendar_resource_returns_booking_resource(self):
+		result = get_calendar_resource(self.GCAL)
+		self.assertIsNotNone(result, "get_calendar_resource should find the linked Booking Resource")
+		resource_name, calendar_color = result
+		self.assertEqual(resource_name, self.RESOURCE_1.name)
+
+	def test_insert_event_sets_booking_resource(self):
+		event = {
+			"id": "_test_gcal_event_insert_001",
+			"summary": "Test meeting",
+			"description": "Test notes",
+			"start": {"dateTime": "2026-04-01T10:00:00+02:00", "timeZone": "Europe/Paris"},
+			"end": {"dateTime": "2026-04-01T11:00:00+02:00", "timeZone": "Europe/Paris"},
+		}
+		insert_event_to_calendar(self.GCAL, event)
+
+		booking = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event["id"]})
+		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
+		self.assertTrue(booking.sync_with_google_calendar)
+		self.addCleanup(lambda: frappe.db.delete("Resource Booking", {"name": booking.name}))
+
+	def test_update_event_sets_booking_resource(self):
+		event_id = "_test_gcal_event_update_001"
+		booking = self.makeBooking(
+			self.RESOURCE_1.name,
+			datetime(2026, 4, 2, 10, 0),
+			datetime(2026, 4, 2, 11, 0),
+		)
+		booking.flags.pulled_from_google_calendar = True
+		booking.sync_with_google_calendar = 1
+		booking.google_calendar = self.GCAL.name
+		booking.google_calendar_id = self.GCAL.google_calendar_id
+		booking.google_calendar_event_id = event_id
+		booking.save()
+		self.addCleanup(lambda: frappe.db.delete("Resource Booking", {"name": booking.name}))
+
+		event = {
+			"id": event_id,
+			"summary": "Updated meeting title",
+			"description": "Updated notes",
+			"start": {"dateTime": "2026-04-02T14:00:00+02:00", "timeZone": "Europe/Paris"},
+			"end": {"dateTime": "2026-04-02T15:00:00+02:00", "timeZone": "Europe/Paris"},
+		}
+		update_event_in_calendar(self.GCAL, event)
+
+		booking.reload()
+		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
+		self.assertEqual(booking.title, "Updated meeting title")
 
 
 def setup_booking_settings():
