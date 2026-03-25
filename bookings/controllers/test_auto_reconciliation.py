@@ -290,6 +290,37 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt.reload()
 		self.assertEqual(len(bt.payment_entries), 0)
 
+	def test_clears_dict_references_after_full_reconciliation(self):
+		"""After full reconciliation, description and reference_number are cleared on the
+		in-memory dict to prevent erpnext's standard auto-reconciliation from finding
+		overlapping invoice names and creating a second PE with paid_amount=0.
+		"""
+		_create_and_submit_invoice(
+			self.company,
+			self.customer,
+			self.contract.name,
+			rate=200,
+		)
+
+		bt_dict = _make_bank_transaction(
+			bank_account=self.bank_account,
+			deposit=200,
+			reference_number=f"{self.contract.name} {frappe.generate_hash(length=6)}",
+			description=f"VIR {self.contract.name} paiement mensuel",
+		).as_dict()
+
+		reconcile_booking_contracts(bt_dict)
+
+		# In-memory dict should be cleared so downstream code finds no document names
+		self.assertEqual(bt_dict["unallocated_amount"], 0)
+		self.assertEqual(bt_dict["description"], "")
+		self.assertEqual(bt_dict["reference_number"], "")
+
+		# But the DB document retains its original values
+		bt_doc = frappe.get_doc("Bank Transaction", bt_dict["name"])
+		self.assertTrue(bt_doc.description)
+		self.assertTrue(bt_doc.reference_number)
+
 
 # --- helpers ---
 
