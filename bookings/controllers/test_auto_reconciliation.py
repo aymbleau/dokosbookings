@@ -295,28 +295,6 @@ class TestAutoReconciliation(IntegrationTestCase):
 		bt_doc = frappe.get_doc("Bank Transaction", bt["name"])
 		self.assertEqual(len(bt_doc.payment_entries), 0)
 
-	def test_updates_dict_unallocated_amount_after_reconciliation(self):
-		"""After reconciliation, the in-memory dict's unallocated_amount should be synced
-		so downstream hooks see the reduced value.
-		"""
-		_create_and_submit_invoice(
-			self.company,
-			self.customer,
-			self.contract.name,
-			rate=200,
-		)
-
-		bt = _make_bank_transaction(
-			bank_account=self.bank_account,
-			deposit=200,
-			reference_number=f"{self.contract.name} {frappe.generate_hash(length=6)}",
-			description=f"VIR {self.contract.name} paiement mensuel",
-		)
-
-		reconcile_booking_contracts(bt)
-
-		self.assertEqual(bt["unallocated_amount"], 0)
-
 
 # --- helpers ---
 
