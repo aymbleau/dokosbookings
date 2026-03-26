@@ -65,17 +65,16 @@ def _get_unpaid_invoices_for_contracts(contract_names, bank_transaction):
 	company = frappe.get_cached_value("Bank Account", bank_transaction.get("bank_account"), "company")
 	bt_currency = frappe.get_cached_value("Company", company, "default_currency")
 
-	si = frappe.qb.DocType("Sales Invoice")
-	invoice_names = (
-		frappe.qb.from_(si)
-		.select(si.name)
-		.where(si.docstatus == 1)
-		.where(si.outstanding_amount > 0)
-		.where(si.currency == bt_currency)
-		.where(si.booking_contract.isin(list(contract_names)))
-		.orderby(si.posting_date)
-		.orderby(si.name)
-		.run(pluck=True)
+	invoice_names = frappe.get_all(
+		"Sales Invoice",
+		filters={
+			"docstatus": 1,
+			"outstanding_amount": (">", 0),
+			"currency": bt_currency,
+			"booking_contract": ("in", list(contract_names)),
+		},
+		order_by="posting_date asc, name asc",
+		pluck="name",
 	)
 
 	if not invoice_names:
