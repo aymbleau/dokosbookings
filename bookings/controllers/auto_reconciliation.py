@@ -93,12 +93,4 @@ def _reconcile_invoices(bank_transaction, invoices):
 	"""
 	from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 
-	bt_name = bank_transaction.get("name")
-
 	BankReconciliation([bank_transaction], invoices).reconcile()
-
-	# Sync the in-memory dict so downstream hooks see the reduced unallocated_amount.
-	# BankReconciliation already set the PE status to "Reconciled" via BT save,
-	# so erpnext's standard AutoBankReconciliation won't re-process paid invoices.
-	bt = frappe.get_doc("Bank Transaction", bt_name)
-	bank_transaction["unallocated_amount"] = bt.unallocated_amount
