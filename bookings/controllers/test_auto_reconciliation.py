@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe import _
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
@@ -30,7 +31,7 @@ def _get_company():
 		except Exception:
 			continue
 
-	frappe.throw("No company with a valid fiscal year for today found on this site")
+	frappe.throw(_("No company with a valid fiscal year for today found on this site"))
 
 
 def _get_or_create_customer(company):
