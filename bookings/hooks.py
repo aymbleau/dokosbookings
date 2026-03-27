@@ -44,7 +44,7 @@ doctype_js = {
 	"Quotation": "public/js/quotation.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
-    "Customer": "public/js/customer.js",
+	"Customer": "public/js/customer.js",
 }
 doctype_list_js = {
 	"Event": "public/js/event_list.js",
@@ -334,6 +334,10 @@ gcalendar_integrations = {
 		"pull_delete": "bookings.bookings.doctype.resource_booking.resource_booking.cancel_event_in_calendar",
 	}
 }
+
+auto_reconciliation_methods = [
+	"bookings.controllers.auto_reconciliation.reconcile_booking_contracts",
+]
 
 before_tests = "erpnext.setup.utils.before_tests"
 
