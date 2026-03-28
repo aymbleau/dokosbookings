@@ -426,7 +426,7 @@ msgstr "Permet l'inscription de plusieurs personnes (par ex. famille) en utilisa
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:506
 msgid "Allows you to link this booking with a customer or a lead. Used to select the appropriate party."
-msgstr "Vous permet de lier cette réservation à un client ou un prospect. Utilisé pour sélectionner la partie appropriée."
+msgstr "Vous permet de lier cette réservation à un client ou un prospect. Utilisé pour sélectionner le tiers appropriée."
 
 #. Label of the already_booked (Int) field in DocType 'Event Slot'
 #: bookings/bookings/doctype/event_slot/event_slot.json
@@ -2876,7 +2876,7 @@ msgstr "Nom"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:513
 msgid "Name of the party linked to this booking. Used to create the quotation."
-msgstr "Nom de la partie liée à cette réservation. Utilisé pour créer le devis."
+msgstr "Nom du tiers liée à cette réservation. Utilisé pour créer le devis."
 
 #. Label of the naming_series (Select) field in DocType 'Booking Badge'
 #. Label of the naming_series (Select) field in DocType 'Booking Contract'
@@ -3188,20 +3188,20 @@ msgstr "Partiel"
 #. Label of the party_name (Dynamic Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 msgid "Party"
-msgstr "Partie"
+msgstr "Tiers"
 
 #. Label of the party_type (Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 msgid "Party Type"
-msgstr "Type de partie"
+msgstr "Type de tiers"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:512
 msgid "Party name"
-msgstr "Nom de la partie"
+msgstr "Nom du tiers"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:505
 msgid "Party type"
-msgstr "Type de partie"
+msgstr "Type de tiers"
 
 #. Label of the api_password (Password) field in DocType 'Neop Integration
 #. Settings'
