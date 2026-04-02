@@ -3,6 +3,7 @@ import { useLocalStorage } from "@vueuse/core";
 import { createResource } from "frappe-ui";
 import { onBeforeUnmount, reactive, ref, toRaw, watch } from "vue";
 
+import { ymd } from "@/composables/datetime";
 import { Resource } from "@/types";
 import type { Calendar, CalendarOptions } from "@fullcalendar/core";
 import { useRouter } from "vue-router";
@@ -158,17 +159,17 @@ const options = reactive<CalendarOptions>({
 
   // firstDay: this.get_first_day(),
   // timeZone: this.get_time_zone(),
-  initialDate: new Date().toISOString().split("T")[0],
+  initialDate: ymd(new Date()),
 
   allDayContent: "",
   validRange: () => {
-    return { start: new Date().toISOString().split("T")[0] };
+    return { start: ymd(new Date()) };
   },
   dateClick: (arg) => {
     if (!arg.resource) return;
     const props = arg.resource.extendedProps;
     const route = props.route || arg.resource.id;
-    const dateStr = arg.date.toISOString().split("T")[0];
+    const dateStr = ymd(arg.date);
     const query: Record<string, string> = { r: route, d: dateStr };
     if (props.default_uom) {
       query.u = props.default_uom;

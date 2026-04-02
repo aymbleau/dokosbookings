@@ -135,9 +135,9 @@ export function formatDateTimeRange(date1?: Date, date2?: Date, _refDate?: Date 
   const y3 = refDate?.getFullYear() ?? '-'
 
   if (y1 === y2 && y1 === y3) {
-    const ymd1 = date1?.toISOString().split("T")[0]
-    const ymd2 = date2?.toISOString().split("T")[0]
-    const ymd3 = refDate?.toISOString().split("T")[0] ?? '-'
+    const ymd1 = ymd(date1)
+    const ymd2 = ymd(date2)
+    const ymd3 = ymd(refDate) || '-'
 
     delete format.year
     if (ymd1 === ymd2 && ymd1 === ymd3) {

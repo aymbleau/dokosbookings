@@ -6,11 +6,11 @@ import DownloadLink from "./DownloadLink.vue";
 import ListLoadMore from "./ListLoadMore.vue";
 import ListLoading from "./ListLoading.vue";
 import PayButton from "./PayButton.vue";
-import { formatDate } from "@/composables/datetime";
+import { formatDate, ymd } from "@/composables/datetime";
 import { formatCurrency } from "@/composables/format";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 
-const nowDate = new Date().toISOString().slice(0, 10);
+const nowDate = ymd(new Date());
 
 const isPayable = (row: any) => {
   if (row.status == "Open") {
