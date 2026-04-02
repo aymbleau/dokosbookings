@@ -16,7 +16,10 @@ export function ymd(date: Date | string | null) {
   } else if (typeof date == "string") {
     return date.split("T")[0];
   }
-  return ymd(date.toISOString());
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export function formatDateShort(date?: Date) {
