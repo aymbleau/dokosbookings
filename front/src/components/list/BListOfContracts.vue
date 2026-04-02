@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate } from "@/composables/datetime";
+import { formatDate, ymd } from "@/composables/datetime";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BBadge, BButton, BLayoutGrid, BRichCard } from "@/dokos-ui";
 import { ListView, createListResource } from "frappe-ui";
@@ -10,7 +10,7 @@ import ListLoadMore from "./ListLoadMore.vue";
 import ListLoading from "./ListLoading.vue";
 import StatusBadge from "./StatusBadge.vue";
 
-const nowDate = new Date().toISOString().slice(0, 10);
+const nowDate = ymd(new Date());
 
 const isSignable = (row: any) => {
   if (row.status == "Pending" || row.status == "Pending Signature") {
