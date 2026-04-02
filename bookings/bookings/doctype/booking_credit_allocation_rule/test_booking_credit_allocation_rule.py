@@ -110,3 +110,60 @@ class IntegrationTestBookingCreditAllocationRule(BookingsTestSuite):
 			},
 		)
 		self.assertEqual(len(credits), 1)
+
+	def test_recurring_rule_generates_credits_on_submit(self):
+		"""A recurring rule whose start_date is today should create a credit on submit."""
+		ct = self._fresh_credit_type()
+		rule = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Allocation Rule",
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"recurrence": "Every 3 Months",
+				"quantity": 24,
+				"start_date": nowdate(),
+			}
+		)
+		rule.insert(ignore_permissions=True)
+		rule.submit()
+
+		credits = frappe.get_all(
+			"Booking Credit",
+			filters={
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"docstatus": 1,
+			},
+			fields=["quantity"],
+		)
+		self.assertEqual(len(credits), 1)
+		self.assertEqual(credits[0].quantity, 24)
+
+	def test_recurring_rule_does_not_duplicate_on_reprocess(self):
+		"""Reprocessing a recurring rule on the same day should not create a second credit."""
+		ct = self._fresh_credit_type()
+		rule = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Allocation Rule",
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"recurrence": "Every Month",
+				"quantity": 10,
+				"start_date": nowdate(),
+			}
+		)
+		rule.insert(ignore_permissions=True)
+		rule.submit()
+
+		# Reprocess — should not create a duplicate
+		rule.process()
+
+		credits = frappe.get_all(
+			"Booking Credit",
+			filters={
+				"customer": CUSTOMER,
+				"booking_credit_type": ct,
+				"docstatus": 1,
+			},
+		)
+		self.assertEqual(len(credits), 1)
