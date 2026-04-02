@@ -10,7 +10,7 @@ export function ymdhms(date: Date | string | null) {
 }
 
 
-export function ymd(date: Date | string | null) {
+export function ymd(date: Date | string | null | undefined) {
   if (!date) {
     return "";
   } else if (typeof date == "string") {
