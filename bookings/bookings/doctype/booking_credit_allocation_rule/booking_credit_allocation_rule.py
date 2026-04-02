@@ -77,9 +77,11 @@ class BookingCreditAllocationRule(Document):
 
 		if self.subscription and self.recurrence == "Every Billing Period":
 			current_invoice_start = frappe.db.get_value("Subscription", self.subscription, "current_invoice_start")
-			if getdate(date) != getdate() and getdate() == getdate(current_invoice_start):
+			if getdate() != getdate(current_invoice_start):
+				return False
+			if date is None:
 				return True
-			return False
+			return getdate(date) != getdate()
 
 		frequency = None
 		recurrence_interval = 1
@@ -115,10 +117,15 @@ class BookingCreditAllocationRule(Document):
 			)
 		]
 
-		if getdate(date) != getdate() and getdate() in possible_dates:
+		if getdate() not in possible_dates:
+			return False
+
+		# No previous credit: always due if today matches a recurrence date
+		if date is None:
 			return True
 
-		return False
+		# Previous credit exists: only due if it wasn't already created today
+		return getdate(date) != getdate()
 
 
 	def get_last_credit_for_customer(self):
