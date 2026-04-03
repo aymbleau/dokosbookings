@@ -10,7 +10,7 @@ test_dependencies = ["Customer"]
 
 class TestBookingDeposit(IntegrationTestCase):
 	def _create_deposit(self, amount=1000, customer="_Test Customer"):
-		company = frappe.defaults.get_defaults().company
+		company = frappe.db.get_single_value("Global Defaults", "default_company") or "_Test Company"
 		deposit = frappe.get_doc(
 			{
 				"doctype": "Booking Deposit",
@@ -43,7 +43,7 @@ class TestBookingDeposit(IntegrationTestCase):
 		deposit = self._create_deposit()
 		deposit.submit()
 
-		company = frappe.defaults.get_defaults().company
+		company = frappe.db.get_single_value("Global Defaults", "default_company") or "_Test Company"
 		frappe.db.set_value("Company", company, "booking_deposit_account", None)
 
 		with self.assertRaises(frappe.ValidationError):

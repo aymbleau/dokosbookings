@@ -48,9 +48,8 @@ def _make_credit_type(name):
 
 class IntegrationTestBookingCreditAllocationRule(IntegrationTestCase):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 
 	def _fresh_credit_type(self):

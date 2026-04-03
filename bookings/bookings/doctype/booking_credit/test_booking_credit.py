@@ -57,9 +57,8 @@ def _make_test_fixtures():
 
 class IntegrationTestBookingCredit(IntegrationTestCase):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 
 	def _fresh_credit_type(self):

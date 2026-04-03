@@ -4,7 +4,6 @@
 from unittest.mock import patch
 
 import frappe
-from frappe import _
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
@@ -13,25 +12,6 @@ from bookings.controllers.auto_reconciliation import (
 	_get_unpaid_invoices_for_contracts,
 	reconcile_booking_contracts,
 )
-
-
-def _get_company():
-	"""Return a root-level company that has a fiscal year covering today."""
-	from erpnext.accounts.utils import get_fiscal_years
-
-	for company in frappe.get_all(
-		"Company",
-		filters={"parent_company": ("is", "not set")},
-		pluck="name",
-		order_by="creation",
-	):
-		try:
-			get_fiscal_years(nowdate(), company=company)
-			return company
-		except Exception:
-			continue
-
-	frappe.throw(_("No company with a valid fiscal year for today found on this site"))
 
 
 def _get_or_create_customer(company):
@@ -60,23 +40,20 @@ class TestAutoReconciliation(IntegrationTestCase):
 	so no explicit cleanup is needed.
 	"""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-
-		cls.company = _get_company()
-		cls.abbr = frappe.get_cached_value("Company", cls.company, "abbr")
-		cls.customer = _get_or_create_customer(cls.company)
-
-		cls.gl_account = _get_or_create_bank_gl_account(cls.company, cls.abbr)
-		cls.bank = _create_bank("_Test Auto Reconcile Bank")
-		cls.bank_account = _create_bank_account(
-			"_Test Auto Reconcile BA", cls.gl_account, cls.company, cls.bank
-		)
-		cls.contract = _create_booking_contract(cls.customer, cls.company)
-
 	def setUp(self):
 		super().setUp()
+
+		self.company = "Mappemonde"
+		self.abbr = frappe.get_cached_value("Company", self.company, "abbr")
+		self.customer = _get_or_create_customer(self.company)
+
+		self.gl_account = _get_or_create_bank_gl_account(self.company, self.abbr)
+		self.bank = _create_bank("_Test Auto Reconcile Bank")
+		self.bank_account = _create_bank_account(
+			"_Test Auto Reconcile BA", self.gl_account, self.company, self.bank
+		)
+		self.contract = _create_booking_contract(self.customer, self.company)
+
 		frappe.db.savepoint("test_auto_reconciliation")
 		# BankReconciliation.make_payment_entries calls frappe.db.commit() which
 		# would destroy our savepoint. Neutralize it during tests.

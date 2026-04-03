@@ -20,9 +20,8 @@ LEDGER_CREDIT_TYPE = "_Test Credit Ledger"
 
 class IntegrationTestBookingCreditLedger(IntegrationTestCase):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 		_make_credit_type(LEDGER_CREDIT_TYPE)
 

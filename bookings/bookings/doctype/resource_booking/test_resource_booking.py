@@ -29,19 +29,18 @@ MAX_SIMULTANEOUS_BOOKINGS_1 = 2
 
 
 class BaseTestWithBookableItem(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		make_test_records_for_doctype("Subscription", force=True)
 		make_test_records_for_doctype("Customer", force=True)
-		super().setUpClass()
+		super().setUp()
 
-		cls._old_curr_date = frappe.flags.current_date
+		self._old_curr_date = frappe.flags.current_date
 		frappe.flags.current_date = None
 
 		setup_booking_settings()
 
-		cls.ITEM_BOOKABLE_1 = frappe.get_doc(
+		self.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
 				"item_code": "Coworking space - _Test Item for Resource Booking with Subscription",
@@ -50,9 +49,9 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"is_stock_item": 0,
 			}
 		)
-		cls.ITEM_BOOKABLE_1.insert()
+		self.ITEM_BOOKABLE_1.insert()
 
-		cls.CALENDAR_1 = frappe.get_doc(
+		self.CALENDAR_1 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
 				"doctype": "Booking Availability",
@@ -62,44 +61,44 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				],
 			}
 		)
-		cls.CALENDAR_1.insert()
+		self.CALENDAR_1.insert()
 
 		# TODO: create resource first and use it in tests
-		cls.RESOURCE_1 = frappe.get_doc(
+		self.RESOURCE_1 = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": "Coworking space - _Test Item for Resource Booking with Subscription",
 				"label": "Coworking space - _Test Item for Resource Booking with Subscription",
-				"item_group": cls.ITEM_BOOKABLE_1.item_group,
+				"item_group": self.ITEM_BOOKABLE_1.item_group,
 				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
 			}
 		)
-		cls.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_1.name})
-		cls.RESOURCE_1.insert()
+		self.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_1.name})
+		self.RESOURCE_1.insert()
 
-		cls.ITEM_SUB_1 = frappe.get_doc(
+		self.ITEM_SUB_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
 				"item_code": "Monthly subscription coworking - _Test Item for Resource Booking with Subscription",
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"is_stock_item": 0,
 				"sales_uom": "Unit",
-				"booked_resource": cls.RESOURCE_1.name,
+				"booked_resource": self.RESOURCE_1.name,
 				"is_recurring_item": 1,
 				"recurrence_periods": [{"recurrence_period": "Monthly"}],
 			}
 		)
-		cls.ITEM_SUB_1.insert()
+		self.ITEM_SUB_1.insert()
 
-		# cls.ITEM_TICKET_1 = frappe.get_doc({
+		# self.ITEM_TICKET_1 = frappe.get_doc({
 		# 	"doctype": "Item",
 		# 	"item_code": "Coworking ticket - _Test Item for Resource Booking with Subscription",
 		# 	"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 		# 	"sales_uom": "Unit",
 		# })
-		# cls.ITEM_TICKET_1.insert()
+		# self.ITEM_TICKET_1.insert()
 
-		cls.CALENDAR_2 = frappe.get_doc(
+		self.CALENDAR_2 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
 				"doctype": "Booking Availability",
@@ -132,9 +131,9 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				],
 			}
 		)
-		cls.CALENDAR_2.insert()
+		self.CALENDAR_2.insert()
 
-		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
+		self.ITEM_BOOKABLE_2 = frappe.get_doc(
 			{
 				"doctype": "Item",
 				"item_code": "Rarely available coworking space",
@@ -143,21 +142,21 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"is_stock_item": 0,
 			}
 		)
-		cls.ITEM_BOOKABLE_2.insert()
+		self.ITEM_BOOKABLE_2.insert()
 
-		cls.RESOURCE_2 = frappe.get_doc(
+		self.RESOURCE_2 = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": "Rarely available coworking space",
 				"label": "Rarely available coworking space",
-				"item_group": cls.ITEM_BOOKABLE_2.item_group,
+				"item_group": self.ITEM_BOOKABLE_2.item_group,
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_2.name})
-		cls.RESOURCE_2.insert()
+		self.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_2.name})
+		self.RESOURCE_2.insert()
 
-		cls.CALENDAR_3 = frappe.get_doc(
+		self.CALENDAR_3 = frappe.get_doc(
 			{
 				# This is the actual time slots available for your test item
 				"doctype": "Booking Availability",
@@ -168,9 +167,9 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				],
 			}
 		)
-		cls.CALENDAR_3.insert()
+		self.CALENDAR_3.insert()
 
-		cls.ITEM_BOOKABLE_3 = frappe.get_doc(
+		self.ITEM_BOOKABLE_3 = frappe.get_doc(
 			{
 				"doctype": "Item",
 				"item_code": "Coworking space with whole slots",
@@ -180,24 +179,23 @@ class BaseTestWithBookableItem(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.ITEM_BOOKABLE_3.insert()
+		self.ITEM_BOOKABLE_3.insert()
 
-		cls.RESOURCE_3 = frappe.get_doc(
+		self.RESOURCE_3 = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
-				"item": cls.ITEM_BOOKABLE_3.name,
+				"item": self.ITEM_BOOKABLE_3.name,
 				"label": "Coworking space with whole slots",
-				"item_group": cls.ITEM_BOOKABLE_3.item_group,
+				"item_group": self.ITEM_BOOKABLE_3.item_group,
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		cls.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "availability": cls.CALENDAR_3.name})
-		cls.RESOURCE_3.insert()
+		self.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_3.name})
+		self.RESOURCE_3.insert()
 
-	@classmethod
-	def tearDownClass(cls) -> None:
-		frappe.flags.current_date = cls._old_curr_date
-		return super().tearDownClass()
+	def tearDown(self) -> None:
+		frappe.flags.current_date = self._old_curr_date
+		return super().tearDown()
 
 	def makeBookingWithAutocleanup(self, *args, **kwargs):
 		booking = self.makeBooking(*args, **kwargs)
@@ -1190,12 +1188,9 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 
 
 class TestAvailability(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		setup_booking_settings()
-
-	def setUp(self) -> None:
 		for name in frappe.get_all("Booking Availability", pluck="name"):
 			frappe.get_doc("Booking Availability", name).delete()
 
@@ -1341,16 +1336,15 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 class TestGoogleCalendarSync(BaseTestWithBookableItem):
 	"""Verify that Google Calendar pull sync uses Booking Resource, not Item."""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		google_settings = frappe.get_single("Google Settings")
 		google_settings.enable = 1
 		google_settings.client_id = "_test_client_id"
 		google_settings.client_secret = "_test_client_secret"
 		google_settings.save()
 
-		cls.GCAL = frappe.get_doc(
+		self.GCAL = frappe.get_doc(
 			{
 				"doctype": "Google Calendar",
 				"calendar_name": "_Test GCal for Resource Booking",
@@ -1360,21 +1354,20 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 				"enable": 0,
 			}
 		)
-		cls.GCAL.insert(ignore_if_duplicate=True)
+		self.GCAL.insert(ignore_if_duplicate=True)
 
 		# Link the Booking Resource to the Google Calendar
-		frappe.db.set_value("Booking Resource", cls.RESOURCE_1.name, "google_calendar", cls.GCAL.name)
+		frappe.db.set_value("Booking Resource", self.RESOURCE_1.name, "google_calendar", self.GCAL.name)
 
-	@classmethod
-	def tearDownClass(cls):
-		frappe.db.set_value("Booking Resource", cls.RESOURCE_1.name, "google_calendar", "")
-		frappe.delete_doc("Google Calendar", cls.GCAL.name, force=True)
+	def tearDown(self):
+		frappe.db.set_value("Booking Resource", self.RESOURCE_1.name, "google_calendar", "")
+		frappe.delete_doc("Google Calendar", self.GCAL.name, force=True)
 		google_settings = frappe.get_single("Google Settings")
 		google_settings.enable = 0
 		google_settings.client_id = ""
 		google_settings.client_secret = ""
 		google_settings.save()
-		super().tearDownClass()
+		super().tearDown()
 
 	def test_get_calendar_resource_returns_booking_resource(self):
 		result = get_calendar_resource(self.GCAL)

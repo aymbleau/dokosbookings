@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.auth import CookieManager
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from webshop.webshop.doctype.override_doctype.booking_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
@@ -73,10 +73,9 @@ TEST_ITEM_ALL = {
 TEST_USER = "test@example.com"
 
 
-class BaseTestBookingCartSettings(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
-		super().setUpClass()  # note: call super first for rollback to work
+class BaseTestBookingCartSettings(BookingsTestSuite):
+	def setUp(self) -> None:
+		super().setUp()  # note: call super first for rollback to work
 		frappe.set_user("Administrator")
 
 		webshop_settings = frappe.get_single("Webshop Settings")
@@ -121,9 +120,6 @@ class BaseTestBookingCartSettings(IntegrationTestCase):
 
 		booking_settings.save()
 
-	def setUp(self) -> None:
-		super().setUp()
-		frappe.set_user("Administrator")
 		if MULTICOMPANY_FLAG_NAME in frappe.flags:
 			del frappe.flags[MULTICOMPANY_FLAG_NAME]  # reset the flag
 		frappe.local.cookie_manager = CookieManager()
@@ -133,12 +129,12 @@ class TestBookingCartSettings(BaseTestBookingCartSettings):
 	def assertShoppingCartSettings(self, expected: dict):
 		self.assertDocumentEqual(expected, get_shopping_cart_settings())
 
-	@IntegrationTestCase.change_settings("Booking Settings", {"enable_multi_companies": False})
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": False})
 	@with_cookies({})  # no cookie
 	def test_no_override_if_disabled(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
 
-	@IntegrationTestCase.change_settings("Booking Settings", {"enable_multi_companies": False})
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": False})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	def test_no_override_if_disabled_even_with_cookie(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
@@ -171,13 +167,12 @@ class TestBookingCartSettings(BaseTestBookingCartSettings):
 
 
 class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
-	@classmethod
-	def setUpClass(cls) -> None:
-		super().setUpClass()
+	def setUp(self) -> None:
+		super().setUp()
 
-		cls.item1 = cls.get_multicompany_item(**TEST_ITEM_1)
-		cls.item2 = cls.get_multicompany_item(**TEST_ITEM_2)
-		cls.item_all_companies = cls.get_multicompany_item(**TEST_ITEM_ALL)
+		self.item1 = self.get_multicompany_item(**TEST_ITEM_1)
+		self.item2 = self.get_multicompany_item(**TEST_ITEM_2)
+		self.item_all_companies = self.get_multicompany_item(**TEST_ITEM_ALL)
 
 	@classmethod
 	def get_multicompany_item(cls, item_code: str, only_companies: list):
@@ -252,7 +247,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 			self.assertAlmostEqual(q_item.qty, expected_qty)
 		self.assertEqual(len(quotation.items), len(items_code_and_qty))
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"enable_multi_companies": False}
 	)  # call this first because of permissions
 	@with_cookies({})  # no cookie
@@ -300,7 +295,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 		self.assertEqual(quotation.selling_price_list, DEFAULT_PRICE_LIST)  # tested elsewhere
 		self.assertQuotationItems(quotation, {self.item_all_companies: 1, self.item1: 1, self.item2: 1})
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"company": ALT_COMPANY_1})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"company": ALT_COMPANY_1})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_2})
 	@with_user(TEST_USER)
 	def test_cart_exclude_unavailable_items_from_cart_even_if_it_means_making_it_empty(self):
@@ -328,7 +323,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 		else:
 			self.fail("Failed to retrieve the company from cookies.")
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"company": ALT_COMPANY_2})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"company": ALT_COMPANY_2})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	@with_user(TEST_USER)
 	def test_cart_company_must_be_the_same_as_cookie(self):
