@@ -19,12 +19,11 @@ if TYPE_CHECKING:
 
 
 class TestBookingResource(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+	def setUp(self) -> None:
 		# Skip automatic test record loading (ERPNext fixture cascade).
 		# Each test creates its own data and rolls back in tearDown.
 		frappe.local.test_objects.setdefault("Booking Resource", [])
-		super().setUpClass()
+		super().setUp()
 
 	def tearDown(self) -> None:
 		frappe.db.rollback()
@@ -139,10 +138,9 @@ class TestBookingResource(IntegrationTestCase):
 
 
 class TestLinkedResources(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+	def setUp(self) -> None:
 		frappe.local.test_objects.setdefault("Booking Resource", [])
-		super().setUpClass()
+		super().setUp()
 
 	def setUp(self) -> None:
 		super().setUp()

@@ -15,9 +15,8 @@ from bookings.bookings.doctype.booking_credit.test_booking_credit import (
 
 class IntegrationTestBookingCreditUsage(IntegrationTestCase):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 
 	def _fresh_credit_type(self):

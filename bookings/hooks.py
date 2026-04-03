@@ -339,7 +339,6 @@ auto_reconciliation_methods = [
 	"bookings.controllers.auto_reconciliation.reconcile_booking_contracts",
 ]
 
-before_tests = "erpnext.setup.utils.before_tests"
 
 website_route_rules = [
 	{"from_route": "/bookings-ui", "to_route": "bookings_ui"},

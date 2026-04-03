@@ -4,7 +4,7 @@
 from datetime import datetime, timedelta
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, getdate, today
 
 from bookings.bookings.api.widgets import (
@@ -18,17 +18,16 @@ from bookings.bookings.api.widgets import (
 ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
-class TestWidgetAvailabilityCalculations(IntegrationTestCase):
+class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 	"""Tests for the availability/occupancy calculations used by dashboard widgets."""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 
 		item_group = frappe.get_value("Item Group", {"parent_item_group": ""})
 
 		# Calendar with weekday 08:00–18:00 (10h/day)
-		cls.calendar_weekday = frappe.get_doc(
+		self.calendar_weekday = frappe.get_doc(
 			{
 				"doctype": "Booking Availability",
 				"title": "_Test Widget Calendar Weekday",
@@ -40,7 +39,7 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 		).insert(ignore_if_duplicate=True)
 
 		# Calendar with evening slots 18:00–22:00 (4h/day) on weekdays
-		cls.calendar_evening = frappe.get_doc(
+		self.calendar_evening = frappe.get_doc(
 			{
 				"doctype": "Booking Availability",
 				"title": "_Test Widget Calendar Evening",
@@ -52,7 +51,7 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 		).insert(ignore_if_duplicate=True)
 
 		# Calendar with overlapping slot: 09:00–14:00 on Monday (overlaps with weekday 08:00–18:00)
-		cls.calendar_overlap = frappe.get_doc(
+		self.calendar_overlap = frappe.get_doc(
 			{
 				"doctype": "Booking Availability",
 				"title": "_Test Widget Calendar Overlap",
@@ -63,19 +62,19 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 		).insert(ignore_if_duplicate=True)
 
 		# Resource A: single pricing row → weekday calendar, simultaneous=1
-		cls.resource_a = frappe.get_doc(
+		self.resource_a = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"label": "_Test Widget Resource A",
 				"item_group": item_group,
 				"simultaneous_bookings_allowed": 1,
 				"disabled": 0,
-				"prices": [{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name}],
+				"prices": [{"uom": "Hour", "rate": 10, "availability": self.calendar_weekday.name}],
 			}
 		).insert(ignore_if_duplicate=True)
 
 		# Resource B: two pricing rows → disjoint availabilities, simultaneous=2
-		cls.resource_b = frappe.get_doc(
+		self.resource_b = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"label": "_Test Widget Resource B",
@@ -83,14 +82,14 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 2,
 				"disabled": 0,
 				"prices": [
-					{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
-					{"uom": "Half-day", "rate": 30, "availability": cls.calendar_evening.name},
+					{"uom": "Hour", "rate": 10, "availability": self.calendar_weekday.name},
+					{"uom": "Half-day", "rate": 30, "availability": self.calendar_evening.name},
 				],
 			}
 		).insert(ignore_if_duplicate=True)
 
 		# Resource C: two pricing rows with overlapping availability, simultaneous=1
-		cls.resource_c = frappe.get_doc(
+		self.resource_c = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"label": "_Test Widget Resource C",
@@ -98,14 +97,14 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 				"simultaneous_bookings_allowed": 1,
 				"disabled": 0,
 				"prices": [
-					{"uom": "Hour", "rate": 10, "availability": cls.calendar_weekday.name},
-					{"uom": "Half-day", "rate": 30, "availability": cls.calendar_overlap.name},
+					{"uom": "Hour", "rate": 10, "availability": self.calendar_weekday.name},
+					{"uom": "Half-day", "rate": 30, "availability": self.calendar_overlap.name},
 				],
 			}
 		).insert(ignore_if_duplicate=True)
 
 		# Resource D: no pricing rows → should return 0 capacity
-		cls.resource_d = frappe.get_doc(
+		self.resource_d = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"label": "_Test Widget Resource D",
@@ -116,7 +115,7 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 		).insert(ignore_if_duplicate=True)
 
 		# Disabled resource — should be excluded from widget results
-		cls.resource_disabled = frappe.get_doc(
+		self.resource_disabled = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"label": "_Test Widget Resource Disabled",
@@ -126,8 +125,7 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 			}
 		).insert(ignore_if_duplicate=True)
 
-	@classmethod
-	def tearDownClass(cls):
+	def tearDown(self):
 		# Delete bookings first (foreign key refs)
 		for name in frappe.get_all(
 			"Resource Booking",
@@ -135,10 +133,10 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 				"booking_resource": [
 					"in",
 					[
-						cls.resource_a.name,
-						cls.resource_b.name,
-						cls.resource_c.name,
-						cls.resource_d.name,
+						self.resource_a.name,
+						self.resource_b.name,
+						self.resource_c.name,
+						self.resource_d.name,
 					],
 				]
 			},
@@ -147,19 +145,19 @@ class TestWidgetAvailabilityCalculations(IntegrationTestCase):
 			frappe.delete_doc("Resource Booking", name, ignore_permissions=True, force=True)
 
 		for resource in [
-			cls.resource_disabled,
-			cls.resource_d,
-			cls.resource_c,
-			cls.resource_b,
-			cls.resource_a,
+			self.resource_disabled,
+			self.resource_d,
+			self.resource_c,
+			self.resource_b,
+			self.resource_a,
 		]:
 			resource.reload()
 			resource.delete(ignore_permissions=True)
 
-		for calendar in [cls.calendar_overlap, cls.calendar_evening, cls.calendar_weekday]:
+		for calendar in [self.calendar_overlap, self.calendar_evening, self.calendar_weekday]:
 			calendar.delete(ignore_permissions=True)
 
-		super().tearDownClass()
+		super().tearDown()
 
 	# ─── Helpers ──────────────────────────────────────────────────
 

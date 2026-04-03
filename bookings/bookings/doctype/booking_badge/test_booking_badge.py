@@ -101,15 +101,14 @@ TEST_USER = "test@example.com"
 class TestBadgeEnforcement(IntegrationTestCase):
 	"""Badge requirements on a Booking Resource block unbadged users from booking."""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 
-		cls.badge_type_name = f"_Test Badge Enforcement {frappe.generate_hash(length=6)}"
+		self.badge_type_name = f"_Test Badge Enforcement {frappe.generate_hash(length=6)}"
 		frappe.get_doc(
 			{
 				"doctype": "Booking Badge Type",
-				"badge_type": cls.badge_type_name,
+				"badge_type": self.badge_type_name,
 			}
 		).insert(ignore_permissions=True)
 
@@ -130,13 +129,13 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		cls.resource = frappe.get_doc(
+		self.resource = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": gated_item.name,
 				"label": gated_item.item_code,
 				"item_group": item_group,
-				"badges": [{"badge_type": cls.badge_type_name}],
+				"badges": [{"badge_type": self.badge_type_name}],
 			}
 		).insert(ignore_permissions=True)
 
@@ -150,7 +149,7 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		cls.open_resource = frappe.get_doc(
+		self.open_resource = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": open_item.name,
@@ -159,11 +158,10 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-	@classmethod
-	def tearDownClass(cls):
-		for resource in (cls.open_resource, cls.resource):
+	def tearDown(self):
+		for resource in (self.open_resource, self.resource):
 			frappe.delete_doc("Booking Resource", resource.name, force=True)
-		super().tearDownClass()
+		super().tearDown()
 
 	def _act_as_test_user(self):
 		frappe.set_user(TEST_USER)

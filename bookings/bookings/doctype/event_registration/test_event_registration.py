@@ -33,9 +33,8 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 	Use this class for testing interactions between multiple components.
 	"""
 
-	@classmethod
-	def tearDownClass(cls):
-		super().tearDownClass()
+	def tearDown(self):
+		super().tearDown()
 
 	def _create_test_event(self, **kwargs):
 		defaults = {
