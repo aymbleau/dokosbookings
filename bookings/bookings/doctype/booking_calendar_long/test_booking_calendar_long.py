@@ -2,23 +2,7 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.tests import UnitTestCase
 from bookings.tests.utils import BookingsTestSuite
-
-# On BookingsTestSuite, the doctype test records and all
-# link-field test record depdendencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-
-
-class TestBookingCalendarLong(UnitTestCase):
-	"""
-	Unit tests for BookingCalendarLong.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
 
 
 class TestBookingCalendarLong(BookingsTestSuite):

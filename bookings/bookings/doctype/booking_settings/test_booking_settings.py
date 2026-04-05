@@ -1,20 +1,18 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
 from frappe.tests import UnitTestCase
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_settings.booking_settings import (
 	_get_weekly_digest_recipients,
 	send_weekly_event_digest,
 )
-
-EXTRA_TEST_RECORD_DEPENDENCIES = []
-IGNORE_TEST_RECORD_DEPENDENCIES = []
+from bookings.tests.utils import BookingsTestSuite
 
 
 class UnitTestBookingSettings(UnitTestCase):
@@ -102,7 +100,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 	Uses the real database for events and recipients; mocks frappe.sendmail.
 	"""
 
-	_DIGEST_FIELDS = [
+	_DIGEST_FIELDS: ClassVar = [
 		"weekly_digest_enabled",
 		"weekly_digest_weeks_ahead",
 		"weekly_digest_recipient_type",
@@ -112,10 +110,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 
 	def setUp(self):
 		# Snapshot originals so tearDown can fully restore them
-		self._original = {
-			f: frappe.db.get_single_value("Booking Settings", f)
-			for f in self._DIGEST_FIELDS
-		}
+		self._original = {f: frappe.db.get_single_value("Booking Settings", f) for f in self._DIGEST_FIELDS}
 		self._set_digest_settings(
 			weekly_digest_enabled=0,
 			weekly_digest_weeks_ahead=1,
