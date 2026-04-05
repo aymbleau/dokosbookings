@@ -11,9 +11,13 @@ def execute():
 	If a user manually re-created their slots after migration, both old ('booking_calendar')
 	and new ('slots') rows exist. In that case, delete the orphaned rows to avoid duplicates.
 	"""
-	orphaned = frappe.db.sql(
-		"SELECT DISTINCT parent FROM `tabBooking Availability Slot` WHERE parentfield = 'booking_calendar'",
-		as_dict=True,
+	bas = frappe.qb.DocType("Booking Availability Slot")
+	orphaned = (
+		frappe.qb.from_(bas)
+		.select(bas.parent)
+		.distinct()
+		.where(bas.parentfield == "booking_calendar")
+		.run(as_dict=True)
 	)
 
 	if not orphaned:
@@ -27,13 +31,17 @@ def execute():
 
 		if has_new_slots:
 			# User re-created slots manually — delete the orphaned rows
-			frappe.db.sql(
-				"DELETE FROM `tabBooking Availability Slot` WHERE parent = %s AND parentfield = 'booking_calendar'",
-				row.parent,
+			(
+				frappe.qb.from_(bas)
+				.delete()
+				.where((bas.parent == row.parent) & (bas.parentfield == "booking_calendar"))
+				.run()
 			)
 		else:
 			# No manual re-creation — just fix the parentfield
-			frappe.db.sql(
-				"UPDATE `tabBooking Availability Slot` SET parentfield = 'slots' WHERE parent = %s AND parentfield = 'booking_calendar'",
-				row.parent,
+			(
+				frappe.qb.update(bas)
+				.set(bas.parentfield, "slots")
+				.where((bas.parent == row.parent) & (bas.parentfield == "booking_calendar"))
+				.run()
 			)

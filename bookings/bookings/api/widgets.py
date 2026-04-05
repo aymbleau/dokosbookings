@@ -4,8 +4,8 @@
 from datetime import datetime
 
 import frappe
+from frappe.query_builder.functions import Coalesce, Count, Date, Sum
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
-
 
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -13,16 +13,15 @@ DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 @frappe.whitelist()
 def get_booking_heatmap_data(start, end):
 	"""Return {date_str: booking_count} for confirmed bookings in the range."""
-	data = frappe.db.sql(
-		"""
-		SELECT DATE(starts_on) as day, COUNT(*) as cnt
-		FROM `tabResource Booking`
-		WHERE status IN ('Confirmed', 'Not confirmed')
-		AND starts_on >= %(start)s AND starts_on <= %(end)s
-		GROUP BY DATE(starts_on)
-		""",
-		{"start": start, "end": end},
-		as_dict=True,
+	rb = frappe.qb.DocType("Resource Booking")
+	data = (
+		frappe.qb.from_(rb)
+		.select(Date(rb.starts_on).as_("day"), Count("*").as_("cnt"))
+		.where(
+			(rb.status.isin(["Confirmed", "Not confirmed"])) & (rb.starts_on >= start) & (rb.starts_on <= end)
+		)
+		.groupby(Date(rb.starts_on))
+		.run(as_dict=True)
 	)
 
 	return {str(row.day): row.cnt for row in data}
@@ -37,17 +36,16 @@ def _get_daily_available_hours(resource_name, weekday):
 	"""
 	day_name = DAY_NAMES[weekday]
 
-	slots = frappe.db.sql(
-		"""
-		SELECT DISTINCT bas.day, bas.start_time, bas.end_time
-		FROM `tabBooking Resource Pricing` brp
-		JOIN `tabBooking Availability Slot` bas ON bas.parent = brp.availability
-		WHERE brp.parent = %(resource)s
-		AND brp.parenttype = 'Booking Resource'
-		AND bas.day = %(day)s
-		""",
-		{"resource": resource_name, "day": day_name},
-		as_dict=True,
+	brp = frappe.qb.DocType("Booking Resource Pricing")
+	bas = frappe.qb.DocType("Booking Availability Slot")
+	slots = (
+		frappe.qb.from_(brp)
+		.join(bas)
+		.on(bas.parent == brp.availability)
+		.select(bas.day, bas.start_time, bas.end_time)
+		.distinct()
+		.where((brp.parent == resource_name) & (brp.parenttype == "Booking Resource") & (bas.day == day_name))
+		.run(as_dict=True)
 	)
 
 	if not slots:
@@ -82,15 +80,17 @@ def _get_booked_hours(resource_name, day_start, day_end):
 
 	Each booking is clipped to the day boundaries before summing.
 	"""
-	bookings = frappe.db.sql(
-		"""
-		SELECT starts_on, ends_on FROM `tabResource Booking`
-		WHERE booking_resource = %(resource)s
-		AND status IN ('Confirmed', 'Not confirmed')
-		AND starts_on <= %(day_end)s AND ends_on >= %(day_start)s
-		""",
-		{"resource": resource_name, "day_start": day_start, "day_end": day_end},
-		as_dict=True,
+	rb = frappe.qb.DocType("Resource Booking")
+	bookings = (
+		frappe.qb.from_(rb)
+		.select(rb.starts_on, rb.ends_on)
+		.where(
+			(rb.booking_resource == resource_name)
+			& (rb.status.isin(["Confirmed", "Not confirmed"]))
+			& (rb.starts_on <= day_end)
+			& (rb.ends_on >= day_start)
+		)
+		.run(as_dict=True)
 	)
 
 	total_hours = 0.0
@@ -123,11 +123,13 @@ def get_occupancy_data():
 		available_hours = _get_daily_available_hours(resource.name, now.weekday())
 		booked_hours = _get_booked_hours(resource.name, today_start, today_end)
 
-		result.append({
-			"label": resource.label,
-			"booked": flt(booked_hours, 2),
-			"capacity": flt(available_hours * simultaneous, 2),
-		})
+		result.append(
+			{
+				"label": resource.label,
+				"booked": flt(booked_hours, 2),
+				"capacity": flt(available_hours * simultaneous, 2),
+			}
+		)
 
 	return result
 
@@ -147,39 +149,36 @@ def get_credit_burndown_data(days=30):
 
 	result = []
 	for ct in credit_types:
-		ledger_entries = frappe.db.sql(
-			"""
-			SELECT DATE(date) as day, SUM(credits) as net
-			FROM `tabBooking Credit Ledger`
-			WHERE booking_credit_type = %(ct)s
-			AND date >= %(start)s AND date <= %(end)s
-			GROUP BY DATE(date)
-			ORDER BY DATE(date) ASC
-			""",
-			{"ct": ct.name, "start": start_date, "end": end_date},
-			as_dict=True,
+		bcl = frappe.qb.DocType("Booking Credit Ledger")
+		ledger_entries = (
+			frappe.qb.from_(bcl)
+			.select(Date(bcl.date).as_("day"), Sum(bcl.credits).as_("net"))
+			.where((bcl.booking_credit_type == ct.name) & (bcl.date >= start_date) & (bcl.date <= end_date))
+			.groupby(Date(bcl.date))
+			.orderby(Date(bcl.date))
+			.run(as_dict=True)
 		)
 
-		total_available = cint(
-			frappe.db.sql(
-				"""
-				SELECT COALESCE(SUM(balance), 0) FROM `tabBooking Credit`
-				WHERE booking_credit_type = %s AND docstatus = 1
-				AND (expiration_date IS NULL OR expiration_date >= %s)
-				""",
-				(ct.name, today()),
-			)[0][0]
+		bc = frappe.qb.DocType("Booking Credit")
+		res_total = (
+			frappe.qb.from_(bc)
+			.select(Coalesce(Sum(bc.balance), 0))
+			.where(
+				(bc.booking_credit_type == ct.name)
+				& (bc.docstatus == 1)
+				& ((bc.expiration_date.isnull()) | (bc.expiration_date >= today()))
+			)
+			.run()
 		)
+		total_available = cint(res_total[0][0]) if res_total else 0
 
-		credits_before = cint(
-			frappe.db.sql(
-				"""
-				SELECT COALESCE(SUM(credits), 0) FROM `tabBooking Credit Ledger`
-				WHERE booking_credit_type = %s AND date < %s
-				""",
-				(ct.name, start_date),
-			)[0][0]
+		res_before = (
+			frappe.qb.from_(bcl)
+			.select(Coalesce(Sum(bcl.credits), 0))
+			.where((bcl.booking_credit_type == ct.name) & (bcl.date < start_date))
+			.run()
 		)
+		credits_before = cint(res_before[0][0]) if res_before else 0
 
 		daily_map = {str(e.day): cint(e.net) for e in ledger_entries}
 		series = []
@@ -203,12 +202,14 @@ def get_credit_burndown_data(days=30):
 			elif consumed > 0 and last_balance <= 0:
 				projected_depletion_days = 0
 
-		result.append({
-			"label": ct.label,
-			"series": series,
-			"total_available": total_available,
-			"projected_depletion_days": projected_depletion_days,
-		})
+		result.append(
+			{
+				"label": ct.label,
+				"series": series,
+				"total_available": total_available,
+				"projected_depletion_days": projected_depletion_days,
+			}
+		)
 
 	return result
 

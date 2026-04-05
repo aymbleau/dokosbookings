@@ -4,8 +4,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe import _
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.controllers.auto_reconciliation import (
@@ -13,25 +12,6 @@ from bookings.controllers.auto_reconciliation import (
 	_get_unpaid_invoices_for_contracts,
 	reconcile_booking_contracts,
 )
-
-
-def _get_company():
-	"""Return a root-level company that has a fiscal year covering today."""
-	from erpnext.accounts.utils import get_fiscal_years
-
-	for company in frappe.get_all(
-		"Company",
-		filters={"parent_company": ("is", "not set")},
-		pluck="name",
-		order_by="creation",
-	):
-		try:
-			get_fiscal_years(nowdate(), company=company)
-			return company
-		except Exception:
-			continue
-
-	frappe.throw(_("No company with a valid fiscal year for today found on this site"))
 
 
 def _get_or_create_customer(company):
@@ -53,40 +33,55 @@ def _get_or_create_customer(company):
 	return customer.name
 
 
-class TestAutoReconciliation(IntegrationTestCase):
+class TestAutoReconciliation(BookingsTestSuite):
 	"""Tests for auto-reconciliation of bank transactions with Booking Contract invoices.
 
-	All DB changes are rolled back by IntegrationTestCase at class teardown,
+	All DB changes are rolled back by BookingsTestSuite at class teardown,
 	so no explicit cleanup is needed.
 	"""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-
-		cls.company = _get_company()
-		cls.abbr = frappe.get_cached_value("Company", cls.company, "abbr")
-		cls.customer = _get_or_create_customer(cls.company)
-
-		cls.gl_account = _get_or_create_bank_gl_account(cls.company, cls.abbr)
-		cls.bank = _create_bank("_Test Auto Reconcile Bank")
-		cls.bank_account = _create_bank_account(
-			"_Test Auto Reconcile BA", cls.gl_account, cls.company, cls.bank
-		)
-		cls.contract = _create_booking_contract(cls.customer, cls.company)
-
 	def setUp(self):
 		super().setUp()
-		frappe.db.savepoint("test_auto_reconciliation")
-		# BankReconciliation.make_payment_entries calls frappe.db.commit() which
-		# would destroy our savepoint. Neutralize it during tests.
-		self._commit_patcher = patch("frappe.db.commit")
-		self._commit_patcher.start()
+
+		self.company = "Mappemonde"
+		self._ensure_round_off_account()
+		self.abbr = frappe.get_cached_value("Company", self.company, "abbr")
+		self.customer = _get_or_create_customer(self.company)
+
+		self.gl_account = _get_or_create_bank_gl_account(self.company, self.abbr)
+		self.bank = _create_bank("_Test Auto Reconcile Bank")
+		self.bank_account = _create_bank_account(
+			"_Test Auto Reconcile BA", self.gl_account, self.company, self.bank
+		)
+		self.contract = _create_booking_contract(self.customer, self.company)
 
 	def tearDown(self):
-		self._commit_patcher.stop()
-		frappe.db.rollback(save_point="test_auto_reconciliation")
 		super().tearDown()
+
+	def _ensure_round_off_account(self):
+		company_doc = frappe.get_doc("Company", self.company)
+		if not company_doc.round_off_account:
+			account = frappe.db.get_value("Account", {"company": self.company, "account_type": "Round Off"})
+			if not account:
+				parent = frappe.db.get_value("Account", {"company": self.company, "root_type": "Expense", "is_group": 1})
+				if not parent:
+					parent = frappe.db.get_value("Account", {"company": self.company, "is_group": 1})
+				account_doc = frappe.get_doc({
+					"doctype": "Account",
+					"account_name": "Round Off",
+					"company": self.company,
+					"parent_account": parent,
+					"account_type": "Round Off",
+					"is_group": 0
+				})
+				account_doc.insert(ignore_permissions=True, ignore_if_duplicate=True)
+				account = account_doc.name
+			company_doc.db_set("round_off_account", account)
+
+		if not company_doc.round_off_cost_center:
+			cost_center = frappe.db.get_value("Cost Center", {"company": self.company, "is_group": 0})
+			if cost_center:
+				company_doc.db_set("round_off_cost_center", cost_center)
 
 	# --- extraction tests ---
 
@@ -383,6 +378,8 @@ def _create_and_submit_invoice(company, customer, contract_name, rate=100, posti
 		"Account", {"company": company, "account_type": "Receivable", "is_group": 0}
 	)
 
+	cost_center = frappe.db.get_value("Cost Center", {"company": company, "is_group": 0})
+
 	si = frappe.get_doc(
 		{
 			"doctype": "Sales Invoice",
@@ -392,6 +389,7 @@ def _create_and_submit_invoice(company, customer, contract_name, rate=100, posti
 			"booking_contract": contract_name,
 			"posting_date": posting_date or nowdate(),
 			"set_posting_time": 1 if posting_date else 0,
+			"disable_rounded_total": 1,
 			"currency": frappe.get_cached_value("Company", company, "default_currency"),
 			"items": [
 				{
@@ -400,6 +398,7 @@ def _create_and_submit_invoice(company, customer, contract_name, rate=100, posti
 					"qty": 1,
 					"rate": rate,
 					"income_account": income_account,
+					"cost_center": cost_center,
 				}
 			],
 		}

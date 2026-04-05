@@ -22,13 +22,12 @@ def rename_custom_field():
 		return
 
 	# Collect data BEFORE renaming the column, otherwise the old fieldname is gone
-	rows = frappe.db.sql(
-		"""
-		SELECT name, booking_item_code
-		FROM `tabGoogle Calendar`
-		WHERE booking_item_code IS NOT NULL AND booking_item_code != ''
-		""",
-		as_dict=True,
+	gc = frappe.qb.DocType("Google Calendar")
+	rows = (
+		frappe.qb.from_(gc)
+		.select(gc.name, gc.booking_item_code)
+		.where(gc.booking_item_code.isnotnull() & (gc.booking_item_code != ""))
+		.run(as_dict=True)
 	)
 
 	frappe.db.rename_column("Google Calendar", "booking_item_code", "booking_resource")
@@ -80,9 +79,16 @@ def recover_booking_resource_google_calendar():
 		if not gcal and br.item:
 			# Fall back to the Item table if the column still exists
 			try:
-				result = frappe.db.sql(
-					"SELECT google_calendar FROM `tabItem` WHERE name = %s AND google_calendar IS NOT NULL AND google_calendar != ''",
-					br.item,
+				item = frappe.qb.DocType("Item")
+				result = (
+					frappe.qb.from_(item)
+					.select(item.google_calendar)
+					.where(
+						(item.name == br.item)
+						& item.google_calendar.isnotnull()
+						& (item.google_calendar != "")
+					)
+					.run()
 				)
 				gcal = result[0][0] if result else None
 			except Exception:
