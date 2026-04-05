@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import now_datetime, nowdate
 
 from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
@@ -13,11 +13,10 @@ from bookings.bookings.doctype.booking_credit.test_booking_credit import (
 )
 
 
-class IntegrationTestBookingCreditUsage(IntegrationTestCase):
+class IntegrationTestBookingCreditUsage(BookingsTestSuite):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 
 	def _fresh_credit_type(self):
