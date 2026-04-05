@@ -8,7 +8,7 @@ from operator import itemgetter
 
 import frappe
 from erpnext import get_default_company
-from frappe.test_runner import make_test_records_for_doctype
+from frappe.tests.utils import make_test_records_for_doctype
 from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_to_date, get_datetime, getdate
 
@@ -40,6 +40,36 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 
 		setup_booking_settings()
 
+		for doctype, name in [
+			("Booking Resource", "Coworking space - _Test Item for Resource Booking with Subscription"),
+			("Booking Resource", "Rarely available coworking space"),
+			("Booking Resource", "Coworking space with whole slots"),
+			("Website Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
+			("Website Item", "Monthly subscription coworking - _Test Item for Resource Booking with Subscription"),
+			("Website Item", "Rarely available coworking space"),
+			("Website Item", "Coworking space with whole slots"),
+			("Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
+			("Item", "Monthly subscription coworking - _Test Item for Resource Booking with Subscription"),
+			("Item", "Rarely available coworking space"),
+			("Item", "Coworking space with whole slots"),
+			("Booking Availability", "_Test Booking Calendar for Resource Booking with Subscription"),
+			("Booking Availability", "_Test Booking Calendar for Rarely available coworking space"),
+			("Booking Availability", "_Test Booking Calendar for Resource Booking with Whole Slots"),
+		]:
+			doc_name = frappe.db.get_value(doctype, {"item_code": name}) if doctype == "Website Item" else name
+			if doc_name and frappe.db.exists(doctype, doc_name):
+				if doctype == "Booking Resource":
+					frappe.db.set_value(doctype, doc_name, "website_item", None)
+				try:
+					frappe.delete_doc(doctype, doc_name, force=True, ignore_missing=True)
+				except frappe.DoesNotExistError:
+					frappe.db.delete(doctype, {"name": doc_name})
+		
+		# Wipe accumulated bookings and prices to counteract @change_settings commits
+		frappe.db.sql("DELETE FROM `tabResource Booking`")
+		frappe.db.sql("DELETE FROM `tabBooking Resource Pricing`")
+		frappe.db.sql("DELETE FROM `tabSubscription`")
+
 		self.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -49,7 +79,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				"is_stock_item": 0,
 			}
 		)
-		self.ITEM_BOOKABLE_1.insert()
+		self.ITEM_BOOKABLE_1.insert(ignore_if_duplicate=True)
 
 		self.CALENDAR_1 = frappe.get_doc(
 			{
@@ -61,7 +91,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				],
 			}
 		)
-		self.CALENDAR_1.insert()
+		self.CALENDAR_1.insert(ignore_if_duplicate=True)
 
 		# TODO: create resource first and use it in tests
 		self.RESOURCE_1 = frappe.get_doc(
@@ -74,7 +104,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			}
 		)
 		self.RESOURCE_1.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_1.name})
-		self.RESOURCE_1.insert()
+		self.RESOURCE_1.insert(ignore_if_duplicate=True)
 
 		self.ITEM_SUB_1 = frappe.get_doc(
 			{
@@ -88,7 +118,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				"recurrence_periods": [{"recurrence_period": "Monthly"}],
 			}
 		)
-		self.ITEM_SUB_1.insert()
+		self.ITEM_SUB_1.insert(ignore_if_duplicate=True)
 
 		# self.ITEM_TICKET_1 = frappe.get_doc({
 		# 	"doctype": "Item",
@@ -96,7 +126,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 		# 	"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 		# 	"sales_uom": "Unit",
 		# })
-		# self.ITEM_TICKET_1.insert()
+		# self.ITEM_TICKET_1.insert(ignore_if_duplicate=True)
 
 		self.CALENDAR_2 = frappe.get_doc(
 			{
@@ -131,7 +161,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				],
 			}
 		)
-		self.CALENDAR_2.insert()
+		self.CALENDAR_2.insert(ignore_if_duplicate=True)
 
 		self.ITEM_BOOKABLE_2 = frappe.get_doc(
 			{
@@ -142,7 +172,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				"is_stock_item": 0,
 			}
 		)
-		self.ITEM_BOOKABLE_2.insert()
+		self.ITEM_BOOKABLE_2.insert(ignore_if_duplicate=True)
 
 		self.RESOURCE_2 = frappe.get_doc(
 			{
@@ -154,7 +184,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			}
 		)
 		self.RESOURCE_2.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_2.name})
-		self.RESOURCE_2.insert()
+		self.RESOURCE_2.insert(ignore_if_duplicate=True)
 
 		self.CALENDAR_3 = frappe.get_doc(
 			{
@@ -167,7 +197,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				],
 			}
 		)
-		self.CALENDAR_3.insert()
+		self.CALENDAR_3.insert(ignore_if_duplicate=True)
 
 		self.ITEM_BOOKABLE_3 = frappe.get_doc(
 			{
@@ -179,7 +209,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				"simultaneous_bookings_allowed": 1,
 			}
 		)
-		self.ITEM_BOOKABLE_3.insert()
+		self.ITEM_BOOKABLE_3.insert(ignore_if_duplicate=True)
 
 		self.RESOURCE_3 = frappe.get_doc(
 			{
@@ -191,9 +221,10 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			}
 		)
 		self.RESOURCE_3.append("prices", {"rate": 10.0, "uom": "Hour", "availability": self.CALENDAR_3.name})
-		self.RESOURCE_3.insert()
+		self.RESOURCE_3.insert(ignore_if_duplicate=True)
 
 	def tearDown(self) -> None:
+		frappe.clear_cache(doctype="Booking Settings")
 		frappe.flags.current_date = self._old_curr_date
 		return super().tearDown()
 
@@ -232,7 +263,6 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 
 
 class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
-	@classmethod
 	def makeSubscription(
 		self,
 		start_date,
@@ -1191,8 +1221,6 @@ class TestAvailability(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		setup_booking_settings()
-		for name in frappe.get_all("Booking Availability", pluck="name"):
-			frappe.get_doc("Booking Availability", name).delete()
 
 		self.itm = frappe.get_doc(
 			{
@@ -1259,6 +1287,10 @@ class TestAvailability(BookingsTestSuite):
 
 		return super().setUp()
 
+	def tearDown(self) -> None:
+		frappe.clear_cache(doctype="Booking Settings")
+		return super().tearDown()
+
 	def test_item_calendar_order(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import get_availability
 
@@ -1289,6 +1321,7 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 		booking.save()
 		return booking
 
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
 	def test_make_quotation(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import make_quotation
 
@@ -1304,6 +1337,7 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 		self.assertEqual(quotation.items[0].resource_booking, booking.name)
 		self.assertGreater(quotation.items[0].qty, 0)
 
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
 	def test_make_sales_order(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import make_sales_order
 
@@ -1318,6 +1352,7 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 		self.assertEqual(sales_order.items[0].resource_booking, booking.name)
 		self.assertGreater(sales_order.items[0].qty, 0)
 
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
 	def test_make_sales_invoice(self):
 		from bookings.bookings.doctype.resource_booking.resource_booking import make_sales_invoice
 

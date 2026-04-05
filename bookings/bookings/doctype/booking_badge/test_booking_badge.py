@@ -186,9 +186,6 @@ class TestBadgeEnforcement(BookingsTestSuite):
 		badge = frappe.get_doc({"doctype": "Booking Badge", **kwargs})
 		badge.insert(ignore_permissions=True)
 		badge.submit()
-		# Submitted badges must be cancelled before deletion
-		self.addCleanup(badge.delete)
-		self.addCleanup(badge.cancel)
 		return badge
 
 	def test_blocked_without_badge(self):
