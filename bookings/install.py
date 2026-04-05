@@ -20,6 +20,10 @@ def after_migrate():
 	add_property_setters()
 
 
+def before_tests():
+	add_custom_fields()
+
+
 def add_custom_fields():
 	click.secho("* Adding Bookings custom fields")
 	custom_fields = get_custom_fields()
