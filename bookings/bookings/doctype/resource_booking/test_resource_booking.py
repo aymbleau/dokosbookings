@@ -9,7 +9,7 @@ from operator import itemgetter
 import frappe
 from erpnext import get_default_company
 from frappe.test_runner import make_test_records_for_doctype
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_to_date, get_datetime, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
@@ -28,7 +28,7 @@ ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 MAX_SIMULTANEOUS_BOOKINGS_1 = 2
 
 
-class BaseTestWithBookableItem(IntegrationTestCase):
+class BaseTestWithBookableItem(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		make_test_records_for_doctype("Subscription", force=True)
@@ -275,7 +275,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 
 
 class TestResourceBooking(BaseTestWithBookableItem):
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "no_overlap_per_item": 1},
 	)
@@ -284,7 +284,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)  # Create a booking
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
@@ -293,7 +293,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, hours=1)  # 9:00
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
@@ -306,7 +306,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			# Here we try to book on the exact same slot: this should raise an exception.
 			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
@@ -321,7 +321,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			# Here we try to book "around" the existing booking.
 			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
@@ -333,7 +333,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start1, dt_end1)
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 1},
 	)
@@ -345,7 +345,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start2, dt_end2)  # order is reversed
 		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start1, dt_end1)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 0, "no_overlap_per_item": 0},
 	)
@@ -403,7 +403,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			except Exception as exc:
 				raise AssertionError(f"Case: {start}, {end}, {op}, {expected}") from exc
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_availability_on_customer_interface(self):
@@ -428,7 +428,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			self.assertEqual(taken, 0)
 			self.assertEqual(avail, MAX_SIMULTANEOUS_BOOKINGS_1)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_availability_in_the_future(self):
@@ -438,7 +438,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_availability_for_whole_slots(self):
@@ -448,7 +448,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		availabilities = get_availabilities(self.ITEM_BOOKABLE_3.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_availabilities_exceptional_closing_opening(self):
@@ -484,7 +484,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, after
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_booking_cancellation(self):
@@ -526,7 +526,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			frappe.set_user("test2@example.com")
 			self.assertRaises(frappe.PermissionError, end_booking_now, present.name)
 
-		with IntegrationTestCase.change_settings(
+		with BookingsTestSuite.change_settings(
 			"Booking Settings", {"allow_event_cancellation": 0, "cancellation_delay": 0}
 		):
 			with rollbacker():
@@ -534,7 +534,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 				self.assertRaises(frappe.ValidationError, cancel_appointment, present.name)
 				self.assertRaises(frappe.ValidationError, cancel_appointment, future.name)
 
-		with IntegrationTestCase.change_settings(
+		with BookingsTestSuite.change_settings(
 			"Booking Settings", {"allow_event_cancellation": 1, "cancellation_delay": 0}
 		):
 			with rollbacker():
@@ -545,7 +545,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 				frappe.set_user("test2@example.com")
 				self.assertRaises(frappe.PermissionError, cancel_appointment, future.name)
 
-		with IntegrationTestCase.change_settings(
+		with BookingsTestSuite.change_settings(
 			"Booking Settings", {"allow_event_cancellation": 1, "cancellation_delay": 9999999999999}
 		):
 			with rollbacker():
@@ -555,7 +555,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		frappe.set_user("Administrator")
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_booking_web_list(self):
@@ -592,7 +592,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		frappe.set_user("Administrator")
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 0},
 	)
@@ -619,7 +619,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		# With setting disabled, "Not confirmed" booking should NOT reduce availability
 		self.assertEqual(initial_remaining, after_remaining)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{"minute_uom": "Minute", "enable_simultaneous_booking": 1, "not_confirmed_bookings_block_slot": 1},
 	)
@@ -720,7 +720,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		return booking
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{
 			"minute_uom": "Minute",
@@ -770,7 +770,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			booking.reload()
 			self.assertEqual(booking.status, "Cancelled")
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{
 			"minute_uom": "Minute",
@@ -824,7 +824,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_subscription_decreases_availability1(self):
@@ -841,7 +841,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_subscription_decreases_availability2(self):
@@ -861,7 +861,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 0)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{
 			"minute_uom": "Minute",
@@ -888,7 +888,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		availabilities_full = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities_full), 10)  # 10 hours of the first period
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{
 			"minute_uom": "Minute",
@@ -912,7 +912,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		availabilities2 = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities2), 10)  # The subscription was cancelled
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings",
 		{
 			"minute_uom": "Minute",
@@ -958,7 +958,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			count_slots(dt_sub_end, dt_end),
 		)  # subscription already ended
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0}
 	)
 	def test_availability_with_non_booking_subscription(self):
@@ -977,7 +977,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0}
 	)
 	def test_availability_in_cart(self):
@@ -1022,7 +1022,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["status"], "available")
 			self.assertEqual(avail["number"], 0)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0}
 	)
 	def test_availability_for_specific_user(self):
@@ -1065,7 +1065,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["status"], "available")
 			self.assertEqual(avail["number"], 0)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0}
 	)
 	def test_availability_for_specific_user_multiple_hours(self):
@@ -1111,7 +1111,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["status"], "available")
 			self.assertEqual(avail["number"], 0)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
 	def test_availability_for_specific_user_with_simultaneous(self):
@@ -1187,7 +1187,7 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["number"], 0)
 
 
-class TestAvailability(IntegrationTestCase):
+class TestAvailability(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
 		setup_booking_settings()

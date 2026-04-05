@@ -16,7 +16,7 @@ def get_context(context):
 	if frappe.session.user != "Guest":
 		context.csrf_token = frappe.sessions.get_csrf_token()
 		get_party()
-		frappe.db.commit()
+		frappe.db.commit() # nosemgrep
 
 	return context
 

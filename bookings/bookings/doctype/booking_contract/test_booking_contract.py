@@ -2,8 +2,9 @@
 # For license information, please see license.txt
 
 import frappe
+import erpnext
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, getdate, nowdate
 
@@ -12,7 +13,7 @@ from bookings.bookings.doctype.booking_contract.booking_contract import update_c
 test_dependencies = ["Item", "Customer"]
 
 
-class TestBookingContract(IntegrationTestCase):
+class TestBookingContract(BookingsTestSuite):
 	def setUp(cls) -> None:
 		make_test_objects("Item", ITEM_RECORDS)
 		make_test_objects("Address", ADDRESS_RECORDS)
@@ -84,7 +85,7 @@ class TestBookingContract(IntegrationTestCase):
 			"doctype": "Booking Contract",
 			"customer": "_Test Customer",
 			"customer_address": "_Test Billing Address Title-Billing",
-			"company": frappe.defaults.get_defaults().company,
+			"company": erpnext.get_default_company(),
 			"contract_type": "Monthly Office Booking",
 			"contract_start_date": add_months(nowdate(), -12),
 			"fixed_duration": 1,
@@ -387,9 +388,12 @@ CONTACT_RECORDS = [
 ]
 
 def _clear_contract_type_credit_rules(contract_type):
-	contract_type.reload()
-	contract_type.booking_credit_rules = []
-	contract_type.save()
+	try:
+		contract_type.reload()
+		contract_type.booking_credit_rules = []
+		contract_type.save()
+	except frappe.DoesNotExistError:
+		pass
 
 
 def _ensure_booking_credit_type(label):
