@@ -113,9 +113,9 @@ class TestBookingConfirmation(BookingsTestSuite):
 		# Submit sales order
 		so.submit()
 
-		# Booking should remain not confirmed
+		# Booking should now be confirmed
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
-		self.assertEqual(booking_status, "Not confirmed")
+		self.assertEqual(booking_status, "Confirmed")
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "Never"})
 	def test_desk_never_mode_keeps_bookings_unconfirmed(self):
@@ -135,6 +135,10 @@ class TestBookingConfirmation(BookingsTestSuite):
 		si.submit()
 		pe = get_payment_entry("Sales Invoice", si.name)
 		pe.submit()
+
+		# Booking should remain not confirmed
+		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
+		self.assertEqual(booking_status, "Not confirmed")
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
 	def test_desk_on_payment_mode_with_full_advance(self):
@@ -186,10 +190,6 @@ class TestBookingConfirmation(BookingsTestSuite):
 
 		# Submit quotation (portal context)
 		so.submit()
-
-		# Booking should be confirmed
-		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
-		self.assertEqual(booking_status, "Confirmed")
 
 		# Booking should be confirmed
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")

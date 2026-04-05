@@ -2,16 +2,18 @@
 # For license information, please see license.txt
 
 import frappe
-
-from erpnext.tests.utils import ERPNextTestSuite
 from erpnext.setup.setup_wizard.operations.install_fixtures import (
 	get_preset_records,
 	make_records,
 )
+from erpnext.tests.utils import ERPNextTestSuite
+
+from bookings.install import add_custom_fields
 
 
 class BootStrapTestData:
 	def __init__(self):
+		add_custom_fields()
 		self.make_master_data()
 
 	def make_master_data(self):
@@ -52,9 +54,7 @@ class BootStrapTestData:
 		if round_off and not frappe.db.get_value("Company", company_name, "round_off_account"):
 			updates["round_off_account"] = round_off
 
-		cost_center = frappe.db.get_value(
-			"Cost Center", {"is_group": 0, "company": company_name}
-		)
+		cost_center = frappe.db.get_value("Cost Center", {"is_group": 0, "company": company_name})
 		if cost_center and not frappe.db.get_value("Company", company_name, "round_off_cost_center"):
 			updates["round_off_cost_center"] = cost_center
 
@@ -95,8 +95,18 @@ class BootStrapTestData:
 		if frappe.db.get_value("Cost Center", {"is_group": 0, "company": company_name}):
 			return
 		for cc in [
-			{"cost_center_name": company_name, "company": company_name, "is_group": 1, "parent_cost_center": None},
-			{"cost_center_name": "Main", "company": company_name, "is_group": 0, "parent_cost_center": f"{company_name} - {abbr}"},
+			{
+				"cost_center_name": company_name,
+				"company": company_name,
+				"is_group": 1,
+				"parent_cost_center": None,
+			},
+			{
+				"cost_center_name": "Main",
+				"company": company_name,
+				"is_group": 0,
+				"parent_cost_center": f"{company_name} - {abbr}",
+			},
 		]:
 			cc["doctype"] = "Cost Center"
 			doc = frappe.get_doc(cc)
@@ -130,4 +140,3 @@ class BookingsTestSuite(ERPNextTestSuite):
 	"""Base class for Bookings integration test suites"""
 
 	pass
-
