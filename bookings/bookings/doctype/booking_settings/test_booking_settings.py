@@ -4,7 +4,8 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import UnitTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_settings.booking_settings import (
@@ -95,7 +96,7 @@ class UnitTestBookingSettings(UnitTestCase):
 		self.assertEqual(_get_weekly_digest_recipients(settings), [])
 
 
-class IntegrationTestBookingSettings(IntegrationTestCase):
+class IntegrationTestBookingSettings(BookingsTestSuite):
 	"""
 	Integration tests for send_weekly_event_digest.
 	Uses the real database for events and recipients; mocks frappe.sendmail.

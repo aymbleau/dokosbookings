@@ -2,13 +2,13 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import nowdate
 
 test_dependencies = ["Customer"]
 
 
-class TestBookingDeposit(IntegrationTestCase):
+class TestBookingDeposit(BookingsTestSuite):
 	def _create_deposit(self, amount=1000, customer="_Test Customer"):
 		company = frappe.db.get_single_value("Global Defaults", "default_company") or "_Test Company"
 		deposit = frappe.get_doc(

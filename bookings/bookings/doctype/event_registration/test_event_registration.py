@@ -5,7 +5,8 @@ import os
 import shutil
 
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import UnitTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, get_site_path, nowdate
 
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -27,7 +28,7 @@ class UnitTestEventRegistration(UnitTestCase):
 	pass
 
 
-class IntegrationTestEventRegistration(IntegrationTestCase):
+class IntegrationTestEventRegistration(BookingsTestSuite):
 	"""
 	Integration tests for EventRegistration.
 	Use this class for testing interactions between multiple components.
@@ -54,7 +55,7 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 
 	def test_validate_image_is_public(self):
 		file_content = b"test content"
-		file_name = "test_private_image.png"
+		file_name = f"test_private_image_{frappe.generate_hash(length=8)}.png"
 		private_file_doc = frappe.get_doc(
 			{
 				"doctype": "File",

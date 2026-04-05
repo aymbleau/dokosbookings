@@ -2,9 +2,10 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import UnitTestCase
+from bookings.tests.utils import BookingsTestSuite
 
-# On IntegrationTestCase, the doctype test records and all
+# On BookingsTestSuite, the doctype test records and all
 # link-field test record depdendencies are recursively loaded
 # Use these module variables to add/remove to/from that list
 EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
@@ -20,7 +21,7 @@ class TestBookingCalendarLong(UnitTestCase):
 	pass
 
 
-class TestBookingCalendarLong(IntegrationTestCase):
+class TestBookingCalendarLong(BookingsTestSuite):
 	"""
 	Integration tests for BookingCalendarLong.
 	Use this class for testing interactions between multiple components.

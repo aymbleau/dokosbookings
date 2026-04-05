@@ -80,7 +80,6 @@ class TestCancelPermission(BookingsTestSuite):
 
 		self.resource_name = frappe.db.get_value("Booking Resource", {"label": self.RESOURCE}, "name")
 		self.customer_doc = frappe.get_doc("Customer", self.CUSTOMER)
-		frappe.db.commit()
 
 	def _make_booking(self, user):
 		booking = frappe.get_doc(
@@ -151,7 +150,6 @@ class TestCancelPermission(BookingsTestSuite):
 
 		booking = self._make_booking(self.USER_OWNER)
 		self._make_bpp(self.USER_MEMBER, cancel_perm=False)
-		frappe.db.commit()
 
 		frappe.db.savepoint("test_member_no_perm")
 		frappe.set_user(self.USER_MEMBER)
@@ -170,7 +168,6 @@ class TestCancelPermission(BookingsTestSuite):
 
 		booking = self._make_booking(self.USER_OWNER)
 		self._make_bpp(self.USER_MEMBER, cancel_perm=True)
-		frappe.db.commit()
 
 		frappe.db.savepoint("test_member_with_perm")
 		frappe.set_user(self.USER_MEMBER)

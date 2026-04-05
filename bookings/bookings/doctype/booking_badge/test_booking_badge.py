@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_badge.booking_badge import (
@@ -12,7 +12,20 @@ from bookings.bookings.doctype.booking_badge.booking_badge import (
 from bookings.ui.api_handlers.book import check_badges
 
 
-class TestBookingBadge(IntegrationTestCase):
+class TestBookingBadge(BookingsTestSuite):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.created_badge_types = []
+
+	@classmethod
+	def tearDownClass(cls):
+		for bt in cls.created_badge_types:
+			if frappe.db.exists("Booking Badge Type", bt):
+				frappe.delete_doc("Booking Badge Type", bt, force=True)
+		frappe.db.commit()
+		super().tearDownClass()
+
 	def _fresh_badge_type(self):
 		name = f"_Test Badge {frappe.generate_hash(length=6)}"
 		frappe.get_doc(
@@ -21,6 +34,7 @@ class TestBookingBadge(IntegrationTestCase):
 				"badge_type": name,
 			}
 		).insert(ignore_permissions=True)
+		self.created_badge_types.append(name)
 		return name
 
 	def _create_badge(self, user="Administrator", badge_type=None, expiration_date=None):
@@ -98,7 +112,7 @@ class TestBookingBadge(IntegrationTestCase):
 TEST_USER = "test@example.com"
 
 
-class TestBadgeEnforcement(IntegrationTestCase):
+class TestBadgeEnforcement(BookingsTestSuite):
 	"""Badge requirements on a Booking Resource block unbadged users from booking."""
 
 	def setUp(self):

@@ -24,9 +24,11 @@ def with_cookies(cookies):
 
 	original_object = frappe.local.cookie_manager if hasattr(frappe.local, "cookie_manager") else None
 	original_request = frappe.request
+	original_flag = frappe.flags.get(MULTICOMPANY_FLAG_NAME, 0)
 
 	frappe.local.cookie_manager = CookieManager()
 	frappe.request = SimpleNamespace(cookies=cookies)
+	frappe.flags.pop(MULTICOMPANY_FLAG_NAME, None)  # reset cache so it re-reads from cookies
 	for key, value in cookies.items():
 		frappe.local.cookie_manager.set_cookie(key, value, expires=365)
 
@@ -34,6 +36,10 @@ def with_cookies(cookies):
 
 	frappe.local.cookie_manager = original_object
 	frappe.request = original_request
+	if original_flag != 0:
+		frappe.flags[MULTICOMPANY_FLAG_NAME] = original_flag
+	else:
+		frappe.flags.pop(MULTICOMPANY_FLAG_NAME, None)
 
 
 @contextmanager
@@ -58,15 +64,15 @@ ALT_COMPANY_2 = "_Test Company 3"
 ALT_PRICE_LIST_2 = "_Test Price List 2"
 
 TEST_ITEM_1 = {
-	"item_code": "_Test Item",
+	"item_code": "_Test MC Item 1",
 	"only_companies": [DEFAULT_COMPANY, ALT_COMPANY_1],
 }
 TEST_ITEM_2 = {
-	"item_code": "_Test Item 2",
+	"item_code": "_Test MC Item 2",
 	"only_companies": [DEFAULT_COMPANY, ALT_COMPANY_2],
 }
 TEST_ITEM_ALL = {
-	"item_code": "_Test Item With Item Tax Template",
+	"item_code": "_Test MC Item All",
 	"only_companies": [DEFAULT_COMPANY, ALT_COMPANY_1, ALT_COMPANY_2],
 }
 
@@ -124,10 +130,17 @@ class BaseTestBookingCartSettings(BookingsTestSuite):
 			del frappe.flags[MULTICOMPANY_FLAG_NAME]  # reset the flag
 		frappe.local.cookie_manager = CookieManager()
 
+	def tearDown(self) -> None:
+		frappe.clear_cache(doctype="Webshop Settings")
+		frappe.clear_cache(doctype="Booking Settings")
+		super().tearDown()
+
 
 class TestBookingCartSettings(BaseTestBookingCartSettings):
 	def assertShoppingCartSettings(self, expected: dict):
-		self.assertDocumentEqual(expected, get_shopping_cart_settings())
+		actual = get_shopping_cart_settings()
+		for key, value in expected.items():
+			self.assertEqual(actual.get(key), value)
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": False})
 	@with_cookies({})  # no cookie
@@ -167,29 +180,40 @@ class TestBookingCartSettings(BaseTestBookingCartSettings):
 
 
 class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		create_multicompany_test_data()
+		frappe.db.commit()
+
+	@classmethod
+	def tearDownClass(cls):
+		# Delete any quotations linked to test items first
+		frappe.db.sql("DELETE FROM `tabQuotation Item` WHERE item_code IN (%s, %s, %s)", 
+			(TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]))
+		
+		# Clean up data created for this test to ensure isolation
+		for item in [TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]]:
+			if frappe.db.exists("Website Item", {"item_code": item}):
+				frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item}))
+			if frappe.db.exists("Item", item):
+				frappe.delete_doc("Item", item)
+		
+		companies = ["_Test Company with perpetual inventory", "_Test Company", "_Test Company 3"]
+		for company in companies:
+			acc = frappe.db.get_value("Account", {"account_name": "_TEST Account Parent for Debtors", "company": company})
+			if acc:
+				frappe.delete_doc("Account", acc)
+		
+		frappe.db.commit()
+		super().tearDownClass()
+
 	def setUp(self) -> None:
 		super().setUp()
 
-		self.item1 = self.get_multicompany_item(**TEST_ITEM_1)
-		self.item2 = self.get_multicompany_item(**TEST_ITEM_2)
-		self.item_all_companies = self.get_multicompany_item(**TEST_ITEM_ALL)
-
-	@classmethod
-	def get_multicompany_item(cls, item_code: str, only_companies: list):
-		if res := frappe.get_list(
-			"Website Item",
-			filters={"item_code": item_code},
-			limit=1,
-			fields=["name"],
-			ignore_permissions=True,
-		):
-			frappe.delete_doc("Website Item", res[0].name, ignore_permissions=True)
-		it = make_website_item(frappe.get_cached_doc("Item", item_code), save=False)
-		it.only_companies = []
-		for c in only_companies:
-			it.append("only_companies", {"company": c})
-		it.save()
-		return it
+		self.item1 = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_1["item_code"]}))
+		self.item2 = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_2["item_code"]}))
+		self.item_all_companies = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_ALL["item_code"]}))
 
 	def make_cart(self, items: list):
 		"""
@@ -200,6 +224,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 		if frappe.session.user != TEST_USER:
 			raise ValueError("Invalid test: Use @with_user(TEST_USER) to use the make_cart method.")
 
+		frappe.db.sql("DELETE FROM `tabQuotation Item` WHERE parent IN (SELECT name FROM `tabQuotation` WHERE `contact_email`=%s)", TEST_USER)
 		frappe.db.sql("DELETE FROM `tabQuotation` WHERE `contact_email`=%s", TEST_USER)
 
 		try:
@@ -338,3 +363,63 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 		self.addCleanup(quotation.delete, ignore_permissions=True)  # cleanup
 
 		self.assertEqual(quotation.company, company)
+
+
+def create_multicompany_test_data():
+	from webshop.webshop.doctype.website_item.website_item import make_website_item
+
+	items_to_create = [
+		TEST_ITEM_1,
+		TEST_ITEM_2,
+		TEST_ITEM_ALL,
+	]
+
+	for item_data in items_to_create:
+		item_code = item_data["item_code"]
+		only_companies = item_data["only_companies"]
+
+		if not frappe.db.exists("Item", item_code):
+			frappe.get_doc({
+				"doctype": "Item",
+				"item_code": item_code,
+				"item_name": item_code,
+				"item_group": "Products",
+				"is_stock_item": 0,
+			}).insert(ignore_permissions=True)
+
+		res = frappe.get_list("Website Item", filters={"item_code": item_code}, limit=1, fields=["name"])
+		if res:
+			it = frappe.get_doc("Website Item", res[0].name)
+			it.only_companies = []
+			for c in only_companies:
+				it.append("only_companies", {"company": c})
+			it.save(ignore_permissions=True)
+		else:
+			it = make_website_item(frappe.get_doc("Item", item_code), save=False)
+			it.only_companies = []
+			for c in only_companies:
+				it.append("only_companies", {"company": c})
+			it.insert(ignore_permissions=True)
+
+	companies = ["_Test Company with perpetual inventory", "_Test Company", "_Test Company 3"]
+	for company in companies:
+		if not frappe.db.exists("Account", {"account_name": "_TEST Account Parent for Debtors", "company": company}):
+			parent = frappe.get_value("Account", filters={"is_group": 1, "account_currency": "INR", "company": company}, fieldname="name")
+			if parent:
+				try:
+					frappe.get_doc({
+						"doctype": "Account",
+						"account_type": "Receivable",
+						"root_type": "Asset",
+						"is_group": 1,
+						"account_name": "_TEST Account Parent for Debtors",
+						"parent_account": parent,
+						"account_currency": "INR",
+						"company": company,
+					}).insert(ignore_permissions=True)
+				except frappe.DuplicateEntryError:
+					pass
+
+	frappe.db.commit()
+
+	frappe.db.commit()
