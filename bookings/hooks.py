@@ -238,7 +238,7 @@ scheduler_events = {
 # Testing
 # -------
 
-# before_tests = "bookings.install.before_tests"
+before_tests = "bookings.install.before_tests"
 
 # Overriding Methods
 # ------------------------------
