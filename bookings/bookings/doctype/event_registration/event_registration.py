@@ -246,7 +246,8 @@ class EventRegistration(Document):
 				self.make_payment_entry(
 					reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
 				)
-				frappe.db.commit()
+				if not frappe.in_test:
+					frappe.db.commit()
 			elif new_status in ("Failed", "Cancelled"):
 				self.set("payment_status", new_status)
 				self.flags.ignore_permissions = True

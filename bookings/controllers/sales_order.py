@@ -30,6 +30,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 		contract = frappe.new_doc("Booking Contract")
 		contract.customer = self.customer
+		contract.company = self.company
 		contract.customer_address = self.customer_address
 		contract.contract_type = contract_type.name
 		contract.contract_start_date = frappe.get_doc(
@@ -82,7 +83,11 @@ class BookingSalesOrder(WebshopSalesOrder):
 			and not shopping_cart_settings.no_payment_gateway
 			and (flt(self.rounded_total or self.grand_total) - flt(self.advance_paid)) > 0.0
 		):
-			return "/bookings-ui/orders" if frappe.db.get_single_value("Booking Settings", "orders_enabled") else "/bookings-ui"
+			return (
+				"/bookings-ui/orders"
+				if frappe.db.get_single_value("Booking Settings", "orders_enabled")
+				else "/bookings-ui"
+			)
 
 		return super().get_redirect_url(shopping_cart_settings)
 
@@ -131,7 +136,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 		super().on_submit()
 
 	def update_item_bookings(self):
-		order_type = "portal" if self.order_type=="Shopping Cart" else "desk"
+		order_type = "portal" if self.order_type == "Shopping Cart" else "desk"
 		confirmation_mode = frappe.db.get_single_value(
 			"Booking Settings", f"{order_type}_booking_confirmation_mode"
 		)
@@ -144,11 +149,15 @@ class BookingSalesOrder(WebshopSalesOrder):
 				):
 					status = "Confirmed"
 				elif confirmation_mode == "On Payment":
-					linked_si = frappe.db.sql(
-						"""select t1.status
-						from `tabSales Invoice` t1,`tabSales Invoice Item` t2
-						where t1.name = t2.parent and t2.so_detail = %s and t1.docstatus = 1""",
-						d.name,
+					t1 = frappe.qb.DocType("Sales Invoice")
+					t2 = frappe.qb.DocType("Sales Invoice Item")
+					linked_si = (
+						frappe.qb.from_(t1)
+						.join(t2)
+						.on(t1.name == t2.parent)
+						.select(t1.status)
+						.where((t2.so_detail == d.name) & (t1.docstatus == 1))
+						.run()
 					)
 					# Check if there is any unpaid sales invoice for this sales order
 					if linked_si and not any([x for x in linked_si if x[0] != "Paid"]):

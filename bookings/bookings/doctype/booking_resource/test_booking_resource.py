@@ -4,7 +4,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 
 from bookings.bookings.utils.web_prices import BookingsUnsupportedUOM
 
@@ -18,13 +18,12 @@ if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
-class TestBookingResource(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+class TestBookingResource(BookingsTestSuite):
+	def setUp(self) -> None:
 		# Skip automatic test record loading (ERPNext fixture cascade).
 		# Each test creates its own data and rolls back in tearDown.
 		frappe.local.test_objects.setdefault("Booking Resource", [])
-		super().setUpClass()
+		super().setUp()
 
 	def tearDown(self) -> None:
 		frappe.db.rollback()
@@ -59,7 +58,7 @@ class TestBookingResource(IntegrationTestCase):
 		resource.save()
 		return resource
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices(self):
 		self._setup_booking_settings()
 
@@ -104,7 +103,7 @@ class TestBookingResource(IntegrationTestCase):
 			)
 		self.assertSetEqual(set(prices), expected_prices)
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices_filters_by_price_list(self):
 		self._setup_booking_settings()
 
@@ -124,7 +123,7 @@ class TestBookingResource(IntegrationTestCase):
 		uoms = [p.uom for p in resource.get_website_prices()]
 		self.assertEqual(uoms, ["Hour", "Day"])
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_website_prices_deduplicates_by_uom(self):
 		self._setup_booking_settings()
 
@@ -138,11 +137,10 @@ class TestBookingResource(IntegrationTestCase):
 		self.assertEqual(uoms.count("Day"), 1)
 
 
-class TestLinkedResources(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
+class TestLinkedResources(BookingsTestSuite):
+	def setUp(self) -> None:
 		frappe.local.test_objects.setdefault("Booking Resource", [])
-		super().setUpClass()
+		super().setUp()
 
 	def setUp(self) -> None:
 		super().setUp()

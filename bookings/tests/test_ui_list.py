@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 
 BOOKING_RESOURCE = {
 	"doctype": "Booking Resource",
@@ -11,16 +11,14 @@ BOOKING_RESOURCE = {
 }
 
 
-class TestPostprocessResourceLabel(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+class TestPostprocessResourceLabel(BookingsTestSuite):
+	def setUp(self):
+		super().setUp()
 		frappe.set_user("Administrator")
 		if not frappe.db.exists("Item Group", "_Test Item Group"):
 			frappe.get_doc({"doctype": "Item Group", "item_group_name": "_Test Item Group"}).insert(ignore_permissions=True)
 		if not frappe.db.exists("Booking Resource", {"label": "_Test Meeting Room"}):
 			frappe.get_doc(BOOKING_RESOURCE).insert(ignore_permissions=True)
-		frappe.db.commit()
 
 	def test_adds_label_from_booking_resource(self):
 		from bookings.ui.api_handlers.list import _postprocess_add_resource_label
@@ -38,7 +36,7 @@ class TestPostprocessResourceLabel(IntegrationTestCase):
 		self.assertEqual(docs, [])
 
 
-class TestListEndpoints(IntegrationTestCase):
+class TestListEndpoints(BookingsTestSuite):
 	"""Verify response shape of list endpoints used by the portal."""
 
 	def setUp(self):

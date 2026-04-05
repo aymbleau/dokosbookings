@@ -65,7 +65,7 @@ unittests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app bookings
+    - bench --site test_site run-parallel-tests --app bookings --lightmode
     - bench --site test_site uninstall-app --yes --no-backup bookings
 
   after_script:
