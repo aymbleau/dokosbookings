@@ -5,7 +5,6 @@ import os
 import shutil
 
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
 from frappe.utils import add_days, get_site_path, nowdate
 
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -13,29 +12,17 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	cancel_registration,
 	register_to_event,
 )
-
-EXTRA_TEST_RECORD_DEPENDENCIES = []
-IGNORE_TEST_RECORD_DEPENDENCIES = []
+from bookings.tests.utils import BookingsTestSuite
 
 
-class UnitTestEventRegistration(UnitTestCase):
-	"""
-	Unit tests for EventRegistration.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
-
-
-class IntegrationTestEventRegistration(IntegrationTestCase):
+class TestEventRegistration(BookingsTestSuite):
 	"""
 	Integration tests for EventRegistration.
 	Use this class for testing interactions between multiple components.
 	"""
 
-	@classmethod
-	def tearDownClass(cls):
-		super().tearDownClass()
+	def tearDown(self):
+		super().tearDown()
 
 	def _create_test_event(self, **kwargs):
 		defaults = {
@@ -55,7 +42,7 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 
 	def test_validate_image_is_public(self):
 		file_content = b"test content"
-		file_name = "test_private_image.png"
+		file_name = f"test_private_image_{frappe.generate_hash(length=8)}.png"
 		private_file_doc = frappe.get_doc(
 			{
 				"doctype": "File",
@@ -111,7 +98,9 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 
 		reg = register_to_event(
 			event.name,
-			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+			frappe.as_json(
+				{"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}
+			),
 		)
 
 		self.assertIsNotNone(reg)
@@ -129,7 +118,9 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 		with self.assertRaises(DuplicateRegistrationEmail):
 			register_to_event(
 				event.name,
-				frappe.as_json({"first_name": "Bob", "last_name": "Durand", "email": "bob.durand@test.example"}),
+				frappe.as_json(
+					{"first_name": "Bob", "last_name": "Durand", "email": "bob.durand@test.example"}
+				),
 			)
 
 	def test_event_capacity_enforced(self):
@@ -148,7 +139,9 @@ class IntegrationTestEventRegistration(IntegrationTestCase):
 		with self.assertRaises(EventIsFull):
 			register_to_event(
 				event.name,
-				frappe.as_json({"first_name": "Frank", "last_name": "Grand", "email": "frank.grand@test.example"}),
+				frappe.as_json(
+					{"first_name": "Frank", "last_name": "Grand", "email": "frank.grand@test.example"}
+				),
 			)
 
 	def test_cancel_registration_cancels_document(self):

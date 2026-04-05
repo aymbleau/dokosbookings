@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_credit.test_booking_credit import (
@@ -18,11 +18,10 @@ from bookings.bookings.doctype.booking_credit_ledger.booking_credit_ledger impor
 LEDGER_CREDIT_TYPE = "_Test Credit Ledger"
 
 
-class IntegrationTestBookingCreditLedger(IntegrationTestCase):
+class TestBookingCreditLedger(BookingsTestSuite):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 		_make_credit_type(LEDGER_CREDIT_TYPE)
 

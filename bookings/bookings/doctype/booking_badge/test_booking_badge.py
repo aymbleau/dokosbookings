@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_badge.booking_badge import (
@@ -12,7 +12,20 @@ from bookings.bookings.doctype.booking_badge.booking_badge import (
 from bookings.ui.api_handlers.book import check_badges
 
 
-class TestBookingBadge(IntegrationTestCase):
+class TestBookingBadge(BookingsTestSuite):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.created_badge_types = []
+
+	@classmethod
+	def tearDownClass(cls):
+		for bt in cls.created_badge_types:
+			if frappe.db.exists("Booking Badge Type", bt):
+				frappe.delete_doc("Booking Badge Type", bt, force=True)
+		frappe.db.commit()
+		super().tearDownClass()
+
 	def _fresh_badge_type(self):
 		name = f"_Test Badge {frappe.generate_hash(length=6)}"
 		frappe.get_doc(
@@ -21,6 +34,7 @@ class TestBookingBadge(IntegrationTestCase):
 				"badge_type": name,
 			}
 		).insert(ignore_permissions=True)
+		self.created_badge_types.append(name)
 		return name
 
 	def _create_badge(self, user="Administrator", badge_type=None, expiration_date=None):
@@ -98,18 +112,17 @@ class TestBookingBadge(IntegrationTestCase):
 TEST_USER = "test@example.com"
 
 
-class TestBadgeEnforcement(IntegrationTestCase):
+class TestBadgeEnforcement(BookingsTestSuite):
 	"""Badge requirements on a Booking Resource block unbadged users from booking."""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 
-		cls.badge_type_name = f"_Test Badge Enforcement {frappe.generate_hash(length=6)}"
+		self.badge_type_name = f"_Test Badge Enforcement {frappe.generate_hash(length=6)}"
 		frappe.get_doc(
 			{
 				"doctype": "Booking Badge Type",
-				"badge_type": cls.badge_type_name,
+				"badge_type": self.badge_type_name,
 			}
 		).insert(ignore_permissions=True)
 
@@ -130,13 +143,13 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		cls.resource = frappe.get_doc(
+		self.resource = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": gated_item.name,
 				"label": gated_item.item_code,
 				"item_group": item_group,
-				"badges": [{"badge_type": cls.badge_type_name}],
+				"badges": [{"badge_type": self.badge_type_name}],
 			}
 		).insert(ignore_permissions=True)
 
@@ -150,7 +163,7 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		cls.open_resource = frappe.get_doc(
+		self.open_resource = frappe.get_doc(
 			{
 				"doctype": "Booking Resource",
 				"item": open_item.name,
@@ -159,11 +172,10 @@ class TestBadgeEnforcement(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-	@classmethod
-	def tearDownClass(cls):
-		for resource in (cls.open_resource, cls.resource):
+	def tearDown(self):
+		for resource in (self.open_resource, self.resource):
 			frappe.delete_doc("Booking Resource", resource.name, force=True)
-		super().tearDownClass()
+		super().tearDown()
 
 	def _act_as_test_user(self):
 		frappe.set_user(TEST_USER)
@@ -174,9 +186,6 @@ class TestBadgeEnforcement(IntegrationTestCase):
 		badge = frappe.get_doc({"doctype": "Booking Badge", **kwargs})
 		badge.insert(ignore_permissions=True)
 		badge.submit()
-		# Submitted badges must be cancelled before deletion
-		self.addCleanup(badge.delete)
-		self.addCleanup(badge.cancel)
 		return badge
 
 	def test_blocked_without_badge(self):
