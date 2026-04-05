@@ -164,7 +164,6 @@ doc_events = {
 	"Sales Order": {
 		"validate": [
 			"bookings.controllers.sales_order.on_transaction_validation",
-			"bookings.controllers.resource_booking.sync_booking_dates",
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
@@ -176,7 +175,6 @@ doc_events = {
 		],
 		"validate": [
 			"bookings.controllers.quotation.on_transaction_validation",
-			"bookings.controllers.resource_booking.sync_booking_dates",
 		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
@@ -184,9 +182,6 @@ doc_events = {
 		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.delete_linked_resource_bookings",
 	},
 	"Sales Invoice": {
-		"validate": [
-			"bookings.controllers.resource_booking.sync_booking_dates",
-		],
 		"on_submit": [
 			"bookings.controllers.event_registration.on_transaction_submit",
 			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",

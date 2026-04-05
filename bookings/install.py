@@ -258,6 +258,7 @@ def get_custom_fields():
 					"insert_after": "booking_cb",
 					"read_only": 1,
 					"print_hide": 1,
+					"fetch_from": "resource_booking.starts_on",
 				},
 				{
 					"fieldname": "booking_ends_on",
@@ -266,6 +267,7 @@ def get_custom_fields():
 					"insert_after": "booking_starts_on",
 					"read_only": 1,
 					"print_hide": 1,
+					"fetch_from": "resource_booking.ends_on",
 				},
 			]
 			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
