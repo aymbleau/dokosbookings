@@ -8,14 +8,11 @@ from webshop.webshop.doctype.override_doctype.booking_settings import (
 )
 from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
-	get_debtors_account,
 	get_shopping_cart_settings,
 	update_cart,
 )
 
 from bookings.tests.utils import BookingsTestSuite
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Company", "Item", "Price List", "User", "Customer Group"]
 
 
 @contextmanager

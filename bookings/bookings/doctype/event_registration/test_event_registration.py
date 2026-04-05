@@ -5,8 +5,6 @@ import os
 import shutil
 
 import frappe
-from frappe.tests import UnitTestCase
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, get_site_path, nowdate
 
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -14,21 +12,10 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	cancel_registration,
 	register_to_event,
 )
-
-EXTRA_TEST_RECORD_DEPENDENCIES = []
-IGNORE_TEST_RECORD_DEPENDENCIES = []
+from bookings.tests.utils import BookingsTestSuite
 
 
-class UnitTestEventRegistration(UnitTestCase):
-	"""
-	Unit tests for EventRegistration.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
-
-
-class IntegrationTestEventRegistration(BookingsTestSuite):
+class TestEventRegistration(BookingsTestSuite):
 	"""
 	Integration tests for EventRegistration.
 	Use this class for testing interactions between multiple components.
@@ -111,7 +98,9 @@ class IntegrationTestEventRegistration(BookingsTestSuite):
 
 		reg = register_to_event(
 			event.name,
-			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+			frappe.as_json(
+				{"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}
+			),
 		)
 
 		self.assertIsNotNone(reg)
@@ -129,7 +118,9 @@ class IntegrationTestEventRegistration(BookingsTestSuite):
 		with self.assertRaises(DuplicateRegistrationEmail):
 			register_to_event(
 				event.name,
-				frappe.as_json({"first_name": "Bob", "last_name": "Durand", "email": "bob.durand@test.example"}),
+				frappe.as_json(
+					{"first_name": "Bob", "last_name": "Durand", "email": "bob.durand@test.example"}
+				),
 			)
 
 	def test_event_capacity_enforced(self):
@@ -148,7 +139,9 @@ class IntegrationTestEventRegistration(BookingsTestSuite):
 		with self.assertRaises(EventIsFull):
 			register_to_event(
 				event.name,
-				frappe.as_json({"first_name": "Frank", "last_name": "Grand", "email": "frank.grand@test.example"}),
+				frappe.as_json(
+					{"first_name": "Frank", "last_name": "Grand", "email": "frank.grand@test.example"}
+				),
 			)
 
 	def test_cancel_registration_cancels_document(self):
