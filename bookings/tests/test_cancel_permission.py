@@ -4,11 +4,11 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_to_date, getdate
 
 
-class TestCancelPermission(IntegrationTestCase):
+class TestCancelPermission(BookingsTestSuite):
 	"""Tests for has_cancel_permission (issue #106).
 
 	Org members should only cancel other members' bookings
@@ -20,10 +20,9 @@ class TestCancelPermission(IntegrationTestCase):
 	USER_OWNER = "cancel-perm-owner@example.com"
 	USER_MEMBER = "cancel-perm-member@example.com"
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		for email in (cls.USER_OWNER, cls.USER_MEMBER):
+	def setUp(self):
+		super().setUp()
+		for email in (self.USER_OWNER, self.USER_MEMBER):
 			if not frappe.db.exists("User", email):
 				user = frappe.new_doc("User")
 				user.email = email
@@ -37,16 +36,16 @@ class TestCancelPermission(IntegrationTestCase):
 				user.append("roles", {"role": "Customer"})
 				user.save(ignore_permissions=True)
 
-		if not frappe.db.exists("Customer", cls.CUSTOMER):
+		if not frappe.db.exists("Customer", self.CUSTOMER):
 			frappe.get_doc(
 				{
 					"doctype": "Customer",
-					"customer_name": cls.CUSTOMER,
+					"customer_name": self.CUSTOMER,
 					"customer_group": frappe.db.get_single_value("Selling Settings", "customer_group"),
 					"territory": frappe.db.get_single_value("Selling Settings", "territory"),
 					"portal_users": [
-						{"user": cls.USER_OWNER},
-						{"user": cls.USER_MEMBER},
+						{"user": self.USER_OWNER},
+						{"user": self.USER_MEMBER},
 					],
 				}
 			).insert(ignore_permissions=True)
@@ -69,19 +68,18 @@ class TestCancelPermission(IntegrationTestCase):
 				ignore_permissions=True
 			)
 
-		if not frappe.db.exists("Booking Resource", {"label": cls.RESOURCE}):
+		if not frappe.db.exists("Booking Resource", {"label": self.RESOURCE}):
 			frappe.get_doc(
 				{
 					"doctype": "Booking Resource",
-					"label": cls.RESOURCE,
+					"label": self.RESOURCE,
 					"item_group": "_Test Cancel Perm Group",
 					"simultaneous_bookings_allowed": 10,
 				}
 			).insert(ignore_permissions=True)
 
-		cls.resource_name = frappe.db.get_value("Booking Resource", {"label": cls.RESOURCE}, "name")
-		cls.customer_doc = frappe.get_doc("Customer", cls.CUSTOMER)
-		frappe.db.commit()
+		self.resource_name = frappe.db.get_value("Booking Resource", {"label": self.RESOURCE}, "name")
+		self.customer_doc = frappe.get_doc("Customer", self.CUSTOMER)
 
 	def _make_booking(self, user):
 		booking = frappe.get_doc(
@@ -126,7 +124,7 @@ class TestCancelPermission(IntegrationTestCase):
 		"""Patch ui_get_party to return the test customer (avoids webshop cart dependency)."""
 		return patch("bookings.ui.api_handlers.members.ui_get_party", return_value=self.customer_doc)
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"allow_event_cancellation": 1, "cancellation_delay": 0}
 	)
 	def test_creator_can_always_cancel(self):
@@ -144,7 +142,7 @@ class TestCancelPermission(IntegrationTestCase):
 			frappe.set_user("Administrator")
 			frappe.db.rollback(save_point="test_creator_cancel")
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"allow_event_cancellation": 1, "cancellation_delay": 0}
 	)
 	def test_org_member_without_permission_cannot_cancel(self):
@@ -152,7 +150,6 @@ class TestCancelPermission(IntegrationTestCase):
 
 		booking = self._make_booking(self.USER_OWNER)
 		self._make_bpp(self.USER_MEMBER, cancel_perm=False)
-		frappe.db.commit()
 
 		frappe.db.savepoint("test_member_no_perm")
 		frappe.set_user(self.USER_MEMBER)
@@ -163,7 +160,7 @@ class TestCancelPermission(IntegrationTestCase):
 			frappe.set_user("Administrator")
 			frappe.db.rollback(save_point="test_member_no_perm")
 
-	@IntegrationTestCase.change_settings(
+	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"allow_event_cancellation": 1, "cancellation_delay": 0}
 	)
 	def test_org_member_with_permission_can_cancel(self):
@@ -171,7 +168,6 @@ class TestCancelPermission(IntegrationTestCase):
 
 		booking = self._make_booking(self.USER_OWNER)
 		self._make_bpp(self.USER_MEMBER, cancel_perm=True)
-		frappe.db.commit()
 
 		frappe.db.savepoint("test_member_with_perm")
 		frappe.set_user(self.USER_MEMBER)

@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import nowdate
 
 CUSTOMER = "_Test BC Customer"
@@ -46,11 +46,10 @@ def _make_credit_type(name):
 	).insert(ignore_permissions=True)
 
 
-class IntegrationTestBookingCreditAllocationRule(IntegrationTestCase):
+class IntegrationTestBookingCreditAllocationRule(BookingsTestSuite):
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		_make_test_fixtures()
 
 	def _fresh_credit_type(self):

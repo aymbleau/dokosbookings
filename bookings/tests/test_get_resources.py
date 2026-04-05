@@ -2,20 +2,20 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+
+from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_to_date, getdate
 
 from bookings.ui.api_handlers.booking import get_resources
 
 
-class TestGetResources(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+class TestGetResources(BookingsTestSuite):
+	def setUp(self):
+		super().setUp()
 
 		item_group = frappe.get_value("Item Group", {"parent_item_group": ""})
 
-		cls.calendar = frappe.get_doc({
+		self.calendar = frappe.get_doc({
 			"doctype": "Booking Availability",
 			"title": "_Test Calendar for get_resources",
 			"slots": [
@@ -24,7 +24,7 @@ class TestGetResources(IntegrationTestCase):
 			],
 		}).insert(ignore_if_duplicate=True)
 
-		cls.resource_with_booking = frappe.get_doc({
+		self.resource_with_booking = frappe.get_doc({
 			"doctype": "Booking Resource",
 			"label": "_Test Resource With Booking",
 			"item_group": item_group,
@@ -32,7 +32,7 @@ class TestGetResources(IntegrationTestCase):
 			"disabled": 0,
 		}).insert(ignore_if_duplicate=True)
 
-		cls.resource_without_booking = frappe.get_doc({
+		self.resource_without_booking = frappe.get_doc({
 			"doctype": "Booking Resource",
 			"label": "_Test Resource Without Booking",
 			"item_group": item_group,
@@ -40,7 +40,7 @@ class TestGetResources(IntegrationTestCase):
 			"disabled": 0,
 		}).insert(ignore_if_duplicate=True)
 
-		cls.resource_disabled = frappe.get_doc({
+		self.resource_disabled = frappe.get_doc({
 			"doctype": "Booking Resource",
 			"label": "_Test Resource Disabled",
 			"item_group": item_group,
@@ -49,23 +49,22 @@ class TestGetResources(IntegrationTestCase):
 		}).insert(ignore_if_duplicate=True)
 
 		tomorrow = add_to_date(getdate(), days=1, hours=10)
-		cls.booking = frappe.get_doc({
+		self.booking = frappe.get_doc({
 			"doctype": "Resource Booking",
-			"booking_resource": cls.resource_with_booking.name,
+			"booking_resource": self.resource_with_booking.name,
 			"starts_on": tomorrow,
 			"ends_on": add_to_date(tomorrow, hours=1),
 			"status": "Confirmed",
 			"user": frappe.session.user,
 		}).insert(ignore_permissions=True)
 
-	@classmethod
-	def tearDownClass(cls):
-		cls.booking.delete(ignore_permissions=True)
-		cls.resource_disabled.delete()
-		cls.resource_without_booking.delete()
-		cls.resource_with_booking.delete()
-		cls.calendar.delete()
-		super().tearDownClass()
+	def tearDown(self):
+		self.booking.delete(ignore_permissions=True)
+		self.resource_disabled.delete()
+		self.resource_without_booking.delete()
+		self.resource_with_booking.delete()
+		self.calendar.delete()
+		super().tearDown()
 
 	def test_get_resources_returns_all_active_resources(self):
 		"""Active resources without bookings must appear in planning view."""
