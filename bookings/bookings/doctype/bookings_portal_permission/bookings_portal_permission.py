@@ -8,6 +8,7 @@ from frappe.model.document import Document
 
 if TYPE_CHECKING:
 	from erpnext.selling.doctype.customer.customer import Customer
+	from frappe.contacts.doctype.contact.contact import Contact
 
 
 class BookingsPortalPermission(Document):
@@ -30,6 +31,7 @@ class BookingsPortalPermission(Document):
 
 	def after_insert(self):
 		self.add_to_portal_users()
+		self.link_contact_to_customer()
 
 	def add_to_portal_users(self):
 		if self.reference_doctype == "Customer":
@@ -38,6 +40,15 @@ class BookingsPortalPermission(Document):
 				customer.append("portal_users", {"user": self.user})
 				customer.save(ignore_permissions=True)
 
+	def link_contact_to_customer(self):
+		if self.reference_doctype != "Customer":
+			return
+
+		contact = _get_or_create_contact(self.user)
+		if not _has_dynamic_link(contact, "Customer", self.reference_name):
+			contact.append("links", {"link_doctype": "Customer", "link_name": self.reference_name})
+			contact.save(ignore_permissions=True)
+
 	def remove_from_portal_users(self):
 		if self.reference_doctype == "Customer":
 			customer: "Customer" = frappe.get_doc("Customer", self.reference_name, for_update=True)  # type: ignore
@@ -45,3 +56,26 @@ class BookingsPortalPermission(Document):
 				remaining = customer.get("portal_users", {"user": ("!=", self.user)})
 				customer.set("portal_users", remaining)
 				customer.save(ignore_permissions=True)
+
+
+def _get_or_create_contact(user: str) -> "Contact":
+	"""Return the Contact for *user*, creating one if frappe's async create_contact hasn't run yet."""
+	contact_name = frappe.db.get_value("Contact", {"user": user})
+	if contact_name:
+		return frappe.get_doc("Contact", contact_name)
+
+	first_name, last_name = frappe.db.get_value("User", user, ["first_name", "last_name"])
+	contact: "Contact" = frappe.new_doc("Contact")  # type: ignore
+	contact.first_name = first_name or user.split("@")[0]
+	contact.last_name = last_name or ""
+	contact.user = user
+	contact.add_email(user, is_primary=True)
+	contact.insert(ignore_permissions=True)
+	return contact
+
+
+def _has_dynamic_link(contact: "Contact", link_doctype: str, link_name: str) -> bool:
+	return any(
+		link.link_doctype == link_doctype and link.link_name == link_name
+		for link in contact.get("links", [])
+	)
