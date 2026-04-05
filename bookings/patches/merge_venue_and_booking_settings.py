@@ -22,21 +22,30 @@ def _merge_singles_data():
 	Both old DocType definitions are deleted so model sync can recreate
 	"Booking Settings" from the merged JSON.
 	"""
-	venue_values = frappe.db.sql(
-		"SELECT field, value FROM tabSingles WHERE doctype='Venue Settings'",
-		as_dict=True,
+	singles = frappe.qb.DocType("Singles")
+	venue_values = (
+		frappe.qb.from_(singles)
+		.select(singles.field, singles.value)
+		.where(singles.doctype == "Venue Settings")
+		.run(as_dict=True)
 	)
-	booking_values = frappe.db.sql(
-		"SELECT field, value FROM tabSingles WHERE doctype='Booking Settings'",
-		as_dict=True,
+	booking_values = (
+		frappe.qb.from_(singles)
+		.select(singles.field, singles.value)
+		.where(singles.doctype == "Booking Settings")
+		.run(as_dict=True)
 	)
+
+	df = frappe.qb.DocType("DocField")
+	dp = frappe.qb.DocType("DocPerm")
+	dt_table = frappe.qb.DocType("DocType")
 
 	# Delete both DocType definitions and data
 	for dt in ("Venue Settings", "Booking Settings"):
-		frappe.db.sql("DELETE FROM tabSingles WHERE doctype=%s", dt)
-		frappe.db.sql("DELETE FROM tabDocField WHERE parent=%s", dt)
-		frappe.db.sql("DELETE FROM tabDocPerm WHERE parent=%s", dt)
-		frappe.db.sql("DELETE FROM tabDocType WHERE name=%s", dt)
+		frappe.qb.from_(singles).delete().where(singles.doctype == dt).run()
+		frappe.qb.from_(df).delete().where(df.parent == dt).run()
+		frappe.qb.from_(dp).delete().where(dp.parent == dt).run()
+		frappe.qb.from_(dt_table).delete().where(dt_table.name == dt).run()
 
 	# Merge values: Venue Settings wins on conflict
 	skip = {"doctype", "name", "modified", "creation", "owner", "modified_by", "docstatus", "idx"}
@@ -50,9 +59,11 @@ def _merge_singles_data():
 
 	# Insert merged values under the new DocType name
 	for field, value in merged.items():
-		frappe.db.sql(
-			"INSERT INTO tabSingles (doctype, field, value) VALUES (%s, %s, %s)",
-			("Booking Settings", field, value),
+		(
+			frappe.qb.into(singles)
+			.columns(singles.doctype, singles.field, singles.value)
+			.insert("Booking Settings", field, value)
+			.run()
 		)
 
 
@@ -67,6 +78,11 @@ def _rename_child_tables():
 		"Venue UOM Conversion": "Booking UOM Conversion",
 		"Venue Selected Company": "Booking Selected Company",
 	}
+
+	df = frappe.qb.DocType("DocField")
+	dp = frappe.qb.DocType("DocPerm")
+	dt_table = frappe.qb.DocType("DocType")
+
 	for old_name, new_name in renames.items():
 		if not frappe.db.exists("DocType", old_name):
 			continue
@@ -82,9 +98,9 @@ def _rename_child_tables():
 			frappe.db.sql_ddl(f"ALTER TABLE `{old_table}` RENAME TO `{new_table}`")
 
 		# Delete old DocType definition (model sync creates from JSON)
-		frappe.db.sql("DELETE FROM tabDocField WHERE parent=%s", old_name)
-		frappe.db.sql("DELETE FROM tabDocPerm WHERE parent=%s", old_name)
-		frappe.db.sql("DELETE FROM tabDocType WHERE name=%s", old_name)
+		frappe.qb.from_(df).delete().where(df.parent == old_name).run()
+		frappe.qb.from_(dp).delete().where(dp.parent == old_name).run()
+		frappe.qb.from_(dt_table).delete().where(dt_table.name == old_name).run()
 
 
 def _update_child_table_parent_references():
@@ -96,15 +112,22 @@ def _update_child_table_parent_references():
 		"tabBooking Portal Links",
 	):
 		if frappe.db.sql("SHOW TABLES LIKE %s", table_name):
-			frappe.db.sql(
-				f"UPDATE `{table_name}` SET parenttype='Booking Settings', parent='Booking Settings'"
-				" WHERE parenttype='Venue Settings' OR parent='Venue Settings'"
+			tbl = frappe.qb.Table(table_name)
+			(
+				frappe.qb.update(tbl)
+				.set(tbl.parenttype, "Booking Settings")
+				.set(tbl.parent, "Booking Settings")
+				.where((tbl.parenttype == "Venue Settings") | (tbl.parent == "Venue Settings"))
+				.run()
 			)
 
 
 def _update_custom_field_references():
 	"""Update custom fields on Item Group / Website Item that reference the old child table."""
-	frappe.db.sql(
-		"UPDATE `tabCustom Field` SET options='Booking Selected Company'"
-		" WHERE options='Venue Selected Company'"
+	cf = frappe.qb.DocType("Custom Field")
+	(
+		frappe.qb.update(cf)
+		.set(cf.options, "Booking Selected Company")
+		.where(cf.options == "Venue Selected Company")
+		.run()
 	)
