@@ -2,12 +2,10 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.auth import CookieManager
-from bookings.tests.utils import BookingsTestSuite
 from webshop.webshop.doctype.override_doctype.booking_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
-from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
 	get_debtors_account,
@@ -15,7 +13,10 @@ from webshop.webshop.shopping_cart.cart import (
 	update_cart,
 )
 
+from bookings.tests.utils import BookingsTestSuite
+
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Company", "Item", "Price List", "User", "Customer Group"]
+
 
 @contextmanager
 def with_cookies(cookies):
@@ -189,31 +190,48 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 	@classmethod
 	def tearDownClass(cls):
 		# Delete any quotations linked to test items first
-		frappe.db.sql("DELETE FROM `tabQuotation Item` WHERE item_code IN (%s, %s, %s)", 
-			(TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]))
-		
+		qi = frappe.qb.DocType("Quotation Item")
+		(
+			frappe.qb.from_(qi)
+			.delete()
+			.where(
+				qi.item_code.isin(
+					[TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]]
+				)
+			)
+			.run()
+		)
+
 		# Clean up data created for this test to ensure isolation
 		for item in [TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]]:
 			if frappe.db.exists("Website Item", {"item_code": item}):
 				frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item}))
 			if frappe.db.exists("Item", item):
 				frappe.delete_doc("Item", item)
-		
+
 		companies = ["_Test Company with perpetual inventory", "_Test Company", "_Test Company 3"]
 		for company in companies:
-			acc = frappe.db.get_value("Account", {"account_name": "_TEST Account Parent for Debtors", "company": company})
+			acc = frappe.db.get_value(
+				"Account", {"account_name": "_TEST Account Parent for Debtors", "company": company}
+			)
 			if acc:
 				frappe.delete_doc("Account", acc)
-		
+
 		frappe.db.commit()
 		super().tearDownClass()
 
 	def setUp(self) -> None:
 		super().setUp()
 
-		self.item1 = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_1["item_code"]}))
-		self.item2 = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_2["item_code"]}))
-		self.item_all_companies = frappe.get_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_ALL["item_code"]}))
+		self.item1 = frappe.get_doc(
+			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_1["item_code"]})
+		)
+		self.item2 = frappe.get_doc(
+			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_2["item_code"]})
+		)
+		self.item_all_companies = frappe.get_doc(
+			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_ALL["item_code"]})
+		)
 
 	def make_cart(self, items: list):
 		"""
@@ -224,36 +242,15 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 		if frappe.session.user != TEST_USER:
 			raise ValueError("Invalid test: Use @with_user(TEST_USER) to use the make_cart method.")
 
-		frappe.db.sql("DELETE FROM `tabQuotation Item` WHERE parent IN (SELECT name FROM `tabQuotation` WHERE `contact_email`=%s)", TEST_USER)
-		frappe.db.sql("DELETE FROM `tabQuotation` WHERE `contact_email`=%s", TEST_USER)
-
-		try:
-			debtor = get_debtors_account(get_shopping_cart_settings())
-		except frappe.ValidationError:
-			# probably a missing parent account
-			booking_settings = frappe.get_cached_doc("Booking Settings")
-			company = booking_settings.multicompany_get_current_company()
-			debtors_account = frappe.get_doc(
-				{
-					"doctype": "Account",
-					"account_type": "Receivable",
-					"root_type": "Asset",
-					"is_group": 1,
-					"account_name": "_TEST Account Parent for Debtors",
-					"parent_account": frappe.get_value(
-						"Account",
-						filters={
-							"is_group": 1,
-							"account_currency": "INR",
-							"company": company,
-						},
-						fieldname="name",
-					),
-					"account_currency": "INR",
-					"company": company,
-				}
-			).insert(ignore_permissions=True)
-			debtor = get_debtors_account(get_shopping_cart_settings())
+		qi = frappe.qb.DocType("Quotation Item")
+		q = frappe.qb.DocType("Quotation")
+		(
+			frappe.qb.from_(qi)
+			.delete()
+			.where(qi.parent.isin(frappe.qb.from_(q).select(q.name).where(q.contact_email == TEST_USER)))
+			.run()
+		)
+		(frappe.qb.from_(q).delete().where(q.contact_email == TEST_USER).run())
 
 		for item in items:
 			update_cart(item.item_code, 1)  # save() is called in update_cart(...)
@@ -379,13 +376,15 @@ def create_multicompany_test_data():
 		only_companies = item_data["only_companies"]
 
 		if not frappe.db.exists("Item", item_code):
-			frappe.get_doc({
-				"doctype": "Item",
-				"item_code": item_code,
-				"item_name": item_code,
-				"item_group": "Products",
-				"is_stock_item": 0,
-			}).insert(ignore_permissions=True)
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": item_code,
+					"item_name": item_code,
+					"item_group": "Products",
+					"is_stock_item": 0,
+				}
+			).insert(ignore_permissions=True)
 
 		res = frappe.get_list("Website Item", filters={"item_code": item_code}, limit=1, fields=["name"])
 		if res:
@@ -403,20 +402,28 @@ def create_multicompany_test_data():
 
 	companies = ["_Test Company with perpetual inventory", "_Test Company", "_Test Company 3"]
 	for company in companies:
-		if not frappe.db.exists("Account", {"account_name": "_TEST Account Parent for Debtors", "company": company}):
-			parent = frappe.get_value("Account", filters={"is_group": 1, "account_currency": "INR", "company": company}, fieldname="name")
+		if not frappe.db.exists(
+			"Account", {"account_name": "_TEST Account Parent for Debtors", "company": company}
+		):
+			parent = frappe.get_value(
+				"Account",
+				filters={"is_group": 1, "account_currency": "INR", "company": company},
+				fieldname="name",
+			)
 			if parent:
 				try:
-					frappe.get_doc({
-						"doctype": "Account",
-						"account_type": "Receivable",
-						"root_type": "Asset",
-						"is_group": 1,
-						"account_name": "_TEST Account Parent for Debtors",
-						"parent_account": parent,
-						"account_currency": "INR",
-						"company": company,
-					}).insert(ignore_permissions=True)
+					frappe.get_doc(
+						{
+							"doctype": "Account",
+							"account_type": "Receivable",
+							"root_type": "Asset",
+							"is_group": 1,
+							"account_name": "_TEST Account Parent for Debtors",
+							"parent_account": parent,
+							"account_currency": "INR",
+							"company": company,
+						}
+					).insert(ignore_permissions=True)
 				except frappe.DuplicateEntryError:
 					pass
 

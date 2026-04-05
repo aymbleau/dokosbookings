@@ -5,11 +5,11 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import date, datetime
 from operator import itemgetter
+from typing import TYPE_CHECKING
 
 import frappe
 from erpnext import get_default_company
 from frappe.tests.utils import make_test_records_for_doctype
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_to_date, get_datetime, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
@@ -19,6 +19,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import (
 	insert_event_to_calendar,
 	update_event_in_calendar,
 )
+from bookings.tests.utils import BookingsTestSuite
 
 TEST_CUSTOMER = "_Test Customer 1"
 TEST_USER_1 = "test@example.com"
@@ -26,6 +27,9 @@ TEST_USER_2 = "test2@example.com"
 ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 MAX_SIMULTANEOUS_BOOKINGS_1 = 2
+
+if TYPE_CHECKING:
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
 class BaseTestWithBookableItem(BookingsTestSuite):
@@ -45,7 +49,10 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			("Booking Resource", "Rarely available coworking space"),
 			("Booking Resource", "Coworking space with whole slots"),
 			("Website Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
-			("Website Item", "Monthly subscription coworking - _Test Item for Resource Booking with Subscription"),
+			(
+				"Website Item",
+				"Monthly subscription coworking - _Test Item for Resource Booking with Subscription",
+			),
 			("Website Item", "Rarely available coworking space"),
 			("Website Item", "Coworking space with whole slots"),
 			("Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
@@ -56,7 +63,9 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			("Booking Availability", "_Test Booking Calendar for Rarely available coworking space"),
 			("Booking Availability", "_Test Booking Calendar for Resource Booking with Whole Slots"),
 		]:
-			doc_name = frappe.db.get_value(doctype, {"item_code": name}) if doctype == "Website Item" else name
+			doc_name = (
+				frappe.db.get_value(doctype, {"item_code": name}) if doctype == "Website Item" else name
+			)
 			if doc_name and frappe.db.exists(doctype, doc_name):
 				if doctype == "Booking Resource":
 					frappe.db.set_value(doctype, doc_name, "website_item", None)
@@ -64,11 +73,14 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 					frappe.delete_doc(doctype, doc_name, force=True, ignore_missing=True)
 				except frappe.DoesNotExistError:
 					frappe.db.delete(doctype, {"name": doc_name})
-		
+
 		# Wipe accumulated bookings and prices to counteract @change_settings commits
-		frappe.db.sql("DELETE FROM `tabResource Booking`")
-		frappe.db.sql("DELETE FROM `tabBooking Resource Pricing`")
-		frappe.db.sql("DELETE FROM `tabSubscription`")
+		rb = frappe.qb.DocType("Resource Booking")
+		brp = frappe.qb.DocType("Booking Resource Pricing")
+		sub = frappe.qb.DocType("Subscription")
+		frappe.qb.from_(rb).delete().run()
+		frappe.qb.from_(brp).delete().run()
+		frappe.qb.from_(sub).delete().run()
 
 		self.ITEM_BOOKABLE_1 = frappe.get_doc(
 			{
@@ -86,9 +98,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				# This is the actual time slots available for your test item
 				"doctype": "Booking Availability",
 				"title": "_Test Booking Calendar for Resource Booking with Subscription",
-				"slots": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
-				],
+				"slots": [{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS],
 			}
 		)
 		self.CALENDAR_1.insert(ignore_if_duplicate=True)
@@ -133,9 +143,7 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 				# This is the actual time slots available for your test item
 				"doctype": "Booking Availability",
 				"title": "_Test Booking Calendar for Rarely available coworking space",
-				"slots": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
-				],
+				"slots": [{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS],
 				"exceptions": [
 					{
 						"type": "Remove",
@@ -1313,9 +1321,7 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 	def _make_booking(self):
 		dt_start = add_to_date(getdate(), days=4, hours=9)
 		dt_end = add_to_date(dt_start, hours=2)
-		booking = self.makeBookingWithAutocleanup(
-			self.RESOURCE_1.name, dt_start, dt_end, user=TEST_USER_1
-		)
+		booking = self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, user=TEST_USER_1)
 		booking.party_type = "Customer"
 		booking.party_name = TEST_CUSTOMER
 		booking.save()
