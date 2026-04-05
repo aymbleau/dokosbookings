@@ -2,6 +2,8 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe.utils import add_to_date, getdate
+
 from bookings.tests.utils import BookingsTestSuite
 
 
@@ -13,14 +15,15 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 
 	CUSTOMER = "_Test BPP Contact Link Customer"
 	USER_EMAIL = "bpp-contact-link@example.com"
+	ITEM_GROUP = "_Test BPP Item Group"
+	RESOURCE_LABEL = "_Test BPP Booking Resource"
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 
-		if not frappe.db.exists("User", cls.USER_EMAIL):
+		if not frappe.db.exists("User", self.USER_EMAIL):
 			user = frappe.new_doc("User")
-			user.email = cls.USER_EMAIL
+			user.email = self.USER_EMAIL
 			user.first_name = "BPP"
 			user.last_name = "Test"
 			user.user_type = "Website User"
@@ -28,17 +31,16 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 			user.append("roles", {"role": "Customer"})
 			user.insert(ignore_permissions=True)
 
-		if not frappe.db.exists("Customer", cls.CUSTOMER):
+		if not frappe.db.exists("Customer", self.CUSTOMER):
 			frappe.get_doc(
 				{
 					"doctype": "Customer",
-					"customer_name": cls.CUSTOMER,
+					"customer_name": self.CUSTOMER,
 					"customer_group": frappe.db.get_single_value("Selling Settings", "customer_group"),
 					"territory": frappe.db.get_single_value("Selling Settings", "territory"),
 				}
 			).insert(ignore_permissions=True)
 
-		# Booking Resource setup (needed for the end-to-end booking test)
 		booking_settings = frappe.get_single("Booking Settings")
 		changed = False
 		if not booking_settings.enable_simultaneous_booking:
@@ -51,22 +53,29 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 		if changed:
 			booking_settings.save(ignore_permissions=True)
 
-		if not frappe.db.exists("Item Group", ITEM_GROUP):
-			frappe.get_doc({"doctype": "Item Group", "item_group_name": ITEM_GROUP}).insert(
+		if not frappe.db.exists("Item Group", self.ITEM_GROUP):
+			frappe.get_doc({"doctype": "Item Group", "item_group_name": self.ITEM_GROUP}).insert(
 				ignore_permissions=True
 			)
 
-		if not frappe.db.exists("Booking Resource", {"label": RESOURCE_LABEL}):
+		if not frappe.db.exists("Booking Resource", {"label": self.RESOURCE_LABEL}):
 			frappe.get_doc(
 				{
 					"doctype": "Booking Resource",
-					"label": RESOURCE_LABEL,
-					"item_group": ITEM_GROUP,
+					"label": self.RESOURCE_LABEL,
+					"item_group": self.ITEM_GROUP,
 					"simultaneous_bookings_allowed": 10,
 				}
 			).insert(ignore_permissions=True)
 
-		cls.resource_name = frappe.db.get_value("Booking Resource", {"label": RESOURCE_LABEL}, "name")
+		self.resource_name = frappe.db.get_value("Booking Resource", {"label": self.RESOURCE_LABEL}, "name")
+
+		self._cleanup_contact_and_bpp()
+
+	def tearDown(self):
+		self._cleanup_contact_and_bpp()
+		frappe.db.delete("Resource Booking", {"user": self.USER_EMAIL})
+		super().tearDown()
 
 	def _cleanup_contact_and_bpp(self):
 		"""Remove Contact and BPP created during the test."""
@@ -92,28 +101,27 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 
 	def _get_customer_links(self, contact):
 		return [
-			link for link in contact.links
+			link
+			for link in contact.links
 			if link.link_doctype == "Customer" and link.link_name == self.CUSTOMER
 		]
 
 	def test_after_insert_creates_contact_with_dynamic_link(self):
 		"""When a BPP is created, a Contact linked to the Customer must exist."""
-		self._cleanup_contact_and_bpp()
-		self.addCleanup(self._cleanup_contact_and_bpp)
-
 		self._create_bpp()
 
 		contact_name = frappe.db.get_value("Contact", {"user": self.USER_EMAIL})
 		self.assertTrue(contact_name, "Contact should be created for the portal user")
 
 		contact = frappe.get_doc("Contact", contact_name)
-		self.assertEqual(len(self._get_customer_links(contact)), 1, "Contact should have exactly one dynamic link to the Customer")
+		self.assertEqual(
+			len(self._get_customer_links(contact)),
+			1,
+			"Contact should have exactly one dynamic link to the Customer",
+		)
 
 	def test_existing_contact_gets_dynamic_link(self):
 		"""If a Contact already exists for the user but lacks the dynamic link, it should be added."""
-		self._cleanup_contact_and_bpp()
-		self.addCleanup(self._cleanup_contact_and_bpp)
-
 		contact = frappe.new_doc("Contact")
 		contact.first_name = "BPP"
 		contact.last_name = "Test"
@@ -124,13 +132,14 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 		self._create_bpp()
 
 		contact.reload()
-		self.assertEqual(len(self._get_customer_links(contact)), 1, "Existing Contact should gain a dynamic link to the Customer")
+		self.assertEqual(
+			len(self._get_customer_links(contact)),
+			1,
+			"Existing Contact should gain a dynamic link to the Customer",
+		)
 
 	def test_no_duplicate_dynamic_link(self):
 		"""If the Contact already has the dynamic link, inserting a BPP should not duplicate it."""
-		self._cleanup_contact_and_bpp()
-		self.addCleanup(self._cleanup_contact_and_bpp)
-
 		contact = frappe.new_doc("Contact")
 		contact.first_name = "BPP"
 		contact.last_name = "Test"
@@ -148,9 +157,6 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 		"""After portal invite, get_corresponding_party should resolve the user's Customer."""
 		from bookings.bookings.doctype.resource_booking.resource_booking import get_corresponding_party
 
-		self._cleanup_contact_and_bpp()
-		self.addCleanup(self._cleanup_contact_and_bpp)
-
 		self._create_bpp()
 
 		party_type, party_name = get_corresponding_party(self.USER_EMAIL)
@@ -164,9 +170,6 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 		before_validate) cannot resolve the user's Customer, leaving party_type/party_name
 		empty. This test fails without the fix.
 		"""
-		self._cleanup_contact_and_bpp()
-		self.addCleanup(self._cleanup_contact_and_bpp)
-
 		self._create_bpp()
 
 		booking = frappe.get_doc(
@@ -181,7 +184,6 @@ class TestBookingsPortalPermission(BookingsTestSuite):
 			}
 		)
 		booking.insert(ignore_permissions=True)
-		self.addCleanup(lambda: frappe.db.delete("Resource Booking", {"name": booking.name}))
 
 		self.assertEqual(booking.party_type, "Customer")
 		self.assertEqual(booking.party_name, self.CUSTOMER)
