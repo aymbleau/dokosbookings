@@ -2,13 +2,12 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests.utils import make_test_objects
-
-from bookings.tests.utils import BookingsTestSuite
-from frappe.utils import add_days, nowdate
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.selling.doctype.quotation.quotation import make_sales_order
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+from frappe.utils import add_days, nowdate
+
+from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Customer", "Item", "Company"]
 
@@ -41,13 +40,15 @@ class TestBookingConfirmation(BookingsTestSuite):
 
 	def create_test_booking(self):
 		"""Create a test resource booking"""
-		booking = frappe.get_doc({
-			"doctype": "Resource Booking",
-			"starts_on": add_days(nowdate(), 1) + " 10:00:00",
-			"ends_on": add_days(nowdate(), 1) + " 12:00:00",
-			"status": "Not confirmed",
-			"booking_resource": "_Test Meeting Room"
-		})
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"starts_on": add_days(nowdate(), 1) + " 10:00:00",
+				"ends_on": add_days(nowdate(), 1) + " 12:00:00",
+				"status": "Not confirmed",
+				"booking_resource": "_Test Meeting Room",
+			}
+		)
 		booking.insert(ignore_permissions=True)
 		return booking
 
@@ -56,19 +57,23 @@ class TestBookingConfirmation(BookingsTestSuite):
 		if not booking:
 			booking = self.create_test_booking()
 
-		so = frappe.get_doc({
-			"doctype": "Sales Order",
-			"customer": "_Test Customer",
-			"company": "_Test Company",
-			"order_type": "Shopping Cart" if type == "portal" else "Sales",
-			"delivery_date": add_days(nowdate(), 5),
-			"items": [{
-				"item_code": "_Test Meeting Room (Bookings)",
-				"qty": 1,
-				"rate": 100,
-				"resource_booking": booking.name
-			}]
-		})
+		so = frappe.get_doc(
+			{
+				"doctype": "Sales Order",
+				"customer": "_Test Customer",
+				"company": "_Test Company",
+				"order_type": "Shopping Cart" if type == "portal" else "Sales",
+				"delivery_date": add_days(nowdate(), 5),
+				"items": [
+					{
+						"item_code": "_Test Meeting Room (Bookings)",
+						"qty": 1,
+						"rate": 100,
+						"resource_booking": booking.name,
+					}
+				],
+			}
+		)
 		so.insert(ignore_permissions=True)
 		return so, booking
 
@@ -77,19 +82,23 @@ class TestBookingConfirmation(BookingsTestSuite):
 		if not booking:
 			booking = self.create_test_booking()
 
-		quotation = frappe.get_doc({
-			"doctype": "Quotation",
-			"quotation_to": "Customer",
-			"party_name": "_Test Customer",
-			"company": "_Test Company",
-			"order_type": "Shopping Cart" if type == "portal" else "Sales",
-			"items": [{
-				"item_code": "_Test Meeting Room (Bookings)",
-				"qty": 1,
-				"rate": 100,
-				"resource_booking": booking.name
-			}]
-		})
+		quotation = frappe.get_doc(
+			{
+				"doctype": "Quotation",
+				"quotation_to": "Customer",
+				"party_name": "_Test Customer",
+				"company": "_Test Company",
+				"order_type": "Shopping Cart" if type == "portal" else "Sales",
+				"items": [
+					{
+						"item_code": "_Test Meeting Room (Bookings)",
+						"qty": 1,
+						"rate": 100,
+						"resource_booking": booking.name,
+					}
+				],
+			}
+		)
 		quotation.insert(ignore_permissions=True)
 		return quotation, booking
 
@@ -182,7 +191,6 @@ class TestBookingConfirmation(BookingsTestSuite):
 		# Submit quotation (portal context)
 		so.submit()
 
-
 		# Booking should be confirmed
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
 		self.assertEqual(booking_status, "Confirmed")
@@ -222,10 +230,10 @@ class TestBookingConfirmation(BookingsTestSuite):
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
 		self.assertEqual(booking_status, "Not confirmed")
 
-	@BookingsTestSuite.change_settings("Booking Settings", {
-		"portal_booking_confirmation_mode": "On Payment",
-		"desk_booking_confirmation_mode": "On Order"
-	})
+	@BookingsTestSuite.change_settings(
+		"Booking Settings",
+		{"portal_booking_confirmation_mode": "On Payment", "desk_booking_confirmation_mode": "On Order"},
+	)
 	def test_portal_and_desk_use_different_settings(self):
 		"""Test that portal and desk operations use their respective settings"""
 		# Test desk behavior (should use "On Order")
@@ -243,8 +251,8 @@ class TestBookingConfirmation(BookingsTestSuite):
 
 # Test data records
 BOOKING_RESOURCE = {
-		"doctype": "Booking Resource",
-		"label": "_Test Meeting Room",
-		"item_group": "_Test Item Group",
-		"simultaneous_bookings_allowed": 2,
-	}
+	"doctype": "Booking Resource",
+	"label": "_Test Meeting Room",
+	"item_group": "_Test Item Group",
+	"simultaneous_bookings_allowed": 2,
+}
