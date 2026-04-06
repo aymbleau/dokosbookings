@@ -83,11 +83,13 @@ def get_custom_fields():
 	__ = _("Booking Resource")
 	__ = _("Booking Deposit Account")
 	__ = _("Event Registration")
+	__ = _("Starts On")
+	__ = _("Ends On")
 	__ = _("Registration Item")
 	__ = _("Venue")
 	__ = _("Category")
 
-	return {
+	custom_fields = {
 		"Quotation": [
 			{
 				"fieldname": "booking_contract_accepted_user",
@@ -214,34 +216,6 @@ def get_custom_fields():
 				"insert_after": "asset_received_but_not_billed",
 			}
 		],
-		**{
-			dt: [
-				{
-					"fieldname": "item_booking_section",
-					"fieldtype": "Section Break",
-					"label": "Resource Booking",
-					"insert_after": "additional_notes",
-				},
-				{
-					"fieldname": "resource_booking",
-					"fieldtype": "Link",
-					"label": "Resource Booking",
-					"options": "Resource Booking",
-					"insert_after": "item_booking_section",
-					"print_hide": 1,
-				},
-				{
-					"fieldname": "event_registration",
-					"fieldtype": "Link",
-					"options": "Event Registration",
-					"label": "Event Registration",
-					"insert_after": "resource_booking",
-					"print_hide": 0,
-				},
-			]
-			for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]
-			if not frappe.db.field_exists(dt, "event_registration")
-		},
 		"Event": [
 			{
 				"fieldname": "registration_item_code",
@@ -298,6 +272,73 @@ def get_custom_fields():
 			},
 		],
 	}
+
+	for dt in ["Quotation Item", "Sales Order Item", "Sales Invoice Item"]:
+		dt_fields = []
+		if not frappe.db.field_exists(dt, "event_registration"):
+			dt_fields.extend(
+				[
+					{
+						"fieldname": "item_booking_section",
+						"fieldtype": "Section Break",
+						"label": "Resource Booking",
+						"insert_after": "additional_notes",
+					},
+					{
+						"fieldname": "resource_booking",
+						"fieldtype": "Link",
+						"label": "Resource Booking",
+						"options": "Resource Booking",
+						"insert_after": "item_booking_section",
+						"print_hide": 1,
+					},
+					{
+						"fieldname": "event_registration",
+						"fieldtype": "Link",
+						"options": "Event Registration",
+						"label": "Event Registration",
+						"insert_after": "resource_booking",
+						"print_hide": 0,
+					},
+				]
+			)
+
+		if not frappe.db.field_exists(dt, "booking_starts_on"):
+			dt_fields.extend(
+				[
+					{
+						"fieldname": "booking_cb",
+						"fieldtype": "Column Break",
+						"insert_after": "event_registration",
+					},
+					{
+						"fieldname": "booking_starts_on",
+						"fieldtype": "Datetime",
+						"label": "Starts On",
+						"insert_after": "booking_cb",
+						"read_only": 1,
+						"print_hide": 1,
+						"fetch_from": "resource_booking.starts_on",
+					},
+					{
+						"fieldname": "booking_ends_on",
+						"fieldtype": "Datetime",
+						"label": "Ends On",
+						"insert_after": "booking_starts_on",
+						"read_only": 1,
+						"print_hide": 1,
+						"fetch_from": "resource_booking.ends_on",
+					},
+				]
+			)
+
+		if dt_fields:
+			if dt in custom_fields:
+				custom_fields[dt].extends(dt_fields)
+			else:
+				custom_fields[dt] = dt_fields
+
+	return custom_fields
 
 
 def add_property_setters():
