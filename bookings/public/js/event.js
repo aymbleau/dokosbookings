@@ -10,6 +10,11 @@ frappe.ui.form.on("Event", {
 			frm.add_custom_button(__("Book a resource"), function () {
 				resourceBookingDialog(frm);
 			});
+			if (frappe.model.can_read("Event Registration")) {
+				frm.add_custom_button(__("Email Registrants"), function () {
+					emailRegistrants(frm);
+				});
+			}
 		}
 
 		refresh_intro_header(frm);
@@ -181,6 +186,25 @@ const refresh_intro_header = (frm) => {
 			frm.set_intro("");
 			return frm.set_intro(msg.join("<br/>"), color);
 		});
+};
+
+const emailRegistrants = async (frm) => {
+	const emails = await frappe.xcall(
+		"bookings.bookings.doctype.event_registration.event.event.get_registrant_emails",
+		{ event: frm.doc.name }
+	);
+
+	if (!emails.length) {
+		frappe.msgprint(__("No confirmed registrants for this event."));
+		return;
+	}
+
+	new frappe.views.CommunicationComposer({
+		doc: frm.doc,
+		frm: frm,
+		subject: frm.doc.subject,
+		bcc: emails.join(", "),
+	});
 };
 
 const update_tour_info = (tour_list, lang) => {
