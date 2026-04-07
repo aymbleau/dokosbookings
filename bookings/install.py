@@ -312,7 +312,7 @@ def add_property_setters():
 		doc.insert()
 
 
-def set_booking_settings_defaults():
+def set_booking_settings_defaults(args=None):
 	try:
 		booking_settings = frappe.get_single("Booking Settings")
 		if not booking_settings.get("minute_uom") and frappe.db.exists("UOM", "Minute"):
