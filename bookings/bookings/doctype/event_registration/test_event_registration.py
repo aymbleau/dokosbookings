@@ -7,6 +7,7 @@ import shutil
 import frappe
 from frappe.utils import add_days, get_site_path, nowdate
 
+from bookings.bookings.doctype.event_registration.event.event import get_registrant_emails
 from bookings.bookings.doctype.event_registration.event_registration import (
 	DuplicateRegistrationEmail,
 	cancel_registration,
@@ -170,3 +171,54 @@ class TestEventRegistration(BookingsTestSuite):
 
 		with self.assertRaises(frappe.exceptions.ValidationError):
 			cancel_registration(event.name)
+
+	def test_get_registrant_emails_returns_confirmed_emails(self):
+		event = self._create_test_event(allow_multiple_registrations=1)
+
+		register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+		)
+		register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Bob", "last_name": "Durand", "email": "bob.durand@test.example"}),
+		)
+
+		emails = get_registrant_emails(event.name)
+		self.assertIn("alice.martin@test.example", emails)
+		self.assertIn("bob.durand@test.example", emails)
+		self.assertEqual(len(emails), 2)
+
+	def test_get_registrant_emails_excludes_cancelled(self):
+		event = self._create_test_event()
+
+		frappe.set_user("Administrator")
+		register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Admin", "last_name": "User", "email": "admin@test.example"}),
+		)
+		cancel_registration(event.name)
+
+		emails = get_registrant_emails(event.name)
+		self.assertEqual(emails, [])
+
+	def test_get_registrant_emails_deduplicates(self):
+		event = self._create_test_event(allow_multiple_registrations=1)
+
+		register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+		)
+		register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Alice", "last_name": "Martin 2", "email": "alice.martin@test.example"}),
+		)
+
+		emails = get_registrant_emails(event.name)
+		self.assertEqual(len(emails), 1)
+		self.assertEqual(emails[0], "alice.martin@test.example")
+
+	def test_get_registrant_emails_empty_event(self):
+		event = self._create_test_event()
+		emails = get_registrant_emails(event.name)
+		self.assertEqual(emails, [])
