@@ -1882,6 +1882,10 @@ msgstr "Ne pas autoriser les réservations qui se chevauchent pour le même arti
 msgid "Do not process payment automatically"
 msgstr "Ne pas traiter le paiement automatiquement"
 
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Drag to add slots, click to remove"
+msgstr "Glisser pour ajouter des créneaux, cliquer pour supprimer"
+
 #. Option for the 'Calendar Display' (Select) field in DocType 'Booking
 #. Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json

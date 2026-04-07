@@ -39,6 +39,11 @@ class SlotsCalendar {
 		const toolbar = document.createElement("div");
 		toolbar.className = "ba-slots-toolbar";
 
+		const hint = document.createElement("span");
+		hint.className = "ba-slots-hint";
+		hint.textContent = __("Drag to add slots, click to remove");
+		toolbar.appendChild(hint);
+
 		const edit_all_btn = document.createElement("button");
 		edit_all_btn.className = "btn btn-xs btn-default";
 		edit_all_btn.textContent = __("Setup Schedule");
