@@ -18,12 +18,9 @@ class BookingAvailabilityException(Document):
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		source_doctype: DF.Link | None
-		source_field: DF.Data | None
-		source_name: DF.DynamicLink | None
 		start_date: DF.Date | None
 		start_time: DF.Time | None
-		type: DF.Literal["Remove", "Add", "Remove (from a list)", "Add (from a list)"]
+		type: DF.Literal["Remove", "Add"]
 	# end: auto-generated types
 
 	pass

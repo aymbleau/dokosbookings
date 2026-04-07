@@ -9,9 +9,11 @@
  "field_order": [
   "title",
   "slots_section",
+  "slots_calendar_html",
   "setup_button",
   "slots",
   "exceptions_section",
+  "exceptions_calendar_html",
   "exceptions"
  ],
  "fields": [
@@ -29,26 +31,36 @@
    "label": "Slots"
   },
   {
+   "fieldname": "slots_calendar_html",
+   "fieldtype": "HTML"
+  },
+  {
    "fieldname": "setup_button",
    "fieldtype": "Button",
+   "hidden": 1,
    "label": "Setup Schedule"
   },
   {
    "fieldname": "slots",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Slots",
    "options": "Booking Availability Slot",
    "reqd": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "exceptions_section",
    "fieldtype": "Section Break",
    "label": "Exceptions"
   },
   {
+   "fieldname": "exceptions_calendar_html",
+   "fieldtype": "HTML"
+  },
+  {
    "fieldname": "exceptions",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Exceptions",
    "options": "Booking Availability Exception"
   }
