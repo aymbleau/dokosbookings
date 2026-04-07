@@ -574,6 +574,14 @@ msgstr "Disponibilité : {0}"
 msgid "Available"
 msgstr "Disponible"
 
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Added"
+msgstr "Ajouté"
+
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Blocked"
+msgstr "Bloqué"
+
 #. Name of the Number Card'Available Booking Credits'
 #. Label of a number card in the Bookings Dashboard Workspace
 #: bookings/bookings/number_card/available_booking_credits/available_booking_credits.json
@@ -1929,6 +1937,10 @@ msgstr "Durée"
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:20
 msgid "Edit"
 msgstr "Modifier"
+
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Edit All"
+msgstr "Tout modifier"
 
 #: bookings/public/js/linked_resources_editor.js:176
 msgid "Edit credit rule"
