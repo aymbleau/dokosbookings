@@ -25,12 +25,13 @@
 
 	// This is a weekly template, not a real calendar — suppress "today" highlight
 	.fc .fc-day-today {
-		background: inherit !important;
+		background: transparent !important;
 	}
 
-	.fc .fc-col-header-cell.fc-day-today {
-		font-weight: var(--weight-semibold);
-		color: var(--ink-gray-7, var(--gray-700));
+	.fc .fc-col-header-cell.fc-day-today,
+	.fc .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+		font-weight: var(--weight-semibold) !important;
+		color: var(--ink-gray-7, var(--gray-700)) !important;
 	}
 
 	.fc .fc-timegrid-slot-label {

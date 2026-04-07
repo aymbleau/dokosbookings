@@ -41,7 +41,7 @@ class SlotsCalendar {
 
 		const edit_all_btn = document.createElement("button");
 		edit_all_btn.className = "btn btn-xs btn-default";
-		edit_all_btn.textContent = __("Edit All");
+		edit_all_btn.textContent = __("Setup Schedule");
 		edit_all_btn.addEventListener("click", () => this.show_edit_all_dialog());
 		toolbar.appendChild(edit_all_btn);
 		this.wrapper.append(toolbar);

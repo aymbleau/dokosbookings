@@ -1942,10 +1942,6 @@ msgstr "Durée"
 msgid "Edit"
 msgstr "Modifier"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js
-msgid "Edit All"
-msgstr "Tout modifier"
-
 #: bookings/public/js/linked_resources_editor.js:176
 msgid "Edit credit rule"
 msgstr "Modifier la règle de crédits"
