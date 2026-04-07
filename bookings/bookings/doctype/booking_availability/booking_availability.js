@@ -28,6 +28,11 @@ class SlotsCalendar {
 		const field = this.frm.fields_dict.slots_calendar_html;
 		if (!field || !field.$wrapper) return;
 
+		if (this.fc) {
+			this.fc.destroy();
+			this.fc = null;
+		}
+
 		this.wrapper = field.$wrapper;
 		this.wrapper.empty();
 
@@ -46,6 +51,14 @@ class SlotsCalendar {
 		this.wrapper.append(this.cal_el);
 
 		frappe.require("calendar.bundle.js", () => this.init_fc());
+	}
+
+	update_events() {
+		if (!this.fc) return this.render();
+		this.fc.removeAllEvents();
+		for (const ev of this.build_events()) {
+			this.fc.addEvent(ev);
+		}
 	}
 
 	get valid_slots() {
@@ -408,7 +421,7 @@ class ExceptionsCalendar {
 
 		this.frm.dirty();
 		this.frm.refresh_field("exceptions");
-		this.render();
+		this.refresh();
 	}
 
 	build_exception_map() {
@@ -449,9 +462,11 @@ frappe.ui.form.on("Booking Availability", {
 				frm,
 				on_change: () => frm.exceptions_calendar.refresh(),
 			});
+			frm.slots_calendar.render();
+			frm.exceptions_calendar.render();
+		} else {
+			frm.slots_calendar.update_events();
+			frm.exceptions_calendar.refresh();
 		}
-
-		frm.slots_calendar.render();
-		frm.exceptions_calendar.render();
 	},
 });
