@@ -4,8 +4,14 @@
 
 .ba-slots-toolbar {
 	display: flex;
-	justify-content: flex-end;
+	align-items: center;
+	justify-content: space-between;
 	margin-bottom: 0.5rem;
+}
+
+.ba-slots-hint {
+	font-size: var(--text-xs);
+	color: var(--ink-gray-4, var(--gray-400));
 }
 
 .ba-fc-wrapper {
