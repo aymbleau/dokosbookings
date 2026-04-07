@@ -1966,6 +1966,14 @@ msgstr "Campagne d'emailing"
 msgid "Email Group"
 msgstr "Groupe d'e-mails"
 
+#: bookings/public/js/event.js
+msgid "Email Registrants"
+msgstr "Envoyer un email aux inscrits"
+
+#: bookings/public/js/event.js
+msgid "No confirmed registrants for this event."
+msgstr "Aucun inscrit confirmé pour cet évènement."
+
 #. Label of the enable_multi_companies (Check) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
