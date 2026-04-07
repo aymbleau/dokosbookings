@@ -204,6 +204,18 @@ def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 	}
 
 
+@frappe.whitelist()
+def get_registrant_emails(event: str) -> list[str]:
+	"""Return deduplicated emails of all confirmed (submitted) registrants for an event."""
+	emails = frappe.get_all(
+		"Event Registration",
+		filters={"event": event, "docstatus": 1, "email": ("is", "set")},
+		pluck="email",
+		distinct=True,
+	)
+	return emails
+
+
 # def get_list_context(context=None):
 # 	context.update(
 # 		{
