@@ -97,6 +97,7 @@ importable_doctypes = ["Dashboard"]
 
 after_install = "bookings.install.after_install"
 after_migrate = "bookings.install.after_migrate"
+setup_wizard_complete = ["bookings.install.set_booking_settings_defaults"]
 
 # Uninstallation
 # ------------
