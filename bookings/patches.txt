@@ -23,3 +23,4 @@ bookings.patches.fix_availability_slot_parentfield
 bookings.patches.migrate_item_booking_in_quotations
 bookings.patches.rename_gcal_booking_item_code
 bookings.patches.link_portal_contacts_to_customers
+bookings.patches.migrate_booking_credit_allocation_rules_v2
