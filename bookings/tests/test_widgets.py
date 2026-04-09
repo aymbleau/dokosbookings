@@ -4,7 +4,6 @@
 from datetime import datetime
 
 import frappe
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, getdate, today
 
 from bookings.bookings.api.widgets import (
@@ -14,6 +13,7 @@ from bookings.bookings.api.widgets import (
 	get_booking_heatmap_data,
 	get_occupancy_data,
 )
+from bookings.tests.utils import BookingsTestSuite
 
 ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -30,19 +30,30 @@ class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 		super().setUp()
 
 		# Resource A: single pricing row → weekday calendar, simultaneous=1
-		self.resource_a = frappe.get_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource A"}))
+		self.resource_a = frappe.get_doc(
+			"Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource A"})
+		)
 
 		# Resource B: two pricing rows → disjoint availabilities, simultaneous=2
-		self.resource_b = frappe.get_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource B"}))
+		self.resource_b = frappe.get_doc(
+			"Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource B"})
+		)
 
 		# Resource C: two pricing rows with overlapping availability, simultaneous=1
-		self.resource_c = frappe.get_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource C"}))
+		self.resource_c = frappe.get_doc(
+			"Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource C"})
+		)
 
 		# Resource D: no pricing rows → should return 0 capacity
-		self.resource_d = frappe.get_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource D"}))
+		self.resource_d = frappe.get_doc(
+			"Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource D"})
+		)
 
 		# Disabled resource — should be excluded from widget results
-		self.resource_disabled = frappe.get_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource Disabled"}))
+		self.resource_disabled = frappe.get_doc(
+			"Booking Resource",
+			frappe.db.get_value("Booking Resource", {"label": "_Test Widget Resource Disabled"}),
+		)
 
 		self.calendar_weekday = frappe.get_doc("Booking Availability", "_Test Widget Calendar Weekday")
 		self.calendar_evening = frappe.get_doc("Booking Availability", "_Test Widget Calendar Evening")
@@ -100,7 +111,7 @@ class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 	# ─── _get_daily_available_hours ───────────────────────────────
 
 	def test_single_availability_returns_correct_hours(self):
-		"""Resource A: weekday calendar 08–18 = 10h on a Monday."""
+		"""Resource A: weekday calendar 08-18 = 10h on a Monday."""
 		hours = _get_daily_available_hours(self.resource_a.name, 0)  # Monday
 		self.assertEqual(hours, 10.0)
 
@@ -110,12 +121,12 @@ class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 		self.assertEqual(hours, 0.0)
 
 	def test_disjoint_availabilities_sum(self):
-		"""Resource B: weekday 08–18 + evening 18–22 = 14h on a Tuesday."""
+		"""Resource B: weekday 08-18 + evening 18-22 = 14h on a Tuesday."""
 		hours = _get_daily_available_hours(self.resource_b.name, 1)  # Tuesday
 		self.assertEqual(hours, 14.0)
 
 	def test_overlapping_availabilities_merge(self):
-		"""Resource C: weekday 08–18 + overlap 09–14 → merged 08–18 = 10h on Monday."""
+		"""Resource C: weekday 08-18 + overlap 09-14 → merged 08-18 = 10h on Monday."""
 		hours = _get_daily_available_hours(self.resource_c.name, 0)  # Monday
 		self.assertEqual(hours, 10.0)
 
@@ -278,7 +289,9 @@ class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 
 
 def create_widget_test_data():
-	item_group = frappe.db.get_value("Item Group", {"parent_item_group": ""}) or frappe.db.get_value("Item Group")
+	item_group = frappe.db.get_value("Item Group", {"parent_item_group": ""}) or frappe.db.get_value(
+		"Item Group"
+	)
 
 	# Create necessary UOMs
 	for uom in ["Hour", "Half-day"]:
@@ -308,7 +321,7 @@ def create_widget_test_data():
 			"slots": [
 				{"day": "Monday", "start_time": "09:00:00", "end_time": "14:00:00"},
 			],
-		}
+		},
 	]
 
 	for c in calendars:
@@ -359,20 +372,23 @@ def create_widget_test_data():
 			"item_group": item_group,
 			"simultaneous_bookings_allowed": 1,
 			"disabled": 1,
-		}
+		},
 	]
 
 	for r in resources:
 		if not frappe.db.exists("Booking Resource", {"label": r["label"]}):
 			item_code = f'{r["label"]} (Bookings)'
 			if frappe.db.exists("Website Item", {"item_code": item_code}):
-				frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item_code}), ignore_permissions=True, force=True)
+				frappe.delete_doc(
+					"Website Item",
+					frappe.db.get_value("Website Item", {"item_code": item_code}),
+					ignore_permissions=True,
+					force=True,
+				)
 			if frappe.db.exists("Item", item_code):
 				frappe.delete_doc("Item", item_code, ignore_permissions=True, force=True)
-			
+
 			try:
 				frappe.get_doc(r).insert(ignore_if_duplicate=True)
 			except frappe.DuplicateEntryError:
 				pass
-	
-	frappe.db.commit()

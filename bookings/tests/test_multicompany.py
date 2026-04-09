@@ -182,7 +182,6 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 	def setUpClass(cls):
 		super().setUpClass()
 		create_multicompany_test_data()
-		frappe.db.commit()
 
 	@classmethod
 	def tearDownClass(cls):
@@ -214,7 +213,6 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 			if acc:
 				frappe.delete_doc("Account", acc)
 
-		frappe.db.commit()
 		super().tearDownClass()
 
 	def setUp(self) -> None:
@@ -423,7 +421,3 @@ def create_multicompany_test_data():
 					).insert(ignore_permissions=True)
 				except frappe.DuplicateEntryError:
 					pass
-
-	frappe.db.commit()
-
-	frappe.db.commit()
