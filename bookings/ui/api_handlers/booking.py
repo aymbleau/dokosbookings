@@ -129,7 +129,7 @@ def get_resources(doctype: str, resource: str, filters: str | None = None) -> li
 
 
 def _get_booking_resources(parsed_filters: list) -> list[dict]:
-	resource_filters = {"disabled": 0}
+	resource_filters = {"disabled": 0, "published": 1}
 	for filter_item in parsed_filters:
 		if len(filter_item) >= 4 and filter_item[0] == "Booking Resource" and filter_item[1] == "item_group":
 			resource_filters["item_group"] = filter_item[3]
