@@ -12,6 +12,13 @@ frappe.listview_settings["Resource Booking"] = {
 		}
 	},
 	onload: function (list_view) {
+		frappe.call({
+			method: "bookings.bookings.doctype.resource_booking.resource_booking.backfill_resource_group",
+			callback: function () {
+				// Silently backfills empty resource_group in backend
+			}
+		});
+
 		if (list_view.page.fields_dict.user) {
 			list_view.page.fields_dict.user.get_query = function () {
 				return {
