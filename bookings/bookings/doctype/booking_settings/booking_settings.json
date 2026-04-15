@@ -66,6 +66,8 @@
   "weekly_digest_section",
   "weekly_digest_enabled",
   "weekly_digest_weeks_ahead",
+  "weekly_digest_week_day",
+  "weekly_digest_day_hour",
   "weekly_digest_recipients_section",
   "weekly_digest_recipient_type",
   "column_break_wd2",
@@ -442,6 +444,24 @@
    "label": "Weeks ahead"
   },
   {
+   "default": "Monday",
+   "depends_on": "eval:doc.weekly_digest_enabled",
+   "description": "Day of the week for sending the digest",
+   "fieldname": "weekly_digest_week_day",
+   "fieldtype": "Select",
+   "label": "Day of week",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+   "translatable": 1
+  },
+  {
+   "default": "09:00:00",
+   "depends_on": "eval:doc.weekly_digest_enabled",
+   "description": "Hour of day for sending the digest",
+   "fieldname": "weekly_digest_day_hour",
+   "fieldtype": "Time",
+   "label": "Hour of day"
+  },
+  {
    "depends_on": "eval:doc.weekly_digest_enabled",
    "fieldname": "weekly_digest_recipients_section",
    "fieldtype": "Section Break",
@@ -476,8 +496,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "settings_dialog": 1,
- "modified": "2026-02-26 18:16:15.772400",
+ "modified": "2026-04-15 13:49:27.274086",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
