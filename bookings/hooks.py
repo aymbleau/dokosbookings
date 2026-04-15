@@ -222,6 +222,11 @@ scheduler_events = {
 	"all": [
 		"bookings.bookings.doctype.resource_booking.resource_booking.clear_draft_bookings",
 	],
+	"cron": {
+		"* * * * *": [
+			"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest"
+		]
+	},
 	"hourly": [
 		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
 	],
@@ -230,9 +235,6 @@ scheduler_events = {
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
-	],
-	"weekly": [
-		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 }
 

@@ -20,6 +20,8 @@ function open_weekly_digest_dialog() {
 		.get_value("Booking Settings", "Booking Settings", [
 			"weekly_digest_enabled",
 			"weekly_digest_weeks_ahead",
+			"weekly_digest_week_day",
+			"weekly_digest_day_hour",
 			"weekly_digest_recipient_type",
 			"weekly_digest_role",
 			"weekly_digest_email_group",
@@ -47,6 +49,21 @@ function open_weekly_digest_dialog() {
 						fieldname: "weekly_digest_weeks_ahead",
 						label: __("Weeks ahead"),
 						description: __("Number of upcoming weeks to include in each digest"),
+					},
+					{
+						fieldtype: "Select",
+						fieldname: "weekly_digest_week_day",
+						label: __("Day of week"),
+						default: "Monday",
+						options: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+						description: __("Day of the week for sending the digest"),
+					},
+					{
+						fieldtype: "Time",
+						fieldname: "weekly_digest_day_hour",
+						label: __("Hour of day"),
+						default: "09:00:00",
+						description: __("Hour of day for sending the digest"),
 					},
 					{
 						fieldtype: "Section Break",
@@ -88,6 +105,8 @@ function open_weekly_digest_dialog() {
 								fieldname: {
 									weekly_digest_enabled: values.weekly_digest_enabled ? 1 : 0,
 									weekly_digest_weeks_ahead: values.weekly_digest_weeks_ahead || 1,
+									weekly_digest_week_day: values.weekly_digest_week_day,
+									weekly_digest_day_hour: values.weekly_digest_day_hour,
 									weekly_digest_recipient_type: values.weekly_digest_recipient_type,
 									weekly_digest_role: values.weekly_digest_role || "",
 									weekly_digest_email_group: values.weekly_digest_email_group || "",
@@ -128,6 +147,8 @@ function open_weekly_digest_dialog() {
 			d.set_values({
 				weekly_digest_enabled: s?.weekly_digest_enabled || 0,
 				weekly_digest_weeks_ahead: s?.weekly_digest_weeks_ahead || 1,
+				weekly_digest_week_day: s?.weekly_digest_week_day || "Monday",
+				weekly_digest_day_hour: s?.weekly_digest_day_hour || "09:00:00",
 				weekly_digest_recipient_type: s?.weekly_digest_recipient_type || "Role",
 				weekly_digest_role: s?.weekly_digest_role || "",
 				weekly_digest_email_group: s?.weekly_digest_email_group || "",
