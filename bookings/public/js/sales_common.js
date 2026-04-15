@@ -120,22 +120,56 @@ function render_bookings_list(bookings, preview_fields) {
  * @returns {string} The generated HTML string for the booking card.
  */
 function render_booking_card(doc, preview_fields) {
-	const title = __("{0} ({1})", [doc.booking_resource, doc.name]);
 	const dates = `${frappe.datetime.obj_to_user(doc.starts_on)} - ${frappe.datetime.obj_to_user(doc.ends_on)}`;
 	
 	const details_html = render_booking_details(doc, preview_fields);
 
+	let status_badge = "";
+	if (doc.status) {
+		const color = get_status_color(doc.status);
+		status_badge = `<span class="indicator-pill ${color}">${__(doc.status)}</span>`;
+	}
+
 	return `
-		<div class="booking-card" style="border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 10px; margin-bottom: 10px;">
-			<div class="flex justify-between" style="margin-bottom: 5px;">
-				<h5 style="margin: 0;"><a href="/app/resource-booking/${doc.name}" onclick="frappe.set_route('Form', 'Resource Booking', '${doc.name}'); return false;">${title}</a></h5>
-				<span class="text-muted text-sm">${dates}</span>
+		<div class="booking-card" style="border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 12px; margin-bottom: 12px; background: var(--card-bg); display: flex; flex-direction: column;">
+			<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+				<h5 style="margin: 0; line-height: 1.4;">
+					<strong>${doc.booking_resource}</strong> <span class="text-muted text-sm">(${doc.name})</span>
+				</h5>
+				
+				<div class="text-muted text-sm" style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+					${frappe.utils.icon ? frappe.utils.icon('calendar', 'sm') : '🗓️'} <span>${dates}</span>
+				</div>
 			</div>
-			<div class="booking-details text-sm text-muted">
+
+			<div class="booking-details text-sm text-muted" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;">
 				${details_html}
+			</div>
+
+			<div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+				<div>
+					${status_badge}
+				</div>
+				<a href="/app/resource-booking/${doc.name}" onclick="frappe.set_route('Form', 'Resource Booking', '${doc.name}'); return false;" class="btn btn-default btn-xs">
+					${__("View details")}
+				</a>
 			</div>
 		</div>
 	`;
+}
+
+/**
+ * Returns a frappe indicator color based on status.
+ * 
+ * @param {string} status - The booking status.
+ * @returns {string} The color class name.
+ */
+function get_status_color(status) {
+	const s = (status || "").toLowerCase();
+	if (["approved", "confirmed", "paid", "completed", "success"].includes(s)) return "green";
+	if (["pending", "draft", "unpaid"].includes(s)) return "orange";
+	if (["cancelled", "rejected", "failed"].includes(s)) return "red";
+	return "blue";
 }
 
 /**
@@ -147,17 +181,24 @@ function render_booking_card(doc, preview_fields) {
  */
 function render_booking_details(doc, preview_fields) {
 	let details_html = "";
+	
+	const icon_user = frappe.utils.icon ? frappe.utils.icon('user', 'sm') : '👤';
+	const icon_party = frappe.utils.icon ? frappe.utils.icon('building', 'sm') : '🏢';
+	const icon_notes = frappe.utils.icon ? frappe.utils.icon('small-message', 'sm') : '📝';
+	const icon_default = frappe.utils.icon ? frappe.utils.icon('dot', 'sm') : '•';
 
-	if (doc.user) details_html += `<div><strong>${__("User")}:</strong> ${doc.user}</div>`;
-	if (doc.party_name) details_html += `<div><strong>${__("Party")}:</strong> ${doc.party_name}</div>`;
-	if (doc.status) details_html += `<div><strong>${__("Status")}:</strong> ${doc.status}</div>`;
-	if (doc.notes) details_html += `<div><strong>${__("Notes")}:</strong> ${doc.notes}</div>`;
+	const item_style = "display: flex; align-items: center; gap: 6px; line-height: 1.4;";
+	const icon_container = "display: flex; align-items: center; justify-content: center; width: 16px; flex-shrink: 0;";
+
+	if (doc.user) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_user}</span> <span>${frappe.user ? frappe.user.full_name(doc.user) : doc.user} <span class="text-muted">(${doc.user})</span></span></div>`;
+	if (doc.party_name) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_party}</span> <span>${doc.party_name}</span></div>`;
+	if (doc.notes) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_notes}</span> <span><strong>${__("Notes")}:</strong> ${doc.notes}</span></div>`;
 
 	const excluded_fields = ["booking_resource", "starts_on", "ends_on", "user", "notes", "status", "party_name"];
 
 	preview_fields.forEach(df => {
 		if (!excluded_fields.includes(df.fieldname) && doc[df.fieldname]) {
-			details_html += `<div><strong>${__(df.label)}:</strong> ${frappe.format(doc[df.fieldname], df, { inline: true })}</div>`;
+			details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_default}</span> <span><strong>${__(df.label)}:</strong> ${frappe.format(doc[df.fieldname], df, { inline: true })}</span></div>`;
 		}
 	});
 
