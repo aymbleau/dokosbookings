@@ -120,7 +120,21 @@ function render_bookings_list(bookings, preview_fields) {
  * @returns {string} The generated HTML string for the booking card.
  */
 function render_booking_card(doc, preview_fields) {
-	const dates = `${frappe.datetime.obj_to_user(doc.starts_on)} - ${frappe.datetime.obj_to_user(doc.ends_on)}`;
+	let dates = "";
+	if (doc.starts_on && doc.ends_on) {
+		const start_date = frappe.datetime.str_to_user(doc.starts_on.split(" ")[0]);
+		const end_date = frappe.datetime.str_to_user(doc.ends_on.split(" ")[0]);
+		const start_time = doc.starts_on.split(" ")[1] ? doc.starts_on.split(" ")[1].substring(0, 5) : "";
+		const end_time = doc.ends_on.split(" ")[1] ? doc.ends_on.split(" ")[1].substring(0, 5) : "";
+
+		if (start_date === end_date) {
+			dates = `${start_date} ${start_time} - ${end_time}`;
+		} else {
+			dates = `${start_date} ${start_time} - ${end_date} ${end_time}`;
+		}
+	} else {
+		dates = `${frappe.datetime.obj_to_user(doc.starts_on)} - ${frappe.datetime.obj_to_user(doc.ends_on)}`;
+	}
 	
 	const details_html = render_booking_details(doc, preview_fields);
 
@@ -190,7 +204,13 @@ function render_booking_details(doc, preview_fields) {
 	const item_style = "display: flex; align-items: center; gap: 6px; line-height: 1.4;";
 	const icon_container = "display: flex; align-items: center; justify-content: center; width: 16px; flex-shrink: 0;";
 
-	if (doc.user) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_user}</span> <span>${frappe.user ? frappe.user.full_name(doc.user) : doc.user} <span class="text-muted">(${doc.user})</span></span></div>`;
+	if (doc.user) {
+		let user_display = doc.user;
+		if (frappe.user && frappe.user.full_name(doc.user) && frappe.user.full_name(doc.user) !== doc.user) {
+			user_display = `${frappe.user.full_name(doc.user)} <span class="text-muted">(${doc.user})</span>`;
+		}
+		details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_user}</span> <span>${user_display}</span></div>`;
+	}
 	if (doc.party_name) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_party}</span> <span>${doc.party_name}</span></div>`;
 	if (doc.notes) details_html += `<div style="${item_style}"><span style="${icon_container}">${icon_notes}</span> <span><strong>${__("Notes")}:</strong> ${doc.notes}</span></div>`;
 
