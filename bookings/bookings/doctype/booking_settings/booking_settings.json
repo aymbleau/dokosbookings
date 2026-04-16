@@ -40,6 +40,7 @@
   "links",
   "advanced_settings_section",
   "perm_management_enabled",
+  "enable_creation_guide",
   "orders_enabled",
   "invoices_enabled",
   "contracts_enabled",
@@ -252,6 +253,12 @@
    "fieldname": "perm_management_enabled",
    "fieldtype": "Check",
    "label": "Activer la gestion des permissions par organisation"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_creation_guide",
+   "fieldtype": "Check",
+   "label": "Enable Creation Guide"
   },
   {
    "default": "0",

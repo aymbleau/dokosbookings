@@ -1,0 +1,405 @@
+<script setup lang="ts">
+import BGuideContentPanel from "@/components/BGuideContentPanel.vue";
+import BGuideOutlinePanel from "@/components/BGuideOutlinePanel.vue";
+import type { Stage } from "@/components/BGuideOutlinePanel.vue";
+import BGuideSupplyDrawer from "@/components/BGuideSupplyDrawer.vue";
+import type { Supply } from "@/components/BGuideSupplyRow.vue";
+import type { Step } from "@/components/BGuideStepCard.vue";
+import { getSessionUserInfo } from "@/composables/session";
+import { BBadge, BLayout } from "@/dokos-ui";
+import { createResource } from "frappe-ui";
+import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { useTitle } from "@vueuse/core";
+
+const props = defineProps<{ slug?: string }>();
+const router = useRouter();
+const userInfo = getSessionUserInfo();
+
+// ---------- Guide state ----------
+const guide = ref<{
+	name: string;
+	slug: string;
+	title: string;
+	status: "Draft" | "Published" | "Archived";
+	cover_image: string;
+	summary: string;
+	difficulty: string;
+	estimated_duration: number;
+	display_mode: string;
+	open_to_community: boolean;
+	author: string;
+	co_editors: { user: string }[];
+	resources: { resource: string; notes?: string }[];
+	stages: Stage[];
+	supplies: Supply[];
+	tags: string[];
+	can_write: boolean;
+} | null>(null);
+
+const selectedId = ref<string | null>(null);
+const isDirty = ref(false);
+const saving = ref(false);
+const saveLabel = ref<"save" | "saving" | "saved">("save");
+const suppliesDrawerOpen = ref(false);
+
+useTitle(computed(() => guide.value?.title ? `${__("Edit")} — ${guide.value.title}` : __("New guide")));
+
+// ---------- Load guide ----------
+const loadResource = createResource({
+	url: "bookings.ui.api.get_guide_for_edit",
+	auto: false,
+	onSuccess(data: any) {
+		guide.value = data;
+		isDirty.value = false;
+	},
+	onError(err: any) {
+		if (err?.exc_type === "PermissionError") {
+			router.replace({ name: "CreationGuide", params: { slug: props.slug } });
+		}
+	},
+});
+
+function loadGuide(): void {
+	loadResource.fetch(props.slug ? { slug: props.slug } : {});
+}
+loadGuide();
+watch(() => props.slug, loadGuide);
+
+// ---------- Save ----------
+const saveResource = createResource({
+	url: "bookings.ui.api.save_guide",
+	auto: false,
+	onSuccess(data: any) {
+		saving.value = false;
+		isDirty.value = false;
+		saveLabel.value = "saved";
+		setTimeout(() => (saveLabel.value = "save"), 2000);
+		if (!guide.value!.name && data.slug) {
+			router.replace({ name: "EditCreationGuide", params: { slug: data.slug } });
+		}
+		if (guide.value) {
+			guide.value.name = data.name;
+			guide.value.slug = data.slug;
+		}
+	},
+	onError() {
+		saving.value = false;
+	},
+});
+
+function save(): void {
+	if (!guide.value) return;
+	saving.value = true;
+	saveLabel.value = "saving";
+	saveResource.fetch({ guide_data: JSON.stringify(guide.value) });
+}
+
+// Autosave
+let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+	isDirty,
+	(dirty) => {
+		if (!dirty) return;
+		if (autosaveTimer) clearTimeout(autosaveTimer);
+		autosaveTimer = setTimeout(save, 1500);
+	},
+);
+
+function markDirty(): void {
+	isDirty.value = true;
+}
+
+// ---------- Guide field updates ----------
+function updateGuideField(field: string, value: unknown): void {
+	if (!guide.value) return;
+	(guide.value as any)[field] = value;
+	markDirty();
+}
+
+function updateSlugFromTitle(title: string): void {
+	if (!guide.value) return;
+	guide.value.title = title;
+	if (!guide.value.slug || guide.value.slug === slugify(guide.value.title || "")) {
+		guide.value.slug = slugify(title);
+	}
+	markDirty();
+}
+
+function slugify(value: string): string {
+	return value
+		.toLowerCase()
+		.trim()
+		.replace(/[^\w\s-]/g, "")
+		.replace(/[\s_-]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+}
+
+// ---------- Stage / step helpers ----------
+function generateId(): string {
+	return Math.random().toString(36).slice(2, 12);
+}
+
+function addStage(): void {
+	if (!guide.value) return;
+	const newStage: Stage = {
+		name: generateId(),
+		title: `${__("Stage")} ${guide.value.stages.length + 1}`,
+		steps: [],
+	};
+	guide.value.stages.push(newStage);
+	selectedId.value = newStage.name;
+	markDirty();
+}
+
+function removeStage(si: number): void {
+	if (!guide.value) return;
+	guide.value.stages.splice(si, 1);
+	selectedId.value = null;
+	markDirty();
+}
+
+function moveStage(si: number, dir: -1 | 1): void {
+	if (!guide.value) return;
+	const arr = guide.value.stages;
+	const target = si + dir;
+	if (target < 0 || target >= arr.length) return;
+	[arr[si], arr[target]] = [arr[target], arr[si]];
+	markDirty();
+}
+
+function addStep(stageIdx: number): void {
+	if (!guide.value) return;
+	const newStep: Step = {
+		name: generateId(),
+		idx: guide.value.stages[stageIdx].steps.length + 1,
+		title: `${__("Step")} ${guide.value.stages[stageIdx].steps.length + 1}`,
+		supplies: [],
+		attachments: [],
+	};
+	guide.value.stages[stageIdx].steps.push(newStep);
+	selectedId.value = newStep.name;
+	markDirty();
+}
+
+function removeStep(stageIdx: number, stepIdx: number): void {
+	if (!guide.value) return;
+	guide.value.stages[stageIdx].steps.splice(stepIdx, 1);
+	selectedId.value = null;
+	markDirty();
+}
+
+function moveStep(stageIdx: number, stepIdx: number, dir: -1 | 1): void {
+	if (!guide.value) return;
+	const arr = guide.value.stages[stageIdx].steps;
+	const target = stepIdx + dir;
+	if (target < 0 || target >= arr.length) return;
+	[arr[stepIdx], arr[target]] = [arr[target], arr[stepIdx]];
+	markDirty();
+}
+
+function updateStage(stageIdx: number, field: string, value: unknown): void {
+	if (!guide.value) return;
+	(guide.value.stages[stageIdx] as any)[field] = value;
+	markDirty();
+}
+
+function updateStep(stageIdx: number, stepIdx: number, field: string, value: unknown): void {
+	if (!guide.value) return;
+	(guide.value.stages[stageIdx].steps[stepIdx] as any)[field] = value;
+	markDirty();
+}
+
+function addSupplyToStep(stageIdx: number, stepIdx: number): void {
+	if (!guide.value) return;
+	const step = guide.value.stages[stageIdx].steps[stepIdx];
+	if (!step.supplies) step.supplies = [];
+	step.supplies.push({ name: generateId(), item_name: "", supply_type: "Material" });
+	markDirty();
+}
+
+function removeSupplyFromStep(stageIdx: number, stepIdx: number, supplyIdx: number): void {
+	if (!guide.value) return;
+	guide.value.stages[stageIdx].steps[stepIdx].supplies?.splice(supplyIdx, 1);
+	markDirty();
+}
+
+function updateSupplyInStep(stageIdx: number, stepIdx: number, supplyIdx: number, value: Supply): void {
+	if (!guide.value || !guide.value.stages[stageIdx].steps[stepIdx].supplies) return;
+	guide.value.stages[stageIdx].steps[stepIdx].supplies![supplyIdx] = value;
+	markDirty();
+}
+
+// Guide-level supplies (from drawer)
+function addGuideLevelSupply(): void {
+	if (!guide.value) return;
+	guide.value.supplies.push({ name: generateId(), item_name: "", supply_type: "Material" });
+	markDirty();
+}
+
+function updateGuideLevelSupply(idx: number, value: Supply): void {
+	if (!guide.value) return;
+	guide.value.supplies[idx] = value;
+	markDirty();
+}
+
+function removeGuideLevelSupply(idx: number): void {
+	if (!guide.value) return;
+	guide.value.supplies.splice(idx, 1);
+	markDirty();
+}
+
+// All supplies (for drawer — guide-level only; step-level are in stages)
+const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? []);
+
+const statusColors: Record<string, string> = {
+	Draft: "gray",
+	Published: "green",
+	Archived: "orange",
+};
+</script>
+
+<template>
+	<BLayout :full-page="true">
+		<div v-if="guide" class="flex flex-col h-screen overflow-hidden">
+			<!-- Topbar -->
+			<div class="shrink-0 border-b border-gray-200 bg-white px-4 py-2 flex items-center gap-3 flex-wrap">
+				<!-- cover image placeholder -->
+				<div class="w-10 h-10 rounded bg-gradient-to-br from-blue-100 to-gray-200 shrink-0 overflow-hidden">
+					<img v-if="guide.cover_image" :src="guide.cover_image" class="w-full h-full object-cover" />
+				</div>
+
+				<!-- title -->
+				<input
+					type="text"
+					:value="guide.title"
+					:placeholder="__('Guide title')"
+					class="text-lg font-semibold border-0 focus:outline-none flex-1 min-w-0"
+					@input="updateSlugFromTitle(($event.target as HTMLInputElement).value)"
+				/>
+
+				<!-- status -->
+				<select
+					:value="guide.status"
+					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+					@change="updateGuideField('status', ($event.target as HTMLSelectElement).value)"
+				>
+					<option>Draft</option>
+					<option>Published</option>
+					<option>Archived</option>
+				</select>
+
+				<!-- difficulty -->
+				<select
+					:value="guide.difficulty"
+					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+					@change="updateGuideField('difficulty', ($event.target as HTMLSelectElement).value)"
+				>
+					<option value="">{{ __("Difficulty") }}</option>
+					<option>Beginner</option>
+					<option>Intermediate</option>
+					<option>Advanced</option>
+				</select>
+
+				<!-- display mode -->
+				<select
+					:value="guide.display_mode"
+					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+					@change="updateGuideField('display_mode', ($event.target as HTMLSelectElement).value)"
+				>
+					<option>Stepped Reader</option>
+					<option>Slideshow</option>
+					<option>Printable</option>
+				</select>
+
+				<div class="flex items-center gap-2 ml-auto">
+					<!-- supplies toggle -->
+					<button
+						type="button"
+						class="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 border border-gray-200 rounded px-2 py-1"
+						@click="suppliesDrawerOpen = !suppliesDrawerOpen"
+					>
+						<LucidePackage class="w-4 h-4" />
+						{{ allGuideLevelSupplies.length }}
+					</button>
+
+					<!-- preview -->
+					<a
+						v-if="guide.slug"
+						:href="`/bookings-ui/creation-guides/${guide.slug}`"
+						target="_blank"
+						class="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 border border-gray-200 rounded px-2 py-1"
+					>
+						<LucideEye class="w-4 h-4" />
+						{{ __("Preview") }}
+					</a>
+
+					<!-- save -->
+					<button
+						type="button"
+						:class="[
+							'flex items-center gap-1.5 text-sm px-3 py-1 rounded transition-colors',
+							isDirty ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-100 text-gray-500',
+						]"
+						:disabled="saving"
+						@click="save"
+					>
+						<LucideSave v-if="saveLabel === 'save'" class="w-4 h-4" />
+						<div v-else-if="saveLabel === 'saving'" class="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+						<LucideCheck v-else class="w-4 h-4" />
+						{{ saveLabel === "saving" ? __("Saving…") : saveLabel === "saved" ? __("Saved") : __("Save") }}
+					</button>
+				</div>
+			</div>
+
+			<!-- Main editor area -->
+			<div class="flex flex-1 overflow-hidden">
+				<!-- Outline panel -->
+				<div class="w-64 shrink-0 border-r border-gray-200 bg-gray-50 overflow-y-auto p-2">
+					<BGuideOutlinePanel
+						:stages="guide.stages"
+						:selected-id="selectedId"
+						@select="(id) => (selectedId = id)"
+						@add-stage="addStage"
+						@add-step="addStep"
+						@remove-stage="removeStage"
+						@remove-step="removeStep"
+						@move-stage="moveStage"
+						@move-step="moveStep"
+					/>
+				</div>
+
+				<!-- Content panel -->
+				<BGuideContentPanel
+					:selected-id="selectedId"
+					:stages="guide.stages"
+					:summary="guide.summary"
+					:estimated-duration="guide.estimated_duration"
+					:open-to-community="guide.open_to_community"
+					:resources="guide.resources"
+					:co-editors="guide.co_editors"
+					@update-guide="updateGuideField"
+					@update-stage="updateStage"
+					@update-step="updateStep"
+					@add-supply-to-step="addSupplyToStep"
+					@remove-supply-from-step="removeSupplyFromStep"
+					@update-supply-in-step="updateSupplyInStep"
+				/>
+			</div>
+
+			<!-- Supplies drawer -->
+			<BGuideSupplyDrawer
+				:supplies="allGuideLevelSupplies"
+				:open="suppliesDrawerOpen"
+				@close="suppliesDrawerOpen = false"
+				@add="addGuideLevelSupply"
+				@update="updateGuideLevelSupply"
+				@remove="removeGuideLevelSupply"
+			/>
+		</div>
+
+		<div v-else class="flex justify-center py-20">
+			<div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+		</div>
+	</BLayout>
+</template>

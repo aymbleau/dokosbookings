@@ -3,13 +3,25 @@ from bookings.ui.api_handlers.account import get_contact_details, set_contact_de
 from bookings.ui.api_handlers.articles import get_help_article, get_help_articles
 from bookings.ui.api_handlers.blog import get_blog_post, list_blog_posts
 from bookings.ui.api_handlers.booking import (
+	get_availabilities_for_cart,
 	get_booking,
 	get_events_for_portal_calendar,
 	get_resources,
 	list_bookings,
-	get_availabilities_for_cart
 )
 from bookings.ui.api_handlers.contract import get_contract, sign_contract
+from bookings.ui.api_handlers.creation_guide import (
+	get_guide,
+	get_guide_for_edit,
+	get_guides_for_resource,
+	get_progress,
+	list_creation_guides,
+	mark_step_done,
+	save_guide,
+	search_creation_guides,
+	submit_edit_proposal,
+	unmark_step_done,
+)
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types
 from bookings.ui.api_handlers.customer import get_customer_details, get_customers, set_customer_details
 from bookings.ui.api_handlers.documents import create_document, get_document

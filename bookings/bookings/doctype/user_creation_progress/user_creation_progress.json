@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-04-16 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "creation_guide",
+  "completed_steps",
+  "last_active_step",
+  "completed_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "creation_guide",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Creation Guide",
+   "options": "Creation Guide",
+   "reqd": 1
+  },
+  {
+   "fieldname": "completed_steps",
+   "fieldtype": "JSON",
+   "label": "Completed Steps",
+   "description": "Array of Guide Step row names"
+  },
+  {
+   "fieldname": "last_active_step",
+   "fieldtype": "Data",
+   "label": "Last Active Step"
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-04-16 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "User Creation Progress",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Website User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
