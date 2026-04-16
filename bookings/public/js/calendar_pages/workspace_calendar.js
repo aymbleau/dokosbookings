@@ -106,6 +106,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 	calendar_options() {
 		const options = super.calendar_options();
 		Object.assign(options, {
+			eventMinWidth: 0,
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
 			resourceAreaColumns: this.get_resource_area_columns(),
 			expandRows: true,
