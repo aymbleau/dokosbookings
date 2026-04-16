@@ -20,6 +20,7 @@ import "./index.css";
 import { router } from "./router";
 import { socket } from "./socket";
 import { session } from "./composables/session";
+import translationPlugin from "./translation";
 
 import { registerDokosUiComponents } from "@/dokos-ui/register";
 
@@ -70,6 +71,7 @@ const app = createApp(App);
 app.use(resourcesPlugin);
 app.use(pinia);
 app.use(router);
+app.use(translationPlugin);
 
 for (const c in GLOBAL_COMPONENTS) {
   app.component(c, GLOBAL_COMPONENTS[c]);

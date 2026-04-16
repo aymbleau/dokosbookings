@@ -221,6 +221,30 @@ const routes = [
     component: () => import("@/pages/event-slots/event-slots.vue"),
   },
   {
+    path: "/creation-guides",
+    name: "CreationGuides",
+    component: () => import("@/pages/creation-guides/creation-guides.vue"),
+  },
+  {
+    path: "/creation-guides/new",
+    name: "NewCreationGuide",
+    meta: { auth: true },
+    component: () => import("@/pages/creation-guides/creation-guide-edit.vue"),
+  },
+  {
+    path: "/creation-guides/:slug/edit",
+    name: "EditCreationGuide",
+    props: true,
+    meta: { auth: true },
+    component: () => import("@/pages/creation-guides/creation-guide-edit.vue"),
+  },
+  {
+    path: "/creation-guides/:slug",
+    name: "CreationGuide",
+    props: true,
+    component: () => import("@/pages/creation-guides/creation-guide.vue"),
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "404",
     component: () => import("@/pages/404.vue"),

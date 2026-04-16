@@ -59,6 +59,7 @@ def get_bookings_portal_settings():
 			"tickets_enabled",
 			"links",
 			"perm_management_enabled",
+			"enable_creation_guide",
 			"orders_enabled",
 			"invoices_enabled",
 			"contracts_enabled",
@@ -119,9 +120,8 @@ def get_enabled_features():
 	if frappe.db.exists("Booking Credit Type", {"disabled": 0}):
 		enabled.add("credits")
 
-	if (
-		frappe.db.exists("Booking Contract Type", {"disabled": 0})
-		and frappe.get_single_value("Booking Settings", "contracts_enabled")
+	if frappe.db.exists("Booking Contract Type", {"disabled": 0}) and frappe.get_single_value(
+		"Booking Settings", "contracts_enabled"
 	):
 		enabled.add("contracts")
 

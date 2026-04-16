@@ -10,6 +10,7 @@ import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
 import BResourceBadge from "@/components/BResourceBadge.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
+import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
 import { BAlert, BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
@@ -22,6 +23,11 @@ import { getSessionUserInfo } from "@/composables/session";
 
 const props = defineProps(["resourceId"]);
 
+const guidesResource = createResource({
+  url: "bookings.ui.api.get_guides_for_resource",
+  auto: false,
+});
+
 const res: Resource<booking_resource_t> = createResource({
   auto: true,
   cache: useRoute().fullPath,
@@ -32,6 +38,11 @@ const res: Resource<booking_resource_t> = createResource({
 });
 
 const userInfo = getSessionUserInfo()
+
+watch(
+  () => res.data?.name,
+  (name) => { if (name) guidesResource.fetch({ resource_name: name }); },
+);
 
 const inEditMode = reactive(new Set());
 const isEditable = computed(
@@ -243,6 +254,18 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             </td>
           </tr>
         </table>
+      </section>
+
+      <!-- Creation Guides linked to this resource -->
+      <section v-if="guidesResource.data?.length" class="mt-8">
+        <BHeader2 class="mb-4">{{ __("Creation Guides") }}</BHeader2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <BCreationGuideCard
+            v-for="guide in guidesResource.data"
+            :key="guide.name"
+            :guide="guide"
+          />
+        </div>
       </section>
 
       <!-- <pre class="text-2xs">{{ JSON.stringify(res.data, null, 2) }}</pre> -->
