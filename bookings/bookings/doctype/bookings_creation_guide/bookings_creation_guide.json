@@ -67,8 +67,7 @@
   {
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Image",
-   "reqd": 1
+   "label": "Cover Image"
   },
   {
    "fieldname": "summary",
@@ -195,7 +194,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-16 00:00:00",
+ "modified": "2026-04-17 16:25:08.779926",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Bookings Creation Guide",

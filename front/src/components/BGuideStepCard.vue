@@ -50,7 +50,7 @@ const afterImages = computed(() =>
 	<div
 		:id="`step-${step.name}`"
 		:class="[
-			'rounded-lg border transition-colors duration-200',
+			'rounded-lg border transition-colors duration-200 print:break-inside-avoid',
 			done ? 'border-green-400 bg-green-50/30' : 'border-gray-200 bg-white',
 		]"
 	>
@@ -146,7 +146,7 @@ const afterImages = computed(() =>
 		</div>
 
 		<!-- mark done -->
-		<div v-if="loggedIn" class="flex justify-end px-5 pb-5 pt-1 border-t border-gray-100 mt-1">
+		<div v-if="loggedIn" class="print:hidden flex justify-end px-5 pb-5 pt-1 border-t border-gray-100 mt-1">
 			<label class="flex items-center gap-2 cursor-pointer select-none text-sm text-gray-600 hover:text-gray-900">
 				<input
 					type="checkbox"
