@@ -222,13 +222,9 @@ scheduler_events = {
 	"all": [
 		"bookings.bookings.doctype.resource_booking.resource_booking.clear_draft_bookings",
 	],
-	"cron": {
-		"0 * * * *": [
-			"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest"
-		]
-	},
 	"hourly": [
 		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
+		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
