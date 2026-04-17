@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 	from frappe.types import DF
 
 
-class UserCreationProgress(Document):
+class BookingsUserCreationProgress(Document):
 	# begin: auto-generated types
 	if TYPE_CHECKING:
 		from frappe.types import DF

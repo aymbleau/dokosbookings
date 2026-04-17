@@ -7,6 +7,7 @@
  "field_order": [
   "file_url",
   "file_name",
+  "image_type",
   "step",
   "step_idx"
  ],
@@ -22,6 +23,14 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "File Name"
+  },
+  {
+   "default": "After",
+   "fieldname": "image_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Image Type",
+   "options": "Before\nAfter"
   },
   {
    "fieldname": "step",
@@ -43,7 +52,7 @@
  "modified": "2026-04-16 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Guide Attachment",
+ "name": "Bookings Guide Attachment",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "idx",

@@ -13,11 +13,13 @@ class TestCreationGuide(unittest.TestCase):
 
 	def tearDown(self) -> None:
 		frappe.set_user("Administrator")
-		for name in frappe.get_all("Creation Guide", filters={"title": ("like", "_Test%")}, pluck="name"):
-			frappe.delete_doc("Creation Guide", name, force=True)
+		for name in frappe.get_all(
+			"Bookings Creation Guide", filters={"title": ("like", "_Test%")}, pluck="name"
+		):
+			frappe.delete_doc("Bookings Creation Guide", name, force=True)
 
 	def _make_guide(self, **kwargs) -> "frappe.Document":
-		doc = frappe.new_doc("Creation Guide")
+		doc = frappe.new_doc("Bookings Creation Guide")
 		doc.title = kwargs.get("title", "_Test Guide")
 		doc.summary = kwargs.get("summary", "A test guide")
 		doc.status = kwargs.get("status", "Draft")

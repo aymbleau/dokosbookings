@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 	from frappe.types import DF
 
 
-class GuideEditProposal(Document):
+class BookingsGuideEditProposal(Document):
 	# begin: auto-generated types
 	if TYPE_CHECKING:
 		from frappe.types import DF
@@ -33,16 +33,16 @@ class GuideEditProposal(Document):
 		self._notify_guide_author()
 
 	def _notify_guide_author(self) -> None:
-		author = frappe.db.get_value("Creation Guide", self.creation_guide, "author")
+		author = frappe.db.get_value("Bookings Creation Guide", self.creation_guide, "author")
 		if not author or author == self.proposed_by:
 			return
 
-		guide_title = frappe.db.get_value("Creation Guide", self.creation_guide, "title")
+		guide_title = frappe.db.get_value("Bookings Creation Guide", self.creation_guide, "title")
 		notification = frappe.new_doc("Notification Log")
 		notification.subject = _("New edit proposal for '{0}'").format(guide_title)
 		notification.for_user = author
 		notification.from_user = self.proposed_by
 		notification.type = "Alert"
-		notification.document_type = "Guide Edit Proposal"
+		notification.document_type = "Bookings Guide Edit Proposal"
 		notification.document_name = self.name
 		notification.insert(ignore_permissions=True)

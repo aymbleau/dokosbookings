@@ -1,11 +1,11 @@
 {
  "actions": [],
- "allow_rename": 1,
- "autoname": "field:slug",
+ "autoname": "naming_series:",
  "creation": "2026-04-16 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "title",
   "slug",
   "status",
@@ -34,6 +34,14 @@
  ],
  "fields": [
   {
+   "default": "GUIDE-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "GUIDE-.####"
+  },
+  {
    "fieldname": "title",
    "fieldtype": "Data",
    "in_global_search": 1,
@@ -42,7 +50,7 @@
    "reqd": 1
   },
   {
-   "description": "URL-friendly identifier, auto-generated from title",
+   "description": "URL-friendly identifier, auto-generated from the document name",
    "fieldname": "slug",
    "fieldtype": "Data",
    "label": "Slug",
@@ -59,7 +67,8 @@
   {
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Image"
+   "label": "Cover Image",
+   "reqd": 1
   },
   {
    "fieldname": "summary",
@@ -119,7 +128,7 @@
    "fieldname": "stages",
    "fieldtype": "Table",
    "label": "Stages",
-   "options": "Guide Stage"
+   "options": "Bookings Guide Stage"
   },
   {
    "fieldname": "steps_section",
@@ -130,7 +139,7 @@
    "fieldname": "steps",
    "fieldtype": "Table",
    "label": "Steps",
-   "options": "Guide Step"
+   "options": "Bookings Guide Step"
   },
   {
    "collapsible": 1,
@@ -142,7 +151,7 @@
    "fieldname": "attachments",
    "fieldtype": "Table",
    "label": "Attachments",
-   "options": "Guide Attachment"
+   "options": "Bookings Guide Attachment"
   },
   {
    "fieldname": "supplies_tab",
@@ -153,7 +162,7 @@
    "fieldname": "supplies",
    "fieldtype": "Table",
    "label": "Supplies",
-   "options": "Guide Supply"
+   "options": "Bookings Guide Supply"
   },
   {
    "fieldname": "settings_tab",
@@ -164,7 +173,7 @@
    "fieldname": "co_editors",
    "fieldtype": "Table",
    "label": "Co-Editors",
-   "options": "Guide Editor"
+   "options": "Bookings Guide Editor"
   },
   {
    "fieldname": "resources_section",
@@ -175,22 +184,22 @@
    "fieldname": "resources",
    "fieldtype": "Table",
    "label": "Resources",
-   "options": "Guide Resource"
+   "options": "Bookings Guide Resource"
   },
   {
    "fieldname": "tags",
    "fieldtype": "Table MultiSelect",
    "label": "Tags",
-   "options": "Creation Guide Tags"
+   "options": "Bookings Creation Guide Tags"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-16 18:50:48.647392",
+ "modified": "2026-04-16 00:00:00",
  "modified_by": "Administrator",
  "module": "Bookings",
- "name": "Creation Guide",
- "naming_rule": "By fieldname",
+ "name": "Bookings Creation Guide",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
