@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class GuideStage(Document):
+class BookingsGuideStage(Document):
 	pass

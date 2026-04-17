@@ -17,7 +17,7 @@ from frappe.utils import generate_hash, now_datetime, nowdate
 def _can_write(doc: Any, user: str | None = None) -> bool:
 	"""Return True if *user* may edit *doc* (CreationGuide document or name)."""
 	if isinstance(doc, str):
-		doc = frappe.get_doc("Creation Guide", doc)
+		doc = frappe.get_doc("Bookings Creation Guide", doc)
 	return doc.can_write(user or frappe.session.user)
 
 
@@ -71,6 +71,7 @@ def _attachment_to_dict(row: Any) -> dict:
 		"idx": row.idx,
 		"file_url": row.file_url or "",
 		"file_name": row.file_name or "",
+		"image_type": row.image_type or "After",
 		"step": row.step or "",
 		"step_idx": row.step_idx or 0,
 	}
@@ -117,7 +118,9 @@ def _build_nested_guide(doc: Any) -> list[dict]:
 def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 	"""Explode nested guide_data back into flat child tables and save."""
 	doc.title = guide_data.get("title", doc.title)
-	doc.slug = guide_data.get("slug", doc.slug) or doc.slug
+	# Only allow overriding slug on existing docs (new docs get slug from name via after_insert)
+	if doc.name and guide_data.get("slug"):
+		doc.slug = guide_data["slug"]
 	doc.status = guide_data.get("status", doc.status)
 	doc.summary = guide_data.get("summary", doc.summary)
 	doc.cover_image = guide_data.get("cover_image", doc.cover_image)
@@ -202,6 +205,7 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 						"name": att_data.get("name") or generate_hash(length=10),
 						"file_url": att_data.get("file_url", ""),
 						"file_name": att_data.get("file_name", ""),
+						"image_type": att_data.get("image_type", "After"),
 						"step": step_name,
 						"step_idx": step_idx,
 					},
@@ -232,13 +236,13 @@ def _get_progress_for_user(guide_name: str, user: str) -> dict:
 	if user == "Guest":
 		return {}
 	progress_name = frappe.db.get_value(
-		"User Creation Progress",
+		"Bookings User Creation Progress",
 		{"user": user, "creation_guide": guide_name},
 		"name",
 	)
 	if not progress_name:
 		return {"completed_steps": [], "last_active_step": None}
-	prog = frappe.get_doc("User Creation Progress", progress_name)
+	prog = frappe.get_doc("Bookings User Creation Progress", progress_name)
 	return {
 		"completed_steps": prog.get_completed_steps(),
 		"last_active_step": prog.last_active_step or None,
@@ -262,10 +266,10 @@ def _guide_card_dict(doc: Any) -> dict:
 
 
 def _get_guide_doc_by_slug(slug: str) -> Any:
-	name = frappe.db.get_value("Creation Guide", {"slug": slug}, "name")
+	name = frappe.db.get_value("Bookings Creation Guide", {"slug": slug}, "name")
 	if not name:
-		frappe.throw(_("Creation Guide not found"), frappe.DoesNotExistError)
-	return frappe.get_doc("Creation Guide", name)
+		frappe.throw(_("Bookings Creation Guide not found"), frappe.DoesNotExistError)
+	return frappe.get_doc("Bookings Creation Guide", name)
 
 
 # ---------------------------------------------------------------------------
@@ -283,8 +287,13 @@ def list_creation_guides(
 	limit: int = 20,
 	offset: int = 0,
 ) -> dict:
-	"""Return paginated list of published Creation Guides."""
-	filters: list = [["status", "=", "Published"]]
+	"""Return paginated list of published Bookings Creation Guides."""
+	user = frappe.session.user
+	filters: list = []
+	or_filters: list = [["status", "=", "Published"]]
+
+	if user != "Guest":
+		or_filters.append(["author", "=", user])
 
 	if difficulty:
 		diff_list = json.loads(difficulty) if isinstance(difficulty, str) else difficulty
@@ -304,8 +313,9 @@ def list_creation_guides(
 	order_by = order_map.get(sort, "published_on desc")
 
 	guides = frappe.get_all(
-		"Creation Guide",
+		"Bookings Creation Guide",
 		filters=filters,
+		or_filters=or_filters,
 		fields=[
 			"name",
 			"slug",
@@ -323,7 +333,9 @@ def list_creation_guides(
 		start=int(offset),
 	)
 
-	total = frappe.db.count("Creation Guide", filters=dict(status="Published"))
+	total = len(
+		frappe.get_all("Bookings Creation Guide", filters=filters, or_filters=or_filters, pluck="name")
+	)
 
 	# Enrich with author full name and tags
 	for guide in guides:
@@ -332,7 +344,7 @@ def list_creation_guides(
 		)
 		guide["tags"] = frappe.get_all(
 			"Tag Link",
-			filters={"document_type": "Creation Guide", "document_name": guide["name"]},
+			filters={"document_type": "Bookings Creation Guide", "document_name": guide["name"]},
 			pluck="tag",
 		)
 
@@ -347,34 +359,51 @@ def list_creation_guides(
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def search_creation_guides(query: str, limit: int = 20) -> dict:
-	"""Full-text search over Creation Guide title, summary, and tags."""
+	"""Full-text search over Bookings Creation Guide title, summary, and tags."""
 	if not query or len(query.strip()) < 2:
 		return {"items": [], "total": 0}
 
 	q = f"%{query.strip()}%"
-	results = frappe.get_all(
-		"Creation Guide",
-		filters=[
-			["status", "=", "Published"],
-			["title", "like", q],
-		],
-		or_filters=[
-			["summary", "like", q],
-		],
-		fields=[
-			"name",
-			"slug",
-			"title",
-			"cover_image",
-			"summary",
-			"difficulty",
-			"estimated_duration",
-			"author",
-			"published_on",
-			"view_count",
-		],
-		limit=int(limit),
+	user = frappe.session.user
+
+	tagged_guides = frappe.get_all(
+		"Tag Link",
+		filters={"document_type": "Bookings Creation Guide", "tag": ("like", q)},
+		pluck="document_name",
 	)
+
+	BookingsCreationGuide = frappe.qb.DocType("Bookings Creation Guide")
+	q_obj = (
+		frappe.qb.from_(BookingsCreationGuide)
+		.select(
+			BookingsCreationGuide.name,
+			BookingsCreationGuide.slug,
+			BookingsCreationGuide.title,
+			BookingsCreationGuide.cover_image,
+			BookingsCreationGuide.summary,
+			BookingsCreationGuide.difficulty,
+			BookingsCreationGuide.estimated_duration,
+			BookingsCreationGuide.author,
+			BookingsCreationGuide.published_on,
+			BookingsCreationGuide.view_count,
+		)
+		.limit(int(limit))
+	)
+
+	search_cond = (BookingsCreationGuide.title.like(q)) | (BookingsCreationGuide.summary.like(q))
+	if tagged_guides:
+		search_cond = search_cond | (BookingsCreationGuide.name.isin(tagged_guides))
+
+	q_obj = q_obj.where(search_cond)
+
+	if user != "Guest":
+		q_obj = q_obj.where(
+			(BookingsCreationGuide.status == "Published") | (BookingsCreationGuide.author == user)
+		)
+	else:
+		q_obj = q_obj.where(BookingsCreationGuide.status == "Published")
+
+	results = q_obj.run(as_dict=True)
 
 	for guide in results:
 		guide["author_full_name"] = (
@@ -382,7 +411,7 @@ def search_creation_guides(query: str, limit: int = 20) -> dict:
 		)
 		guide["tags"] = frappe.get_all(
 			"Tag Link",
-			filters={"document_type": "Creation Guide", "document_name": guide["name"]},
+			filters={"document_type": "Bookings Creation Guide", "document_name": guide["name"]},
 			pluck="tag",
 		)
 
@@ -399,7 +428,7 @@ def get_guide(slug: str) -> dict:
 		frappe.throw(_("This guide is not published yet."), frappe.PermissionError)
 
 	# Increment view count without triggering full save
-	frappe.db.set_value("Creation Guide", doc.name, "view_count", (doc.view_count or 0) + 1)
+	frappe.db.set_value("Bookings Creation Guide", doc.name, "view_count", (doc.view_count or 0) + 1)
 
 	nested_stages = _build_nested_guide(doc)
 
@@ -422,7 +451,7 @@ def get_guide(slug: str) -> dict:
 
 	tags = frappe.get_all(
 		"Tag Link",
-		filters={"document_type": "Creation Guide", "document_name": doc.name},
+		filters={"document_type": "Bookings Creation Guide", "document_name": doc.name},
 		pluck="tag",
 	)
 
@@ -484,7 +513,7 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 	nested_stages = _build_nested_guide(doc)
 	tags = frappe.get_all(
 		"Tag Link",
-		filters={"document_type": "Creation Guide", "document_name": doc.name},
+		filters={"document_type": "Bookings Creation Guide", "document_name": doc.name},
 		pluck="tag",
 	)
 
@@ -512,7 +541,7 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def save_guide(guide_data: str | dict) -> dict:
-	"""Create or update a Creation Guide from nested guide_data."""
+	"""Create or update a Bookings Creation Guide from nested guide_data."""
 	if isinstance(guide_data, str):
 		guide_data = json.loads(guide_data)
 
@@ -520,11 +549,11 @@ def save_guide(guide_data: str | dict) -> dict:
 	guide_name = guide_data.get("name")
 
 	if guide_name:
-		doc = frappe.get_doc("Creation Guide", guide_name)
+		doc = frappe.get_doc("Bookings Creation Guide", guide_name)
 		if not _can_write(doc, user):
 			frappe.throw(_("You do not have permission to edit this guide."), frappe.PermissionError)
 	else:
-		doc = frappe.new_doc("Creation Guide")
+		doc = frappe.new_doc("Bookings Creation Guide")
 		doc.author = user
 
 	_flatten_and_save(doc, guide_data)
@@ -536,18 +565,18 @@ def save_guide(guide_data: str | dict) -> dict:
 def mark_step_done(guide_name: str, step_name: str) -> dict:
 	"""Mark a step as done for the current user."""
 	user = frappe.session.user
-	total_steps = frappe.db.count("Guide Step", filters={"parent": guide_name})
+	total_steps = frappe.db.count("Bookings Guide Step", filters={"parent": guide_name})
 
 	progress_name = frappe.db.get_value(
-		"User Creation Progress",
+		"Bookings User Creation Progress",
 		{"user": user, "creation_guide": guide_name},
 		"name",
 	)
 
 	if progress_name:
-		prog = frappe.get_doc("User Creation Progress", progress_name)
+		prog = frappe.get_doc("Bookings User Creation Progress", progress_name)
 	else:
-		prog = frappe.new_doc("User Creation Progress")
+		prog = frappe.new_doc("Bookings User Creation Progress")
 		prog.user = user
 		prog.creation_guide = guide_name
 
@@ -564,7 +593,7 @@ def unmark_step_done(guide_name: str, step_name: str) -> dict:
 	"""Remove a step from the current user's completed list."""
 	user = frappe.session.user
 	progress_name = frappe.db.get_value(
-		"User Creation Progress",
+		"Bookings User Creation Progress",
 		{"user": user, "creation_guide": guide_name},
 		"name",
 	)
@@ -572,7 +601,7 @@ def unmark_step_done(guide_name: str, step_name: str) -> dict:
 	if not progress_name:
 		return {"completed_steps": []}
 
-	prog = frappe.get_doc("User Creation Progress", progress_name)
+	prog = frappe.get_doc("Bookings User Creation Progress", progress_name)
 	prog.unmark_done(step_name)
 
 	return {"completed_steps": prog.get_completed_steps()}
@@ -592,12 +621,12 @@ def submit_edit_proposal(
 	proposed_content: str,
 ) -> dict:
 	"""Submit a community edit proposal for a published guide."""
-	guide = frappe.get_doc("Creation Guide", guide_name)
+	guide = frappe.get_doc("Bookings Creation Guide", guide_name)
 
 	if not guide.open_to_community:
 		frappe.throw(_("This guide is not open to community edits."))
 
-	proposal = frappe.new_doc("Guide Edit Proposal")
+	proposal = frappe.new_doc("Bookings Guide Edit Proposal")
 	proposal.creation_guide = guide_name
 	proposal.proposed_by = frappe.session.user
 	proposal.target_type = target_type
@@ -611,9 +640,9 @@ def submit_edit_proposal(
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def get_guides_for_resource(resource_name: str) -> list[dict]:
-	"""Return published Creation Guides linked to a given Booking Resource."""
+	"""Return published Bookings Creation Guides linked to a given Booking Resource."""
 	guide_names = frappe.get_all(
-		"Guide Resource",
+		"Bookings Guide Resource",
 		filters={"resource": resource_name},
 		pluck="parent",
 	)
@@ -621,9 +650,17 @@ def get_guides_for_resource(resource_name: str) -> list[dict]:
 	if not guide_names:
 		return []
 
+	user = frappe.session.user
+	filters: list = [["name", "in", guide_names]]
+	or_filters: list = [["status", "=", "Published"]]
+
+	if user != "Guest":
+		or_filters.append(["author", "=", user])
+
 	guides = frappe.get_all(
-		"Creation Guide",
-		filters={"name": ("in", guide_names), "status": "Published"},
+		"Bookings Creation Guide",
+		filters=filters,
+		or_filters=or_filters,
 		fields=["name", "slug", "title", "cover_image", "difficulty", "estimated_duration", "author"],
 	)
 

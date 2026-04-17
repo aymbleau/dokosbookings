@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class GuideAttachment(Document):
+class BookingsGuideAttachment(Document):
 	pass

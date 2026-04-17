@@ -4,9 +4,9 @@ import BGuideOutlinePanel from "@/components/BGuideOutlinePanel.vue";
 import type { Stage } from "@/components/BGuideOutlinePanel.vue";
 import BGuideSupplyDrawer from "@/components/BGuideSupplyDrawer.vue";
 import type { Supply } from "@/components/BGuideSupplyRow.vue";
-import type { Step } from "@/components/BGuideStepCard.vue";
+import type { Step, Attachment } from "@/components/BGuideStepCard.vue";
 import { getSessionUserInfo } from "@/composables/session";
-import { BBadge, BLayout } from "@/dokos-ui";
+import { BLayout } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -42,6 +42,7 @@ const isDirty = ref(false);
 const saving = ref(false);
 const saveLabel = ref<"save" | "saving" | "saved">("save");
 const suppliesDrawerOpen = ref(false);
+const uploadingCover = ref(false);
 
 useTitle(computed(() => guide.value?.title ? `${__("Edit")} — ${guide.value.title}` : __("New guide")));
 
@@ -117,22 +118,28 @@ function updateGuideField(field: string, value: unknown): void {
 	markDirty();
 }
 
-function updateSlugFromTitle(title: string): void {
-	if (!guide.value) return;
-	guide.value.title = title;
-	if (!guide.value.slug || guide.value.slug === slugify(guide.value.title || "")) {
-		guide.value.slug = slugify(title);
+// ---------- Cover image upload ----------
+async function uploadCoverImage(event: Event): Promise<void> {
+	const file = (event.target as HTMLInputElement).files?.[0];
+	if (!file || !guide.value) return;
+	uploadingCover.value = true;
+	try {
+		const formData = new FormData();
+		formData.append("file", file, file.name);
+		formData.append("is_private", "0");
+		const response = await fetch("/api/method/upload_file", {
+			method: "POST",
+			body: formData,
+			headers: { "X-Frappe-CSRF-Token": (window as any).csrf_token || "" },
+		});
+		const data = await response.json();
+		if (data.message?.file_url) {
+			updateGuideField("cover_image", data.message.file_url);
+		}
+	} finally {
+		uploadingCover.value = false;
+		(event.target as HTMLInputElement).value = "";
 	}
-	markDirty();
-}
-
-function slugify(value: string): string {
-	return value
-		.toLowerCase()
-		.trim()
-		.replace(/[^\w\s-]/g, "")
-		.replace(/[\s_-]+/g, "-")
-		.replace(/^-+|-+$/g, "");
 }
 
 // ---------- Stage / step helpers ----------
@@ -230,6 +237,20 @@ function updateSupplyInStep(stageIdx: number, stepIdx: number, supplyIdx: number
 	markDirty();
 }
 
+function addAttachmentToStep(stageIdx: number, stepIdx: number, attachment: Attachment): void {
+	if (!guide.value) return;
+	const step = guide.value.stages[stageIdx].steps[stepIdx];
+	if (!step.attachments) step.attachments = [];
+	step.attachments.push(attachment);
+	markDirty();
+}
+
+function removeAttachmentFromStep(stageIdx: number, stepIdx: number, attachmentIdx: number): void {
+	if (!guide.value) return;
+	guide.value.stages[stageIdx].steps[stepIdx].attachments?.splice(attachmentIdx, 1);
+	markDirty();
+}
+
 // Guide-level supplies (from drawer)
 function addGuideLevelSupply(): void {
 	if (!guide.value) return;
@@ -249,14 +270,7 @@ function removeGuideLevelSupply(idx: number): void {
 	markDirty();
 }
 
-// All supplies (for drawer — guide-level only; step-level are in stages)
 const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? []);
-
-const statusColors: Record<string, string> = {
-	Draft: "gray",
-	Published: "green",
-	Archived: "orange",
-};
 </script>
 
 <template>
@@ -264,19 +278,32 @@ const statusColors: Record<string, string> = {
 		<div v-if="guide" class="flex flex-col h-screen overflow-hidden">
 			<!-- Topbar -->
 			<div class="shrink-0 border-b border-gray-200 bg-white px-4 py-2 flex items-center gap-3 flex-wrap">
-				<!-- cover image placeholder -->
-				<div class="w-10 h-10 rounded bg-gradient-to-br from-blue-100 to-gray-200 shrink-0 overflow-hidden">
+				<!-- cover image — click to upload -->
+				<label class="relative w-10 h-10 rounded bg-gradient-to-br from-blue-100 to-gray-200 shrink-0 overflow-hidden cursor-pointer group">
 					<img v-if="guide.cover_image" :src="guide.cover_image" class="w-full h-full object-cover" />
-				</div>
+					<div v-else class="w-full h-full flex items-center justify-center text-gray-400">
+						<LucideImage class="w-5 h-5" />
+					</div>
+					<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+						<LucideUpload v-if="!uploadingCover" class="w-4 h-4 text-white" />
+						<div v-else class="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+					</div>
+					<input type="file" accept="image/*" class="hidden" @change="uploadCoverImage" />
+				</label>
 
-				<!-- title -->
+				<!-- title input (slug is generated server-side from name) -->
 				<input
 					type="text"
 					:value="guide.title"
 					:placeholder="__('Guide title')"
 					class="text-lg font-semibold border-0 focus:outline-none flex-1 min-w-0"
-					@input="updateSlugFromTitle(($event.target as HTMLInputElement).value)"
+					@input="updateGuideField('title', ($event.target as HTMLInputElement).value)"
 				/>
+
+				<!-- slug read-only display -->
+				<span v-if="guide.slug" class="text-xs text-gray-400 font-mono hidden md:block">
+					/{{ guide.slug }}
+				</span>
 
 				<!-- status -->
 				<select
@@ -384,6 +411,8 @@ const statusColors: Record<string, string> = {
 					@add-supply-to-step="addSupplyToStep"
 					@remove-supply-from-step="removeSupplyFromStep"
 					@update-supply-in-step="updateSupplyInStep"
+					@add-attachment-to-step="addAttachmentToStep"
+					@remove-attachment-from-step="removeAttachmentFromStep"
 				/>
 			</div>
 

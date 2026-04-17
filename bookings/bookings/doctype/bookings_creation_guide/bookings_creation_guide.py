@@ -21,7 +21,7 @@ def _slugify(value: str) -> str:
 	return re.sub(r"[-\s]+", "-", value)
 
 
-class CreationGuide(Document):
+class BookingsCreationGuide(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -30,78 +30,72 @@ class CreationGuide(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from bookings.bookings.doctype.creation_guide_tags.creation_guide_tags import CreationGuideTags
-		from bookings.bookings.doctype.guide_attachment.guide_attachment import GuideAttachment
-		from bookings.bookings.doctype.guide_editor.guide_editor import GuideEditor
-		from bookings.bookings.doctype.guide_resource.guide_resource import GuideResource
-		from bookings.bookings.doctype.guide_stage.guide_stage import GuideStage
-		from bookings.bookings.doctype.guide_step.guide_step import GuideStep
-		from bookings.bookings.doctype.guide_supply.guide_supply import GuideSupply
+		from bookings.bookings.doctype.bookings_creation_guide_tags.bookings_creation_guide_tags import (
+			BookingsCreationGuideTags,
+		)
+		from bookings.bookings.doctype.bookings_guide_attachment.bookings_guide_attachment import (
+			BookingsGuideAttachment,
+		)
+		from bookings.bookings.doctype.bookings_guide_editor.bookings_guide_editor import BookingsGuideEditor
+		from bookings.bookings.doctype.bookings_guide_resource.bookings_guide_resource import (
+			BookingsGuideResource,
+		)
+		from bookings.bookings.doctype.bookings_guide_stage.bookings_guide_stage import BookingsGuideStage
+		from bookings.bookings.doctype.bookings_guide_step.bookings_guide_step import BookingsGuideStep
+		from bookings.bookings.doctype.bookings_guide_supply.bookings_guide_supply import BookingsGuideSupply
 
-		attachments: DF.Table[GuideAttachment]
+		attachments: DF.Table[BookingsGuideAttachment]
 		author: DF.Link | None
-		co_editors: DF.Table[GuideEditor]
-		cover_image: DF.AttachImage | None
+		co_editors: DF.Table[BookingsGuideEditor]
+		cover_image: DF.AttachImage
 		difficulty: DF.Literal["", "Beginner", "Intermediate", "Advanced"]
 		display_mode: DF.Literal["Stepped Reader", "Slideshow", "Printable"]
 		estimated_duration: DF.Duration | None
+		naming_series: DF.Literal["GUIDE-.####"]
 		open_to_community: DF.Check
 		published_on: DF.Date | None
-		resources: DF.Table[GuideResource]
+		resources: DF.Table[BookingsGuideResource]
 		slug: DF.Data | None
-		stages: DF.Table[GuideStage]
+		stages: DF.Table[BookingsGuideStage]
 		status: DF.Literal["Draft", "Published", "Archived"]
-		steps: DF.Table[GuideStep]
+		steps: DF.Table[BookingsGuideStep]
 		summary: DF.SmallText | None
-		supplies: DF.Table[GuideSupply]
-		tags: DF.TableMultiSelect[CreationGuideTags]
+		supplies: DF.Table[BookingsGuideSupply]
+		tags: DF.TableMultiSelect[BookingsCreationGuideTags]
 		title: DF.Data
 		view_count: DF.Int
 	# end: auto-generated types
 
 	def before_insert(self) -> None:
-		self._ensure_slug()
 		self._set_author()
 
+	def after_insert(self) -> None:
+		# Name is available after insert — derive slug from it
+		self._ensure_slug_from_name()
+		frappe.db.set_value("Bookings Creation Guide", self.name, "slug", self.slug)
+
 	def before_save(self) -> None:
-		self._ensure_slug()
+		if not self.slug and self.name:
+			self._ensure_slug_from_name()
 		if self.status == "Published" and not self.published_on:
 			self.published_on = nowdate()
 
 	def validate(self) -> None:
-		self._validate_slug_unique()
 		if self.status == "Published":
 			self._validate_publishable()
 
-	def _ensure_slug(self) -> None:
-		if not self.slug and self.title:
-			self.slug = self._generate_unique_slug(self.title)
-		elif self.slug:
-			self.slug = _slugify(self.slug)
+	def _ensure_slug_from_name(self) -> None:
+		"""Set slug from the auto-generated document name (e.g. GUIDE-0001 → guide-0001)."""
+		if self.name and not self.slug:
+			self.slug = _slugify(self.name)
 
 	def _set_author(self) -> None:
 		if not self.author:
 			self.author = frappe.session.user
 
-	def _generate_unique_slug(self, title: str) -> str:
-		base = _slugify(title)
-		slug = base
-		counter = 1
-		while frappe.db.exists("Creation Guide", slug):
-			slug = f"{base}-{counter}"
-			counter += 1
-		return slug
-
-	def _validate_slug_unique(self) -> None:
-		existing = frappe.db.get_value(
-			"Creation Guide",
-			{"slug": self.slug, "name": ("!=", self.name)},
-			"name",
-		)
-		if existing:
-			frappe.throw(_("A Creation Guide with the slug '{0}' already exists.").format(self.slug))
-
 	def _validate_publishable(self) -> None:
+		if not self.cover_image:
+			frappe.throw(_("Please add a cover image before publishing."))
 		if not self.summary:
 			frappe.throw(_("Please add a summary before publishing."))
 		if not self.stages:
@@ -114,7 +108,7 @@ class CreationGuide(Document):
 		user = user or frappe.session.user
 		if user == "Guest":
 			return False
-		if ["System Manager", "Fablab Manager"] in frappe.get_roles(user):
+		if set(frappe.get_roles(user)) & {"System Manager", "Fablab Manager"}:
 			return True
 		if self.author == user:
 			return True

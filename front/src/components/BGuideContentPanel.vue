@@ -2,14 +2,13 @@
 import BGuideSupplyRow from "@/components/BGuideSupplyRow.vue";
 import type { Supply } from "@/components/BGuideSupplyRow.vue";
 import type { Stage } from "@/components/BGuideOutlinePanel.vue";
-import type { Step } from "@/components/BGuideStepCard.vue";
+import type { Step, Attachment } from "@/components/BGuideStepCard.vue";
 import { BTextEditor } from "@/dokos-ui";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps<{
 	selectedId: string | null;
 	stages: Stage[];
-	// guide-level fields for metadata panel
 	summary: string;
 	estimatedDuration: number;
 	openToCommunity: boolean;
@@ -24,9 +23,10 @@ const emit = defineEmits<{
 	(e: "add-supply-to-step", stageIdx: number, stepIdx: number): void;
 	(e: "remove-supply-from-step", stageIdx: number, stepIdx: number, supplyIdx: number): void;
 	(e: "update-supply-in-step", stageIdx: number, stepIdx: number, supplyIdx: number, value: Supply): void;
+	(e: "add-attachment-to-step", stageIdx: number, stepIdx: number, attachment: Attachment): void;
+	(e: "remove-attachment-from-step", stageIdx: number, stepIdx: number, attachmentIdx: number): void;
 }>();
 
-// Resolve what's selected
 const selectedStageIdx = computed(() => {
 	if (!props.selectedId || props.selectedId === "__guide__") return -1;
 	return props.stages.findIndex((s) => s.name === props.selectedId);
@@ -49,6 +49,60 @@ const currentStep = computed<Step | null>(() => {
 	const info = selectedStepInfo.value;
 	return info ? props.stages[info.stageIdx].steps[info.stepIdx] : null;
 });
+
+const uploading = ref<Record<string, boolean>>({});
+
+async function uploadImage(
+	event: Event,
+	stageIdx: number,
+	stepIdx: number,
+	imageType: "Before" | "After",
+): Promise<void> {
+	const file = (event.target as HTMLInputElement).files?.[0];
+	if (!file) return;
+	const key = `${stageIdx}-${stepIdx}-${imageType}`;
+	uploading.value[key] = true;
+	try {
+		const formData = new FormData();
+		formData.append("file", file, file.name);
+		formData.append("is_private", "0");
+		const response = await fetch("/api/method/upload_file", {
+			method: "POST",
+			body: formData,
+			headers: { "X-Frappe-CSRF-Token": (window as any).csrf_token || "" },
+		});
+		const data = await response.json();
+		if (data.message?.file_url) {
+			emit("add-attachment-to-step", stageIdx, stepIdx, {
+				name: Math.random().toString(36).slice(2, 12),
+				file_url: data.message.file_url,
+				file_name: file.name,
+				image_type: imageType,
+			});
+		}
+	} finally {
+		uploading.value[key] = false;
+		(event.target as HTMLInputElement).value = "";
+	}
+}
+
+function beforeImages(step: Step) {
+	return (step.attachments ?? []).filter(
+		(a) => /\.(jpe?g|png|webp|gif)$/i.test(a.file_url ?? "") && (a.image_type ?? "After") === "Before",
+	);
+}
+
+function afterImages(step: Step) {
+	return (step.attachments ?? []).filter(
+		(a) => /\.(jpe?g|png|webp|gif)$/i.test(a.file_url ?? "") && (a.image_type ?? "After") === "After",
+	);
+}
+
+function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachment): void {
+	const step = props.stages[stageIdx].steps[stepIdx];
+	const idx = (step.attachments ?? []).findIndex((a) => a.name === attachment.name);
+	if (idx !== -1) emit("remove-attachment-from-step", stageIdx, stepIdx, idx);
+}
 </script>
 
 <template>
@@ -93,6 +147,7 @@ const currentStep = computed<Step | null>(() => {
 			<div>
 				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Description") }}</label>
 				<BTextEditor
+					:key="`stage-desc-${currentStage.name}`"
 					:content="currentStage.description ?? ''"
 					@change="emit('update-stage', selectedStageIdx, 'description', $event)"
 				/>
@@ -100,7 +155,7 @@ const currentStep = computed<Step | null>(() => {
 		</div>
 
 		<!-- Step editor -->
-		<div v-else-if="currentStep && selectedStepInfo" class="space-y-4 max-w-2xl">
+		<div v-else-if="currentStep && selectedStepInfo" class="space-y-5 max-w-2xl">
 			<div>
 				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Step title") }}</label>
 				<input
@@ -110,9 +165,47 @@ const currentStep = computed<Step | null>(() => {
 					@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'title', ($event.target as HTMLInputElement).value)"
 				/>
 			</div>
+
+			<!-- Before images -->
+			<div>
+				<label class="block text-xs font-medium text-gray-500 mb-2">
+					{{ __("Before image (optional)") }}
+				</label>
+				<div class="grid grid-cols-2 gap-2 mb-2">
+					<div
+						v-for="img in beforeImages(currentStep)"
+						:key="img.name"
+						class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+					>
+						<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
+						<button
+							type="button"
+							class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+							@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
+						>
+							<LucideX class="w-3 h-3" />
+						</button>
+					</div>
+				</div>
+				<label
+					class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+					:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] }"
+				>
+					<LucideImagePlus class="w-3.5 h-3.5" />
+					{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] ? __("Uploading…") : __("Add before image") }}
+					<input
+						type="file"
+						accept="image/*"
+						class="hidden"
+						@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'Before')"
+					/>
+				</label>
+			</div>
+
 			<div>
 				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Instructions") }}</label>
 				<BTextEditor
+					:key="`step-inst-${currentStep.name}`"
 					:content="currentStep.instructions ?? ''"
 					@change="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'instructions', $event)"
 				/>
@@ -127,6 +220,42 @@ const currentStep = computed<Step | null>(() => {
 					class="w-full border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
 					@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'tip', ($event.target as HTMLInputElement).value)"
 				/>
+			</div>
+
+			<!-- After images -->
+			<div>
+				<label class="block text-xs font-medium text-gray-500 mb-2">
+					{{ __("After image (optional)") }}
+				</label>
+				<div class="grid grid-cols-2 gap-2 mb-2">
+					<div
+						v-for="img in afterImages(currentStep)"
+						:key="img.name"
+						class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+					>
+						<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
+						<button
+							type="button"
+							class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+							@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
+						>
+							<LucideX class="w-3 h-3" />
+						</button>
+					</div>
+				</div>
+				<label
+					class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+					:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] }"
+				>
+					<LucideImagePlus class="w-3.5 h-3.5" />
+					{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] ? __("Uploading…") : __("Add after image") }}
+					<input
+						type="file"
+						accept="image/*"
+						class="hidden"
+						@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'After')"
+					/>
+				</label>
 			</div>
 
 			<!-- Supplies for step -->
