@@ -175,7 +175,7 @@ scheduler_events = {
 		"bookings.bookings.doctype.resource_booking.resource_booking.clear_draft_bookings",
 	],
 	"cron": {
-		"* * * * *": [
+		"0 * * * *": [
 			"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest"
 		]
 	},
