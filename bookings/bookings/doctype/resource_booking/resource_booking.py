@@ -198,11 +198,6 @@ class ResourceBooking(Document):
 	def validate(self):
 		self.set_title()
 
-		if self.booking_resource:
-			self.resource_group = frappe.db.get_value(
-				"Booking Resource", self.booking_resource, "group"
-			)
-
 		if self.sync_with_google_calendar and not self.google_calendar:
 			self.google_calendar = frappe.db.get_value(
 				"Booking Resource", self.booking_resource, "google_calendar"
