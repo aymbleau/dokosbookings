@@ -155,5 +155,34 @@ function open_weekly_digest_dialog() {
 			});
 
 			d.show();
+
+			// Hides the minutes from the weekly digest time picker
+			setTimeout(() => {
+				const time_field = d.fields_dict.weekly_digest_day_hour;
+				if (time_field && time_field.datepicker) {
+					time_field.datepicker.update({
+						timeFormat: "hh:00:00",
+						minutesStep: 60
+					});
+
+					if (!document.getElementById("weekly-digest-time-style")) {
+						const style = document.createElement("style");
+						style.id = "weekly-digest-time-style";
+						style.innerHTML = `
+							.weekly-digest-modal-active .datepicker .datepicker--time-row:nth-child(2),
+							.weekly-digest-modal-active .datepicker .datepicker--time-current-minutes,
+							.weekly-digest-modal-active .datepicker .datepicker--time-current-colon {
+								display: none !important;
+							}
+						`;
+						document.head.appendChild(style);
+					}
+					
+					document.body.classList.add("weekly-digest-modal-active");
+					d.onhide = () => {
+						document.body.classList.remove("weekly-digest-modal-active");
+					};
+				}
+			}, 300);
 		});
 }
