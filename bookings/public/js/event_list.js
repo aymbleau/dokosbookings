@@ -156,33 +156,33 @@ function open_weekly_digest_dialog() {
 
 			d.show();
 
-			// Hides the minutes from the weekly digest time picker
-			setTimeout(() => {
-				const time_field = d.fields_dict.weekly_digest_day_hour;
-				if (time_field && time_field.datepicker) {
-					time_field.datepicker.update({
-						timeFormat: "hh:00:00",
-						minutesStep: 60
-					});
+			const DIGEST_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+			const time_field = d.fields_dict.weekly_digest_day_hour;
+			time_field.$input[0].style.display = "none";
 
-					if (!document.getElementById("weekly-digest-time-style")) {
-						const style = document.createElement("style");
-						style.id = "weekly-digest-time-style";
-						style.innerHTML = `
-							.weekly-digest-modal-active .datepicker .datepicker--time-row:nth-child(2),
-							.weekly-digest-modal-active .datepicker .datepicker--time-current-minutes,
-							.weekly-digest-modal-active .datepicker .datepicker--time-current-colon {
-								display: none !important;
-							}
-						`;
-						document.head.appendChild(style);
-					}
-					
-					document.body.classList.add("weekly-digest-modal-active");
-					d.onhide = () => {
-						document.body.classList.remove("weekly-digest-modal-active");
-					};
-				}
-			}, 300);
+			function render_digest_hour_pills(selected) {
+				const wrapper = time_field.$wrapper[0];
+				wrapper.querySelector(".hour-pill-selector")?.remove();
+
+				const container = document.createElement("div");
+				container.className = "hour-pill-selector";
+
+				DIGEST_HOURS.forEach(h => {
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = `hour-pill${h === selected ? " active" : ""}`;
+					btn.textContent = `${String(h).padStart(2, "0")}:00`;
+					btn.addEventListener("click", () => {
+						d.set_value("weekly_digest_day_hour", `${String(h).padStart(2, "0")}:00:00`);
+						render_digest_hour_pills(h);
+					});
+					container.appendChild(btn);
+				});
+
+				wrapper.appendChild(container);
+			}
+
+			const init_hour = parseInt((s?.weekly_digest_day_hour || "09:00:00").split(":")[0]);
+			render_digest_hour_pills(init_hour);
 		});
 }
