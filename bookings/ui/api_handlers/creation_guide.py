@@ -142,6 +142,12 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 			[{"resource": r["resource"], "notes": r.get("notes", "")} for r in resources],
 		)
 
+	# Collect existing names to know which ones are new
+	existing_stages = {r.name for r in doc.get("stages")}
+	existing_steps = {r.name for r in doc.get("steps")}
+	existing_supplies = {r.name for r in doc.get("supplies")}
+	existing_attachments = {r.name for r in doc.get("attachments")}
+
 	# Flatten stages, steps, supplies, attachments
 	doc.set("stages", [])
 	doc.set("steps", [])
@@ -157,6 +163,7 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 			"stages",
 			{
 				"name": stage_name,
+				"__islocal": 1 if stage_name not in existing_stages else 0,
 				"title": stage_data.get("title", ""),
 				"description": stage_data.get("description", ""),
 				"estimated_duration": stage_data.get("estimated_duration") or 0,
@@ -172,6 +179,7 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 				"steps",
 				{
 					"name": step_name,
+					"__islocal": 1 if step_name not in existing_steps else 0,
 					"title": step_data.get("title", ""),
 					"stage": stage_name,
 					"stage_idx": stage_idx,
@@ -183,10 +191,12 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 			)
 
 			for supply_data in step_data.get("supplies", []):
+				supply_name = supply_data.get("name") or generate_hash(length=10)
 				doc.append(
 					"supplies",
 					{
-						"name": supply_data.get("name") or generate_hash(length=10),
+						"name": supply_name,
+						"__islocal": 1 if supply_name not in existing_supplies else 0,
 						"item_name": supply_data.get("item_name", ""),
 						"supply_type": supply_data.get("supply_type", "Material"),
 						"quantity": supply_data.get("quantity") or 0,
@@ -199,10 +209,12 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 				)
 
 			for att_data in step_data.get("attachments", []):
+				att_name = att_data.get("name") or generate_hash(length=10)
 				doc.append(
 					"attachments",
 					{
-						"name": att_data.get("name") or generate_hash(length=10),
+						"name": att_name,
+						"__islocal": 1 if att_name not in existing_attachments else 0,
 						"file_url": att_data.get("file_url", ""),
 						"file_name": att_data.get("file_name", ""),
 						"image_type": att_data.get("image_type", "After"),
@@ -214,10 +226,12 @@ def _flatten_and_save(doc: Any, guide_data: dict) -> None:
 	# Guide-level supplies (no step reference)
 	for supply_data in guide_data.get("supplies", []):
 		if not supply_data.get("step"):
+			supply_name = supply_data.get("name") or generate_hash(length=10)
 			doc.append(
 				"supplies",
 				{
-					"name": supply_data.get("name") or generate_hash(length=10),
+					"name": supply_name,
+					"__islocal": 1 if supply_name not in existing_supplies else 0,
 					"item_name": supply_data.get("item_name", ""),
 					"supply_type": supply_data.get("supply_type", "Material"),
 					"quantity": supply_data.get("quantity") or 0,

@@ -33,9 +33,9 @@ const emit = defineEmits<{
 const slides = computed<FlatSlide[]>(() => {
 	const result: FlatSlide[] = [];
 	let stepNumber = 0;
-	props.stages.forEach((stage, si) => {
+	(props.stages || []).forEach((stage, si) => {
 		result.push({ type: "stage", stageTitle: stage.title, stageDescription: stage.description, stageIndex: si });
-		stage.steps.forEach((step) => {
+		(stage.steps || []).forEach((step) => {
 			stepNumber++;
 			result.push({ type: "step", step, stepNumber, stageIndex: si });
 		});
@@ -70,7 +70,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-	<div class="fixed inset-0 bg-gray-950 text-white z-50 flex flex-col select-none">
+	<div class="fixed inset-0 bg-gray-900 text-white z-50 flex flex-col select-none">
 		<!-- top bar -->
 		<div class="flex items-center justify-between px-6 py-3 border-b border-white/10 shrink-0">
 			<button type="button" class="flex items-center gap-2 text-sm text-white/70 hover:text-white" @click="emit('close')">
@@ -78,7 +78,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 				{{ __("Exit") }}
 			</button>
 			<span class="text-sm font-medium">
-				{{ slides[current]?.stageTitle ?? stages[slides[current]?.stageIndex ?? 0]?.title }}
+				{{ slides[current]?.stageTitle ?? props.stages?.[slides[current]?.stageIndex ?? 0]?.title }}
 			</span>
 			<button
 				type="button"

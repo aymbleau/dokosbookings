@@ -148,8 +148,8 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Description") }}</label>
 				<BTextEditor
 					:key="`stage-desc-${currentStage.name}`"
-					:content="currentStage.description ?? ''"
-					@change="emit('update-stage', selectedStageIdx, 'description', $event)"
+					:modelValue="currentStage.description ?? ''"
+					@update:modelValue="emit('update-stage', selectedStageIdx, 'description', $event)"
 				/>
 			</div>
 		</div>
@@ -206,8 +206,8 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Instructions") }}</label>
 				<BTextEditor
 					:key="`step-inst-${currentStep.name}`"
-					:content="currentStep.instructions ?? ''"
-					@change="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'instructions', $event)"
+					:modelValue="currentStep.instructions ?? ''"
+					@update:modelValue="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'instructions', $event)"
 				/>
 			</div>
 

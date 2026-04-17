@@ -28,26 +28,19 @@ class BookingsCreationGuide(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
-		from bookings.bookings.doctype.bookings_creation_guide_tags.bookings_creation_guide_tags import (
-			BookingsCreationGuideTags,
-		)
-		from bookings.bookings.doctype.bookings_guide_attachment.bookings_guide_attachment import (
-			BookingsGuideAttachment,
-		)
+		from bookings.bookings.doctype.bookings_creation_guide_tags.bookings_creation_guide_tags import BookingsCreationGuideTags
+		from bookings.bookings.doctype.bookings_guide_attachment.bookings_guide_attachment import BookingsGuideAttachment
 		from bookings.bookings.doctype.bookings_guide_editor.bookings_guide_editor import BookingsGuideEditor
-		from bookings.bookings.doctype.bookings_guide_resource.bookings_guide_resource import (
-			BookingsGuideResource,
-		)
+		from bookings.bookings.doctype.bookings_guide_resource.bookings_guide_resource import BookingsGuideResource
 		from bookings.bookings.doctype.bookings_guide_stage.bookings_guide_stage import BookingsGuideStage
 		from bookings.bookings.doctype.bookings_guide_step.bookings_guide_step import BookingsGuideStep
 		from bookings.bookings.doctype.bookings_guide_supply.bookings_guide_supply import BookingsGuideSupply
+		from frappe.types import DF
 
 		attachments: DF.Table[BookingsGuideAttachment]
 		author: DF.Link | None
 		co_editors: DF.Table[BookingsGuideEditor]
-		cover_image: DF.AttachImage
+		cover_image: DF.AttachImage | None
 		difficulty: DF.Literal["", "Beginner", "Intermediate", "Advanced"]
 		display_mode: DF.Literal["Stepped Reader", "Slideshow", "Printable"]
 		estimated_duration: DF.Duration | None

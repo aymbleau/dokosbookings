@@ -89,6 +89,8 @@ function scrollToStep(stepName: string): void {
 }
 
 function printPage(): void {
+	console.log('truc');
+	
 	window.print();
 }
 </script>
@@ -112,23 +114,27 @@ function printPage(): void {
 
 		<BLayoutPage v-if="guide">
 			<!-- Page header -->
-			<BHeader :back-to="true" :title="guide.title">
-				<BHeaderActions>
-					<BBadge
-						v-if="guide.difficulty"
-						:theme="difficultyTheme[guide.difficulty] ?? 'gray'"
-					>
-						{{ guide.difficulty }}
-					</BBadge>
-					<BButton
-						v-if="guide.can_write"
-						variant="ghost"
-						@click="router.push({ name: 'EditCreationGuide', params: { slug: guide.slug } })"
-					>
-						{{ __("Edit") }}
-					</BButton>
-				</BHeaderActions>
-			</BHeader>
+			<div class="print:hidden">
+				<BHeader :back-to="true" :title="guide.title">
+					<BHeaderActions>
+						<BBadge
+							v-if="guide.difficulty"
+							:theme="difficultyTheme[guide.difficulty] ?? 'gray'"
+						>
+							{{ guide.difficulty }}
+						</BBadge>
+						<BButton
+							v-if="guide.can_write"
+							variant="ghost"
+							@click="router.push({ name: 'EditCreationGuide', params: { slug: guide.slug } })"
+						>
+							{{ __("Edit") }}
+						</BButton>
+					</BHeaderActions>
+				</BHeader>
+			</div>
+
+			<h1 class="hidden print:block text-3xl font-bold mb-4">{{ guide.title }}</h1>
 
 			<!-- Cover image -->
 			<section v-if="guide.cover_image" class="mb-6">
@@ -171,7 +177,7 @@ function printPage(): void {
 			</section>
 
 			<!-- Mode switcher -->
-			<div class="flex gap-2 mb-6 border-b border-gray-200 pb-3">
+			<div class="print:hidden flex gap-2 mb-6 border-b border-gray-200 pb-3">
 				<button
 					type="button"
 					class="text-sm px-3 py-1.5 font-medium transition-colors text-blue-600 border-b-2 border-blue-600"
@@ -199,7 +205,7 @@ function printPage(): void {
 			<!-- Stepped reader -->
 			<div class="flex gap-8">
 				<!-- TOC sidebar (desktop) -->
-				<nav class="hidden lg:block w-52 shrink-0">
+				<nav class="print:hidden hidden lg:block w-52 shrink-0">
 					<div class="sticky top-20 space-y-1">
 						<BGuideProgressBar
 							v-if="isLoggedIn"
@@ -255,7 +261,7 @@ function printPage(): void {
 			</div>
 
 			<!-- Footer actions -->
-			<div class="flex items-center justify-between mt-10 pt-6 border-t border-gray-200">
+			<div class="print:hidden flex items-center justify-between mt-10 pt-6 border-t border-gray-200">
 				<button
 					type="button"
 					class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
@@ -281,3 +287,33 @@ function printPage(): void {
 		</BLayoutPage>
 	</BLayout>
 </template>
+
+<style scoped>
+@media print {
+	@page {
+		margin: 0 !important;
+	}
+	:deep(.dokos-ui-layout-page), :deep(.dokos-ui-layout) {
+		padding: 2cm !important;
+		margin: 0 !important;
+		background: white !important;
+		height: auto !important;
+		min-height: auto !important;
+		overflow: visible !important;
+		display: block !important;
+	}
+	:deep(body), :deep(html) {
+		background: white !important;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		height: auto !important;
+		overflow: visible !important;
+	}
+	.print\:hidden {
+		display: none !important;
+	}
+	.space-y-10 > * {
+		break-inside: avoid;
+	}
+}
+</style>
