@@ -53,6 +53,38 @@
 	}
 }
 
+// Hour pill selector — used in dialog and Booking Settings form
+.hour-pill-selector {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 4px 0 6px;
+}
+
+.hour-pill {
+	font-size: var(--text-xs);
+	font-weight: 500;
+	padding: 4px 10px;
+	border-radius: 20px;
+	border: 1px solid var(--border-color);
+	background: var(--control-bg);
+	color: var(--text-color);
+	cursor: pointer;
+	line-height: 1.5;
+	transition: border-color 0.12s, background 0.12s, color 0.12s;
+
+	&:hover {
+		border-color: var(--primary);
+		color: var(--primary);
+	}
+
+	&.active {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: #fff;
+	}
+}
+
 // Dialog-specific overrides — scoped so they don't affect the Booking Settings form
 .weekly-digest-modal {
 	.modal-header {
