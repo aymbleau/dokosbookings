@@ -1,6 +1,37 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
+const DIGEST_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+function render_weekly_digest_hour_pills(frm) {
+	const time_field = frm.get_field("weekly_digest_day_hour");
+	if (!time_field?.$input) return;
+
+	time_field.$input[0].style.display = "none";
+
+	const selected = parseInt((frm.doc.weekly_digest_day_hour || "09:00:00").split(":")[0]);
+	const wrapper = time_field.$wrapper[0];
+	wrapper.querySelector(".hour-pill-selector")?.remove();
+
+	const container = document.createElement("div");
+	container.className = "hour-pill-selector";
+
+	DIGEST_HOURS.forEach(h => {
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = `hour-pill${h === selected ? " active" : ""}`;
+		btn.textContent = `${String(h).padStart(2, "0")}:00`;
+		btn.addEventListener("click", () => {
+			frm.doc.weekly_digest_day_hour = `${String(h).padStart(2, "0")}:00:00`;
+			frm.dirty();
+			render_weekly_digest_hour_pills(frm);
+		});
+		container.appendChild(btn);
+	});
+
+	wrapper.appendChild(container);
+}
+
 function render_weekly_digest_banner(frm) {
 	const field = frm.fields_dict.weekly_digest_banner_html;
 	if (!field) return;
@@ -122,6 +153,7 @@ frappe.ui.form.on("Booking Settings", {
 		}
 
 		render_weekly_digest_banner(frm);
+		render_weekly_digest_hour_pills(frm);
 	},
 
 	weekly_digest_enabled(frm) {

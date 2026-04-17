@@ -71,10 +71,12 @@ class BookingSettings(Document):
 		venue_long_uoms: DF.Table[BookingUOMConversion]
 		venue_units_of_measure: DF.Table[BookingUnitsofMeasure]
 		week_uom: DF.Link | None
+		weekly_digest_day_hour: DF.Time | None
 		weekly_digest_email_group: DF.Link | None
 		weekly_digest_enabled: DF.Check
 		weekly_digest_recipient_type: DF.Literal["Role", "Email Group"]
 		weekly_digest_role: DF.Link | None
+		weekly_digest_week_day: DF.Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 		weekly_digest_weeks_ahead: DF.Int
 	# end: auto-generated types
 
@@ -425,7 +427,7 @@ def test_weekly_event_digest():
 	"""Manually trigger the weekly digest — System Manager only."""
 	if not frappe.has_permission("Booking Settings", ptype="write"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	send_weekly_event_digest()
+	send_weekly_event_digest(force=True)
 
 
 @frappe.whitelist()
@@ -463,11 +465,28 @@ def get_weekly_event_digest_preview():
 	)
 
 
-def send_weekly_event_digest():
-	"""Weekly scheduled task: sends an aggregate digest of upcoming public events to a role or email group."""
+def send_weekly_event_digest(force=False):
+	"""Minutely scheduled task: sends an aggregate digest of upcoming public events to a role or email group if conditions match."""
 	settings = frappe.get_single("Booking Settings")
 	if not settings.weekly_digest_enabled:
 		return
+
+	if not force and settings.weekly_digest_week_day and settings.weekly_digest_day_hour:
+		from frappe.utils import now_datetime
+		now = now_datetime()
+		if now.strftime("%A") != settings.weekly_digest_week_day:
+			return
+		
+		if isinstance(settings.weekly_digest_day_hour, str):
+			parts = settings.weekly_digest_day_hour.split(":")
+			target_hour = int(parts[0])
+			target_minute = int(parts[1]) if len(parts) > 1 else 0
+		else:
+			target_hour = settings.weekly_digest_day_hour.seconds // 3600
+			target_minute = (settings.weekly_digest_day_hour.seconds // 60) % 60
+			
+		if now.hour != target_hour or now.minute != target_minute:
+			return
 
 	today = getdate()
 	end_date = add_days(today, 7 * cint(settings.weekly_digest_weeks_ahead or 1))
