@@ -28,6 +28,41 @@ function render_weekly_digest_banner(frm) {
 }
 
 frappe.ui.form.on("Booking Settings", {
+	onload(frm) {
+		// Hides the minutes from the weekly digest time picker
+		setTimeout(() => {
+			const time_field = frm.get_field("weekly_digest_day_hour");
+			if (time_field && time_field.datepicker) {
+				time_field.datepicker.update({
+					timeFormat: "hh:00:00",
+					minutesStep: 60
+				});
+				
+				if (!document.getElementById("weekly-digest-time-style")) {
+					const style = document.createElement("style");
+					style.id = "weekly-digest-time-style";
+					style.innerHTML = `
+						.weekly-digest-modal-active .datepicker .datepicker--time-row:nth-child(2),
+						.weekly-digest-modal-active .datepicker .datepicker--time-current-minutes,
+						.weekly-digest-modal-active .datepicker .datepicker--time-current-colon {
+							display: none !important;
+						}
+					`;
+					document.head.appendChild(style);
+				}
+
+				const toggle_css = () => document.body.classList.add("weekly-digest-modal-active");
+				time_field.$input.on("focus", toggle_css);
+				time_field.$input.on("click", toggle_css);
+				
+				const original_onHide = time_field.datepicker.opts.onHide;
+				time_field.datepicker.opts.onHide = function(dp, animationCompleted) {
+					document.body.classList.remove("weekly-digest-modal-active");
+					if (original_onHide) original_onHide(dp, animationCompleted);
+				};
+			}
+		}, 500);
+	},
 	refresh: function (frm) {
 		if (!frappe?.boot?.versions?.bookings) {
 			frm.set_intro(
