@@ -1,6 +1,37 @@
 // Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
+const DIGEST_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+function render_weekly_digest_hour_pills(frm) {
+	const time_field = frm.get_field("weekly_digest_day_hour");
+	if (!time_field?.$input) return;
+
+	time_field.$input[0].style.display = "none";
+
+	const selected = parseInt((frm.doc.weekly_digest_day_hour || "09:00:00").split(":")[0]);
+	const wrapper = time_field.$wrapper[0];
+	wrapper.querySelector(".hour-pill-selector")?.remove();
+
+	const container = document.createElement("div");
+	container.className = "hour-pill-selector";
+
+	DIGEST_HOURS.forEach(h => {
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = `hour-pill${h === selected ? " active" : ""}`;
+		btn.textContent = `${String(h).padStart(2, "0")}:00`;
+		btn.addEventListener("click", () => {
+			frm.doc.weekly_digest_day_hour = `${String(h).padStart(2, "0")}:00:00`;
+			frm.dirty();
+			render_weekly_digest_hour_pills(frm);
+		});
+		container.appendChild(btn);
+	});
+
+	wrapper.appendChild(container);
+}
+
 function render_weekly_digest_banner(frm) {
 	const field = frm.fields_dict.weekly_digest_banner_html;
 	if (!field) return;
@@ -28,41 +59,6 @@ function render_weekly_digest_banner(frm) {
 }
 
 frappe.ui.form.on("Booking Settings", {
-	onload(frm) {
-		// Hides the minutes from the weekly digest time picker
-		setTimeout(() => {
-			const time_field = frm.get_field("weekly_digest_day_hour");
-			if (time_field && time_field.datepicker) {
-				time_field.datepicker.update({
-					timeFormat: "hh:00:00",
-					minutesStep: 60
-				});
-				
-				if (!document.getElementById("weekly-digest-time-style")) {
-					const style = document.createElement("style");
-					style.id = "weekly-digest-time-style";
-					style.innerHTML = `
-						.weekly-digest-modal-active .datepicker .datepicker--time-row:nth-child(2),
-						.weekly-digest-modal-active .datepicker .datepicker--time-current-minutes,
-						.weekly-digest-modal-active .datepicker .datepicker--time-current-colon {
-							display: none !important;
-						}
-					`;
-					document.head.appendChild(style);
-				}
-
-				const toggle_css = () => document.body.classList.add("weekly-digest-modal-active");
-				time_field.$input.on("focus", toggle_css);
-				time_field.$input.on("click", toggle_css);
-				
-				const original_onHide = time_field.datepicker.opts.onHide;
-				time_field.datepicker.opts.onHide = function(dp, animationCompleted) {
-					document.body.classList.remove("weekly-digest-modal-active");
-					if (original_onHide) original_onHide(dp, animationCompleted);
-				};
-			}
-		}, 500);
-	},
 	refresh: function (frm) {
 		if (!frappe?.boot?.versions?.bookings) {
 			frm.set_intro(
@@ -157,6 +153,7 @@ frappe.ui.form.on("Booking Settings", {
 		}
 
 		render_weekly_digest_banner(frm);
+		render_weekly_digest_hour_pills(frm);
 	},
 
 	weekly_digest_enabled(frm) {
