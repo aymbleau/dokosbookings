@@ -40,17 +40,19 @@ from frappe.utils import (
 from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
 
-from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_resource
 from bookings.bookings.doctype.booking_availability.booking_availability import (
 	AvailabilityExceptionEngine,
 )
+from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_resource
 from bookings.bookings.utils.customer import get_linked_customers
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
 	from typing import TypeVar
 
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 	from erpnext.selling.doctype.quotation.quotation import Quotation
+	from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 	from frappe.contacts.doctype.contact.contact import Contact
 
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
@@ -182,6 +184,7 @@ class ResourceBooking(Document):
 		party_type: DF.Link | None
 		repeat_this_event: DF.Check
 		repeat_till: DF.Date | None
+		resource_group: DF.Link | None
 		rrule: DF.SmallText | None
 		starts_on: DF.Datetime
 		status: DF.Literal["In cart", "Not confirmed", "Confirmed", "Cancelled"]
@@ -452,16 +455,18 @@ class ResourceBooking(Document):
 			for childname in existing[:qty]:
 				self._update_child_booking(resource, item_cache.get(resource), childname)
 			# Create missing
-			for _ in range(qty - len(existing)):
+			for _i in range(qty - len(existing)):
 				self._update_child_booking(resource, item_cache.get(resource))
 			# Cancel excess (qty was reduced)
 			for childname in existing[qty:]:
-				frappe.get_doc("Resource Booking", childname).set_status("Cancelled")
+				res: ResourceBooking = frappe.get_doc("Resource Booking", childname)
+				res.set_status("Cancelled")
 
 		# Cancel orphaned children whose resource was removed from linked resources
-		for resource, names in children_by_resource.items():
+		for _resource, names in children_by_resource.items():
 			for childname in names:
-				frappe.get_doc("Resource Booking", childname).set_status("Cancelled")
+				res: ResourceBooking = frappe.get_doc("Resource Booking", childname)
+				res.set_status("Cancelled")
 
 	def _update_child_booking(self, booking_resource, item, childname=None):
 		if childname:
@@ -1268,6 +1273,7 @@ def get_resource_ids_for_planning(doctype: str, resource: str, filters=None):
 		)
 
 	from frappe.desk.calendar import get_resource_ids
+
 	return get_resource_ids(doctype=doctype, resource=resource, filters=filters)
 
 
@@ -1680,7 +1686,7 @@ def make_sales_order(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
-		sales_order: "SalesOrder" = frappe.get_doc(target)
+		sales_order: SalesOrder = frappe.get_doc(target)
 		sales_order.order_type = "Maintenance"
 		company_currency = frappe.get_cached_value("Company", sales_order.company, "default_currency")
 
@@ -1740,7 +1746,7 @@ def make_sales_invoice(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
 		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
-		sales_invoice: "SalesInvoice" = frappe.get_doc(target)
+		sales_invoice: SalesInvoice = frappe.get_doc(target)
 		company_currency = frappe.get_cached_value("Company", sales_invoice.company, "default_currency")
 
 		party_account_currency = get_party_account_currency(
@@ -1768,7 +1774,9 @@ def make_sales_invoice(source_name: str, target_doc: str | None = None):
 			},
 		)
 
-		taxes = get_default_taxes_and_charges("Sales Taxes and Charges Template", company=sales_invoice.company)
+		taxes = get_default_taxes_and_charges(
+			"Sales Taxes and Charges Template", company=sales_invoice.company
+		)
 		if taxes.get("taxes"):
 			sales_invoice.update(taxes)
 
