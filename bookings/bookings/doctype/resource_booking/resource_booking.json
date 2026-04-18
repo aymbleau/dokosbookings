@@ -10,6 +10,7 @@
  "field_order": [
   "title",
   "booking_resource",
+  "resource_group",
   "item",
   "user",
   "color",
@@ -287,14 +288,13 @@
    "search_index": 1
   },
   {
+   "fetch_from": "booking_resource.group",
    "fieldname": "resource_group",
    "fieldtype": "Link",
-   "label": "Resource Group",
-   "options": "Booking Resource Group",
    "hidden": 1,
-   "fetch_from": "booking_resource.group",
    "in_standard_filter": 1,
-   "in_list_view": 0
+   "label": "Resource Group",
+   "options": "Booking Resource Group"
   }
  ],
  "links": [
@@ -309,7 +309,7 @@
    "link_fieldname": "resource_booking"
   }
  ],
- "modified": "2025-10-10 15:10:08.824193",
+ "modified": "2026-04-18 08:42:28.563080",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Resource Booking",
