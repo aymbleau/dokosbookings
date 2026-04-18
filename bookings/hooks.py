@@ -171,16 +171,17 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"all": [
+		"bookings.bookings.doctype.resource_booking.resource_booking.clear_draft_bookings",
+	],
 	"hourly": [
 		"bookings.bookings.doctype.neop_integration_settings.api.job.sync",
+		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 	"daily": [
 		"bookings.bookings.doctype.booking_badge.booking_badge.set_status_for_badges",
 		"bookings.bookings.doctype.booking_contract.booking_contract.update_contracts_status",
 		"bookings.bookings.doctype.booking_document.booking_document.set_documents_statuses",
-	],
-	"weekly": [
-		"bookings.bookings.doctype.booking_settings.booking_settings.send_weekly_event_digest",
 	],
 }
 
