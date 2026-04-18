@@ -5,7 +5,7 @@
  "html": "<div id=\"booking-heatmap\"></div>",
  "idx": 0,
  "is_standard": 1,
- "modified": "2026-03-10 18:00:00.000000",
+ "modified": "2026-04-18 11:46:53.597794",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Heatmap",
@@ -17,5 +17,5 @@
   }
  ],
  "script": "frappe.require('bookings.bundle.js', function() {\n    new bookings.ui.BookingHeatmap({wrapper: root_element.getElementById(\"booking-heatmap\")})\n})",
- "style": ":root {\n\t--widget-radius: var(--border-radius-xl, 12px);\n\t--widget-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);\n\t--widget-bg: var(--fg-color, #fff);\n\t--widget-accent: #0EA5A0;\n\t--widget-accent-light: rgba(14, 165, 160, 0.08);\n}\n\n.booking-heatmap {\n\tbackground: var(--widget-bg);\n\tborder-radius: var(--widget-radius);\n\tbox-shadow: var(--widget-shadow);\n\tpadding: var(--padding-lg, 20px);\n\toverflow-x: auto;\n}\n\n.booking-heatmap .chart-container {\n\tdisplay: flex;\n\tjustify-content: center;\n}\n\n.heatmap-header {\n\tmargin-bottom: var(--padding-md, 15px);\n\tdisplay: flex;\n\talign-items: center;\n\tjustify-content: space-between;\n}\n\n.heatmap-title {\n\tfont-size: var(--text-lg, 16px);\n\tfont-weight: 600;\n\tcolor: var(--heading-color, #1f272e);\n}\n\n.booking-heatmap-loading {\n\tpadding: var(--padding-xl, 30px);\n\ttext-align: center;\n\tcolor: var(--text-muted, #74808b);\n\tfont-size: 13px;\n}"
+ "style": ":root {\n\t--widget-radius: var(--border-radius-xl, 12px);\n\t--widget-bg: var(--fg-color, #fff);\n\t--widget-accent: #0EA5A0;\n\t--widget-accent-light: rgba(14, 165, 160, 0.08);\n}\n\n.booking-heatmap {\n\tbackground: var(--widget-bg);\n\tborder-radius: var(--widget-radius);\n\tborder: 1px solid var(--border-color);\n\tpadding: var(--padding-lg, 20px);\n\toverflow-x: auto;\n}\n\n.booking-heatmap .chart-container {\n\tdisplay: flex;\n\tjustify-content: center;\n}\n\n.heatmap-header {\n\tmargin-bottom: var(--padding-md, 15px);\n\tdisplay: flex;\n\talign-items: center;\n\tjustify-content: space-between;\n}\n\n.heatmap-title {\n\tfont-size: var(--text-lg, 16px);\n\tfont-weight: 600;\n\tcolor: var(--heading-color, #1f272e);\n}\n\n.booking-heatmap-loading {\n\tpadding: var(--padding-xl, 30px);\n\ttext-align: center;\n\tcolor: var(--text-muted, #74808b);\n\tfont-size: 13px;\n}"
 }
