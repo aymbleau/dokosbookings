@@ -12,6 +12,7 @@ frappe.listview_settings["Resource Booking"] = {
 		}
 	},
 	onload: function (list_view) {
+
 		if (list_view.page.fields_dict.user) {
 			list_view.page.fields_dict.user.get_query = function () {
 				return {
