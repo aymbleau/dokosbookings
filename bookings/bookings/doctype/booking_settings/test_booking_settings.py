@@ -103,6 +103,8 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 	_DIGEST_FIELDS: ClassVar = [
 		"weekly_digest_enabled",
 		"weekly_digest_weeks_ahead",
+		"weekly_digest_week_day",
+		"weekly_digest_day_hour",
 		"weekly_digest_recipient_type",
 		"weekly_digest_role",
 		"weekly_digest_email_group",
@@ -114,6 +116,8 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._set_digest_settings(
 			weekly_digest_enabled=0,
 			weekly_digest_weeks_ahead=1,
+			weekly_digest_week_day="Monday",
+			weekly_digest_day_hour="09:00:00",
 			weekly_digest_recipient_type="Role",
 			weekly_digest_role="",
 			weekly_digest_email_group="",
@@ -135,6 +139,8 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		values = dict(
 			weekly_digest_enabled=1,
 			weekly_digest_weeks_ahead=1,
+			weekly_digest_week_day="Monday",
+			weekly_digest_day_hour="09:00:00",
 			weekly_digest_recipient_type="Role",
 			weekly_digest_role="System Manager",
 			weekly_digest_email_group="",
@@ -180,13 +186,13 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 	def test_no_email_sent_when_digest_is_disabled(self):
 		self._make_public_event()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_not_called()
 
 	def test_no_email_sent_when_there_are_no_upcoming_events(self):
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_not_called()
 
 	def test_error_logged_when_no_recipients_resolve(self):
@@ -194,7 +200,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event()
 		self._enable_digest(weekly_digest_recipient_type="Role", weekly_digest_role="")
 		with patch("frappe.sendmail") as mock_mail, patch("frappe.log_error") as mock_log:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_not_called()
 			mock_log.assert_called_once()
 
@@ -204,7 +210,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event()
 		self._enable_digest(weekly_digest_recipient_type="Role", weekly_digest_role="System Manager")
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			recipients = mock_mail.call_args.kwargs["recipients"]
 			self.assertIsInstance(recipients, list)
@@ -221,7 +227,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 			weekly_digest_email_group=group.name,
 		)
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			recipients = mock_mail.call_args.kwargs["recipients"]
 			self.assertIn("alpha@example.com", recipients)
@@ -234,7 +240,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="Confirmed Event", status="Confirmed")
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			subjects = [e.subject for e in mock_mail.call_args.kwargs["args"]["events"]]
 			self.assertNotIn("Cancelled Event", subjects)
@@ -245,7 +251,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="Public Event", event_type="Public")
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			subjects = [e.subject for e in mock_mail.call_args.kwargs["args"]["events"]]
 			self.assertNotIn("Private Event", subjects)
@@ -256,7 +262,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="This Week Event", days_ahead=3)
 		self._enable_digest(weekly_digest_weeks_ahead=1)
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			subjects = [e.subject for e in mock_mail.call_args.kwargs["args"]["events"]]
 			self.assertNotIn("Far Future Event", subjects)
@@ -267,7 +273,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="3 Weeks Away Event", days_ahead=21)
 		self._enable_digest(weekly_digest_weeks_ahead=4)
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			subjects = [e.subject for e in mock_mail.call_args.kwargs["args"]["events"]]
 			self.assertIn("3 Weeks Away Event", subjects)
@@ -279,7 +285,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="Friday Meetup", days_ahead=5)
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			mock_mail.assert_called_once()
 			subjects = [e.subject for e in mock_mail.call_args.kwargs["args"]["events"]]
 			self.assertIn("Morning Talk", subjects)
@@ -292,14 +298,14 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event()
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			self.assertEqual(mock_mail.call_args.kwargs["template"], "weekly_events")
 
 	def test_email_args_contain_required_context_keys(self):
 		self._make_public_event()
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			args = mock_mail.call_args.kwargs["args"]
 			self.assertIn("events", args)
 			self.assertIn("today", args)
@@ -310,7 +316,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		self._make_public_event(subject="Earlier Event", days_ahead=1)
 		self._enable_digest()
 		with patch("frappe.sendmail") as mock_mail:
-			send_weekly_event_digest()
+			send_weekly_event_digest(force=True)
 			events = mock_mail.call_args.kwargs["args"]["events"]
 			start_dates = [e.starts_on for e in events]
 			self.assertEqual(start_dates, sorted(start_dates))

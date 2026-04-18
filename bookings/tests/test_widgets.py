@@ -363,16 +363,18 @@ def create_widget_test_data():
 	]
 
 	for r in resources:
-		if not frappe.db.exists("Booking Resource", {"label": r["label"]}):
-			item_code = f'{r["label"]} (Bookings)'
-			if frappe.db.exists("Website Item", {"item_code": item_code}):
-				frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item_code}), ignore_permissions=True, force=True)
-			if frappe.db.exists("Item", item_code):
-				frappe.delete_doc("Item", item_code, ignore_permissions=True, force=True)
-			
-			try:
-				frappe.get_doc(r).insert(ignore_if_duplicate=True)
-			except frappe.DuplicateEntryError:
-				pass
+		if frappe.db.exists("Booking Resource", {"label": r["label"]}):
+			frappe.delete_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": r["label"]}), force=True)
+		
+		item_code = f'{r["label"]} (Bookings)'
+		if frappe.db.exists("Website Item", {"item_code": item_code}):
+			frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item_code}), ignore_permissions=True, force=True)
+		if frappe.db.exists("Item", item_code):
+			frappe.delete_doc("Item", item_code, ignore_permissions=True, force=True)
+		
+		try:
+			frappe.get_doc(r).insert(ignore_if_duplicate=True)
+		except frappe.DuplicateEntryError:
+			pass
 	
 	frappe.db.commit()
