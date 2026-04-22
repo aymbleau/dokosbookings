@@ -28,14 +28,13 @@ class BookingResource(Document):
 
 	if TYPE_CHECKING:
 		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
-		from bookings.bookings.doctype.booking_resource_linked_resource.booking_resource_linked_resource import BookingResourceLinkedResource
 		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import BookingResourceCustomFormField
+		from bookings.bookings.doctype.booking_resource_linked_resource.booking_resource_linked_resource import BookingResourceLinkedResource
 		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
 		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
 
 		badges: DF.Table[BookingResourceBadges]
-		linked_resources: DF.Table[BookingResourceLinkedResource]
 		calendar_color: DF.Color | None
 		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
@@ -48,6 +47,7 @@ class BookingResource(Document):
 		item: DF.Link | None
 		item_group: DF.Link
 		label: DF.Data
+		linked_resources: DF.Table[BookingResourceLinkedResource]
 		prices: DF.Table[BookingResourcePricing]
 		published: DF.Check
 		route: DF.SmallText | None
