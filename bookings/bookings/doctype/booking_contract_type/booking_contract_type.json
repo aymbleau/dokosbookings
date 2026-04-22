@@ -247,7 +247,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2026-03-17 10:00:00.000000",
+ "modified": "2026-04-22 16:40:59.903441",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
@@ -259,6 +259,7 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -272,6 +273,7 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -281,6 +283,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
