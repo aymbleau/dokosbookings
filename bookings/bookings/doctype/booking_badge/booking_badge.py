@@ -143,3 +143,48 @@ def grant_badge_from_event_attendance(doc: "EventRegistration", method=None):
 		return
 
 	_grant_badge(doc.user, badge_type)
+
+
+@frappe.whitelist()
+def get_badge_grant_routes(badge_type: str) -> dict:
+	"""Return the available routes a user can take to obtain ``badge_type``.
+
+	Used by the booking page to tell users *how* to get a missing badge — either by
+	completing a linked LMS course, or by attending an upcoming training event.
+	"""
+	from frappe.utils import now_datetime
+
+	routes: dict = {"badge_type": badge_type, "lms_course": None, "upcoming_events": []}
+
+	type_doc = frappe.db.get_value(
+		"Booking Badge Type", badge_type, ["lms_course", "disabled"], as_dict=True
+	)
+	if not type_doc or type_doc.disabled:
+		return routes
+
+	if type_doc.lms_course and frappe.db.exists("DocType", "LMS Course"):
+		course = frappe.db.get_value(
+			"LMS Course", type_doc.lms_course, ["name", "title"], as_dict=True
+		)
+		if course:
+			routes["lms_course"] = {
+				"name": course.name,
+				"title": course.title or course.name,
+				"url": f"/lms/courses/{course.name}",
+			}
+
+	if frappe.db.has_column("Event", "grants_badge_type"):
+		routes["upcoming_events"] = frappe.get_all(
+			"Event",
+			filters={
+				"grants_badge_type": badge_type,
+				"starts_on": (">=", now_datetime()),
+				"published": 1,
+				"allow_registrations": 1,
+			},
+			fields=["name", "subject", "starts_on", "route"],
+			order_by="starts_on asc",
+			limit=5,
+		)
+
+	return routes
