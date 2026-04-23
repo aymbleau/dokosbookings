@@ -7,6 +7,7 @@ from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sb
 from frappe.utils.data import get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
+from bookings.bookings.doctype.booking_badge.booking_badge import get_badge_grant_routes, get_user_badges
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 from bookings.ui.utils import normalize_utc_to_system
 
@@ -215,17 +216,44 @@ def check_badges(website_item):
 
 	resource = frappe.get_cached_doc("Booking Resource", dict(website_item=website_item))
 	if resource_badges := [b.badge_type for b in resource.badges]:
-		user_badges = frappe.get_all(
-			"Booking Badge",
-			filters={"user": frappe.session.user, "status": "Active", "docstatus": 1},
-			pluck="badge_type",
-			distinct=True,
-		)
+		user_badges = get_user_badges(frappe.session.user)
 
 		if diff := list(set(resource_badges) - set(user_badges)):
-			frappe.throw(
-				_("In order to book this resource you need the following badges: {0}").format(" ,".join(diff))
-			)
+			frappe.throw(_format_missing_badges_message(diff))
+
+
+def _format_missing_badges_message(missing: list[str]) -> str:
+	"""Build a user-facing message listing each missing badge with how to obtain it.
+
+	The message is HTML so portal toasts and the Frappe modal both render the links
+	correctly. Falls back to a plain list when no grant route exists for a badge.
+	All user-controlled values (badge names, course/event titles, URLs) are escaped.
+	"""
+	from frappe.utils import escape_html
+
+	lines = [_("In order to book this resource you need the following badges:")]
+	for badge_type in missing:
+		routes = get_badge_grant_routes(badge_type)
+		actions = []
+		if routes.get("lms_course"):
+			course = routes["lms_course"]
+			label = _('Take the course "{0}"').format(escape_html(course["title"]))
+			actions.append(f'<a href="{escape_html(course["url"])}">{label}</a>')
+		for event in routes["upcoming_events"]:
+			subject = escape_html(event.get("subject") or event.get("name"))
+			label = _('Attend "{0}"').format(subject)
+			if event.get("route"):
+				actions.append(f'<a href="/{escape_html(event["route"])}">{label}</a>')
+			else:
+				actions.append(label)
+
+		safe_badge = escape_html(badge_type)
+		if actions:
+			lines.append(f"<li><b>{safe_badge}</b> — {' / '.join(actions)}</li>")
+		else:
+			lines.append(f"<li><b>{safe_badge}</b></li>")
+
+	return lines[0] + "<ul>" + "".join(lines[1:]) + "</ul>"
 
 
 def _get_quantity_based_on_slot_duration(start, end, uom):
