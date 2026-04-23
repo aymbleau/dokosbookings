@@ -21,6 +21,11 @@ from bookings.ui.api_handlers.creation_guide import (
 	search_creation_guides,
 	submit_edit_proposal,
 	unmark_step_done,
+	get_guide_history,
+	get_guide_suggestions,
+	approve_guide_suggestion,
+	reject_guide_suggestion,
+	toggle_favorite,
 )
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types
 from bookings.ui.api_handlers.customer import get_customer_details, get_customers, set_customer_details

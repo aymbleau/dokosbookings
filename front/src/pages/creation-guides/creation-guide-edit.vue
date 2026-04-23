@@ -3,8 +3,12 @@ import BGuideContentPanel from "@/components/BGuideContentPanel.vue";
 import BGuideOutlinePanel from "@/components/BGuideOutlinePanel.vue";
 import type { Stage } from "@/components/BGuideOutlinePanel.vue";
 import BGuideSupplyDrawer from "@/components/BGuideSupplyDrawer.vue";
+import BGuideHistoryModal from "@/components/BGuideHistoryModal.vue";
+import BGuideSuggestionsModal from "@/components/BGuideSuggestionsModal.vue";
 import type { Supply } from "@/components/BGuideSupplyRow.vue";
 import type { Step, Attachment } from "@/components/BGuideStepCard.vue";
+import BOpenInDeskButton from "@/components/edit/BOpenInDeskButton.vue";
+import { errorMessage } from "@/utils";
 import { getSessionUserInfo } from "@/composables/session";
 import { BLayout } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
@@ -42,6 +46,8 @@ const isDirty = ref(false);
 const saving = ref(false);
 const saveLabel = ref<"save" | "saving" | "saved">("save");
 const suppliesDrawerOpen = ref(false);
+const historyModalOpen = ref(false);
+const suggestionsModalOpen = ref(false);
 const uploadingCover = ref(false);
 
 useTitle(computed(() => guide.value?.title ? `${__("Edit")} — ${guide.value.title}` : __("New guide")));
@@ -84,8 +90,17 @@ const saveResource = createResource({
 			guide.value.slug = data.slug;
 		}
 	},
-	onError() {
+	onError(err: any) {
 		saving.value = false;
+		saveLabel.value = "save";
+		let msg = __("Failed to save guide");
+		if (err?.messages?.length) {
+			msg = err.messages[0];
+			msg = msg.replace(/<[^>]*>?/gm, '');
+		} else if (err?.message) {
+			msg = err.message;
+		}
+		errorMessage(__("Error"), msg);
 	},
 });
 
@@ -93,7 +108,9 @@ function save(): void {
 	if (!guide.value) return;
 	saving.value = true;
 	saveLabel.value = "saving";
-	saveResource.fetch({ guide_data: JSON.stringify(guide.value) });
+	saveResource.fetch({ guide_data: JSON.stringify(guide.value) }).catch((err: any) => {
+		console.error("Save guide failed:", err);
+	});
 }
 
 // Autosave
@@ -270,7 +287,18 @@ function removeGuideLevelSupply(idx: number): void {
 	markDirty();
 }
 
-const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? []);
+const allProjectSupplies = computed<Supply[]>(() => {
+	if (!guide.value) return [];
+	const supplies = [...(guide.value.supplies ?? [])];
+	for (const stage of guide.value.stages) {
+		for (const step of stage.steps) {
+			if (step.supplies) {
+				supplies.push(...step.supplies);
+			}
+		}
+	}
+	return supplies;
+});
 </script>
 
 <template>
@@ -347,7 +375,7 @@ const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? 
 						@click="suppliesDrawerOpen = !suppliesDrawerOpen"
 					>
 						<LucidePackage class="w-4 h-4" />
-						{{ allGuideLevelSupplies.length }}
+						{{ allProjectSupplies.length }}
 					</button>
 
 					<!-- preview -->
@@ -360,6 +388,36 @@ const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? 
 						<LucideEye class="w-4 h-4" />
 						{{ __("Preview") }}
 					</a>
+
+					<!-- history -->
+					<button
+						v-if="guide.name"
+						type="button"
+						class="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 border border-gray-200 rounded px-2 py-1"
+						:title="__('Edit history')"
+						@click="historyModalOpen = true"
+					>
+						<LucideHistory class="w-4 h-4" />
+						{{ __("History") }}
+					</button>
+					<button
+						type="button"
+						:class="[
+							'flex items-center gap-1.5 text-sm border rounded px-2 py-1 transition-colors',
+							guide.pending_suggestions_count > 0 
+								? 'text-blue-700 border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 font-medium' 
+								: 'text-gray-500 hover:text-gray-700 border-gray-200 hover:bg-gray-50'
+						]"
+						:title="__('Review Suggestions')"
+						@click="suggestionsModalOpen = true"
+					>
+						<LucideListChecks class="w-4 h-4" />
+						{{ __("Suggestions") }}
+						<span v-if="guide.pending_suggestions_count > 0" class="ml-1 bg-blue-600 text-white text-[10px] leading-none px-1.5 py-0.5 rounded-full font-bold">
+							{{ guide.pending_suggestions_count }}
+						</span>
+					</button>
+
 
 					<!-- save -->
 					<button
@@ -375,6 +433,17 @@ const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? 
 						<div v-else-if="saveLabel === 'saving'" class="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
 						<LucideCheck v-else class="w-4 h-4" />
 						{{ saveLabel === "saving" ? __("Saving…") : saveLabel === "saved" ? __("Saved") : __("Save") }}
+					</button>
+
+					<!-- exit edit mode -->
+					<button
+						type="button"
+						class="flex items-center gap-1.5 text-sm border border-gray-200 rounded px-2 py-1 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+						@click="router.push(guide.slug ? { name: 'CreationGuide', params: { slug: guide.slug } } : { name: 'CreationGuides' })"
+						:title="__('Exit edit mode')"
+					>
+						<LucideX class="w-4 h-4" />
+						<span class="hidden md:inline">{{ __("Exit") }}</span>
 					</button>
 				</div>
 			</div>
@@ -418,13 +487,27 @@ const allGuideLevelSupplies = computed<Supply[]>(() => guide.value?.supplies ?? 
 
 			<!-- Supplies drawer -->
 			<BGuideSupplyDrawer
-				:supplies="allGuideLevelSupplies"
+				:supplies="allProjectSupplies"
 				:open="suppliesDrawerOpen"
 				@close="suppliesDrawerOpen = false"
 				@add="addGuideLevelSupply"
 				@update="updateGuideLevelSupply"
 				@remove="removeGuideLevelSupply"
 			/>
+
+			<!-- History modal -->
+			<BGuideHistoryModal
+				:guide-name="guide.name"
+				:open="historyModalOpen"
+				@close="historyModalOpen = false"
+			/>
+			<BGuideSuggestionsModal
+				:guide-name="guide.name"
+				:open="suggestionsModalOpen"
+				@close="suggestionsModalOpen = false"
+				@refresh="loadGuide"
+			/>
+
 		</div>
 
 		<div v-else class="flex justify-center py-20">

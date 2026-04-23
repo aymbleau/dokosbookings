@@ -12,7 +12,8 @@ const userInfo = getSessionUserInfo();
 
 const search = ref("");
 const selectedDifficulty = ref<string[]>([]);
-const sort = ref<"recent" | "popular" | "alpha">("recent");
+const favoritesOnly = ref(false);
+const sort = ref<"recent" | "popular" | "alpha" | "favorites">("recent");
 const offset = ref(0);
 const LIMIT = 20;
 
@@ -63,13 +64,14 @@ function doFetch(resetOffset = false): void {
 			sort: sort.value,
 			limit: LIMIT,
 			offset: offset.value,
+			favorites_only: favoritesOnly.value ? "true" : "false",
 		});
 	}
 }
 
 doFetch(true);
 
-watch([sort, selectedDifficulty], () => doFetch(true));
+watch([sort, selectedDifficulty, favoritesOnly], () => doFetch(true));
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 watch(search, () => {
@@ -131,8 +133,24 @@ function toggleDifficulty(d: string): void {
 					>
 						<option value="recent">{{ __("Most recent") }}</option>
 						<option value="popular">{{ __("Most viewed") }}</option>
+						<option value="favorites">{{ __("Most favorited") }}</option>
 						<option value="alpha">{{ __("Alphabetical") }}</option>
 					</select>
+
+					<button
+						v-if="!isGuest()"
+						type="button"
+						:class="[
+							'text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1',
+							favoritesOnly
+								? 'bg-rose-50 text-rose-600 border-rose-200'
+								: 'border-gray-200 text-gray-600 hover:border-rose-300 hover:text-rose-500',
+						]"
+						@click="favoritesOnly = !favoritesOnly"
+					>
+						<LucideHeart class="w-3.5 h-3.5" :class="{ 'fill-current': favoritesOnly }" />
+						{{ __("My Favorites") }}
+					</button>
 
 					<button
 						v-if="!isGuest()"
