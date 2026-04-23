@@ -75,7 +75,7 @@ frappe.ui.form.on("Booking Contract", {
 		}
 	},
 
-	set_on_time_fees(frm) {
+	set_one_time_fees(frm) {
 		frappe.db.get_value("Booking Contract Type", frm.doc.contract_type, "one_time_billing_item", r => {
 			if (r && r.one_time_billing_item) {
 				frm.toggle_display("one_time_fees", true);
