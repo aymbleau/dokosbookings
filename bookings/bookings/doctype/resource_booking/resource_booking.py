@@ -379,21 +379,31 @@ class ResourceBooking(Document):
 		return [{"doctype": "Subscription", "name": sub[0]} for sub in query.run()]
 
 	def set_title(self):
-		if not self.meta.get_field("title").hidden:
+		# Portal bookings never reach the title field, so always auto-generate
+		# even when a site admin has unmasked it via Customize Form.
+		from_portal = getattr(self.flags, "from_portal", False)
+		if not from_portal and not self.meta.get_field("title").hidden:
 			return
 
 		# Preserve title of events pulled from Google Calendar
 		if getattr(self.flags, "pulled_from_google_calendar", False) and self.title:
 			return
 
-		if not self.title:
+		if not self.title or from_portal:
 			prefix = ""
 			if self.user:
 				prefix = frappe.db.get_value("User", self.user, "full_name") or self.user
 			elif self.party_name and self.party_type:
 				prefix = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
 
-			resource = self.booking_resource or ""
+			# booking_resource is populated by the set_link_to_resource validate
+			# hook, which runs *after* this class-level validate(). Resolve it
+			# from item ourselves so the title doesn't collapse to just the user.
+			resource = self.booking_resource
+			if not resource and self.item:
+				resource = frappe.db.get_value("Booking Resource", {"item": self.item}) or ""
+			resource = resource or ""
+
 			if prefix and resource:
 				self.title = f"{prefix} - {resource}"
 			else:
