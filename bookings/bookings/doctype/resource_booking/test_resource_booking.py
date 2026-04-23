@@ -1343,6 +1343,164 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 			self.assertEqual(avail["number"], 0)
 
 
+class TestBookingNotice(BaseTestWithBookableItem):
+	"""Tests for the min/max advance-notice fields on Booking Availability (issue #19)."""
+
+	def _set_notice(self, min_notice_seconds=0, max_notice_seconds=0):
+		self.CALENDAR_1.minimum_notice = min_notice_seconds
+		self.CALENDAR_1.maximum_notice = max_notice_seconds
+		self.CALENDAR_1.save()
+		frappe.clear_cache(doctype="Booking Availability")
+
+	def _seconds(self, hours=0, days=0):
+		return hours * 3600 + days * 24 * 3600
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_unset_notice_is_no_restriction(self):
+		# Default (no notice set) — baseline from test_availability_in_the_future: 10 slots in a full day.
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, days=1)
+
+		self._set_notice(0, 0)
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		self.assertEqual(len(availabilities), 10)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_minimum_notice_hides_too_soon_slots(self):
+		# 48h notice on a window of today + 1 day => no slots should be returned.
+		dt_start = getdate()
+		dt_end = add_to_date(dt_start, days=1)
+
+		self._set_notice(min_notice_seconds=self._seconds(hours=48))
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		self.assertEqual(len(availabilities), 0)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_maximum_notice_hides_too_far_slots(self):
+		# 3-day max notice on a window of 7 days starting today => only slots within ~3 days of now.
+		dt_start = getdate()
+		dt_end = add_to_date(dt_start, days=7)
+
+		self._set_notice(max_notice_seconds=self._seconds(days=3))
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+
+		max_start = add_to_date(get_datetime(), seconds=self._seconds(days=3))
+		self.assertTrue(availabilities, "expected at least one slot within the max-notice window")
+		for a in availabilities:
+			self.assertLessEqual(get_datetime(a["start"]), max_start)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_validate_rejects_booking_before_minimum_notice(self):
+		self._set_notice(min_notice_seconds=self._seconds(hours=4))
+
+		start = add_to_date(get_datetime(), hours=2)
+		end = add_to_date(start, hours=1)
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": start,
+				"ends_on": end,
+				"uom": "Hour",
+				"status": "Confirmed",
+				"party_type": "Customer",
+				"party_name": TEST_CUSTOMER,
+			}
+		)
+		with self.assertRaises(frappe.ValidationError):
+			booking.insert()
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_validate_rejects_booking_after_maximum_notice(self):
+		self._set_notice(max_notice_seconds=self._seconds(days=3))
+
+		start = add_to_date(get_datetime(), days=5)
+		# Keep start on the same weekday as the allowed window (all days open in CALENDAR_1).
+		start = start.replace(hour=10, minute=0, second=0, microsecond=0)
+		end = add_to_date(start, hours=1)
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": start,
+				"ends_on": end,
+				"uom": "Hour",
+				"status": "Confirmed",
+				"party_type": "Customer",
+				"party_name": TEST_CUSTOMER,
+			}
+		)
+		with self.assertRaises(frappe.ValidationError):
+			booking.insert()
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_minimum_notice_applies_to_plus_exception(self):
+		# Availability "+" exceptions add slots outside the regular schedule; make sure
+		# they still respect the minimum notice window.
+		self.CALENDAR_1.minimum_notice = self._seconds(hours=4)
+		soon = add_to_date(get_datetime(), hours=1)
+		self.CALENDAR_1.append(
+			"exceptions",
+			{
+				"type": "Add",
+				"start_date": soon.date(),
+				"end_date": soon.date(),
+				"start_time": f"{soon.hour:02d}:00:00",
+				"end_time": f"{(soon.hour + 1) % 24:02d}:00:00",
+			},
+		)
+		self.CALENDAR_1.save()
+		frappe.clear_cache(doctype="Booking Availability")
+
+		dt_start = getdate()
+		dt_end = add_to_date(dt_start, days=1)
+		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		min_start = add_to_date(get_datetime(), hours=4)
+		for a in availabilities:
+			self.assertGreaterEqual(get_datetime(a["start"]), min_start)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings",
+		{
+			"minute_uom": "Minute",
+			"enable_simultaneous_booking": 1,
+			"role_allowed_to_skip_cart": "System Manager",
+		},
+	)
+	def test_staff_bypass_notice_validation(self):
+		self._set_notice(min_notice_seconds=self._seconds(hours=48))
+
+		start = add_to_date(get_datetime(), hours=2).replace(minute=0, second=0, microsecond=0)
+		end = add_to_date(start, hours=1)
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": start,
+				"ends_on": end,
+				"uom": "Hour",
+				"status": "Confirmed",
+				"party_type": "Customer",
+				"party_name": TEST_CUSTOMER,
+			}
+		)
+		# Running as Administrator => System Manager role => should bypass.
+		booking.insert()
+		self.addCleanup(booking.delete)
+
+
 class TestAvailability(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
