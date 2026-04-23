@@ -574,6 +574,14 @@ msgstr "Disponibilité : {0}"
 msgid "Available"
 msgstr "Disponible"
 
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Added"
+msgstr "Ajouté"
+
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Blocked"
+msgstr "Bloqué"
+
 #. Name of the Number Card'Available Booking Credits'
 #. Label of a number card in the Bookings Dashboard Workspace
 #: bookings/bookings/number_card/available_booking_credits/available_booking_credits.json
@@ -1877,6 +1885,10 @@ msgstr "Ne pas autoriser les réservations qui se chevauchent pour le même arti
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Do not process payment automatically"
 msgstr "Ne pas traiter le paiement automatiquement"
+
+#: bookings/bookings/doctype/booking_availability/booking_availability.js
+msgid "Drag to add slots, click to remove"
+msgstr "Glisser pour ajouter des créneaux, cliquer pour supprimer"
 
 #. Option for the 'Calendar Display' (Select) field in DocType 'Booking
 #. Resource'
