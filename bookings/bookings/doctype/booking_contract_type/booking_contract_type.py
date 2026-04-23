@@ -17,11 +17,13 @@ class BookingContractType(Document):
 
 	if TYPE_CHECKING:
 		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
+		from bookings.bookings.doctype.booking_contract_type_credit_rule.booking_contract_type_credit_rule import BookingContractTypeCreditRule
 		from frappe.types import DF
 
 		amendment_template: DF.TextEditor | None
 		amendment_template_selector: DF.Link | None
 		billing_recurrence: DF.Link
+		booking_credit_rules: DF.Table[BookingContractTypeCreditRule]
 		contract_duration: DF.Int
 		contract_template: DF.TextEditor | None
 		contract_template_selector: DF.Link | None
