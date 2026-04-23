@@ -472,6 +472,7 @@ const allProjectSupplies = computed<Supply[]>(() => {
 					:summary="guide.summary"
 					:estimated-duration="guide.estimated_duration"
 					:open-to-community="guide.open_to_community"
+					:author="guide.author"
 					:resources="guide.resources"
 					:co-editors="guide.co_editors"
 					@update-guide="updateGuideField"

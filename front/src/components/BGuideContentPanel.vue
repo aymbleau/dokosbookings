@@ -5,6 +5,7 @@ import type { Stage } from "@/components/BGuideOutlinePanel.vue";
 import type { Step, Attachment } from "@/components/BGuideStepCard.vue";
 import { BTextEditor } from "@/dokos-ui";
 import { computed, ref } from "vue";
+import { createResource, Autocomplete as FAutocomplete } from "frappe-ui";
 
 const props = defineProps<{
 	selectedId: string | null;
@@ -12,6 +13,7 @@ const props = defineProps<{
 	summary: string;
 	estimatedDuration: number;
 	openToCommunity: boolean;
+	author: string;
 	resources: { resource: string; notes?: string }[];
 	coEditors: { user: string }[];
 }>();
@@ -51,6 +53,46 @@ const currentStep = computed<Step | null>(() => {
 });
 
 const uploading = ref<Record<string, boolean>>({});
+
+const resourcesList = createResource({
+	url: "frappe.client.get_list",
+	params: {
+		doctype: "Booking Resource",
+		fields: ["name", "label", "route"],
+		limit_page_length: 0,
+	},
+	cache: "booking_resources_list_pure",
+	auto: true,
+	transform(data: any[]) {
+		return data.map((r) => ({
+			value: r.name,
+			label: r.label || r.name,
+		}));
+	},
+});
+
+const userList = createResource({
+	url: "frappe.client.get_list",
+	params: {
+		doctype: "User",
+		fields: ["name", "full_name"],
+		filters: { user_type: "System User", enabled: 1 },
+		limit_page_length: 0,
+	},
+	cache: "user_list_pure",
+	auto: true,
+	transform(data: any[]) {
+		const existingUsers = new Set(props.coEditors.map(e => e.user).filter(Boolean));
+		if (props.author) existingUsers.add(props.author);
+
+		return data
+			.filter((u) => !existingUsers.has(u.name))
+			.map((u) => ({
+				value: u.name,
+				label: u.full_name || u.name,
+			}));
+	},
+});
 
 async function uploadImage(
 	event: Event,
@@ -120,6 +162,102 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 					@input="emit('update-guide', 'summary', ($event.target as HTMLTextAreaElement).value)"
 				/>
 			</div>
+
+			<!-- Linked Resources -->
+			<div>
+				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Linked Booking Resources") }}</label>
+				<div class="space-y-2 mb-2">
+					<div v-for="(res, idx) in resources" :key="idx" class="flex items-center gap-2">
+						<FAutocomplete
+							:modelValue="res.resource"
+							:options="resourcesList.data"
+							:placeholder="__('Search resource…')"
+							class="w-1/2"
+							@update:modelValue="(val: any) => {
+								const updated = [...resources];
+								updated[idx].resource = val?.value || val;
+								emit('update-guide', 'resources', updated);
+							}"
+						/>
+						<input
+							type="text"
+							:value="res.notes ?? ''"
+							:placeholder="__('Notes (optional)')"
+							class="flex-1 border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 h-8"
+							@input="($event: Event) => {
+								const updated = [...resources];
+								updated[idx].notes = ($event.target as HTMLInputElement).value;
+								emit('update-guide', 'resources', updated);
+							}"
+						/>
+						<button
+							type="button"
+							class="text-gray-400 hover:text-red-500"
+							@click="() => {
+								const updated = [...resources];
+								updated.splice(idx, 1);
+								emit('update-guide', 'resources', updated);
+							}"
+						>
+							<LucideX class="w-4 h-4" />
+						</button>
+					</div>
+				</div>
+				<button
+					type="button"
+					class="text-xs text-blue-600 hover:underline flex items-center gap-1"
+					@click="() => {
+						const updated = [...(resources || []), { resource: '', notes: '' }];
+						emit('update-guide', 'resources', updated);
+					}"
+				>
+					<LucidePlus class="w-3 h-3" />
+					{{ __("Add resource link") }}
+				</button>
+			</div>
+
+			<!-- Co-editors -->
+			<div>
+				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Co-editors") }}</label>
+				<div class="space-y-2 mb-2">
+					<div v-for="(editor, idx) in coEditors" :key="idx" class="flex items-center gap-2">
+						<FAutocomplete
+							:modelValue="editor.user"
+							:options="userList.data"
+							:placeholder="__('Search user…')"
+							class="w-1/2"
+							@update:modelValue="(val: any) => {
+								const updated = [...coEditors];
+								updated[idx].user = val?.value || val;
+								emit('update-guide', 'co_editors', updated);
+							}"
+						/>
+						<button
+							type="button"
+							class="text-gray-400 hover:text-red-500"
+							@click="() => {
+								const updated = [...coEditors];
+								updated.splice(idx, 1);
+								emit('update-guide', 'co_editors', updated);
+							}"
+						>
+							<LucideX class="w-4 h-4" />
+						</button>
+					</div>
+				</div>
+				<button
+					type="button"
+					class="text-xs text-blue-600 hover:underline flex items-center gap-1"
+					@click="() => {
+						const updated = [...(coEditors || []), { user: '' }];
+						emit('update-guide', 'co_editors', updated);
+					}"
+				>
+					<LucidePlus class="w-3 h-3" />
+					{{ __("Add co-editor") }}
+				</button>
+			</div>
+
 			<div class="flex items-center gap-3">
 				<label class="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
 					<input

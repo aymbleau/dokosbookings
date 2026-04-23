@@ -5,15 +5,17 @@ import { isGuest, getSessionUserInfo } from "@/composables/session";
 import { BBadge, BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
 import { computed, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 
 const router = useRouter();
+const route = useRoute();
 const userInfo = getSessionUserInfo();
 
 const search = ref("");
 const selectedDifficulty = ref<string[]>([]);
 const favoritesOnly = ref(false);
 const sort = ref<"recent" | "popular" | "alpha" | "favorites">("recent");
+const resourceFilter = ref((route.query.resource as string) || "");
 const offset = ref(0);
 const LIMIT = 20;
 
@@ -57,7 +59,11 @@ function doFetch(resetOffset = false): void {
 	if (resetOffset) offset.value = 0;
 	loading.value = true;
 	if (search.value.trim().length >= 2) {
-		searchResource.fetch({ query: search.value.trim(), limit: LIMIT });
+		searchResource.fetch({
+			query: search.value.trim(),
+			limit: LIMIT,
+			resource: resourceFilter.value || undefined,
+		});
 	} else {
 		fetchResource.fetch({
 			difficulty: JSON.stringify(selectedDifficulty.value),
@@ -65,6 +71,7 @@ function doFetch(resetOffset = false): void {
 			limit: LIMIT,
 			offset: offset.value,
 			favorites_only: favoritesOnly.value ? "true" : "false",
+			resource: resourceFilter.value || undefined,
 		});
 	}
 }
@@ -165,7 +172,16 @@ function toggleDifficulty(d: string): void {
 			</div>
 
 			<!-- active filters chips -->
-			<div v-if="selectedDifficulty.length" class="flex flex-wrap gap-2 mb-4">
+			<div v-if="selectedDifficulty.length || resourceFilter" class="flex flex-wrap gap-2 mb-4">
+				<button
+					v-if="resourceFilter"
+					type="button"
+					class="flex items-center gap-1 text-xs bg-purple-50 text-purple-700 rounded-full px-2.5 py-1 hover:bg-purple-100"
+					@click="resourceFilter = ''; doFetch(true)"
+				>
+					{{ __("Resource:") }} {{ resourceFilter }}
+					<LucideX class="w-3 h-3" />
+				</button>
 				<button
 					v-for="d in selectedDifficulty"
 					:key="d"
