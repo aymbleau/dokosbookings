@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { groupedByForDropdown } from "@/composables/groupedBy";
 import { mapModelForAutocomplete } from "@/composables/mapModel";
-import { BAvatar, BButton, BHeader, BHeader2, BLayoutGrid } from "@/dokos-ui";
+import { BAlert, BAvatar, BButton, BHeader, BHeader2, BLayoutGrid } from "@/dokos-ui";
 import { booking_resource_t, Resource, website_item_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import { createResource, Autocomplete as FAutocomplete } from "frappe-ui";
@@ -188,6 +188,9 @@ useTitle(computed(() => "Réserver - " + title.value));
         />
       </BLayoutGrid>
     </div>
+    <BAlert v-else icon="info" theme="gray">
+      Cette ressource n'est pas encore disponible à la réservation.
+    </BAlert>
 
     <br />
 

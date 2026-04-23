@@ -12,7 +12,7 @@ import BResourceBadge from "@/components/BResourceBadge.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
 import { useAutoReloadDocument } from "@/composables/useAutoReload";
-import { BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
+import { BAlert, BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
 import { Resource, booking_resource_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import { createDocumentResource, createResource } from "frappe-ui";
@@ -207,6 +207,12 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             v-for="contractType in res.data?.contracts"
           />
         </BLayoutGrid>
+      </section>
+
+      <section v-else-if="!res.data?.prices?.length && !missing_badges.length">
+        <BAlert icon="info" theme="gray">
+          Cette ressource n'est pas encore disponible à la réservation.
+        </BAlert>
       </section>
 
       <!-- <section v-if="res.data">
