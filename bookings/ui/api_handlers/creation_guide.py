@@ -340,11 +340,13 @@ def list_creation_guides(
 		filters.append(["_liked_by", "like", f"%{user}%"])
 
 	if resource:
-		linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": resource}, pluck="parent")
-		if linked_guides:
-			filters.append(["name", "in", linked_guides])
-		else:
-			return {"items": [], "total": 0}
+		res_list = json.loads(resource) if isinstance(resource, str) and resource.startswith("[") else [resource]
+		if res_list:
+			linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": ("in", res_list)}, pluck="parent")
+			if linked_guides:
+				filters.append(["name", "in", linked_guides])
+			else:
+				return {"items": [], "total": 0}
 
 	order_map = {
 		"recent": "published_on desc",
@@ -456,11 +458,13 @@ def search_creation_guides(query: str, limit: int = 20, resource: str | None = N
 	q_obj = q_obj.where(search_cond)
 
 	if resource:
-		linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": resource}, pluck="parent")
-		if linked_guides:
-			q_obj = q_obj.where(BookingsCreationGuide.name.isin(linked_guides))
-		else:
-			return {"items": [], "total": 0}
+		res_list = json.loads(resource) if isinstance(resource, str) and resource.startswith("[") else [resource]
+		if res_list:
+			linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": ("in", res_list)}, pluck="parent")
+			if linked_guides:
+				q_obj = q_obj.where(BookingsCreationGuide.name.isin(linked_guides))
+			else:
+				return {"items": [], "total": 0}
 
 	if user != "Guest":
 		q_obj = q_obj.where(
