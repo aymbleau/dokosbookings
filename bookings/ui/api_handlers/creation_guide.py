@@ -142,7 +142,7 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 	if "co_editors" in guide_data:
 		co_editors = guide_data.get("co_editors", None)
 		if co_editors is not None:
-			doc.set("co_editors", [{"user": e["user"]} for e in co_editors])
+			doc.set("co_editors", [{"user": e["user"]} for e in co_editors if e.get("user")])
 
 	# Resources
 	if "resources" in guide_data:
@@ -316,6 +316,7 @@ def list_creation_guides(
 	limit: int = 20,
 	offset: int = 0,
 	favorites_only: bool = False,
+	resource: str | None = None,
 ) -> dict:
 	"""Return paginated list of published Bookings Creation Guides."""
 	user = frappe.session.user
@@ -337,6 +338,13 @@ def list_creation_guides(
 
 	if str(favorites_only).lower() in ("true", "1") and user != "Guest":
 		filters.append(["_liked_by", "like", f"%{user}%"])
+
+	if resource:
+		linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": resource}, pluck="parent")
+		if linked_guides:
+			filters.append(["name", "in", linked_guides])
+		else:
+			return {"items": [], "total": 0}
 
 	order_map = {
 		"recent": "published_on desc",
@@ -407,7 +415,7 @@ def list_creation_guides(
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-def search_creation_guides(query: str, limit: int = 20) -> dict:
+def search_creation_guides(query: str, limit: int = 20, resource: str | None = None) -> dict:
 	"""Full-text search over Bookings Creation Guide title, summary, and tags."""
 	if not query or len(query.strip()) < 2:
 		return {"items": [], "total": 0}
@@ -446,6 +454,13 @@ def search_creation_guides(query: str, limit: int = 20) -> dict:
 		search_cond = search_cond | (BookingsCreationGuide.name.isin(tagged_guides))
 
 	q_obj = q_obj.where(search_cond)
+
+	if resource:
+		linked_guides = frappe.get_all("Bookings Guide Resource", filters={"resource": resource}, pluck="parent")
+		if linked_guides:
+			q_obj = q_obj.where(BookingsCreationGuide.name.isin(linked_guides))
+		else:
+			return {"items": [], "total": 0}
 
 	if user != "Guest":
 		q_obj = q_obj.where(
@@ -629,6 +644,9 @@ def save_guide(guide_data: str | dict) -> dict:
 
 	user = frappe.session.user
 	guide_name = guide_data.get("name")
+
+	if guide_data.get("resources"):
+		guide_data["resources"] = [r for r in guide_data["resources"] if r.get("resource")]
 
 	if guide_name:
 		doc = frappe.get_doc("Bookings Creation Guide", guide_name)

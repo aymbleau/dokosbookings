@@ -258,7 +258,15 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 
       <!-- Creation Guides linked to this resource -->
       <section v-if="guidesResource.data?.length" class="mt-8">
-        <BHeader2 class="mb-4">{{ __("Creation Guides") }}</BHeader2>
+        <div class="flex items-center justify-between mb-4">
+          <BHeader2 class="!mb-0">{{ __("Creation Guides") }}</BHeader2>
+          <router-link
+            :to="{ name: 'CreationGuides', query: { resource: res.data?.name } }"
+            class="text-sm text-blue-600 hover:underline"
+          >
+            {{ __("See all") }}
+          </router-link>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           <BCreationGuideCard
             v-for="guide in guidesResource.data"
