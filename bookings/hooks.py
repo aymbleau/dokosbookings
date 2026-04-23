@@ -41,8 +41,6 @@ doctype_js = {
 	"Company": "public/js/company.js",
 	"Event": "public/js/event.js",
 	"Google Calendar": "public/js/google_calendar.js",
-	"Quotation": "public/js/quotation.js",
-	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Customer": "public/js/customer.js",
 }
@@ -52,6 +50,11 @@ doctype_list_js = {
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_calendar_js = {
 	"Event": "public/js/event_calendar.js",
+}
+doctype_timeline_js = {
+	"Quotation": "public/js/sales_booking_timeline.js",
+	"Sales Order": "public/js/sales_booking_timeline.js",
+	"Sales Invoice": "public/js/sales_booking_timeline.js",
 }
 
 calendars = [
