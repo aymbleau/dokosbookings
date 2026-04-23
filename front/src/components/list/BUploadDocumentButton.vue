@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ymd } from "@/composables/datetime";
 import { BButton, BInput } from "@/dokos-ui";
 import { Dialog as FDialog, createResource } from "frappe-ui";
 import { ref, watch, computed } from "vue";
@@ -17,7 +18,7 @@ const documentDateDate = ref(new Date());
 
 const documentDate = computed<string>({
   get() {
-    return documentDateDate.value.toISOString().split("T")[0];
+    return ymd(documentDateDate.value);
   },
   set(v: string) {
     documentDateDate.value = new Date(v);
