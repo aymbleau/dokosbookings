@@ -13,12 +13,6 @@ frappe.ui.form.on("Booking Credit", {
 			};
 		});
 
-		frm.set_query("item", function () {
-			return {
-				query: "bookings.bookings.doctype.booking_credit_conversion.booking_credit_conversion.get_convertible_items",
-			};
-		});
-
 		frm.set_query("uom", function () {
 			return {
 				query: "erpnext.controllers.queries.get_uoms",
