@@ -396,7 +396,14 @@ class ResourceBooking(Document):
 			elif self.party_name and self.party_type:
 				prefix = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
 
-			resource = self.booking_resource or ""
+			# booking_resource is populated by the set_link_to_resource validate
+			# hook, which runs *after* this class-level validate(). Resolve it
+			# from item ourselves so the title doesn't collapse to just the user.
+			resource = self.booking_resource
+			if not resource and self.item:
+				resource = frappe.db.get_value("Booking Resource", {"item": self.item}) or ""
+			resource = resource or ""
+
 			if prefix and resource:
 				self.title = f"{prefix} - {resource}"
 			else:

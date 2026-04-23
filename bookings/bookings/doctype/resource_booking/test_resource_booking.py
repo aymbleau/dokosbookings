@@ -897,6 +897,31 @@ class TestResourceBooking(BaseTestWithBookableItem):
 				booking.title,
 				"Portal bookings must auto-generate title even when field is visible",
 			)
+			self.assertIn(
+				self.RESOURCE_1.name,
+				booking.title or "",
+				"Portal-generated title must include the resource name",
+			)
+
+			# Mirror the real portal insert: only `item` is passed, booking_resource
+			# is linked later by the set_link_to_resource validate hook.
+			portal_booking = frappe.get_doc(
+				{
+					"doctype": "Resource Booking",
+					"item": self.ITEM_BOOKABLE_1.name,
+					"starts_on": dt_start,
+					"ends_on": dt_end,
+					"user": TEST_USER_1,
+					"uom": "Hour",
+				}
+			)
+			portal_booking.flags.from_portal = True
+			portal_booking.set_title()
+			self.assertIn(
+				self.RESOURCE_1.name,
+				portal_booking.title or "",
+				"Portal title must resolve booking_resource from item when not yet linked",
+			)
 		finally:
 			title_field.hidden = original_hidden
 
