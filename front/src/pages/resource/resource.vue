@@ -42,6 +42,7 @@ const userInfo = getSessionUserInfo()
 watch(
   () => res.data?.name,
   (name) => { if (name) guidesResource.fetch({ resource_name: name }); },
+  { immediate: true }
 );
 
 const inEditMode = reactive(new Set());

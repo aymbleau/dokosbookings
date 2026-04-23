@@ -3,8 +3,8 @@ import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
 import { useCachedResource } from "@/composables/resource";
 import { isGuest, getSessionUserInfo } from "@/composables/session";
 import { BBadge, BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
-import { createResource } from "frappe-ui";
-import { computed, ref, watch } from "vue";
+import { Popover, createResource } from "frappe-ui";
+import { computed, ref, watch, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 const router = useRouter();
@@ -15,7 +15,10 @@ const search = ref("");
 const selectedDifficulty = ref<string[]>([]);
 const favoritesOnly = ref(false);
 const sort = ref<"recent" | "popular" | "alpha" | "favorites">("recent");
-const resourceFilter = ref((route.query.resource as string) || "");
+
+const initialResourceQuery = route.query.resource as string;
+const selectedResources = ref<string[]>(initialResourceQuery ? initialResourceQuery.split(",") : []);
+
 const offset = ref(0);
 const LIMIT = 20;
 
@@ -24,6 +27,27 @@ const total = ref(0);
 const loading = ref(false);
 
 const difficulties = ["Beginner", "Intermediate", "Advanced"];
+
+const availableResources = createResource({
+	url: "bookings.ui.api_handlers.resource.list_resources",
+	auto: true,
+	params: { limit: 100 },
+	transform(data: any) {
+		return data.map((r: any) => {
+			const res = r.resource || {};
+			return {
+				label: res.label || res.name || r.item_name || r.name,
+				value: res.name || r.name,
+			};
+		});
+	}
+});
+
+function getResourceLabel(value: string) {
+	if (!availableResources.data) return value;
+	const res = availableResources.data.find((x: any) => x.value === value);
+	return res ? res.label : value;
+}
 
 const fetchResource = createResource({
 	url: "bookings.ui.api.list_creation_guides",
@@ -58,11 +82,14 @@ const searchResource = createResource({
 function doFetch(resetOffset = false): void {
 	if (resetOffset) offset.value = 0;
 	loading.value = true;
+	
+	const resourceParam = selectedResources.value.length ? JSON.stringify(selectedResources.value) : undefined;
+	
 	if (search.value.trim().length >= 2) {
 		searchResource.fetch({
 			query: search.value.trim(),
 			limit: LIMIT,
-			resource: resourceFilter.value || undefined,
+			resource: resourceParam,
 		});
 	} else {
 		fetchResource.fetch({
@@ -71,14 +98,14 @@ function doFetch(resetOffset = false): void {
 			limit: LIMIT,
 			offset: offset.value,
 			favorites_only: favoritesOnly.value ? "true" : "false",
-			resource: resourceFilter.value || undefined,
+			resource: resourceParam,
 		});
 	}
 }
 
 doFetch(true);
 
-watch([sort, selectedDifficulty, favoritesOnly], () => doFetch(true));
+watch([sort, selectedDifficulty, favoritesOnly, selectedResources], () => doFetch(true), { deep: true });
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 watch(search, () => {
@@ -134,6 +161,39 @@ function toggleDifficulty(d: string): void {
 						{{ d }}
 					</button>
 
+					<Popover
+						v-if="availableResources.data"
+						class="w-48"
+					>
+						<template #target="{ togglePopover }">
+							<button
+								type="button"
+								class="flex items-center justify-between w-full text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:border-blue-400 transition-colors"
+								@click="togglePopover"
+							>
+								{{ __("Filter by resource") }}
+								<LucideChevronDown class="w-3.5 h-3.5 ml-1" />
+							</button>
+						</template>
+						<template #body="{ close }">
+							<div class="p-2 w-48 bg-white border rounded shadow-lg flex flex-col gap-2 max-h-60 overflow-auto">
+								<label
+									v-for="res in availableResources.data"
+									:key="res.value"
+									class="flex items-center gap-2 text-xs cursor-pointer px-1 py-0.5 hover:bg-gray-50 rounded"
+								>
+									<input
+										type="checkbox"
+										:value="res.value"
+										v-model="selectedResources"
+										class="rounded-sm"
+									/>
+									<span class="truncate">{{ res.label }}</span>
+								</label>
+							</div>
+						</template>
+					</Popover>
+
 					<select
 						v-model="sort"
 						class="text-xs border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400"
@@ -172,14 +232,15 @@ function toggleDifficulty(d: string): void {
 			</div>
 
 			<!-- active filters chips -->
-			<div v-if="selectedDifficulty.length || resourceFilter" class="flex flex-wrap gap-2 mb-4">
+			<div v-if="selectedDifficulty.length || selectedResources.length" class="flex flex-wrap gap-2 mb-4">
 				<button
-					v-if="resourceFilter"
+					v-for="r in selectedResources"
+					:key="r"
 					type="button"
 					class="flex items-center gap-1 text-xs bg-purple-50 text-purple-700 rounded-full px-2.5 py-1 hover:bg-purple-100"
-					@click="resourceFilter = ''; doFetch(true)"
+					@click="selectedResources = selectedResources.filter(x => x !== r); doFetch(true)"
 				>
-					{{ __("Resource:") }} {{ resourceFilter }}
+					{{ __("Resource:") }} {{ getResourceLabel(r) }}
 					<LucideX class="w-3 h-3" />
 				</button>
 				<button
@@ -195,7 +256,7 @@ function toggleDifficulty(d: string): void {
 				<button
 					type="button"
 					class="text-xs text-gray-400 hover:text-gray-600 underline"
-					@click="selectedDifficulty = []"
+					@click="selectedDifficulty = []; selectedResources = [];"
 				>
 					{{ __("Clear all") }}
 				</button>
