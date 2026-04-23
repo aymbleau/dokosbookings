@@ -1,5 +1,3 @@
-frappe.provide("bookings.ui");
-
 frappe.ui.form.on("Sales Order", {
 	setup(frm) {
 		let item_booking_field = frm.get_docfield("items", "resource_booking");
@@ -13,9 +11,4 @@ frappe.ui.form.on("Sales Order", {
 			};
 		}
 	},
-	refresh(frm) {
-		frappe.require('bookings.bundle.js', function() {
-			bookings.ui.display_booking_details(frm)
-		})
-	}
 })
