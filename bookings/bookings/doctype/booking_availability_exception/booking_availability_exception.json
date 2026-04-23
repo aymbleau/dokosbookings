@@ -14,13 +14,7 @@
   "section_break_ctkv",
   "start_time",
   "column_break_buqh",
-  "end_time",
-  "source_document_section",
-  "source_doctype",
-  "column_break_cwho",
-  "source_name",
-  "column_break_wcvt",
-  "source_field"
+  "end_time"
  ],
  "fields": [
   {
@@ -33,7 +27,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Type",
-   "options": "Remove\nAdd\nRemove (from a list)\nAdd (from a list)",
+   "options": "Remove\nAdd",
    "reqd": 1
   },
   {
@@ -41,16 +35,13 @@
    "fieldtype": "Column Break"
   },
   {
-   "depends_on": "eval:doc.type?.match?.(/^(Add|Remove)$/)",
    "fieldname": "start_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "Date",
-   "mandatory_depends_on": "eval:doc.type?.match?.(/^(Add|Remove)$/)",
-   "read_only_depends_on": "eval:!doc.type?.match?.(/^(Add|Remove)$/)"
+   "reqd": 1
   },
   {
-   "depends_on": "eval:doc.type?.match?.(/^(Add|Remove)$/)",
    "fieldname": "end_date",
    "fieldtype": "Date",
    "label": "End Date"
@@ -60,7 +51,6 @@
    "fieldtype": "Section Break"
   },
   {
-   "depends_on": "eval:doc.type?.match?.(/^(Add|Remove)$/)",
    "fieldname": "start_time",
    "fieldtype": "Time",
    "label": "Start Time"
@@ -70,43 +60,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "depends_on": "eval:doc.type?.match?.(/^(Add|Remove)$/)",
    "fieldname": "end_time",
    "fieldtype": "Time",
    "label": "End Time"
-  },
-  {
-   "depends_on": "eval:doc.type?.match?.(/from a list/)",
-   "fieldname": "source_document_section",
-   "fieldtype": "Section Break",
-   "label": "Source Document"
-  },
-  {
-   "fieldname": "source_doctype",
-   "fieldtype": "Link",
-   "label": "DocType",
-   "mandatory_depends_on": "eval:doc.type?.match?.(/from a list/)",
-   "options": "DocType"
-  },
-  {
-   "fieldname": "column_break_cwho",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "source_name",
-   "fieldtype": "Dynamic Link",
-   "label": "Name",
-   "mandatory_depends_on": "eval:doc.type?.match?.(/from a list/)",
-   "options": "source_doctype"
-  },
-  {
-   "fieldname": "column_break_wcvt",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "source_field",
-   "fieldtype": "Data",
-   "label": "Table Fieldname"
   }
  ],
  "index_web_pages_for_search": 1,

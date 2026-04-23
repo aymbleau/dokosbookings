@@ -2,8 +2,7 @@
 # For license information, please see license.txt
 
 import datetime
-from collections.abc import Iterable
-from functools import cached_property, partial
+from functools import cached_property
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
 import frappe
@@ -96,36 +95,6 @@ class AvailabilityExceptionEngine:
 			datetime.datetime.combine(tup.end_date, tup.end_time),
 		)
 
-	def grab_from_document(
-		self, source_doctype: str | None, source_name: str | None, source_field: str | None
-	):
-		if not (source_doctype and source_name and source_field):
-			return
-		try:
-			src_doc = frappe.get_doc(source_doctype, source_name)
-		except frappe.DoesNotExistError:
-			return
-		source = src_doc.get(source_field)
-		if not source or not isinstance(source, Iterable):
-			return
-		date_fields = source[0].meta.get("fields", {"fieldtype": "Date"})
-		if not date_fields:
-			return
-		start_field: str = date_fields[0].fieldname  # type: ignore
-
-		for item in source:
-			start = item.get(start_field)
-			if not start:
-				continue
-			tup = AvailabilityExceptionEngine.ExDateTimeTuple(
-				getdate(start),  # type: ignore
-				getdate(start),  # type: ignore
-				datetime.time.min,
-				datetime.time.max,
-			)
-			tup = self.transform_inclusive_to_exclusive_end(tup)
-			yield tup
-
 	def get_operations(self) -> list[ParsedEx]:
 		"""Get the list of additions/exclusions for the full schedule."""
 		if not self.cal_name:
@@ -140,20 +109,12 @@ class AvailabilityExceptionEngine:
 
 		out: list[AvailabilityExceptionEngine.ParsedEx] = []
 		for row in self.cal.exceptions:
-			op = "+" if row.type.startswith("Add") else "-"
-
-			if row.type in ("Add", "Remove"):
-				# Add or remove a single day, or range of days
-				# If end date is not set, it defaults to the same value as start date (i.e. a single day)
-				tup = self.parse_to_time_tuple(row)
-				if not tup:
-					continue
-				tup = self.transform_inclusive_to_exclusive_end(tup)
-				out.append(self.convert_tup_to_parsed_ex(op, tup))
-			elif row.type.endswith("(from a list)"):
-				items = self.grab_from_document(row.source_doctype, row.source_name, row.source_field)
-				mapper = partial(self.convert_tup_to_parsed_ex, op)
-				out.extend(map(mapper, items))
+			op = "+" if row.type == "Add" else "-"
+			tup = self.parse_to_time_tuple(row)
+			if not tup:
+				continue
+			tup = self.transform_inclusive_to_exclusive_end(tup)
+			out.append(self.convert_tup_to_parsed_ex(op, tup))
 
 		frappe.cache.hset("availability_exceptions", self.cal_name, out)
 		return out
