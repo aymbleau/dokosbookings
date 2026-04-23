@@ -70,6 +70,7 @@ class EventRegistration(Document):
 
 		amended_from: DF.Link | None
 		amount: DF.Currency
+		attended: DF.Check
 		company: DF.Link | None
 		contact: DF.Link | None
 		customer: DF.Link | None

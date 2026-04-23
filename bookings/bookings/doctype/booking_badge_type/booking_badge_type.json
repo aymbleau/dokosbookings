@@ -8,7 +8,9 @@
  "field_order": [
   "disabled",
   "badge_type",
-  "badge_image"
+  "badge_image",
+  "training_section",
+  "lms_course"
  ],
  "fields": [
   {
@@ -28,6 +30,18 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "training_section",
+   "fieldtype": "Section Break",
+   "label": "Training"
+  },
+  {
+   "description": "Users who complete this LMS course are automatically granted this badge.",
+   "fieldname": "lms_course",
+   "fieldtype": "Link",
+   "label": "LMS Course",
+   "options": "LMS Course"
   }
  ],
  "image_field": "badge_image",
