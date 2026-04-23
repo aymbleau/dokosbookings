@@ -155,112 +155,118 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 		</div>
 
 		<!-- Step editor -->
-		<div v-else-if="currentStep && selectedStepInfo" class="space-y-5 max-w-2xl">
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Step title") }}</label>
-				<input
-					type="text"
-					:value="currentStep.title"
-					class="w-full text-lg font-semibold border-0 border-b border-gray-200 pb-1 focus:outline-none focus:border-blue-400"
-					@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'title', ($event.target as HTMLInputElement).value)"
-				/>
-			</div>
+		<div v-else-if="currentStep && selectedStepInfo" class="max-w-5xl flex gap-6">
+			<!-- Main content area -->
+			<div class="flex-1 space-y-5">
+				<div>
+					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Step title") }}</label>
+					<input
+						type="text"
+						:value="currentStep.title"
+						class="w-full text-lg font-semibold border-0 border-b border-gray-200 pb-1 focus:outline-none focus:border-blue-400"
+						@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'title', ($event.target as HTMLInputElement).value)"
+					/>
+				</div>
 
-			<!-- Before images -->
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-2">
-					{{ __("Before image (optional)") }}
-				</label>
-				<div class="grid grid-cols-2 gap-2 mb-2">
-					<div
-						v-for="img in beforeImages(currentStep)"
-						:key="img.name"
-						class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
-					>
-						<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
-						<button
-							type="button"
-							class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-							@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
+				<!-- Images area (Before & After side-by-side) -->
+				<div class="grid grid-cols-2 gap-4">
+					<!-- Before images -->
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-2">
+							{{ __("Before image (optional)") }}
+						</label>
+						<div class="grid grid-cols-1 gap-2 mb-2">
+							<div
+								v-for="img in beforeImages(currentStep)"
+								:key="img.name"
+								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+							>
+								<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
+								<button
+									type="button"
+									class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+									@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
+								>
+									<LucideX class="w-3 h-3" />
+								</button>
+							</div>
+						</div>
+						<label
+							class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+							:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] }"
 						>
-							<LucideX class="w-3 h-3" />
-						</button>
+							<LucideImagePlus class="w-3.5 h-3.5" />
+							{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] ? __("Uploading…") : __("Add before image") }}
+							<input
+								type="file"
+								accept="image/*"
+								class="hidden"
+								@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'Before')"
+							/>
+						</label>
+					</div>
+
+					<!-- After images -->
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-2">
+							{{ __("After image (optional)") }}
+						</label>
+						<div class="grid grid-cols-1 gap-2 mb-2">
+							<div
+								v-for="img in afterImages(currentStep)"
+								:key="img.name"
+								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+							>
+								<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
+								<button
+									type="button"
+									class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+									@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
+								>
+									<LucideX class="w-3 h-3" />
+								</button>
+							</div>
+						</div>
+						<label
+							class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+							:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] }"
+						>
+							<LucideImagePlus class="w-3.5 h-3.5" />
+							{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] ? __("Uploading…") : __("Add after image") }}
+							<input
+								type="file"
+								accept="image/*"
+								class="hidden"
+								@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'After')"
+							/>
+						</label>
 					</div>
 				</div>
-				<label
-					class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
-					:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] }"
-				>
-					<LucideImagePlus class="w-3.5 h-3.5" />
-					{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] ? __("Uploading…") : __("Add before image") }}
-					<input
-						type="file"
-						accept="image/*"
-						class="hidden"
-						@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'Before')"
+
+				<div>
+					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Instructions") }}</label>
+					<BTextEditor
+						:key="`step-inst-${currentStep.name}`"
+						:modelValue="currentStep.instructions ?? ''"
+						@update:modelValue="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'instructions', $event)"
 					/>
-				</label>
-			</div>
-
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Instructions") }}</label>
-				<BTextEditor
-					:key="`step-inst-${currentStep.name}`"
-					:modelValue="currentStep.instructions ?? ''"
-					@update:modelValue="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'instructions', $event)"
-				/>
-			</div>
-
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Tip / Warning (optional)") }}</label>
-				<input
-					type="text"
-					:value="currentStep.tip ?? ''"
-					:placeholder="__('Add a tip or warning…')"
-					class="w-full border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
-					@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'tip', ($event.target as HTMLInputElement).value)"
-				/>
-			</div>
-
-			<!-- After images -->
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-2">
-					{{ __("After image (optional)") }}
-				</label>
-				<div class="grid grid-cols-2 gap-2 mb-2">
-					<div
-						v-for="img in afterImages(currentStep)"
-						:key="img.name"
-						class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
-					>
-						<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
-						<button
-							type="button"
-							class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-							@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
-						>
-							<LucideX class="w-3 h-3" />
-						</button>
-					</div>
 				</div>
-				<label
-					class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
-					:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] }"
-				>
-					<LucideImagePlus class="w-3.5 h-3.5" />
-					{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] ? __("Uploading…") : __("Add after image") }}
+
+				<div>
+					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Tip / Warning (optional)") }}</label>
 					<input
-						type="file"
-						accept="image/*"
-						class="hidden"
-						@change="uploadImage($event, selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'After')"
+						type="text"
+						:value="currentStep.tip ?? ''"
+						:placeholder="__('Add a tip or warning…')"
+						class="w-full border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+						@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'tip', ($event.target as HTMLInputElement).value)"
 					/>
-				</label>
+				</div>
 			</div>
 
-			<!-- Supplies for step -->
-			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Supplies for this step") }}</label>
+			<!-- Supplies panel -->
+			<div class="w-80 shrink-0 border-l border-gray-100 pl-6">
+				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Supplies for this step") }}</label>
 				<div class="space-y-1">
 					<BGuideSupplyRow
 						v-for="(supply, supplyIdx) in currentStep.supplies"
@@ -272,7 +278,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				</div>
 				<button
 					type="button"
-					class="mt-2 flex items-center gap-1.5 text-xs text-blue-600 hover:underline"
+					class="mt-3 flex items-center gap-1.5 text-xs text-blue-600 hover:underline"
 					@click="emit('add-supply-to-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx)"
 				>
 					<LucidePlus class="w-3 h-3" />

@@ -18,6 +18,7 @@
   "author",
   "open_to_community",
   "view_count",
+  "favorites_count",
   "content_tab",
   "stages",
   "steps_section",
@@ -116,6 +117,13 @@
    "fieldname": "view_count",
    "fieldtype": "Int",
    "label": "View Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "favorites_count",
+   "fieldtype": "Int",
+   "label": "Favorites Count",
    "read_only": 1
   },
   {

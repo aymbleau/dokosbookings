@@ -2,7 +2,7 @@
 import BGuideSupplyRow from "@/components/BGuideSupplyRow.vue";
 import type { Supply } from "@/components/BGuideSupplyRow.vue";
 import type { Step } from "@/components/BGuideStepCard.vue";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 interface FlatSlide {
 	type: "stage" | "step";
@@ -29,27 +29,105 @@ const emit = defineEmits<{
 	(e: "toggle-done", stepName: string, done: boolean): void;
 }>();
 
-// Build flat slide list
-const slides = computed<FlatSlide[]>(() => {
-	const result: FlatSlide[] = [];
+const slides = ref<FlatSlide[]>([]);
+
+function paginateSlides() {
+	const raw: FlatSlide[] = [];
 	let stepNumber = 0;
 	(props.stages || []).forEach((stage, si) => {
-		result.push({ type: "stage", stageTitle: stage.title, stageDescription: stage.description, stageIndex: si });
+		raw.push({ type: "stage", stageTitle: stage.title, stageDescription: stage.description, stageIndex: si });
 		(stage.steps || []).forEach((step) => {
 			stepNumber++;
-			result.push({ type: "step", step, stepNumber, stageIndex: si });
+			raw.push({ type: "step", step, stepNumber, stageIndex: si });
 		});
 	});
-	return result;
-});
+
+	const div = document.createElement("div");
+	div.className = "ql-editor text-base text-left w-full";
+	div.style.position = "absolute";
+	div.style.visibility = "hidden";
+	div.style.width = "100%";
+	div.style.maxWidth = "768px"; // max-w-3xl
+	div.style.padding = "0 24px"; // px-6
+	div.style.left = "-9999px";
+	document.body.appendChild(div);
+
+	const result: FlatSlide[] = [];
+	for (const slide of raw) {
+		if (slide.type === "step" && slide.step?.instructions) {
+			const hasImages = slide.step.attachments && slide.step.attachments.some(a => /\.(jpe?g|png|webp|gif)$/i.test(a.file_url ?? ""));
+			const maxHeight = Math.max(250, window.innerHeight - 300 - (hasImages ? 280 : 0));
+
+			const temp = document.createElement("div");
+			temp.innerHTML = slide.step.instructions;
+			
+			const chunks: string[] = [];
+			let currentChunk = "";
+			div.innerHTML = "";
+			
+			for (const child of Array.from(temp.childNodes)) {
+				div.appendChild(child.cloneNode(true));
+				const childHtml = (child as Element).outerHTML || child.textContent || "";
+				if (div.scrollHeight > maxHeight && currentChunk.length > 0) {
+					chunks.push(currentChunk);
+					div.innerHTML = "";
+					div.appendChild(child.cloneNode(true));
+					currentChunk = childHtml;
+				} else {
+					currentChunk += childHtml;
+				}
+			}
+			if (currentChunk) chunks.push(currentChunk);
+
+			if (chunks.length > 1) {
+				chunks.forEach(chunk => {
+					result.push({
+						...slide,
+						step: { ...slide.step!, instructions: chunk }
+					});
+				});
+			} else {
+				result.push(slide);
+			}
+		} else {
+			result.push(slide);
+		}
+	}
+	document.body.removeChild(div);
+	slides.value = result;
+}
+
+watch(() => props.stages, paginateSlides, { deep: true });
 
 const current = ref(0);
 const suppliesOpen = ref(false);
-const totalSteps = computed(() => slides.value.filter((s) => s.type === "step").length);
+const totalSteps = computed(() => {
+	let max = 0;
+	slides.value.forEach(s => {
+		if (s.stepNumber && s.stepNumber > max) max = s.stepNumber;
+	});
+	return max;
+});
 
 const currentStepSupplies = computed<Supply[]>(() => {
 	const s = slides.value[current.value];
 	return s?.type === "step" ? s.step?.supplies ?? [] : [];
+});
+
+const currentBeforeImages = computed(() => {
+	const s = slides.value[current.value];
+	if (s?.type === "step" && s.step?.attachments) {
+		return s.step.attachments.filter(a => /\.(jpe?g|png|webp|gif)$/i.test(a.file_url ?? "") && (a.image_type ?? "After") === "Before");
+	}
+	return [];
+});
+
+const currentAfterImages = computed(() => {
+	const s = slides.value[current.value];
+	if (s?.type === "step" && s.step?.attachments) {
+		return s.step.attachments.filter(a => /\.(jpe?g|png|webp|gif)$/i.test(a.file_url ?? "") && (a.image_type ?? "After") === "After");
+	}
+	return [];
 });
 
 function next(): void {
@@ -65,8 +143,15 @@ function onKey(e: KeyboardEvent): void {
 	else if (e.key === "Escape") emit("close");
 }
 
-onMounted(() => window.addEventListener("keydown", onKey));
-onUnmounted(() => window.removeEventListener("keydown", onKey));
+onMounted(() => {
+	window.addEventListener("keydown", onKey);
+	window.addEventListener("resize", paginateSlides);
+	paginateSlides();
+});
+onUnmounted(() => {
+	window.removeEventListener("keydown", onKey);
+	window.removeEventListener("resize", paginateSlides);
+});
 </script>
 
 <template>
@@ -104,20 +189,31 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 
 			<!-- step slide -->
 			<template v-else-if="slides[current]?.step">
-				<p class="text-sm text-white/50 mb-2">
+				<p class="text-sm text-white/50 mb-2 shrink-0">
 					{{ __("Step {0} of {1}", [slides[current].stepNumber, totalSteps]) }}
 				</p>
-				<h2 class="text-2xl font-bold mb-6">{{ slides[current].step!.title }}</h2>
+				<h2 class="text-2xl font-bold mb-6 shrink-0">{{ slides[current].step!.title }}</h2>
+
+				<div v-if="currentBeforeImages.length || currentAfterImages.length" class="flex gap-4 w-full mb-6 justify-center shrink-0">
+					<div v-if="currentBeforeImages.length" class="flex-1 max-w-[50%]">
+						<p class="text-xs text-white/50 uppercase font-semibold mb-2">{{ __("Before") }}</p>
+						<img v-for="img in currentBeforeImages" :key="img.file_url" :src="img.file_url" class="w-full h-auto rounded object-cover max-h-64 mb-2" />
+					</div>
+					<div v-if="currentAfterImages.length" class="flex-1 max-w-[50%]">
+						<p class="text-xs text-white/50 uppercase font-semibold mb-2">{{ __("After") }}</p>
+						<img v-for="img in currentAfterImages" :key="img.file_url" :src="img.file_url" class="w-full h-auto rounded object-cover max-h-64 mb-2" />
+					</div>
+				</div>
 
 				<div
 					v-if="slides[current].step!.instructions"
-					class="ql-editor text-white/80 text-base text-left w-full mb-4"
+					class="ql-editor text-white/80 text-base text-left w-full mb-4 shrink-0"
 					v-html="slides[current].step!.instructions"
 				/>
 
 				<div
 					v-if="slides[current].step!.tip"
-					class="border border-amber-400/50 bg-amber-400/10 rounded px-4 py-2 text-amber-300 text-sm flex items-start gap-2 w-full text-left mb-4"
+					class="border border-amber-400/50 bg-amber-400/10 rounded px-4 py-2 text-amber-300 text-sm flex items-start gap-2 w-full text-left mb-4 shrink-0"
 				>
 					<LucideAlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
 					{{ slides[current].step!.tip }}
@@ -125,7 +221,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 
 				<label
 					v-if="loggedIn"
-					class="flex items-center gap-2 cursor-pointer text-sm text-white/60 hover:text-white mt-2"
+					class="flex items-center gap-2 cursor-pointer text-sm text-white/60 hover:text-white mt-2 shrink-0"
 				>
 					<input
 						type="checkbox"
@@ -150,7 +246,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 				{{ __("Prev") }}
 			</button>
 
-			<div class="flex gap-1.5">
+			<div class="flex gap-1.5 flex-wrap justify-center max-w-[50%]">
 				<button
 					v-for="(_, i) in slides"
 					:key="i"

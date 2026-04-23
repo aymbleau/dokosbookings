@@ -87,14 +87,13 @@ class BookingsCreationGuide(Document):
 			self.author = frappe.session.user
 
 	def _validate_publishable(self) -> None:
-		if not self.cover_image:
-			frappe.throw(_("Please add a cover image before publishing."))
-		if not self.summary:
-			frappe.throw(_("Please add a summary before publishing."))
-		if not self.stages:
-			frappe.throw(_("Please add at least one stage before publishing."))
-		if not self.steps:
-			frappe.throw(_("Please add at least one step before publishing."))
+		# if not self.summary:
+		# 	frappe.throw(_("Please add a summary before publishing."))
+		# if not self.stages:
+		# 	frappe.throw(_("Please add at least one stage before publishing."))
+		# if not self.steps:
+		# 	frappe.throw(_("Please add at least one step before publishing."))
+		return
 
 	def can_write(self, user: str | None = None) -> bool:
 		"""Return True if *user* (defaults to session user) may edit this guide."""

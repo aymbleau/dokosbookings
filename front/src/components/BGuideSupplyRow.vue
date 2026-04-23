@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { FileUploader } from "frappe-ui";
 
 export interface Supply {
 	name?: string;
@@ -11,6 +12,7 @@ export interface Supply {
 	notes?: string;
 	step?: string;
 	step_idx?: number;
+	file?: string;
 }
 
 const props = defineProps<{ supply: Supply; readonly?: boolean }>();
@@ -87,6 +89,44 @@ function cycleType(): void {
 			v-if="supply.optional"
 			class="text-xs text-gray-400 shrink-0 italic"
 		>{{ __("optional") }}</span>
+
+		<!-- file upload -->
+		<div v-if="!readonly" class="shrink-0">
+			<FileUploader
+				v-if="!supply.file"
+				@success="(v: any) => update('file', v.file_url)"
+			>
+				<template #default="{ openFileSelector }">
+					<button
+						type="button"
+						class="text-gray-400 hover:text-blue-500 transition-colors"
+						@click="openFileSelector"
+						:title="__('Attach file')"
+					>
+						<LucidePaperclip class="w-4 h-4" />
+					</button>
+				</template>
+			</FileUploader>
+			<div v-else class="flex items-center gap-1 bg-gray-100 rounded px-2 py-0.5 max-w-[120px]">
+				<LucideFile class="w-3 h-3 text-gray-500 shrink-0" />
+				<a :href="supply.file" target="_blank" class="text-xs text-blue-600 truncate hover:underline flex-1">
+					{{ supply.file.split('/').pop() }}
+				</a>
+				<button
+					type="button"
+					class="text-gray-400 hover:text-red-500 shrink-0"
+					@click="update('file', '')"
+				>
+					<LucideX class="w-3 h-3" />
+				</button>
+			</div>
+		</div>
+		<div v-else-if="supply.file" class="shrink-0 flex items-center gap-1">
+			<LucideFile class="w-3 h-3 text-gray-500" />
+			<a :href="supply.file" target="_blank" class="text-xs text-blue-600 hover:underline">
+				{{ __("File") }}
+			</a>
+		</div>
 
 		<!-- remove -->
 		<button

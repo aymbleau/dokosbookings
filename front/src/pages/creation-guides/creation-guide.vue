@@ -4,7 +4,7 @@ import BGuideResourcePanel from "@/components/BGuideResourcePanel.vue";
 import BGuideSlideshow from "@/components/BGuideSlideshow.vue";
 import BGuideStepCard from "@/components/BGuideStepCard.vue";
 import BGuideSupplyWidget from "@/components/BGuideSupplyWidget.vue";
-import { getSessionUserInfo } from "@/composables/session";
+import { getSessionUserInfo, isGuest } from "@/composables/session";
 import { BBadge, BButton, BHeader, BHeader2, BHeaderActions, BLayout, BLayoutPage } from "@/dokos-ui";
 import { createResource } from "frappe-ui";
 import { computed, onMounted, ref, watch } from "vue";
@@ -14,7 +14,7 @@ import { useTitle } from "@vueuse/core";
 const props = defineProps<{ slug: string }>();
 const router = useRouter();
 const userInfo = getSessionUserInfo();
-const isLoggedIn = computed(() => !!userInfo.value?.name && userInfo.value.name !== "Guest");
+const isLoggedIn = computed(() => !isGuest());
 
 // Use a plain createResource (not cached) so navigating back after editing always shows fresh data
 const guide = ref<any>(null);
@@ -78,6 +78,25 @@ function toggleDone(stepName: string, done: boolean): void {
 	}
 }
 
+const toggleFavoriteResource = createResource({
+	url: "bookings.ui.api.toggle_favorite",
+	auto: false,
+	onSuccess(data: any) {
+		if (guide.value) {
+			guide.value.is_favorited = data.is_favorited;
+			guide.value.favorites_count = data.favorites_count;
+		}
+	},
+});
+
+function toggleFavorite() {
+	if (!isLoggedIn.value || !guide.value) return;
+	toggleFavoriteResource.fetch({
+		guide_name: guide.value.name,
+		add: guide.value.is_favorited ? "No" : "Yes",
+	});
+}
+
 const difficultyTheme: Record<string, string> = {
 	Beginner: "green",
 	Intermediate: "orange",
@@ -88,10 +107,71 @@ function scrollToStep(stepName: string): void {
 	document.getElementById(`step-${stepName}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+import JSZip from "jszip";
+
 function printPage(): void {
-	console.log('truc');
-	
-	window.print();
+	import("html2pdf.js").then(async (html2pdf) => {
+		const element = document.getElementById("pdf-content");
+		if (!element) return;
+
+		// We clone the element so we can modify it for PDF without affecting the UI
+		const clonedElement = element.cloneNode(true) as HTMLElement;
+		
+		// Remove hidden elements meant for screen
+		clonedElement.querySelectorAll('.print\\:hidden').forEach(el => el.remove());
+
+		const opt = {
+			margin:       15,
+			filename:     `${guide.value?.title || 'Guide'}.pdf`,
+			image:        { type: 'jpeg' as const, quality: 0.98 },
+			html2canvas:  { scale: 2, useCORS: true },
+			jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
+		};
+
+		// Collect all files from supplies
+		const filesToDownload: { name: string; url: string }[] = [];
+		if (guide.value?.supplies) {
+			for (const supply of guide.value.supplies) {
+				if (supply.file) {
+					const fileName = supply.file.split("/").pop() || "file";
+					filesToDownload.push({ name: fileName, url: supply.file });
+				}
+			}
+		}
+
+		if (filesToDownload.length > 0) {
+			// Generate PDF as arraybuffer
+			const pdfOutput = await html2pdf.default().set(opt).from(clonedElement).output('arraybuffer');
+			
+			const zip = new JSZip();
+			zip.file(`${guide.value?.title || 'Guide'}.pdf`, pdfOutput);
+			
+			const fileFolder = zip.folder("Files");
+			
+			// Fetch all attached files
+			for (const file of filesToDownload) {
+				try {
+					const response = await fetch(file.url);
+					if (response.ok) {
+						const blob = await response.blob();
+						fileFolder?.file(file.name, blob);
+					}
+				} catch (e) {
+					console.error("Failed to fetch file for archive:", file.url, e);
+				}
+			}
+			
+			zip.generateAsync({ type: "blob" }).then((content) => {
+				const link = document.createElement("a");
+				link.href = URL.createObjectURL(content);
+				link.download = `${guide.value?.title || 'Guide'}.zip`;
+				link.click();
+			});
+		} else {
+			// Just download PDF
+			html2pdf.default().set(opt).from(clonedElement).save();
+		}
+	});
 }
 </script>
 
@@ -113,170 +193,190 @@ function printPage(): void {
 		</Teleport>
 
 		<BLayoutPage v-if="guide">
-			<!-- Page header -->
-			<div class="print:hidden">
-				<BHeader :back-to="true" :title="guide.title">
-					<BHeaderActions>
-						<BBadge
-							v-if="guide.difficulty"
-							:theme="difficultyTheme[guide.difficulty] ?? 'gray'"
-						>
-							{{ guide.difficulty }}
-						</BBadge>
-						<BButton
-							v-if="guide.can_write"
-							variant="ghost"
-							@click="router.push({ name: 'EditCreationGuide', params: { slug: guide.slug } })"
-						>
-							{{ __("Edit") }}
-						</BButton>
-					</BHeaderActions>
-				</BHeader>
-			</div>
-
-			<h1 class="hidden print:block text-3xl font-bold mb-4">{{ guide.title }}</h1>
-
-			<!-- Cover image -->
-			<section v-if="guide.cover_image" class="mb-6">
-				<img
-					:src="guide.cover_image"
-					:alt="guide.title"
-					class="w-full rounded-lg object-cover max-h-72"
-				/>
-			</section>
-
-			<!-- Meta: author, duration, tags -->
-			<section class="flex flex-wrap items-center gap-3 mb-6 text-sm text-gray-500">
-				<span v-if="guide.author_full_name">{{ guide.author_full_name }}</span>
-				<span v-if="guide.estimated_duration" class="flex items-center gap-1">
-					<LucideClock class="w-3.5 h-3.5" />
-					{{ guide.estimated_duration }}s
-				</span>
-				<span
-					v-for="tag in guide.tags"
-					:key="tag"
-					class="bg-gray-100 text-gray-600 rounded-full px-2.5 py-0.5 text-xs"
-				>
-					{{ tag }}
-				</span>
-			</section>
-
-			<!-- Summary -->
-			<section v-if="guide.summary" class="mb-6">
-				<p class="text-gray-600">{{ guide.summary }}</p>
-			</section>
-
-			<!-- Resource panel -->
-			<section v-if="guide.resources?.length" class="mb-6">
-				<BGuideResourcePanel :resources="guide.resources" />
-			</section>
-
-			<!-- Supply widget -->
-			<section v-if="guide.supplies?.length" class="mb-6">
-				<BGuideSupplyWidget :supplies="guide.supplies" />
-			</section>
-
-			<!-- Mode switcher -->
-			<div class="print:hidden flex gap-2 mb-6 border-b border-gray-200 pb-3">
-				<button
-					type="button"
-					class="text-sm px-3 py-1.5 font-medium transition-colors text-blue-600 border-b-2 border-blue-600"
-				>
-					{{ __("Guide") }}
-				</button>
-				<button
-					type="button"
-					class="text-sm px-3 py-1.5 font-medium transition-colors text-gray-500 hover:text-gray-700 flex items-center gap-1"
-					@click="slideshowOpen = true"
-				>
-					<LucidePresentation class="w-4 h-4" />
-					{{ __("Slideshow") }}
-				</button>
-				<button
-					type="button"
-					class="text-sm px-3 py-1.5 font-medium transition-colors text-gray-500 hover:text-gray-700 flex items-center gap-1"
-					@click="printPage"
-				>
-					<LucidePrinter class="w-4 h-4" />
-					{{ __("Print") }}
-				</button>
-			</div>
-
-			<!-- Stepped reader -->
-			<div class="flex gap-8">
-				<!-- TOC sidebar (desktop) -->
-				<nav class="print:hidden hidden lg:block w-52 shrink-0">
-					<div class="sticky top-20 space-y-1">
-						<BGuideProgressBar
-							v-if="isLoggedIn"
-							:completed-steps="completedSteps"
-							:total-steps="allSteps.length"
-							class="mb-3"
-						/>
-						<div v-for="stage in guide.stages" :key="stage.name">
-							<p class="font-semibold text-xs text-gray-400 uppercase tracking-wide px-2 py-1 mt-2">
-								{{ stage.title }}
-							</p>
-							<button
-								v-for="step in (stage.steps ?? [])"
-								:key="step.name"
-								type="button"
-								:class="[
-									'flex items-center gap-2 w-full text-left px-2 py-1 text-sm rounded transition-colors',
-									completedSteps.includes(step.name)
-										? 'text-green-600'
-										: 'text-gray-600 hover:bg-gray-100',
-								]"
-								@click="scrollToStep(step.name)"
+			<div id="pdf-content">
+				<!-- Page header -->
+				<div class="print:hidden">
+					<BHeader :back-to="true" :title="guide.title">
+						<BHeaderActions>
+							<BBadge
+								v-if="guide.difficulty"
+								:theme="difficultyTheme[guide.difficulty] ?? 'gray'"
 							>
-								<span :class="['w-2 h-2 rounded-full shrink-0', completedSteps.includes(step.name) ? 'bg-green-500' : 'bg-gray-300']" />
-								{{ step.title }}
-							</button>
-						</div>
-					</div>
-				</nav>
+								{{ guide.difficulty }}
+							</BBadge>
+							<BButton
+								v-if="guide.can_write"
+								variant="ghost"
+								@click="router.push({ name: 'EditCreationGuide', params: { slug: guide.slug } })"
+							>
+								{{ __("Edit") }}
+							</BButton>
+						</BHeaderActions>
+					</BHeader>
+				</div>
 
-				<!-- Content -->
-				<div class="flex-1 min-w-0 space-y-10">
-					<div v-for="stage in guide.stages" :key="stage.name">
-						<h2 class="text-xl font-bold text-gray-900 mb-3">{{ stage.title }}</h2>
-						<div
-							v-if="stage.description"
-							class="ql-editor text-gray-600 mb-5"
-							v-html="stage.description"
-						/>
-						<div class="space-y-6">
-							<BGuideStepCard
-								v-for="(step, idx) in (stage.steps ?? [])"
-								:key="step.name"
-								:step="step"
-								:step-number="idx + 1"
-								:done="completedSteps.includes(step.name)"
-								:logged-in="isLoggedIn"
-								@toggle-done="toggleDone"
+				<h1 class="hidden print:block text-3xl font-bold mb-4" style="display: block;">{{ guide.title }}</h1>
+
+				<!-- Cover image -->
+				<section v-if="guide.cover_image" class="mb-6">
+					<img
+						:src="guide.cover_image"
+						:alt="guide.title"
+						class="w-full rounded-lg object-cover max-h-72"
+					/>
+				</section>
+
+				<!-- Meta: author, duration, tags -->
+				<section class="flex flex-wrap items-center gap-3 mb-6 text-sm text-gray-500">
+					<span v-if="guide.author_full_name">{{ guide.author_full_name }}</span>
+					<span v-if="guide.estimated_duration" class="flex items-center gap-1">
+						<LucideClock class="w-3.5 h-3.5" />
+						{{ guide.estimated_duration }}s
+					</span>
+					<span
+						v-for="tag in guide.tags"
+						:key="tag"
+						class="bg-gray-100 text-gray-600 rounded-full px-2.5 py-0.5 text-xs"
+					>
+						{{ tag }}
+					</span>
+					
+					<div class="ml-auto flex items-center gap-2">
+						<button
+							v-if="isLoggedIn"
+							type="button"
+							class="print:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-colors"
+							:class="guide.is_favorited ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-gray-200 hover:border-rose-300 hover:text-rose-500 text-gray-600'"
+							@click="toggleFavorite"
+							:disabled="toggleFavoriteResource.loading"
+						>
+							<LucideHeart class="w-3.5 h-3.5 shrink-0" :color="guide.is_favorited ? '#f43f5e' : 'none'" />
+							<span>{{ guide.favorites_count || 0 }}</span>
+						</button>
+						<span v-else class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-gray-500">
+							<LucideHeart class="w-3.5 h-3.5 shrink-0" :color="guide.is_favorited ? '#f43f5e' : 'none'" />
+							<span>{{ guide.favorites_count || 0 }}</span>
+						</span>
+					</div>
+				</section>
+
+				<!-- Summary -->
+				<section v-if="guide.summary" class="mb-6">
+					<p class="text-gray-600">{{ guide.summary }}</p>
+				</section>
+
+				<!-- Resource panel -->
+				<section v-if="guide.resources?.length" class="mb-6">
+					<BGuideResourcePanel :resources="guide.resources" />
+				</section>
+
+				<!-- Supply widget -->
+				<section v-if="guide.supplies?.length" class="mb-6">
+					<BGuideSupplyWidget :supplies="guide.supplies" />
+				</section>
+
+				<!-- Mode switcher -->
+				<div class="print:hidden flex gap-2 mb-6 border-b border-gray-200 pb-3">
+					<button
+						type="button"
+						class="text-sm px-3 py-1.5 font-medium transition-colors text-blue-600 border-b-2 border-blue-600"
+					>
+						{{ __("Guide") }}
+					</button>
+					<button
+						type="button"
+						class="text-sm px-3 py-1.5 font-medium transition-colors text-gray-500 hover:text-gray-700 flex items-center gap-1"
+						@click="slideshowOpen = true"
+					>
+						<LucidePresentation class="w-4 h-4" />
+						{{ __("Slideshow") }}
+					</button>
+					<button
+						type="button"
+						class="text-sm px-3 py-1.5 font-medium transition-colors text-gray-500 hover:text-gray-700 flex items-center gap-1"
+						@click="printPage"
+					>
+						<LucidePrinter class="w-4 h-4" />
+						{{ __("Print") }}
+					</button>
+				</div>
+
+				<!-- Stepped reader -->
+				<div class="flex gap-8">
+					<!-- TOC sidebar (desktop) -->
+					<nav class="print:hidden hidden lg:block w-52 shrink-0">
+						<div class="sticky top-20 space-y-1">
+							<BGuideProgressBar
+								v-if="isLoggedIn"
+								:completed-steps="completedSteps"
+								:total-steps="allSteps.length"
+								class="mb-3"
 							/>
+							<div v-for="stage in guide.stages" :key="stage.name">
+								<p class="font-semibold text-xs text-gray-400 uppercase tracking-wide px-2 py-1 mt-2">
+									{{ stage.title }}
+								</p>
+								<button
+									v-for="step in (stage.steps ?? [])"
+									:key="step.name"
+									type="button"
+									:class="[
+										'flex items-center gap-2 w-full text-left px-2 py-1 text-sm rounded transition-colors',
+										completedSteps.includes(step.name)
+											? 'text-green-600'
+											: 'text-gray-600 hover:bg-gray-100',
+									]"
+									@click="scrollToStep(step.name)"
+								>
+									<span :class="['w-2 h-2 rounded-full shrink-0', completedSteps.includes(step.name) ? 'bg-green-500' : 'bg-gray-300']" />
+									{{ step.title }}
+								</button>
+							</div>
+						</div>
+					</nav>
+
+					<!-- Content -->
+					<div class="flex-1 min-w-0 space-y-10">
+						<div v-for="stage in guide.stages" :key="stage.name">
+							<h2 class="text-xl font-bold text-gray-900 mb-3">{{ stage.title }}</h2>
+							<div
+								v-if="stage.description"
+								class="ql-editor text-gray-600 mb-5"
+								v-html="stage.description"
+							/>
+							<div class="space-y-6">
+								<BGuideStepCard
+									v-for="(step, idx) in (stage.steps ?? [])"
+									:key="step.name"
+									:step="step"
+									:step-number="idx + 1"
+									:done="completedSteps.includes(step.name)"
+									:logged-in="isLoggedIn"
+									@toggle-done="toggleDone"
+								/>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
 
-			<!-- Footer actions -->
-			<div class="print:hidden flex items-center justify-between mt-10 pt-6 border-t border-gray-200">
-				<button
-					type="button"
-					class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
-					@click="navigator.share?.({ url: location.href, title: guide.title })"
-				>
-					<LucideShare2 class="w-4 h-4" />
-					{{ __("Share") }}
-				</button>
-				<button
-					v-if="isLoggedIn && guide.open_to_community && !guide.can_write"
-					type="button"
-					class="text-sm text-blue-600 hover:underline"
-				>
-					{{ __("Suggest a change") }}
-				</button>
+				<!-- Footer actions -->
+				<div class="print:hidden flex items-center justify-between mt-10 pt-6 border-t border-gray-200">
+					<button
+						type="button"
+						class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
+						@click="navigator.share?.({ url: location.href, title: guide.title })"
+					>
+						<LucideShare2 class="w-4 h-4" />
+						{{ __("Share") }}
+					</button>
+					<button
+						v-if="isLoggedIn && guide.open_to_community && !guide.can_write"
+						type="button"
+						class="text-sm text-blue-600 hover:underline"
+					>
+						{{ __("Suggest a change") }}
+					</button>
+				</div>
 			</div>
 		</BLayoutPage>
 
@@ -317,3 +417,4 @@ function printPage(): void {
 	}
 }
 </style>
+
