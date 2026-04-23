@@ -860,6 +860,46 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			booking.reload()
 			self.assertEqual(booking.status, "Cancelled")
 
+	def test_set_title_respects_field_visibility_and_portal_flag(self):
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)
+		dt_end = add_to_date(dt_start, hours=1)
+
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": dt_start,
+				"ends_on": dt_end,
+				"user": TEST_USER_1,
+				"uom": "Hour",
+			}
+		)
+
+		title_field = booking.meta.get_field("title")
+		original_hidden = title_field.hidden
+
+		booking.set_title()
+		self.assertTrue(booking.title, "Title should be auto-generated when field is hidden (desk default)")
+
+		try:
+			booking.title = None
+			title_field.hidden = 0
+
+			booking.set_title()
+			self.assertFalse(
+				booking.title,
+				"Desk bookings must keep manual title entry when field is visible",
+			)
+
+			booking.flags.from_portal = True
+			booking.set_title()
+			self.assertTrue(
+				booking.title,
+				"Portal bookings must auto-generate title even when field is visible",
+			)
+		finally:
+			title_field.hidden = original_hidden
+
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@BookingsTestSuite.change_settings(
