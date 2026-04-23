@@ -12,6 +12,10 @@
   "slots_calendar_html",
   "setup_button",
   "slots",
+  "notice_section",
+  "minimum_notice",
+  "column_break_notice",
+  "maximum_notice",
   "exceptions_section",
   "exceptions_calendar_html",
   "exceptions"
@@ -49,6 +53,29 @@
    "reqd": 1
   },
   {
+   "fieldname": "notice_section",
+   "fieldtype": "Section Break",
+   "label": "Booking Notice"
+  },
+  {
+   "description": "Minimum delay between now and the booking start. Leave empty for no minimum.",
+   "fieldname": "minimum_notice",
+   "fieldtype": "Duration",
+   "label": "Minimum Notice",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_notice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Maximum delay between now and the booking start. Leave empty for no maximum.",
+   "fieldname": "maximum_notice",
+   "fieldtype": "Duration",
+   "label": "Maximum Notice",
+   "non_negative": 1
+  },
+  {
    "fieldname": "exceptions_section",
    "fieldtype": "Section Break",
    "label": "Exceptions"
@@ -67,7 +94,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-27 15:45:45.069262",
+ "modified": "2026-04-23 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Availability",
