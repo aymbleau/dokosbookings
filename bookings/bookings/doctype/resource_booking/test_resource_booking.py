@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import frappe
 from erpnext import get_default_company
 from frappe.tests.utils import make_test_records_for_doctype
-from frappe.utils import add_to_date, get_datetime, getdate
+from frappe.utils import add_to_date, get_datetime, get_time, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
 	get_availabilities,
@@ -924,6 +924,60 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			)
 		finally:
 			title_field.hidden = original_hidden
+
+	def test_hour_slot_offered_in_non_aligned_free_window(self):
+		"""Regression for dokos/bookings#121: a 14:30-16:00 gap must offer the 15:00-16:00 slot under UOM=Hour."""
+		from bookings.bookings.doctype.resource_booking.resource_booking import (
+			ResourceBookingAvailabilities,
+		)
+
+		av = ResourceBookingAvailabilities(
+			resource=self.RESOURCE_1.name,
+			start=getdate(),
+			end=add_to_date(getdate(), days=1),
+			uom="Hour",
+		)
+
+		dt_base = datetime.combine(getdate(), datetime.min.time())
+		line = {
+			"start": dt_base.replace(hour=8),
+			"end": dt_base.replace(hour=18),
+			"base_start": dt_base.replace(hour=8),
+			"whole": False,
+		}
+		scheduled_items = [
+			{
+				"name": "_TestBlocker1",
+				"starts_on": dt_base.replace(hour=8),
+				"ends_on": dt_base.replace(hour=14, minute=30),
+				"user": "Administrator",
+				"status": "Confirmed",
+			},
+			{
+				"name": "_TestBlocker2",
+				"starts_on": dt_base.replace(hour=16),
+				"ends_on": dt_base.replace(hour=18),
+				"user": "Administrator",
+				"status": "Confirmed",
+			},
+		]
+
+		slots = list(av._get_all_slots(line, True, scheduled_items))
+		starts = {s["starts_on"].strftime("%H:%M") for s in slots}
+		self.assertIn(
+			"15:00",
+			starts,
+			f"Expected 15:00 slot in the 14:30-16:00 gap, got: {sorted(starts)}",
+		)
+
+		for slot in slots:
+			start, end = slot["starts_on"], slot["ends_on"]
+			if start.time() >= get_time("14:30") and start.time() < get_time("16:00"):
+				self.assertLessEqual(
+					end,
+					dt_base.replace(hour=16),
+					f"Slot {start}-{end} overflows the 14:30-16:00 free window",
+				)
 
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
