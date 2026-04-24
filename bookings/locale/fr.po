@@ -5060,3 +5060,60 @@ msgstr "Mettre à jour"
 
 msgid "file"
 msgstr "fichier"
+
+msgid "April"
+msgstr "Avril"
+
+msgid "August"
+msgstr "Août"
+
+msgid "December"
+msgstr "Décembre"
+
+msgid "February"
+msgstr "Février"
+
+msgid "Fri"
+msgstr "Ven"
+
+msgid "January"
+msgstr "Janvier"
+
+msgid "July"
+msgstr "Juillet"
+
+msgid "June"
+msgstr "Juin"
+
+msgid "March"
+msgstr "Mars"
+
+msgid "May"
+msgstr "Mai"
+
+msgid "Mon"
+msgstr "Lun"
+
+msgid "November"
+msgstr "Novembre"
+
+msgid "October"
+msgstr "Octobre"
+
+msgid "Sat"
+msgstr "Sam"
+
+msgid "September"
+msgstr "Septembre"
+
+msgid "Sun"
+msgstr "Dim"
+
+msgid "Thu"
+msgstr "Jeu"
+
+msgid "Tue"
+msgstr "Mar"
+
+msgid "Wed"
+msgstr "Mer"
