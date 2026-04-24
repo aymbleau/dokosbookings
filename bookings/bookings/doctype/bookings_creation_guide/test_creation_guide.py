@@ -69,10 +69,11 @@ class TestCreationGuide(unittest.TestCase):
 
 	def test_can_write_co_editor(self) -> None:
 		doc = self._make_guide(title="_Test Co Editor", author="Administrator")
-		doc.append("co_editors", {"user": "Guest"})
+		doc.append("co_editors", {"user": "random@example.com"})
+		doc.flags.ignore_links = True
 		doc.save()
-		self.assertTrue(doc.can_write("Guest"))
+		self.assertTrue(doc.can_write("random@example.com"))
 
 	def test_cannot_write_random_user(self) -> None:
 		doc = self._make_guide(title="_Test No Write", author="Administrator")
-		self.assertFalse(doc.can_write("test@example.com"))
+		self.assertFalse(doc.can_write("random@example.com"))
