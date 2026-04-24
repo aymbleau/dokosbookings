@@ -88,13 +88,6 @@
    "label": "Estimated Duration"
   },
   {
-   "default": "Stepped Reader",
-   "fieldname": "display_mode",
-   "fieldtype": "Select",
-   "label": "Display Mode",
-   "options": "Stepped Reader\nSlideshow\nPrintable"
-  },
-  {
    "fieldname": "published_on",
    "fieldtype": "Date",
    "label": "Published On",

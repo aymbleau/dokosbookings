@@ -356,16 +356,6 @@ const allProjectSupplies = computed<Supply[]>(() => {
 					<option value="Advanced">{{ __("Advanced") }}</option>
 				</select>
 
-				<!-- display mode -->
-				<select
-					:value="guide.display_mode"
-					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
-					@change="updateGuideField('display_mode', ($event.target as HTMLSelectElement).value)"
-				>
-					<option value="Stepped Reader">{{ __("Stepped Reader") }}</option>
-					<option value="Slideshow">{{ __("Slideshow") }}</option>
-					<option value="Printable">{{ __("Printable") }}</option>
-				</select>
 
 				<div class="flex items-center gap-2 ml-auto">
 					<!-- supplies toggle -->

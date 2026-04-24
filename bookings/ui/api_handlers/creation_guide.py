@@ -131,8 +131,6 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 		doc.cover_image = guide_data.get("cover_image", doc.cover_image)
 	if "difficulty" in guide_data:
 		doc.difficulty = guide_data.get("difficulty", doc.difficulty)
-	if "display_mode" in guide_data:
-		doc.display_mode = guide_data.get("display_mode", doc.display_mode)
 	if "estimated_duration" in guide_data:
 		doc.estimated_duration = guide_data.get("estimated_duration", doc.estimated_duration)
 	if "open_to_community" in guide_data:
@@ -560,7 +558,6 @@ def get_guide(slug: str) -> dict:
 		"summary": doc.summary or "",
 		"difficulty": doc.difficulty or "",
 		"estimated_duration": doc.estimated_duration or 0,
-		"display_mode": doc.display_mode or "Stepped Reader",
 		"published_on": str(doc.published_on) if doc.published_on else "",
 		"author": doc.author,
 		"author_full_name": frappe.db.get_value("User", doc.author, "full_name") if doc.author else "",
@@ -592,7 +589,6 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 			"summary": "",
 			"difficulty": "",
 			"estimated_duration": 0,
-			"display_mode": "Stepped Reader",
 			"author": user,
 			"open_to_community": False,
 			"stages": [],
@@ -625,7 +621,6 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 		"summary": doc.summary or "",
 		"difficulty": doc.difficulty or "",
 		"estimated_duration": doc.estimated_duration or 0,
-		"display_mode": doc.display_mode or "Stepped Reader",
 		"published_on": str(doc.published_on) if doc.published_on else "",
 		"author": doc.author,
 		"open_to_community": bool(doc.open_to_community),
