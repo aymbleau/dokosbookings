@@ -21,6 +21,11 @@
       window.bookings_version = "{{ bookings_version }}";
       window.site_name = "{{ site_name }}";
       window.favicon = "{{ favicon }}";
+      try {
+        window.translatedMessages = JSON.parse('{{ translated_messages | default("{}", true) | replace("\'", "\\\'") | safe }}');
+      } catch(e) {
+        window.translatedMessages = {};
+      }
 
       document.querySelectorAll("link[rel='icon']").forEach((link) => {
         link.href = window.favicon;
