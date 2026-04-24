@@ -339,9 +339,9 @@ const allProjectSupplies = computed<Supply[]>(() => {
 					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
 					@change="updateGuideField('status', ($event.target as HTMLSelectElement).value)"
 				>
-					<option>Draft</option>
-					<option>Published</option>
-					<option>Archived</option>
+					<option value="Draft">{{ __("Draft") }}</option>
+					<option value="Published">{{ __("Published") }}</option>
+					<option value="Archived">{{ __("Archived") }}</option>
 				</select>
 
 				<!-- difficulty -->
@@ -351,9 +351,9 @@ const allProjectSupplies = computed<Supply[]>(() => {
 					@change="updateGuideField('difficulty', ($event.target as HTMLSelectElement).value)"
 				>
 					<option value="">{{ __("Difficulty") }}</option>
-					<option>Beginner</option>
-					<option>Intermediate</option>
-					<option>Advanced</option>
+					<option value="Beginner">{{ __("Beginner") }}</option>
+					<option value="Intermediate">{{ __("Intermediate") }}</option>
+					<option value="Advanced">{{ __("Advanced") }}</option>
 				</select>
 
 				<!-- display mode -->
@@ -362,9 +362,9 @@ const allProjectSupplies = computed<Supply[]>(() => {
 					class="text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
 					@change="updateGuideField('display_mode', ($event.target as HTMLSelectElement).value)"
 				>
-					<option>Stepped Reader</option>
-					<option>Slideshow</option>
-					<option>Printable</option>
+					<option value="Stepped Reader">{{ __("Stepped Reader") }}</option>
+					<option value="Slideshow">{{ __("Slideshow") }}</option>
+					<option value="Printable">{{ __("Printable") }}</option>
 				</select>
 
 				<div class="flex items-center gap-2 ml-auto">

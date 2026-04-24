@@ -52,6 +52,7 @@ let frappeRequestWithHeader = options => {
 };
 
 setConfig("resourceFetcher", frappeRequestWithHeader);
+setConfig("translatedMessages", window.translatedMessages || {});
 setConfig("fallbackErrorHandler", (error) => {
   if (error.exc_type == "PermissionError") {
     router.push("/login")
@@ -91,6 +92,13 @@ if (import.meta.env.DEV) {
   }).then((values) => {
     for (let key in values) {
       window[key] = values[key];
+    }
+    if (window.translated_messages) {
+      try {
+        let msgs = typeof window.translated_messages === "string" ? JSON.parse(window.translated_messages) : window.translated_messages;
+        setConfig("translatedMessages", msgs);
+        window.translatedMessages = msgs;
+      } catch(e) {}
     }
     app.mount("#app");
   });
