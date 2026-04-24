@@ -70,6 +70,21 @@ const afterImages = computed(() =>
 			</span>
 		</div>
 
+		<!-- supplies -->
+		<div v-if="step.supplies?.length" class="px-5 mb-5">
+			<p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+				{{ __("Supplies for this step") }}
+			</p>
+			<div class="space-y-1">
+				<BGuideSupplyRow
+					v-for="s in step.supplies"
+					:key="s.name ?? s.item_name"
+					:supply="s"
+					:readonly="true"
+				/>
+			</div>
+		</div>
+
 		<!-- before images -->
 		<div v-if="beforeImages.length" class="px-5 mb-5">
 			<p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
@@ -127,21 +142,6 @@ const afterImages = computed(() =>
 						class="w-full h-full object-cover hover:scale-105 transition-transform"
 					/>
 				</a>
-			</div>
-		</div>
-
-		<!-- supplies -->
-		<div v-if="step.supplies?.length" class="px-5 mb-5">
-			<p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-				{{ __("Supplies for this step") }}
-			</p>
-			<div class="space-y-1">
-				<BGuideSupplyRow
-					v-for="s in step.supplies"
-					:key="s.name ?? s.item_name"
-					:supply="s"
-					:readonly="true"
-				/>
 			</div>
 		</div>
 
