@@ -64,12 +64,12 @@ class BookingsCreationGuide(Document):
 
 	def after_insert(self) -> None:
 		# Name is available after insert — derive slug from it
-		self._ensure_slug_from_name()
-		frappe.db.set_value("Bookings Creation Guide", self.name, "slug", self.slug)
+		self._ensure_slug_from_title()
+		self.db_set("slug", self.slug)
 
 	def before_save(self) -> None:
 		if not self.slug and self.name:
-			self._ensure_slug_from_name()
+			self._ensure_slug_from_title()
 		if self.status == "Published" and not self.published_on:
 			self.published_on = nowdate()
 
@@ -77,22 +77,32 @@ class BookingsCreationGuide(Document):
 		if self.status == "Published":
 			self._validate_publishable()
 
-	def _ensure_slug_from_name(self) -> None:
-		"""Set slug from the auto-generated document name (e.g. GUIDE-0001 → guide-0001)."""
-		if self.name and not self.slug:
-			self.slug = _slugify(self.name)
+	def _ensure_slug_from_title(self) -> None:
+		"""Set slug from the title (e.g. Test Guide → test-guide). Appends a unique suffix if needed."""
+		if self.title and not self.slug:
+			base_slug = _slugify(self.title)
+			exists = frappe.db.exists("Bookings Creation Guide", {"slug": ("like", f"{base_slug}%")})
+			if exists and exists != self.name:
+				# Check exact
+				exact_exists = frappe.db.exists("Bookings Creation Guide", {"slug": base_slug})
+				if exact_exists and exact_exists != self.name:
+					self.slug = f"{base_slug}-{self.name.lower()}"
+				else:
+					self.slug = base_slug
+			else:
+				self.slug = base_slug
 
 	def _set_author(self) -> None:
 		if not self.author:
 			self.author = frappe.session.user
 
 	def _validate_publishable(self) -> None:
-		# if not self.summary:
-		# 	frappe.throw(_("Please add a summary before publishing."))
-		# if not self.stages:
-		# 	frappe.throw(_("Please add at least one stage before publishing."))
-		# if not self.steps:
-		# 	frappe.throw(_("Please add at least one step before publishing."))
+		if not self.summary:
+			frappe.throw(_("Please add a summary before publishing."))
+		if not self.stages:
+			frappe.throw(_("Please add at least one stage before publishing."))
+		if not self.steps:
+			frappe.throw(_("Please add at least one step before publishing."))
 		return
 
 	def can_write(self, user: str | None = None) -> bool:
