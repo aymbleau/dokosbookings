@@ -118,6 +118,12 @@ function printPage(): void {
 		
 		// Remove hidden elements meant for screen
 		clonedElement.querySelectorAll('.print\\:hidden').forEach(el => el.remove());
+		
+		// Show elements meant for print
+		clonedElement.querySelectorAll('.print\\:block').forEach(el => {
+			el.classList.remove('hidden');
+			(el as HTMLElement).style.display = 'block';
+		});
 
 		const opt = {
 			margin:       15,
@@ -214,7 +220,7 @@ function printPage(): void {
 					</BHeader>
 				</div>
 
-				<h1 class="hidden print:block text-3xl font-bold mb-4" style="display: block;">{{ guide.title }}</h1>
+				<h1 class="hidden print:block text-3xl font-bold mb-4">{{ guide.title }}</h1>
 
 				<!-- Cover image -->
 				<section v-if="guide.cover_image" class="mb-6">
@@ -261,7 +267,7 @@ function printPage(): void {
 
 				<!-- Summary -->
 				<section v-if="guide.summary" class="mb-6">
-					<p class="text-gray-600">{{ guide.summary }}</p>
+					<div class="ql-editor text-gray-600 p-0" v-html="guide.summary" />
 				</section>
 
 				<!-- Resource panel -->

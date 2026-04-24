@@ -150,24 +150,21 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 <template>
 	<div class="flex-1 overflow-y-auto p-6">
 		<!-- Guide metadata -->
-		<div v-if="!selectedId || selectedId === '__guide__'" class="space-y-5 max-w-2xl">
-			<h2 class="font-semibold text-gray-700">{{ __("Guide information") }}</h2>
+		<div v-if="!selectedId || selectedId === '__guide__'" class="space-y-8 max-w-3xl">
+			<h2 class="font-semibold text-gray-700 text-lg">{{ __("Guide information") }}</h2>
 			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Summary") }}</label>
-				<textarea
-					:value="summary"
-					:placeholder="__('Describe your guide in a few sentences…')"
-					rows="20"
-					class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 resize-none"
-					@input="emit('update-guide', 'summary', ($event.target as HTMLTextAreaElement).value)"
+				<label class="block text-sm font-medium text-gray-700 mb-2">{{ __("Summary") }}</label>
+				<BTextEditor
+					:modelValue="summary ?? ''"
+					@update:modelValue="emit('update-guide', 'summary', $event)"
 				/>
 			</div>
 
 			<!-- Linked Resources -->
 			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Linked Booking Resources") }}</label>
-				<div class="space-y-2 mb-2">
-					<div v-for="(res, idx) in resources" :key="idx" class="flex items-center gap-2">
+				<label class="block text-sm font-medium text-gray-700 mb-3">{{ __("Linked Booking Resources") }}</label>
+				<div class="space-y-3 mb-3">
+					<div v-for="(res, idx) in resources" :key="idx" class="flex items-center gap-3">
 						<FAutocomplete
 							:modelValue="res.resource"
 							:options="resourcesList.data"
@@ -183,7 +180,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 							type="text"
 							:value="res.notes ?? ''"
 							:placeholder="__('Notes (optional)')"
-							class="flex-1 border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 h-8"
+							class="flex-1 border border-gray-200 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400 h-9 transition-shadow"
 							@input="($event: Event) => {
 								const updated = [...resources];
 								updated[idx].notes = ($event.target as HTMLInputElement).value;
@@ -192,7 +189,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 						/>
 						<button
 							type="button"
-							class="text-gray-400 hover:text-red-500"
+							class="text-gray-400 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-md transition-colors"
 							@click="() => {
 								const updated = [...resources];
 								updated.splice(idx, 1);
@@ -205,22 +202,22 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				</div>
 				<button
 					type="button"
-					class="text-xs text-blue-600 hover:underline flex items-center gap-1"
+					class="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1.5"
 					@click="() => {
 						const updated = [...(resources || []), { resource: '', notes: '' }];
 						emit('update-guide', 'resources', updated);
 					}"
 				>
-					<LucidePlus class="w-3 h-3" />
+					<LucidePlus class="w-4 h-4" />
 					{{ __("Add resource link") }}
 				</button>
 			</div>
 
 			<!-- Co-editors -->
 			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Co-editors") }}</label>
-				<div class="space-y-2 mb-2">
-					<div v-for="(editor, idx) in coEditors" :key="idx" class="flex items-center gap-2">
+				<label class="block text-sm font-medium text-gray-700 mb-3">{{ __("Co-editors") }}</label>
+				<div class="space-y-3 mb-3">
+					<div v-for="(editor, idx) in coEditors" :key="idx" class="flex items-center gap-3">
 						<FAutocomplete
 							:modelValue="editor.user"
 							:options="userList.data"
@@ -234,7 +231,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 						/>
 						<button
 							type="button"
-							class="text-gray-400 hover:text-red-500"
+							class="text-gray-400 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-md transition-colors"
 							@click="() => {
 								const updated = [...coEditors];
 								updated.splice(idx, 1);
@@ -247,23 +244,23 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				</div>
 				<button
 					type="button"
-					class="text-xs text-blue-600 hover:underline flex items-center gap-1"
+					class="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1.5"
 					@click="() => {
 						const updated = [...(coEditors || []), { user: '' }];
 						emit('update-guide', 'co_editors', updated);
 					}"
 				>
-					<LucidePlus class="w-3 h-3" />
+					<LucidePlus class="w-4 h-4" />
 					{{ __("Add co-editor") }}
 				</button>
 			</div>
 
-			<div class="flex items-center gap-3">
-				<label class="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+			<div class="flex items-center gap-3 pt-2">
+				<label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700">
 					<input
 						type="checkbox"
 						:checked="openToCommunity"
-						class="rounded"
+						class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
 						@change="emit('update-guide', 'open_to_community', ($event.target as HTMLInputElement).checked)"
 					/>
 					{{ __("Open to community edits") }}
@@ -272,18 +269,18 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 		</div>
 
 		<!-- Stage editor -->
-		<div v-else-if="currentStage" class="space-y-4 max-w-2xl">
+		<div v-else-if="currentStage" class="space-y-8 max-w-3xl">
 			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Stage title") }}</label>
+				<label class="block text-sm font-medium text-gray-700 mb-2">{{ __("Stage title") }}</label>
 				<input
 					type="text"
 					:value="currentStage.title"
-					class="w-full text-lg font-semibold border-0 border-b border-gray-200 pb-1 focus:outline-none focus:border-blue-400"
+					class="w-full text-2xl font-bold border-0 border-b-2 border-gray-200 pb-2 focus:outline-none focus:border-blue-500 transition-colors bg-transparent"
 					@input="emit('update-stage', selectedStageIdx, 'title', ($event.target as HTMLInputElement).value)"
 				/>
 			</div>
 			<div>
-				<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Description") }}</label>
+				<label class="block text-sm font-medium text-gray-700 mb-2">{{ __("Description") }}</label>
 				<BTextEditor
 					:key="`stage-desc-${currentStage.name}`"
 					:modelValue="currentStage.description ?? ''"
@@ -293,47 +290,48 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 		</div>
 
 		<!-- Step editor -->
-		<div v-else-if="currentStep && selectedStepInfo" class="max-w-5xl flex gap-6">
+		<div v-else-if="currentStep && selectedStepInfo" class="max-w-6xl flex gap-10">
 			<!-- Main content area -->
-			<div class="flex-1 space-y-5">
+			<div class="flex-1 space-y-8">
 				<div>
-					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Step title") }}</label>
+					<label class="block text-sm font-medium text-gray-700 mb-2">{{ __("Step title") }}</label>
 					<input
 						type="text"
 						:value="currentStep.title"
-						class="w-full text-lg font-semibold border-0 border-b border-gray-200 pb-1 focus:outline-none focus:border-blue-400"
+						class="w-full text-2xl font-bold border-0 border-b-2 border-gray-200 pb-2 focus:outline-none focus:border-blue-500 transition-colors bg-transparent"
 						@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'title', ($event.target as HTMLInputElement).value)"
 					/>
 				</div>
 
 				<!-- Images area (Before & After side-by-side) -->
-				<div class="grid grid-cols-2 gap-4">
+				<div class="grid grid-cols-2 gap-8">
 					<!-- Before images -->
-					<div>
-						<label class="block text-xs font-medium text-gray-500 mb-2">
+					<div class="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+						<label class="block text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+							<LucideImage class="w-4 h-4 text-gray-400" />
 							{{ __("Before image (optional)") }}
 						</label>
-						<div class="grid grid-cols-1 gap-2 mb-2">
+						<div class="grid grid-cols-1 gap-3 mb-3">
 							<div
 								v-for="img in beforeImages(currentStep)"
 								:key="img.name"
-								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group shadow-sm"
 							>
 								<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
 								<button
 									type="button"
-									class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+									class="absolute top-2 right-2 bg-black/60 text-white rounded-md p-1.5 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600/80"
 									@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
 								>
-									<LucideX class="w-3 h-3" />
+									<LucideX class="w-4 h-4" />
 								</button>
 							</div>
 						</div>
 						<label
-							class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+							class="flex items-center justify-center gap-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-lg py-2.5 cursor-pointer transition-colors font-medium"
 							:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] }"
 						>
-							<LucideImagePlus class="w-3.5 h-3.5" />
+							<LucideImagePlus class="w-4 h-4" />
 							{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-Before`] ? __("Uploading…") : __("Add before image") }}
 							<input
 								type="file"
@@ -345,31 +343,32 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 					</div>
 
 					<!-- After images -->
-					<div>
-						<label class="block text-xs font-medium text-gray-500 mb-2">
+					<div class="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+						<label class="block text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+							<LucideImage class="w-4 h-4 text-gray-400" />
 							{{ __("After image (optional)") }}
 						</label>
-						<div class="grid grid-cols-1 gap-2 mb-2">
+						<div class="grid grid-cols-1 gap-3 mb-3">
 							<div
 								v-for="img in afterImages(currentStep)"
 								:key="img.name"
-								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group"
+								class="relative aspect-video rounded-lg overflow-hidden border border-gray-200 group shadow-sm"
 							>
 								<img :src="img.file_url" :alt="img.file_name ?? ''" class="w-full h-full object-cover" />
 								<button
 									type="button"
-									class="absolute top-1 right-1 bg-black/60 text-white rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+									class="absolute top-2 right-2 bg-black/60 text-white rounded-md p-1.5 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600/80"
 									@click="removeAttachment(selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, img)"
 								>
-									<LucideX class="w-3 h-3" />
+									<LucideX class="w-4 h-4" />
 								</button>
 							</div>
 						</div>
 						<label
-							class="flex items-center gap-2 text-xs text-blue-600 hover:underline cursor-pointer"
+							class="flex items-center justify-center gap-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-lg py-2.5 cursor-pointer transition-colors font-medium"
 							:class="{ 'opacity-50 pointer-events-none': uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] }"
 						>
-							<LucideImagePlus class="w-3.5 h-3.5" />
+							<LucideImagePlus class="w-4 h-4" />
 							{{ uploading[`${selectedStepInfo.stageIdx}-${selectedStepInfo.stepIdx}-After`] ? __("Uploading…") : __("Add after image") }}
 							<input
 								type="file"
@@ -382,7 +381,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				</div>
 
 				<div>
-					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Instructions") }}</label>
+					<label class="block text-sm font-medium text-gray-700 mb-2">{{ __("Instructions") }}</label>
 					<BTextEditor
 						:key="`step-inst-${currentStep.name}`"
 						:modelValue="currentStep.instructions ?? ''"
@@ -390,22 +389,25 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 					/>
 				</div>
 
-				<div>
-					<label class="block text-xs font-medium text-gray-500 mb-1">{{ __("Tip / Warning (optional)") }}</label>
+				<div class="bg-amber-50/50 p-5 rounded-xl border border-amber-100">
+					<label class="block text-sm font-medium text-amber-800 mb-2 flex items-center gap-2">
+						<LucideAlertCircle class="w-4 h-4" />
+						{{ __("Tip / Warning (optional)") }}
+					</label>
 					<input
 						type="text"
 						:value="currentStep.tip ?? ''"
 						:placeholder="__('Add a tip or warning…')"
-						class="w-full border border-gray-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+						class="w-full border border-amber-200 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-400 transition-shadow"
 						@input="emit('update-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx, 'tip', ($event.target as HTMLInputElement).value)"
 					/>
 				</div>
 			</div>
 
 			<!-- Supplies panel -->
-			<div class="w-80 shrink-0 border-l border-gray-100 pl-6">
-				<label class="block text-xs font-medium text-gray-500 mb-2">{{ __("Supplies for this step") }}</label>
-				<div class="space-y-1">
+			<div class="w-80 shrink-0 border-l border-gray-100 pl-8">
+				<label class="block text-sm font-medium text-gray-700 mb-4">{{ __("Supplies for this step") }}</label>
+				<div class="space-y-2">
 					<BGuideSupplyRow
 						v-for="(supply, supplyIdx) in currentStep.supplies"
 						:key="supply.name ?? supplyIdx"
@@ -416,16 +418,17 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				</div>
 				<button
 					type="button"
-					class="mt-3 flex items-center gap-1.5 text-xs text-blue-600 hover:underline"
+					class="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium w-full justify-center py-2 border border-dashed border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
 					@click="emit('add-supply-to-step', selectedStepInfo.stageIdx, selectedStepInfo.stepIdx)"
 				>
-					<LucidePlus class="w-3 h-3" />
+					<LucidePlus class="w-4 h-4" />
 					{{ __("Add supply") }}
 				</button>
 			</div>
 		</div>
 
-		<div v-else class="text-sm text-gray-400 text-center py-12">
+		<div v-else class="text-sm text-gray-500 text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-200 mt-8 max-w-3xl">
+			<LucideMousePointerClick class="w-8 h-8 mx-auto mb-3 text-gray-300" />
 			{{ __("Select a stage or step to edit, or add a new stage.") }}
 		</div>
 	</div>
