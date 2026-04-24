@@ -10,13 +10,16 @@ export function ymdhms(date: Date | string | null) {
 }
 
 
-export function ymd(date: Date | string | null) {
+export function ymd(date: Date | string | null | undefined) {
   if (!date) {
     return "";
   } else if (typeof date == "string") {
     return date.split("T")[0];
   }
-  return ymd(date.toISOString());
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export function formatDateShort(date?: Date) {
@@ -132,9 +135,9 @@ export function formatDateTimeRange(date1?: Date, date2?: Date, _refDate?: Date 
   const y3 = refDate?.getFullYear() ?? '-'
 
   if (y1 === y2 && y1 === y3) {
-    const ymd1 = date1?.toISOString().split("T")[0]
-    const ymd2 = date2?.toISOString().split("T")[0]
-    const ymd3 = refDate?.toISOString().split("T")[0] ?? '-'
+    const ymd1 = ymd(date1)
+    const ymd2 = ymd(date2)
+    const ymd3 = ymd(refDate) || '-'
 
     delete format.year
     if (ymd1 === ymd2 && ymd1 === ymd3) {
