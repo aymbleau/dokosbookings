@@ -1233,11 +1233,17 @@ class ResourceBookingAvailabilities:
 		free_slots = []
 		for start, end in ((slots[i][1], slots[i + 1][0]) for i in range(len(slots) - 1)):
 			while start + interval <= end:
-				if simultaneous_booking_allowed:
-					if start not in vanilla_start_times:
-						vanilla_start = [x for x in vanilla_start_times if start + interval <= x]
-						if vanilla_start:
-							start = vanilla_start[0]
+				if simultaneous_booking_allowed and start not in vanilla_start_times:
+					# Snap forward to the earliest vanilla start time that still fits
+					# inside the remaining free window. Without the `x + interval <= end`
+					# bound we can land past the window end and emit slots that overflow
+					# an existing booking; without the `x >= start` bound we miss valid
+					# aligned slots in partial windows (e.g. a 14:30-16:00 gap never
+					# offered the 15:00-16:00 hourly slot).
+					valid = [x for x in vanilla_start_times if x >= start and x + interval <= end]
+					if not valid:
+						break
+					start = valid[0]
 				free_slots.append({"starts_on": start, "ends_on": start + interval})
 				start += interval
 
