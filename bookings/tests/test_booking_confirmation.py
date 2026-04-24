@@ -21,8 +21,9 @@ class TestBookingConfirmation(BookingsTestSuite):
 		booking_settings = frappe.get_single("Booking Settings")
 		self.original_desk_mode = booking_settings.desk_booking_confirmation_mode
 		self.original_portal_mode = booking_settings.portal_booking_confirmation_mode
-		self.original_multi = booking_settings.enable_multi_companies
+		self.original_multi_company = booking_settings.enable_multi_companies
 
+		booking_settings.enable_multi_companies = 0
 		booking_settings.enable_simultaneous_booking = True
 		booking_settings.enable_multi_companies = 0
 		booking_settings.save()
@@ -37,7 +38,7 @@ class TestBookingConfirmation(BookingsTestSuite):
 		booking_settings = frappe.get_single("Booking Settings")
 		booking_settings.desk_booking_confirmation_mode = self.original_desk_mode
 		booking_settings.portal_booking_confirmation_mode = self.original_portal_mode
-		booking_settings.enable_multi_companies = self.original_multi
+		booking_settings.enable_multi_companies = getattr(self, "original_multi_company", 0)
 		booking_settings.save()
 		super().tearDown()
 
