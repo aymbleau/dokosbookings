@@ -157,7 +157,7 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 				<textarea
 					:value="summary"
 					:placeholder="__('Describe your guide in a few sentences…')"
-					rows="3"
+					rows="20"
 					class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 resize-none"
 					@input="emit('update-guide', 'summary', ($event.target as HTMLTextAreaElement).value)"
 				/>

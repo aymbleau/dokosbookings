@@ -29,7 +29,6 @@ const guideRes = createResource({
 		if (data?.progress?.completed_steps) {
 			completedSteps.value = data.progress.completed_steps;
 		}
-		if (data?.display_mode === "Slideshow") slideshowOpen.value = true;
 	},
 	onError() {
 		loading.value = false;
