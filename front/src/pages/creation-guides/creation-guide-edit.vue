@@ -61,9 +61,14 @@ const loadResource = createResource({
 		isDirty.value = false;
 	},
 	onError(err: any) {
-		if (err?.exc_type === "PermissionError") {
-			router.replace({ name: "CreationGuide", params: { slug: props.slug } });
+		
+		
+		if (err?.exc_type === "PermissionError" || err?.exc_type === "frappe.exceptions.PermissionError") {
+			router.replace({ name: "CreationGuides" });
+		} else {
+			router.replace({ name: "CreationGuides" });
 		}
+		
 	},
 });
 

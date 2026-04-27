@@ -69,6 +69,9 @@ const resourcesList = createResource({
 			label: r.label || r.name,
 		}));
 	},
+	onError(err: any) {
+		console.warn("Could not load resources", err);
+	}
 });
 
 const userList = createResource({
@@ -92,6 +95,9 @@ const userList = createResource({
 				label: u.full_name || u.name,
 			}));
 	},
+	onError(err: any) {
+		console.warn("Could not load users", err);
+	}
 });
 
 async function uploadImage(

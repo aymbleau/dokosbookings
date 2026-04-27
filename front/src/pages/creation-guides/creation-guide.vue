@@ -201,7 +201,7 @@ function printPage(): void {
 			<div id="pdf-content">
 				<!-- Page header -->
 				<div class="print:hidden">
-					<BHeader :back-to="true" :title="guide.title">
+					<BHeader :back-to="{ name: 'CreationGuides' }" :title="guide.title">
 						<BHeaderActions>
 							<BBadge
 								v-if="guide.difficulty"
@@ -210,7 +210,7 @@ function printPage(): void {
 								{{ guide.difficulty }}
 							</BBadge>
 							<BButton
-								v-if="guide.can_write"
+								v-if="guide.can_write && userInfo.data?.can_create_guide"
 								variant="ghost"
 								@click="router.push({ name: 'EditCreationGuide', params: { slug: guide.slug } })"
 							>
@@ -375,7 +375,7 @@ function printPage(): void {
 						{{ __("Share") }}
 					</button>
 					<button
-						v-if="isLoggedIn && guide.open_to_community && !guide.can_write"
+						v-if="isLoggedIn && guide.open_to_community && !guide.can_write && userInfo.data?.can_create_guide"
 						type="button"
 						class="text-sm text-blue-600 hover:underline"
 					>
