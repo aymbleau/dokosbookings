@@ -579,6 +579,8 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 	user = frappe.session.user
 
 	if not slug:
+		if not frappe.has_permission("Bookings Creation Guide", "create"):
+			frappe.throw(_("You do not have permission to create a guide."), frappe.PermissionError)
 		# Scaffold for a new guide
 		return {
 			"name": "",

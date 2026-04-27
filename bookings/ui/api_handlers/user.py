@@ -13,6 +13,7 @@ def get_user_info():
 
 	info["badges"] = get_user_badges(user)
 	info["roles"] = frappe.get_roles(user)
+	info["can_create_guide"] = frappe.has_permission("Bookings Creation Guide", "create")
 
 	frappe.utils.add_user_info(user, info)
 
