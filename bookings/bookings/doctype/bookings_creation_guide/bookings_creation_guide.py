@@ -63,7 +63,7 @@ class BookingsCreationGuide(Document):
 
 	def after_insert(self) -> None:
 		# Name is available after insert — derive slug from it
-		self._ensure_slug_from_title()  # nosemgrep
+		self._ensure_slug_from_title()  # nosemgrep: frappe-semgrep-rules.rules.frappe-modifying-but-not-comitting-other-method
 		self.db_set("slug", self.slug)
 
 	def before_save(self) -> None:
