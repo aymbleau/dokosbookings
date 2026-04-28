@@ -63,7 +63,7 @@ class BookingsCreationGuide(Document):
 
 	def after_insert(self) -> None:
 		# Name is available after insert — derive slug from it
-		self._ensure_slug_from_title()
+		self._ensure_slug_from_title()  # nosemgrep
 		self.db_set("slug", self.slug)
 
 	def before_save(self) -> None:

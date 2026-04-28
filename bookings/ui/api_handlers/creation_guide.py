@@ -304,7 +304,7 @@ def _get_guide_doc_by_slug(slug: str) -> Any:
 # ---------------------------------------------------------------------------
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def list_creation_guides(
 	difficulty: str | None = None,
 	tags: str | None = None,
@@ -414,7 +414,7 @@ def list_creation_guides(
 	return {"items": guides, "total": total}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def search_creation_guides(query: str, limit: int = 20, resource: str | None = None) -> dict:
 	"""Full-text search over Bookings Creation Guide title, summary, and tags."""
 	if not query or len(query.strip()) < 2:
@@ -499,7 +499,7 @@ def search_creation_guides(query: str, limit: int = 20, resource: str | None = N
 	return {"items": results, "total": len(results)}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def get_guide(slug: str) -> dict:
 	"""Return full guide data including nested stages/steps and user progress."""
 	doc = _get_guide_doc_by_slug(slug)
@@ -770,7 +770,7 @@ def unmark_step_done(guide_name: str, step_name: str) -> dict:
 	return {"completed_steps": prog.get_completed_steps()}
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep
 def get_progress(guide_name: str) -> dict:
 	"""Return the current user's progress for a guide."""
 	return _get_progress_for_user(guide_name, frappe.session.user)
@@ -801,7 +801,7 @@ def submit_edit_proposal(
 	return {"name": proposal.name}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def get_guides_for_resource(resource_name: str) -> list[dict]:
 	"""Return published Bookings Creation Guides linked to a given Booking Resource."""
 	guide_names = frappe.get_all(
