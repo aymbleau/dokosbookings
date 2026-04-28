@@ -125,6 +125,16 @@ class TestBookingBadge(BookingsTestSuite):
 		expiry = frappe.db.get_value("Booking Badge", name, "expiration_date")
 		self.assertIsNone(expiry)
 
+	def test_default_validity_applied_on_direct_insert(self):
+		"""Default validity applies to badges created directly (not just auto-granted)."""
+		bt = self._fresh_badge_type()
+		frappe.db.set_value("Booking Badge Type", bt, "default_validity_days", 14)
+
+		badge = frappe.get_doc(
+			{"doctype": "Booking Badge", "user": "Administrator", "badge_type": bt}
+		).insert(ignore_permissions=True)
+		self.assertEqual(str(badge.expiration_date), add_days(nowdate(), 14))
+
 	def test_get_user_badges_returns_active_only(self):
 		active_type = self._fresh_badge_type()
 		expired_type = self._fresh_badge_type()
