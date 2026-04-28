@@ -40,6 +40,7 @@ web_include_js = "portal.bundle.js"
 doctype_js = {
 	"Company": "public/js/company.js",
 	"Event": "public/js/event.js",
+	"Event Registration": "public/js/event_registration.js",
 	"Google Calendar": "public/js/google_calendar.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Customer": "public/js/customer.js",
