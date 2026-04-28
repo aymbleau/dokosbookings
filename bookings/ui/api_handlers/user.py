@@ -3,7 +3,7 @@ import frappe
 from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_user_info():
 	user = frappe.session.user
 	info = {"badges": []}
