@@ -9,8 +9,10 @@
   "disabled",
   "badge_type",
   "badge_image",
-  "training_section",
+  "default_validity_days",
+  "lms_section",
   "lms_course",
+  "events_section",
   "granting_events"
  ],
  "fields": [
@@ -33,9 +35,16 @@
    "label": "Disabled"
   },
   {
-   "fieldname": "training_section",
+   "description": "If set, badges granted of this type will expire this many days after they are issued. Leave blank for no expiration.",
+   "fieldname": "default_validity_days",
+   "fieldtype": "Int",
+   "label": "Default validity (days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "lms_section",
    "fieldtype": "Section Break",
-   "label": "Training"
+   "label": "LMS"
   },
   {
    "description": "Users who complete this LMS course are automatically granted this badge.",
@@ -43,6 +52,11 @@
    "fieldtype": "Link",
    "label": "LMS Course",
    "options": "LMS Course"
+  },
+  {
+   "fieldname": "events_section",
+   "fieldtype": "Section Break",
+   "label": "Events"
   },
   {
    "description": "Events whose attendees are automatically granted this badge.",

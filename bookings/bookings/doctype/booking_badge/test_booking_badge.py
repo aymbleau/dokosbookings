@@ -8,6 +8,7 @@ from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, add_to_date, nowdate
 
 from bookings.bookings.doctype.booking_badge.booking_badge import (
+	_grant_badge,
 	get_badge_grant_routes,
 	get_user_badges,
 	grant_badge_from_event_attendance,
@@ -95,6 +96,34 @@ class TestBookingBadge(BookingsTestSuite):
 
 		badge.reload()
 		self.assertEqual(badge.status, "Expired")
+
+	def test_default_validity_days_applied_when_no_expiration_passed(self):
+		"""``_grant_badge`` falls back to the type's default validity if no expiration is passed."""
+		bt = self._fresh_badge_type()
+		frappe.db.set_value("Booking Badge Type", bt, "default_validity_days", 30)
+
+		name = _grant_badge("Administrator", bt)
+		self.assertIsNotNone(name)
+		expiry = frappe.db.get_value("Booking Badge", name, "expiration_date")
+		self.assertEqual(str(expiry), add_days(nowdate(), 30))
+
+	def test_explicit_expiration_overrides_default_validity(self):
+		bt = self._fresh_badge_type()
+		frappe.db.set_value("Booking Badge Type", bt, "default_validity_days", 30)
+		explicit = add_days(nowdate(), 7)
+
+		name = _grant_badge("Administrator", bt, expiration_date=explicit)
+		self.assertIsNotNone(name)
+		expiry = frappe.db.get_value("Booking Badge", name, "expiration_date")
+		self.assertEqual(str(expiry), explicit)
+
+	def test_no_default_validity_means_no_expiration(self):
+		bt = self._fresh_badge_type()
+		# default_validity_days left at 0 / unset
+		name = _grant_badge("Administrator", bt)
+		self.assertIsNotNone(name)
+		expiry = frappe.db.get_value("Booking Badge", name, "expiration_date")
+		self.assertIsNone(expiry)
 
 	def test_get_user_badges_returns_active_only(self):
 		active_type = self._fresh_badge_type()
