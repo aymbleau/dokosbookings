@@ -194,6 +194,18 @@ const refresh_intro_header = (frm) => {
 };
 
 const markAttendanceDialog = async (frm) => {
+	if (frm.doc.starts_on && frappe.datetime.str_to_obj(frm.doc.starts_on) > frappe.datetime.now_datetime(true)) {
+		frappe.msgprint({
+			title: __("Event has not started"),
+			message: __(
+				"You can only mark attendance once the event has started ({0}).",
+				[frappe.datetime.str_to_user(frm.doc.starts_on)]
+			),
+			indicator: "orange",
+		});
+		return;
+	}
+
 	const roster = await frappe.xcall(
 		"bookings.bookings.doctype.event_registration.event_registration.get_attendance_roster",
 		{ event: frm.doc.name }

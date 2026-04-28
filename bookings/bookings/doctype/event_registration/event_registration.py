@@ -571,6 +571,18 @@ def mark_as_refunded(name: str):
 		doc.db_set("payment_status", "Refunded")
 
 
+def _ensure_event_started(event: str):
+	"""Reject attendance marking for events that have not yet started."""
+	from frappe.utils import get_datetime, now_datetime
+
+	starts_on = frappe.db.get_value("Event", event, "starts_on")
+	if starts_on and get_datetime(starts_on) > now_datetime():
+		frappe.throw(
+			_("Cannot mark attendance: this event has not started yet."),
+			title=_("Event has not started"),
+		)
+
+
 @frappe.whitelist()
 def mark_attended(name: str) -> dict:
 	"""Mark a submitted Event Registration as attended and grant the linked badge.
@@ -589,6 +601,8 @@ def mark_attended(name: str) -> dict:
 	if doc.attended:
 		return {"already_attended": True, "granted_badge": None}
 
+	_ensure_event_started(doc.event)
+
 	doc.db_set("attended", 1)
 	doc.reload()
 	granted = grant_badge_from_event_attendance(doc)
@@ -598,12 +612,21 @@ def mark_attended(name: str) -> dict:
 @frappe.whitelist()
 def get_attendance_preview(name: str) -> dict:
 	"""Return what `mark_attended` will do for this registration, for confirmation UI."""
+	from frappe.utils import get_datetime, now_datetime
+
 	doc = frappe.get_doc("Event Registration", name)
 	doc.check_permission("read")
+	event_info = frappe.db.get_value(
+		"Event", doc.event, ["grants_badge_type", "starts_on"], as_dict=True
+	) or {}
+	starts_on = event_info.get("starts_on")
+	in_future = bool(starts_on and get_datetime(starts_on) > now_datetime())
 	return {
 		"registrant": doc.get("user") or doc.email or doc.name,
-		"badge": frappe.db.get_value("Event", doc.event, "grants_badge_type"),
+		"badge": event_info.get("grants_badge_type"),
 		"already_attended": bool(doc.attended),
+		"event_in_future": in_future,
+		"starts_on": starts_on.isoformat() if starts_on else None,
 	}
 
 
@@ -639,6 +662,7 @@ def bulk_mark_attended(names) -> dict:
 		if doc.docstatus != 1 or doc.attended:
 			skipped += 1
 			continue
+		_ensure_event_started(doc.event)
 		doc.db_set("attended", 1)
 		doc.reload()
 		if grant_badge_from_event_attendance(doc):

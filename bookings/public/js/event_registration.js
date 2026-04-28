@@ -20,6 +20,18 @@ const confirmAndMarkAttended = async (frm) => {
 		{ name: frm.doc.name }
 	);
 
+	if (preview.event_in_future) {
+		frappe.msgprint({
+			title: __("Event has not started"),
+			message: __(
+				"You can only mark attendance once the event has started ({0}).",
+				[frappe.datetime.str_to_user(preview.starts_on)]
+			),
+			indicator: "orange",
+		});
+		return;
+	}
+
 	const who = escapeHtml(preview.registrant);
 	const msg = preview.badge
 		? __('Confirm that <b>{0}</b> attended this event? They will be granted the <b>{1}</b> badge.', [
