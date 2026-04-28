@@ -142,6 +142,10 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         />
       </section>
 
+      <BAlert v-if="missing_badges.length" icon="lock" theme="orange">
+        Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
+      </BAlert>
+
       <!-- <section>
         <div class="grid gap-2" style="grid-template-rows: repeat(1, 100px); grid-template-columns: 1fr 2fr;">
           <BButton theme="blue" variant="soft" size="xl" class="hover:shadow-2xl">
@@ -200,9 +204,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 
       <section v-if="res.data?.prices?.length">
         <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
-        <BAlert v-if="missing_badges.length" icon="lock" theme="orange" class="mb-3">
-          Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
-        </BAlert>
         <BLayoutGrid>
           <BResourcePrice
             :to="{ name: 'Book', query: { r: resourceId, u: price.from_uom } }"
