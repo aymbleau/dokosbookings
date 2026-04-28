@@ -12,17 +12,21 @@ frappe.ui.form.on("Event Registration", {
 	},
 });
 
-const confirmAndMarkAttended = async (frm) => {
-	const grants = await frappe.db.get_value("Event", frm.doc.event, "grants_badge_type");
-	const badge = grants?.message?.grants_badge_type;
-	const who = frm.doc.user || frm.doc.email || frm.doc.name;
+const escapeHtml = (s) => frappe.utils.escape_html(String(s ?? ""));
 
-	const msg = badge
+const confirmAndMarkAttended = async (frm) => {
+	const preview = await frappe.xcall(
+		"bookings.bookings.doctype.event_registration.event_registration.get_attendance_preview",
+		{ name: frm.doc.name }
+	);
+
+	const who = escapeHtml(preview.registrant);
+	const msg = preview.badge
 		? __('Confirm that <b>{0}</b> attended this event? They will be granted the <b>{1}</b> badge.', [
-				frappe.utils.escape_html(who),
-				frappe.utils.escape_html(badge),
+				who,
+				escapeHtml(preview.badge),
 		  ])
-		: __("Confirm that <b>{0}</b> attended this event?", [frappe.utils.escape_html(who)]);
+		: __("Confirm that <b>{0}</b> attended this event?", [who]);
 
 	frappe.confirm(msg, () => {
 		frappe.call({
@@ -34,7 +38,9 @@ const confirmAndMarkAttended = async (frm) => {
 				const result = r.message || {};
 				if (result.granted_badge) {
 					frappe.show_alert({
-						message: __("Attendance recorded — badge granted ({0}).", [result.granted_badge]),
+						message: __("Attendance recorded — badge granted ({0}).", [
+							escapeHtml(result.granted_badge),
+						]),
 						indicator: "green",
 					});
 				} else {

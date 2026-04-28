@@ -596,6 +596,59 @@ def mark_attended(name: str) -> dict:
 
 
 @frappe.whitelist()
+def get_attendance_preview(name: str) -> dict:
+	"""Return what `mark_attended` will do for this registration, for confirmation UI."""
+	doc = frappe.get_doc("Event Registration", name)
+	doc.check_permission("read")
+	return {
+		"registrant": doc.get("user") or doc.email or doc.name,
+		"badge": frappe.db.get_value("Event", doc.event, "grants_badge_type"),
+		"already_attended": bool(doc.attended),
+	}
+
+
+@frappe.whitelist()
+def get_attendance_roster(event: str) -> list[dict]:
+	"""Return submitted registrations not yet marked attended, for bulk-mark dialog."""
+	if not frappe.has_permission("Event Registration", ptype="write"):
+		raise frappe.PermissionError
+	return frappe.get_all(
+		"Event Registration",
+		filters={"event": event, "docstatus": 1, "attended": 0},
+		fields=["name", "first_name", "last_name", "email", "user"],
+		order_by="last_name asc, first_name asc",
+	)
+
+
+@frappe.whitelist()
+def bulk_mark_attended(names) -> dict:
+	"""Mark a batch of submitted registrations as attended and grant linked badges."""
+	from bookings.bookings.doctype.booking_badge.booking_badge import grant_badge_from_event_attendance
+
+	if isinstance(names, str):
+		names = frappe.parse_json(names)
+	if not isinstance(names, list):
+		frappe.throw(_("Invalid registration list"))
+
+	marked = 0
+	skipped = 0
+	granted = 0
+	for name in names:
+		doc = frappe.get_doc("Event Registration", name)
+		doc.check_permission("write")
+		if doc.docstatus != 1 or doc.attended:
+			skipped += 1
+			continue
+		doc.db_set("attended", 1)
+		doc.reload()
+		if grant_badge_from_event_attendance(doc):
+			granted += 1
+		marked += 1
+
+	return {"marked": marked, "skipped": skipped, "granted": granted}
+
+
+@frappe.whitelist()
 def get_user_info(event: str = ""):
 	user = frappe.session.user
 
