@@ -8,7 +8,6 @@ import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
-import BMissingBadgeRoutes from "@/components/BMissingBadgeRoutes.vue";
 import BRequiredBadgeCard from "@/components/BRequiredBadgeCard.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
 import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
@@ -189,6 +188,40 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BXEditBoundary>
       </section>
 
+      <section v-if="res.data?.services?.length">
+        <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
+        <BLayoutGrid>
+          <BResourceService
+            v-for="service in res.data?.services"
+            v-bind="service"
+          />
+        </BLayoutGrid>
+      </section>
+
+      <section v-if="res.data?.prices?.length">
+        <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
+        <BAlert v-if="missing_badges.length" icon="lock" theme="orange" class="mb-3">
+          Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
+        </BAlert>
+        <BLayoutGrid>
+          <BResourcePrice
+            :to="missing_badges.length ? undefined : { name: 'Book', query: { r: resourceId, u: price.from_uom } }"
+            v-for="price in res.data?.prices"
+            :price="price"
+          />
+          <BResourceContractPrice
+            :contractType="contractType"
+            v-for="contractType in res.data?.contracts"
+          />
+        </BLayoutGrid>
+      </section>
+
+      <section v-else>
+        <BAlert icon="info" theme="gray">
+          Cette ressource n'est pas encore disponible à la réservation.
+        </BAlert>
+      </section>
+
       <section v-if="res.data?.badges?.length">
         <BHeader2 class="mb-1">Badges nécessaires</BHeader2>
         <div v-if="missing_badges.length" class="mb-2 text-sm text-gray-700">
@@ -207,42 +240,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             :owned="isOwned(badge)"
           />
         </BLayoutGrid>
-      </section>
-
-      <section v-if="missing_badges.length">
-        <BHeader2 class="mb-2">Comment obtenir vos badges manquants</BHeader2>
-        <BMissingBadgeRoutes :badges="missing_badges" />
-      </section>
-
-      <section v-if="res.data?.services?.length">
-        <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
-        <BLayoutGrid>
-          <BResourceService
-            v-for="service in res.data?.services"
-            v-bind="service"
-          />
-        </BLayoutGrid>
-      </section>
-
-      <section v-if="res.data?.prices?.length && !missing_badges.length">
-        <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
-        <BLayoutGrid>
-          <BResourcePrice
-            :to="{ name: 'Book', query: { r: resourceId, u: price.from_uom } }"
-            v-for="price in res.data?.prices"
-            :price="price"
-          />
-          <BResourceContractPrice
-            :contractType="contractType"
-            v-for="contractType in res.data?.contracts"
-          />
-        </BLayoutGrid>
-      </section>
-
-      <section v-else-if="!res.data?.prices?.length && !missing_badges.length">
-        <BAlert icon="info" theme="gray">
-          Cette ressource n'est pas encore disponible à la réservation.
-        </BAlert>
       </section>
 
       <!-- <section v-if="res.data">
