@@ -39,7 +39,7 @@ function cycleType(): void {
 </script>
 
 <template>
-	<div class="flex items-start gap-2 py-1.5 group/row">
+	<div class="flex items-center gap-2 py-1.5 group/row flex-wrap">
 		<!-- type chip -->
 		<button
 			v-if="!readonly"
@@ -62,7 +62,7 @@ function cycleType(): void {
 			type="text"
 			:value="supply.item_name"
 			:placeholder="__('Item name')"
-			class="flex-1 min-w-0 text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+			class="flex-1 min-w-[120px] text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
 			@input="update('item_name', ($event.target as HTMLInputElement).value)"
 		/>
 		<span v-else class="flex-1 min-w-0 text-sm">{{ supply.item_name }}</span>
