@@ -725,6 +725,17 @@ def save_guide(guide_data: str | dict) -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
+def delete_guide(guide_name: str) -> dict:
+	"""Delete a creation guide."""
+	doc = frappe.get_doc("Bookings Creation Guide", guide_name)
+	
+	if doc.author != frappe.session.user and not frappe.has_permission("Bookings Creation Guide", "delete"):
+		frappe.throw(_("Not permitted to delete this guide."), frappe.PermissionError)
+
+	frappe.delete_doc("Bookings Creation Guide", guide_name, ignore_permissions=True)
+	return {"status": "success"}
+
+@frappe.whitelist(methods=["POST"])
 def mark_step_done(guide_name: str, step_name: str) -> dict:
 	"""Mark a step as done for the current user."""
 	user = frappe.session.user

@@ -18,6 +18,7 @@ from bookings.ui.api_handlers.creation_guide import (
 	list_creation_guides,
 	mark_step_done,
 	save_guide,
+	delete_guide,
 	search_creation_guides,
 	submit_edit_proposal,
 	unmark_step_done,
