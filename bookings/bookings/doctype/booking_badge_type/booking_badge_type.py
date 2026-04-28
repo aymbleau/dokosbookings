@@ -32,9 +32,8 @@ class BookingBadgeType(Document):
 	def _populate_granting_events(self):
 		"""Fill the virtual ``granting_events`` table with Events that grant this badge.
 
-		Capped at 100 rows; the grid paginates client-side. Recurring training series
-		can produce dozens of occurrences — admins beyond the cap can use the standard
-		Event list filtered by ``grants_badge_type``.
+		Capped at 20 rows; admins beyond the cap can use the standard Event list
+		filtered by ``grants_badge_type``.
 		"""
 		self.set("granting_events", [])
 		if not frappe.db.has_column("Event", "grants_badge_type"):
@@ -44,7 +43,7 @@ class BookingBadgeType(Document):
 			filters={"grants_badge_type": self.name},
 			fields=["name as event", "subject", "starts_on", "published", "allow_registrations"],
 			order_by="starts_on asc",
-			limit=100,
+			limit=20,
 		)
 		for row in rows:
 			self.append("granting_events", row)
