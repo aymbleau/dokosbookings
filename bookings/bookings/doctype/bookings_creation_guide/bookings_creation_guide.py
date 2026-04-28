@@ -96,13 +96,12 @@ class BookingsCreationGuide(Document):
 			self.author = frappe.session.user
 
 	def _validate_publishable(self) -> None:
-		# Uncomment if needed
-		# if not self.summary:
-		# 	frappe.throw(_("Please add a summary before publishing."))
-		# if not self.stages:
-		# 	frappe.throw(_("Please add at least one stage before publishing."))
-		# if not self.steps:
-		# 	frappe.throw(_("Please add at least one step before publishing."))
+		if not self.summary:
+			frappe.throw(_("Please add a summary before publishing."))
+		if not self.stages:
+			frappe.throw(_("Please add at least one stage before publishing."))
+		if not self.steps:
+			frappe.throw(_("Please add at least one step before publishing."))
 		return
 
 	def can_write(self, user: str | None = None) -> bool:

@@ -22,7 +22,7 @@
       window.site_name = "{{ site_name }}";
       window.favicon = "{{ favicon }}";
       try {
-        window.translatedMessages = JSON.parse('{{ translated_messages | default("{}", true) | replace("\'", "\\\'") | safe }}');
+        window.translatedMessages = {{ translated_messages | default("{}", true) | safe }};
       } catch(e) {
         window.translatedMessages = {};
       }
