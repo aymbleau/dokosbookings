@@ -15,15 +15,6 @@ class TestBookingBadgeTypeGrantingEvents(BookingsTestSuite):
 		frappe.get_doc(
 			{"doctype": "Booking Badge Type", "badge_type": self.badge_type_name}
 		).insert(ignore_permissions=True)
-		self.events: list[str] = []
-		self.addCleanup(self._cleanup)
-
-	def _cleanup(self):
-		for ev in self.events:
-			frappe.delete_doc("Event", ev, force=True, ignore_permissions=True)
-		frappe.delete_doc(
-			"Booking Badge Type", self.badge_type_name, force=True, ignore_permissions=True
-		)
 
 	def _make_event(self, subject: str, starts_on=None) -> str:
 		ev = frappe.get_doc(
@@ -39,7 +30,6 @@ class TestBookingBadgeTypeGrantingEvents(BookingsTestSuite):
 		)
 		ev.flags.ignore_permissions = True
 		ev.insert()
-		self.events.append(ev.name)
 		return ev.name
 
 	def test_loads_zero_events(self):
@@ -51,8 +41,7 @@ class TestBookingBadgeTypeGrantingEvents(BookingsTestSuite):
 		earlier = self._make_event("Earlier session", add_to_date(nowdate(), days=2))
 
 		bt = frappe.get_doc("Booking Badge Type", self.badge_type_name)
-		names = [r.event for r in bt.granting_events]
-		self.assertEqual(names, [earlier, later])
+		self.assertEqual([r.event for r in bt.granting_events], [earlier, later])
 
 	def test_unrelated_events_excluded(self):
 		self._make_event("Mine", add_to_date(nowdate(), days=2))
@@ -74,14 +63,9 @@ class TestBookingBadgeTypeGrantingEvents(BookingsTestSuite):
 		)
 		other_ev.flags.ignore_permissions = True
 		other_ev.insert()
-		self.addCleanup(frappe.delete_doc, "Event", other_ev.name, force=True, ignore_permissions=True)
-		self.addCleanup(
-			frappe.delete_doc, "Booking Badge Type", other_badge, force=True, ignore_permissions=True
-		)
 
 		bt = frappe.get_doc("Booking Badge Type", self.badge_type_name)
-		linked = [r.event for r in bt.granting_events]
-		self.assertNotIn(other_ev.name, linked)
+		self.assertNotIn(other_ev.name, [r.event for r in bt.granting_events])
 
 	def test_loads_within_cap(self):
 		# Sanity: the per-load cap is enforced — make a few events and verify they all show
