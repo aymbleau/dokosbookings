@@ -3,9 +3,9 @@
 
 frappe.ui.form.on("Booking Badge Type", {
 	refresh(frm) {
-		// Hide the LMS section if Frappe LMS isn't installed on this site.
+		// Hide the LMS course field if Frappe LMS isn't installed on this site.
 		const lms_installed = !!(frappe.boot?.versions || {})["lms"];
-		frm.toggle_display("lms_section", lms_installed);
+		frm.toggle_display("lms_course", lms_installed);
 
 		// Frappe auto-hides read-only Table fields when empty — keep the field
 		// non-read-only at the JSON level and disable add/delete at the grid level
@@ -17,16 +17,14 @@ frappe.ui.form.on("Booking Badge Type", {
 			grid.df.read_only = 1;
 			grid.refresh();
 		}
+	},
 
-		if (!frm.doc.__islocal) {
-			frm.add_custom_button(__("Create granting event"), () => {
-				frappe.new_doc("Event", {
-					grants_badge_type: frm.doc.name,
-					event_type: "Public",
-					published: 1,
-					allow_registrations: 1,
-				});
-			});
-		}
+	add_granting_event(frm) {
+		frappe.new_doc("Event", {
+			grants_badge_type: frm.doc.name,
+			event_type: "Public",
+			published: 1,
+			allow_registrations: 1,
+		});
 	},
 });

@@ -10,10 +10,10 @@
   "badge_type",
   "badge_image",
   "default_validity_days",
-  "lms_section",
+  "attribution_section",
   "lms_course",
-  "events_section",
-  "granting_events"
+  "granting_events",
+  "add_granting_event"
  ],
  "fields": [
   {
@@ -42,9 +42,9 @@
    "non_negative": 1
   },
   {
-   "fieldname": "lms_section",
+   "fieldname": "attribution_section",
    "fieldtype": "Section Break",
-   "label": "LMS"
+   "label": "Attribution"
   },
   {
    "description": "Users who complete this LMS course are automatically granted this badge.",
@@ -54,16 +54,17 @@
    "options": "LMS Course"
   },
   {
-   "fieldname": "events_section",
-   "fieldtype": "Section Break",
-   "label": "Events"
-  },
-  {
    "description": "Events whose attendees are automatically granted this badge.",
    "fieldname": "granting_events",
    "fieldtype": "Table",
    "label": "Events granting this badge",
    "options": "Booking Badge Type Granting Event"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "add_granting_event",
+   "fieldtype": "Button",
+   "label": "Create granting event"
   }
  ],
  "image_field": "badge_image",
