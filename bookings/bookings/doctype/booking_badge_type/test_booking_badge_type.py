@@ -83,9 +83,9 @@ class TestBookingBadgeTypeGrantingEvents(BookingsTestSuite):
 		linked = [r.event for r in bt.granting_events]
 		self.assertNotIn(other_ev.name, linked)
 
-	def test_caps_at_100_rows(self):
-		# Sanity: the limit is enforced — make a few events and verify they all show
-		# (no need to actually create 100+ for unit-test speed).
+	def test_loads_within_cap(self):
+		# Sanity: the per-load cap is enforced — make a few events and verify they all show
+		# (no need to actually create 20+ for unit-test speed).
 		for i in range(5):
 			self._make_event(f"Session {i}", add_to_date(nowdate(), days=i + 1))
 		bt = frappe.get_doc("Booking Badge Type", self.badge_type_name)
