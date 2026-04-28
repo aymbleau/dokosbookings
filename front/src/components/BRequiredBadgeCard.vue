@@ -42,7 +42,7 @@ function formatDateTime(iso: string): string {
       class="!size-4 text-green-600 ml-0.5"
     />
     <button
-      v-else
+      v-else-if="hasRoute"
       type="button"
       class="ml-1 inline-flex items-center gap-1 text-xs underline underline-offset-2 hover:no-underline"
       @click="showRoutes = true"
