@@ -29,6 +29,23 @@ class BookingBadge(Document):
 		user: DF.Link
 	# end: auto-generated types
 
+	def before_insert(self):
+		"""Apply the badge type's default validity when no explicit expiration is set.
+
+		This runs for every creation path — auto-grant via ``_grant_badge``, manual desk
+		entry, or direct API ``insert``. The caller can still pass an explicit
+		``expiration_date`` to override.
+		"""
+		from frappe.utils import add_days
+
+		if self.expiration_date or not self.badge_type:
+			return
+		validity = frappe.db.get_value(
+			"Booking Badge Type", self.badge_type, "default_validity_days"
+		) or 0
+		if validity > 0:
+			self.expiration_date = add_days(nowdate(), validity)
+
 	def on_cancel(self):
 		self.status = "Cancelled"
 
@@ -80,11 +97,9 @@ def _grant_badge(user: str, badge_type: str, expiration_date: str | None = None)
 	an ``Expired`` or ``Cancelled`` badge of the same type, a fresh ``Active`` row is issued
 	and the old one is preserved as history.
 
-	Expiration: an explicit ``expiration_date`` wins. Otherwise, if the badge type has a
-	non-zero ``default_validity_days``, the new badge expires that many days from today.
+	Expiration: caller may pass an explicit ``expiration_date``; otherwise the badge type's
+	``default_validity_days`` is applied by ``BookingBadge.before_insert``.
 	"""
-	from frappe.utils import add_days, nowdate
-
 	if not (user and badge_type):
 		return None
 
@@ -96,13 +111,6 @@ def _grant_badge(user: str, badge_type: str, expiration_date: str | None = None)
 	})
 	if existing:
 		return None
-
-	if not expiration_date:
-		validity = frappe.db.get_value(
-			"Booking Badge Type", badge_type, "default_validity_days"
-		) or 0
-		if validity > 0:
-			expiration_date = add_days(nowdate(), validity)
 
 	badge = frappe.new_doc("Booking Badge")
 	badge.user = user
