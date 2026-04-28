@@ -214,14 +214,14 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         <div v-else class="mb-2 text-sm text-gray-600">
           Vous disposez de tous les badges nécessaires pour cette ressource.
         </div>
-        <BLayoutGrid>
+        <div class="flex flex-wrap gap-2">
           <BRequiredBadgeCard
             v-for="badge in res.data.badges"
             :key="badge.name"
             :badge="badge"
             :owned="isOwned(badge)"
           />
-        </BLayoutGrid>
+        </div>
       </section>
 
 
