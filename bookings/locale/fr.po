@@ -5092,6 +5092,154 @@ msgstr "Délai maximum entre maintenant et le début de la réservation. Laisser
 msgid "This resource requires a minimum notice of {0} before booking."
 msgstr "Cette ressource nécessite un préavis minimum de {0} avant la réservation."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py
-msgid "This resource cannot be booked more than {0} in advance."
-msgstr "Cette ressource ne peut pas être réservée plus de {0} à l'avance."
+msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
+msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:49
+msgid "Mark Attended"
+msgstr "Marquer la présence"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:1
+msgid "Mark Attendance"
+msgstr "Marquer la présence"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:47
+msgid "Marked attended."
+msgstr "Présence enregistrée."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:120
+msgid "Recording attendance..."
+msgstr "Enregistrement de la présence..."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:132
+msgid "Attendance recorded."
+msgstr "Présence enregistrée."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:125
+msgid "Attendance recorded — badge granted ({0})."
+msgstr "Présence enregistrée — badge attribué ({0})."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:109
+msgid "Confirm that <b>{0}</b> attended this event?"
+msgstr "Confirmer que <b>{0}</b> a assisté à cet événement ?"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:109
+msgid "Confirm that <b>{0}</b> attended this event? They will be granted the <b>{1}</b> badge."
+msgstr "Confirmer que <b>{0}</b> a assisté à cet événement ? Le badge <b>{1}</b> lui sera attribué."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:97
+msgid "Event has not started"
+msgstr "L'événement n'a pas commencé"
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:580
+msgid "Cannot mark attendance: this event has not started yet."
+msgstr "Impossible de marquer la présence : cet événement n'a pas encore commencé."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:707
+msgid "Cannot mark attendance: {0} registration(s) belong to events that have not started yet."
+msgstr "Impossible de marquer la présence : {0} inscription(s) concernent des événements qui n'ont pas encore commencé."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:99
+msgid "You can only mark attendance once the event has started ({0})."
+msgstr "Vous pouvez marquer la présence uniquement après le début de l'événement ({0})."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:599
+msgid "Only submitted registrations can be marked attended."
+msgstr "Seules les inscriptions confirmées peuvent être marquées comme présentes."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:660
+msgid "Invalid registration list"
+msgstr "Liste d'inscriptions invalide"
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:1
+msgid "No pending registrations to mark attended."
+msgstr "Aucune inscription en attente de marquage."
+
+#: bookings/install.py:244
+msgid "Attendees"
+msgstr "Participants"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:1
+msgid "Select at least one attendee."
+msgstr "Sélectionnez au moins un participant."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:1
+msgid "Selected attendees will be granted the <b>{0}</b> badge."
+msgstr "Les participants sélectionnés se verront attribuer le badge <b>{0}</b>."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:1
+msgid "This event does not grant a badge — attendance will be recorded only."
+msgstr "Cet événement n'attribue pas de badge — seule la présence sera enregistrée."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py:1
+msgid "{0} marked attended — {1} badge(s) granted."
+msgstr "{0} marqué(s) présent(s) — {1} badge(s) attribué(s)."
+
+#: bookings/ui/api_handlers/book.py:223
+msgid "In order to book this resource you need the following badges:"
+msgstr "Pour réserver cette ressource, vous avez besoin des badges suivants :"
+
+#: bookings/ui/api_handlers/book.py:230
+msgid "Take the course \"{0}\""
+msgstr "Suivre la formation « {0} »"
+
+#: bookings/ui/api_handlers/book.py:234
+msgid "Attend \"{0}\""
+msgstr "Participer à « {0} »"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:11
+msgid "Create granting event"
+msgstr "Créer un événement attribuant ce badge"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:41
+msgid "Default validity (days)"
+msgstr "Durée de validité par défaut (jours)"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:38
+msgid "If set, badges granted of this type will expire this many days after they are issued. Leave blank for no expiration."
+msgstr "Si défini, les badges attribués de ce type expireront après ce nombre de jours. Laisser vide pour aucune expiration."
+
+#: bookings/hooks.py:218
+msgid "LMS"
+msgstr "LMS"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:53
+msgid "LMS Course"
+msgstr "Cours LMS"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:50
+msgid "Users who complete this LMS course are automatically granted this badge."
+msgstr "Les utilisateurs qui terminent ce cours LMS reçoivent automatiquement ce badge."
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:65
+msgid "Events granting this badge"
+msgstr "Événements attribuant ce badge"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:62
+msgid "Events whose attendees are automatically granted this badge."
+msgstr "Événements dont les participants reçoivent automatiquement ce badge."
+
+#: bookings/install.py:91
+msgid "Grants Badge Type"
+msgstr "Attribue le type de badge"
+
+#: bookings/install.py:244
+msgid "Attendees marked as present on this event will automatically receive this badge."
+msgstr "Les participants marqués comme présents à cet événement recevront automatiquement ce badge."
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:125
+msgid "Attendance"
+msgstr "Présence"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:49
+msgid "Attended"
+msgstr "Présent"
+
+#: bookings/bookings/doctype/event_registration/event_registration.json:1
+msgid "Set via the \"Mark Attended\" action. If the event grants a badge, it is granted to the user automatically."
+msgstr "Défini via l'action « Marquer la présence ». Si l'événement attribue un badge, il est automatiquement attribué à l'utilisateur."
+
+#: bookings/bookings/doctype/booking_badge_type_granting_event/booking_badge_type_granting_event.json:50
+msgid "Open for registration"
+msgstr "Ouvert aux inscriptions"
+
