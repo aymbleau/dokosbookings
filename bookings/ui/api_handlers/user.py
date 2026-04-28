@@ -38,7 +38,6 @@ def list_my_badges() -> list[dict]:
 		"Booking Badge",
 		filters={"user": user, "docstatus": 1},
 		fields=["name", "badge_type", "status", "expiration_date", "creation"],
-		order_by="FIELD(status, 'Active', 'Expired', 'Cancelled'), expiration_date asc",
 	)
 
 	type_images: dict[str, str | None] = {}
@@ -49,4 +48,11 @@ def list_my_badges() -> list[dict]:
 			type_images[btype] = frappe.utils.get_url(img) if img else None
 		badge["badge_image"] = type_images[btype]
 
+	status_rank = {"Active": 0, "Expired": 1, "Cancelled": 2}
+	badges.sort(
+		key=lambda b: (
+			status_rank.get(b.get("status"), 99),
+			b.get("expiration_date") or "9999-12-31",
+		)
+	)
 	return badges
