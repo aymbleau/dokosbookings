@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BCustomerDetailsForm from "@/components/BCustomerDetailsForm.vue";
+import BMyBadges from "@/components/BMyBadges.vue";
 import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
 import BUserProfilePictureForm from "@/components/BUserProfilePictureForm.vue";
@@ -36,6 +37,10 @@ import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
         <br />
         <br />
         <BCustomerDetailsForm v-if="hasPermission('p_read_all_invoices')" />
+        <br />
+        <br />
+        <BHeader2> Mes badges </BHeader2>
+        <BMyBadges />
         <br />
         <br />
         <BHeader2> Moyens de paiement </BHeader2>
