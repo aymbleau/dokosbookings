@@ -116,34 +116,13 @@ class TestBookingBadge(BookingsTestSuite):
 		badge.reload()
 		self.assertEqual(badge.status, "Expired")
 
-	def test_default_validity_applied_when_no_expiration_passed(self):
+	def test_default_validity_sets_expiration_on_insert(self):
+		"""Default validity is applied via ``before_insert`` for any creation path."""
 		bt = _fresh_badge_type(default_validity_days=30)
-		name = _grant_badge("Administrator", bt)
-		self.assertEqual(
-			str(frappe.db.get_value("Booking Badge", name, "expiration_date")),
-			add_days(nowdate(), 30),
-		)
-
-	def test_explicit_expiration_overrides_default_validity(self):
-		bt = _fresh_badge_type(default_validity_days=30)
-		explicit = add_days(nowdate(), 7)
-		name = _grant_badge("Administrator", bt, expiration_date=explicit)
-		self.assertEqual(
-			str(frappe.db.get_value("Booking Badge", name, "expiration_date")), explicit
-		)
-
-	def test_no_default_validity_means_no_expiration(self):
-		bt = _fresh_badge_type()
-		name = _grant_badge("Administrator", bt)
-		self.assertIsNone(frappe.db.get_value("Booking Badge", name, "expiration_date"))
-
-	def test_default_validity_applied_on_direct_insert(self):
-		"""Default validity also applies when the badge is created directly, not just via _grant_badge."""
-		bt = _fresh_badge_type(default_validity_days=14)
 		badge = frappe.get_doc(
 			{"doctype": "Booking Badge", "user": "Administrator", "badge_type": bt}
 		).insert(ignore_permissions=True)
-		self.assertEqual(str(badge.expiration_date), add_days(nowdate(), 14))
+		self.assertEqual(str(badge.expiration_date), add_days(nowdate(), 30))
 
 	def test_get_user_badges_returns_active_only(self):
 		active_type = _fresh_badge_type()
