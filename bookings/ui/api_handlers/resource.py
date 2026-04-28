@@ -46,12 +46,15 @@ def get_resource(route: str):
 			"label": frappe.get_cached_value("Booking Venue", v, "label"),
 		}
 
+	from bookings.bookings.doctype.booking_badge.booking_badge import get_badge_grant_routes
+
 	badges = []
 	if resource_badges := [b.badge_type for b in resource.badges]:
 		for badge in frappe.get_all(
 			"Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]
 		):
-			badge.image = frappe.utils.get_url(badge.badge_image)
+			badge.image = frappe.utils.get_url(badge.badge_image) if badge.badge_image else None
+			badge.grant_routes = get_badge_grant_routes(badge.name)
 			badges.append(badge)
 
 	slideshow_images = _get_slideshow_images(resource.slideshow)
@@ -172,6 +175,7 @@ def _get_resources(filters=None, limit=0):
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
 			item["resource"]["name"] = doc.name
+			item["required_badges"] = [{"name": b.badge_type} for b in doc.badges]
 			if cheapest := _get_cheapest_price(doc, data["settings"]):
 				item.update(cheapest)
 				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
