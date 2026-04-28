@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Avatar as FAvatar, FeatherIcon, Dialog as FDialog } from "frappe-ui";
-import { BBadge, BButton, BRichCard } from "@/dokos-ui";
+import { BRichCard } from "@/dokos-ui";
 import { required_badge_t } from "@/types";
 import { computed, ref } from "vue";
 
@@ -29,33 +29,27 @@ function formatDateTime(iso: string): string {
 
 <template>
   <div
-    class="rounded-lg border p-3 flex flex-col gap-3"
-    :class="owned ? 'border-green-500/40 bg-green-50/40' : 'border-orange-500/40 bg-orange-50/40'"
+    class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 border text-sm"
+    :class="owned
+      ? 'border-green-500/40 bg-green-50 text-green-900'
+      : 'border-orange-500/50 bg-orange-50 text-orange-900'"
   >
-    <div class="flex items-center gap-3 min-w-0">
-      <FAvatar shape="square" size="2xl" :image="badge.image" :label="badge.name" />
-      <div class="flex-1 min-w-0 font-medium truncate">{{ badge.name }}</div>
-      <BBadge v-if="owned" theme="green" variant="subtle" size="md">
-        <FeatherIcon name="check-circle" class="!size-3 mr-1" />
-        Acquis
-      </BBadge>
-      <BBadge v-else theme="orange" variant="subtle" size="md">
-        <FeatherIcon name="lock" class="!size-3 mr-1" />
-        Requis
-      </BBadge>
-    </div>
-
-    <BButton
-      v-if="!owned"
-      theme="blue"
-      variant="soft"
-      size="sm"
-      leading-icon="info"
-      class="self-start"
+    <FAvatar shape="square" size="md" :image="badge.image" :label="badge.name" />
+    <span class="font-medium">{{ badge.name }}</span>
+    <FeatherIcon
+      v-if="owned"
+      name="check-circle"
+      class="!size-4 text-green-600 ml-0.5"
+    />
+    <button
+      v-else
+      type="button"
+      class="ml-1 inline-flex items-center gap-1 text-xs underline underline-offset-2 hover:no-underline"
       @click="showRoutes = true"
     >
+      <FeatherIcon name="info" class="!size-3" />
       Comment l'obtenir
-    </BButton>
+    </button>
   </div>
 
   <FDialog v-model="showRoutes" :options="{ title: `Comment obtenir le badge « ${badge.name} »` }">
