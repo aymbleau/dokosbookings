@@ -8,7 +8,7 @@ import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
-import BResourceBadge from "@/components/BResourceBadge.vue";
+import BRequiredBadgeCard from "@/components/BRequiredBadgeCard.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
 import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
@@ -88,14 +88,17 @@ const can_be_booked = computed(() => {
   return res.data?.prices?.length && !missing_badges.value.length
 })
 
+const owned_badge_names = computed<string[]>(() => userInfo?.data?.badges ?? []);
+
 const missing_badges = computed(() => {
-  const required_badges = res.data?.badges;
-  return required_badges?.filter((badge) => {
-    if (!userInfo?.data?.badges.includes(badge.name)) {
-      return badge;
-    }
-  }) ?? [];
+  return (res.data?.badges ?? []).filter(
+    (badge) => !owned_badge_names.value.includes(badge.name),
+  );
 })
+
+function isOwned(badge: { name: string }) {
+  return owned_badge_names.value.includes(badge.name);
+}
 
 const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 </script>
@@ -185,13 +188,22 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BXEditBoundary>
       </section>
 
-      <section v-if="missing_badges?.length">
-        <BHeader2 class="mb-1">{{ "Badges nécessaires" }}</BHeader2>
-        <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource :</div>
+      <section v-if="res.data?.badges?.length">
+        <BHeader2 class="mb-1">Badges nécessaires</BHeader2>
+        <div v-if="missing_badges.length" class="mb-2 text-sm text-gray-700">
+          Il vous manque
+          {{ missing_badges.length === 1 ? "le badge suivant" : "les badges suivants" }}
+          pour pouvoir réserver cette ressource :
+        </div>
+        <div v-else class="mb-2 text-sm text-gray-600">
+          Vous disposez de tous les badges nécessaires pour cette ressource.
+        </div>
         <BLayoutGrid>
-          <BResourceBadge
-            v-for="badge in missing_badges"
-            v-bind="badge"
+          <BRequiredBadgeCard
+            v-for="badge in res.data.badges"
+            :key="badge.name"
+            :badge="badge"
+            :owned="isOwned(badge)"
           />
         </BLayoutGrid>
       </section>
