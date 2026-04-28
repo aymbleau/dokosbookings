@@ -518,3 +518,148 @@ class TestMissingBadgeMessageEscaping(BookingsTestSuite):
 		self.assertNotIn('onerror="', msg)
 		self.assertIn("&lt;script&gt;", msg)
 		self.assertIn("&lt;img", msg)
+
+
+class TestBulkAttendanceAtomicity(BookingsTestSuite):
+	"""``bulk_mark_attended`` must reject the whole batch when any event is in the future.
+
+	Half-applied state would silently grant some badges and leave other registrations
+	unmarked — an admin nightmare. Pre-validation refuses upfront.
+	"""
+
+	def setUp(self):
+		super().setUp()
+		self.user = "test@example.com"
+		self.badge_type = f"_Test Bulk {frappe.generate_hash(length=6)}"
+		frappe.get_doc(
+			{"doctype": "Booking Badge Type", "badge_type": self.badge_type}
+		).insert(ignore_permissions=True)
+
+		# Past event (started yesterday) and a future one
+		self.past_event = _create_event(
+			subject="_Past Training",
+			grants_badge_type=self.badge_type,
+			starts_on=add_to_date(nowdate(), days=-1),
+		)
+		self.future_event = _create_event(
+			subject="_Future Training",
+			grants_badge_type=self.badge_type,
+			starts_on=add_to_date(nowdate(), days=7),
+		)
+		self.past_reg = self._register(self.past_event.name)
+		self.future_reg = self._register(self.future_event.name)
+		self.addCleanup(self._cleanup)
+
+	def _register(self, event_name: str) -> str:
+		reg = frappe.get_doc(
+			{
+				"doctype": "Event Registration",
+				"event": event_name,
+				"user": self.user,
+				"first_name": "Test",
+				"last_name": "User",
+				"email": self.user,
+			}
+		)
+		reg.flags.ignore_permissions = True
+		reg.insert()
+		reg.submit()
+		return reg.name
+
+	def _cleanup(self):
+		for reg_name in (self.past_reg, self.future_reg):
+			doc = frappe.get_doc("Event Registration", reg_name)
+			if doc.docstatus == 1:
+				doc.flags.ignore_permissions = True
+				doc.cancel()
+			frappe.delete_doc(
+				"Event Registration", reg_name, force=True, ignore_permissions=True
+			)
+		for ev in (self.past_event, self.future_event):
+			frappe.delete_doc("Event", ev.name, force=True, ignore_permissions=True)
+		for badge in frappe.get_all(
+			"Booking Badge", filters={"badge_type": self.badge_type}, pluck="name"
+		):
+			doc = frappe.get_doc("Booking Badge", badge)
+			if doc.docstatus == 1:
+				doc.cancel()
+			frappe.delete_doc("Booking Badge", badge, force=True, ignore_permissions=True)
+		frappe.delete_doc(
+			"Booking Badge Type", self.badge_type, force=True, ignore_permissions=True
+		)
+
+	def test_batch_rejected_when_any_event_in_future(self):
+		from bookings.bookings.doctype.event_registration.event_registration import bulk_mark_attended
+
+		with self.assertRaises(frappe.ValidationError):
+			bulk_mark_attended([self.past_reg, self.future_reg])
+
+		# Neither row should have been touched
+		self.assertFalse(frappe.db.get_value("Event Registration", self.past_reg, "attended"))
+		self.assertFalse(frappe.db.get_value("Event Registration", self.future_reg, "attended"))
+		self.assertEqual(
+			frappe.db.count("Booking Badge", {"user": self.user, "badge_type": self.badge_type}),
+			0,
+		)
+
+	def test_batch_succeeds_when_all_events_started(self):
+		from bookings.bookings.doctype.event_registration.event_registration import bulk_mark_attended
+
+		result = bulk_mark_attended([self.past_reg])
+		self.assertEqual(result["marked"], 1)
+		self.assertEqual(result["granted"], 1)
+		self.assertTrue(frappe.db.get_value("Event Registration", self.past_reg, "attended"))
+
+
+class TestMarkAttendedFutureEventGuard(BookingsTestSuite):
+	"""``mark_attended`` rejects single registrations whose event hasn't started."""
+
+	def setUp(self):
+		super().setUp()
+		self.user = "test@example.com"
+		self.badge_type = f"_Test Future Guard {frappe.generate_hash(length=6)}"
+		frappe.get_doc(
+			{"doctype": "Booking Badge Type", "badge_type": self.badge_type}
+		).insert(ignore_permissions=True)
+		self.event = _create_event(
+			subject="_Future Class",
+			grants_badge_type=self.badge_type,
+			starts_on=add_to_date(nowdate(), days=7),
+		)
+		reg = frappe.get_doc(
+			{
+				"doctype": "Event Registration",
+				"event": self.event.name,
+				"user": self.user,
+				"first_name": "Test",
+				"last_name": "User",
+				"email": self.user,
+			}
+		)
+		reg.flags.ignore_permissions = True
+		reg.insert()
+		reg.submit()
+		self.reg_name = reg.name
+		self.addCleanup(self._cleanup)
+
+	def _cleanup(self):
+		doc = frappe.get_doc("Event Registration", self.reg_name)
+		if doc.docstatus == 1:
+			doc.flags.ignore_permissions = True
+			doc.cancel()
+		frappe.delete_doc(
+			"Event Registration", self.reg_name, force=True, ignore_permissions=True
+		)
+		frappe.delete_doc("Event", self.event.name, force=True, ignore_permissions=True)
+		frappe.delete_doc(
+			"Booking Badge Type", self.badge_type, force=True, ignore_permissions=True
+		)
+
+	def test_mark_attended_rejects_future_event(self):
+		from bookings.bookings.doctype.event_registration.event_registration import mark_attended
+
+		with self.assertRaises(frappe.ValidationError):
+			mark_attended(self.reg_name)
+		self.assertFalse(
+			frappe.db.get_value("Event Registration", self.reg_name, "attended")
+		)

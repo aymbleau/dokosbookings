@@ -3,7 +3,6 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import frappe
-import frappe.permissions
 from frappe.utils.data import get_weekdays, getdate, nowdate
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
@@ -46,15 +45,20 @@ def get_resource(route: str):
 			"label": frappe.get_cached_value("Booking Venue", v, "label"),
 		}
 
-	from bookings.bookings.doctype.booking_badge.booking_badge import get_badge_grant_routes
+	from bookings.bookings.doctype.booking_badge.booking_badge import get_badge_grant_routes_bulk
 
 	badges = []
 	if resource_badges := [b.badge_type for b in resource.badges]:
+		routes_by_badge = get_badge_grant_routes_bulk(resource_badges)
 		for badge in frappe.get_all(
 			"Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]
 		):
 			badge.image = frappe.utils.get_url(badge.badge_image) if badge.badge_image else None
-			badge.grant_routes = get_badge_grant_routes(badge.name)
+			badge.grant_routes = routes_by_badge.get(badge.name) or {
+				"badge_type": badge.name,
+				"lms_course": None,
+				"upcoming_events": [],
+			}
 			badges.append(badge)
 
 	slideshow_images = _get_slideshow_images(resource.slideshow)
@@ -115,20 +119,10 @@ def get_schedule(route: str):
 		for day in get_weekdays()
 		if mapp[day]
 	]
-	# mapp = defaultdict(set)
-	# for day, start_time, end_time in schedules:
-	# 	mapp[day].add(str(start_time).zfill(8))
-	# 	mapp[day].add(str(end_time).zfill(8))
-	# out: list[tuple[str, str, str]] = []
-	# for day in get_weekdays():
-	# 	if m := mapp[day]:
-	# 		out.append((day, min(m), max(m)))
-	# return out
 
 
 def _get_resource_by_route(route: str):
-	name = ""
-	name = name or frappe.db.get_value("Booking Resource", {"route": route})
+	name = frappe.db.get_value("Booking Resource", {"route": route})
 	if not name:
 		wi = frappe.db.get_value("Website Item", {"route": route})
 		if wi:
@@ -143,7 +137,6 @@ def _get_resource_by_route(route: str):
 
 
 def _get_resources(filters=None, limit=0):
-	# from webshop.templates.pages.book_resources import get_items
 	filters = frappe.parse_json(filters) if filters else {}
 
 	item_codes = frappe.get_all(
@@ -159,7 +152,6 @@ def _get_resources(filters=None, limit=0):
 
 	search_term = filters.get("search", "")
 
-	# Perform query to get items
 	engine = ProductQuery()
 	engine.page_length = limit or 999999999
 	engine.filters = query_filters

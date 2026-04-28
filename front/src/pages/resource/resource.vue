@@ -129,8 +129,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
           >
             Réserver
           </BButton>
-          <!-- <BSaveButton v-model="saved" /> -->
-          <!-- <BShareButton /> -->
         </BHeaderActions>
       </BHeader>
 
@@ -146,23 +144,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
       </BAlert>
 
-      <!-- <section>
-        <div class="grid gap-2" style="grid-template-rows: repeat(1, 100px); grid-template-columns: 1fr 2fr;">
-          <BButton theme="blue" variant="soft" size="xl" class="hover:shadow-2xl">
-            <div class="grow text-center font-light tracking-normal text-[4vmin]">Réserver</div>
-          </BButton>
-          <BButton theme="blue" variant="soft" size="xl" class="relative hover:shadow-2xl">
-            <div class="absolute inset-0 flex rounded overflow-hidden">
-              <img class="object-cover w-full" :src="image">
-            </div>
-            <div class="absolute inset-0 rounded grid place-items-center bg-black/50">
-              <div class="font-light tracking-normal text-[4vmin] text-white">
-                Voir les photos
-              </div>
-            </div>
-          </BButton>
-        </div>
-      </section> -->
 
       <section v-if="res.data?.html_description">
         <BXEditBoundary
@@ -243,21 +224,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BLayoutGrid>
       </section>
 
-      <!-- <section v-if="res.data">
-        <BHeader2 class="mb-1">
-          Choisissez un tarif
-        </BHeader2>
-        <BLayoutGrid>
-          <BResourcePrice :selected="selectedUom == price.from_uom" @click="selectedUom = price.from_uom" v-for="price in res.data?.prices" :price="price" />
-        </BLayoutGrid>
-        <br>
-        <BResourceBookingPicker
-          v-model:dateRangeStart="dateRangeStart"
-          v-model:bookingStart="dateRangeStart"
-          v-model:uom="selectedUom"
-          :resource="res.data"
-        />
-      </section> -->
 
       <section>
         <BHeader2 class="mb-1" v-show="res.data?.schedule?.length"> Horaires </BHeader2>
@@ -297,7 +263,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BAlert>
       </section>
 
-      <!-- <pre class="text-2xs">{{ JSON.stringify(res.data, null, 2) }}</pre> -->
     </BLayoutPage>
   </BLayout>
 </template>

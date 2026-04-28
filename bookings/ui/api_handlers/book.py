@@ -7,7 +7,10 @@ from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sb
 from frappe.utils.data import get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
-from bookings.bookings.doctype.booking_badge.booking_badge import get_badge_grant_routes, get_user_badges
+from bookings.bookings.doctype.booking_badge.booking_badge import (
+	get_badge_grant_routes_bulk,
+	get_user_badges,
+)
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 from bookings.ui.utils import normalize_utc_to_system
 
@@ -97,24 +100,6 @@ def book_new_slot(
 		frappe.throw(frappe._("New resource booking error"))
 
 
-# @frappe.whitelist()
-# def is_slot_available(web_item: str, start: str, end: str, all_day=0, **kwargs):
-# 	website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
-
-# 	if not website_item.published:
-# 		frappe.throw(frappe._("Not Published"))
-
-# 	ib: "ResourceBooking" = frappe.new_doc("Resource Booking")  # type: ignore
-# 	ib.item = website_item.item_code
-# 	ib.starts_on = start
-# 	ib.ends_on = end
-# 	ib.all_day = all_day
-
-# 	try:
-# 		ib.check_overlaps()
-# 	except frappe.ValidationError:
-# 		return False
-# 	return True
 
 
 @frappe.whitelist()
@@ -214,7 +199,11 @@ def check_badges(website_item):
 	if not frappe.db.exists("DocType", "Booking Resource"):
 		return
 
-	resource = frappe.get_cached_doc("Booking Resource", dict(website_item=website_item))
+	resource_name = frappe.db.get_value("Booking Resource", {"website_item": website_item})
+	if not resource_name:
+		return
+
+	resource = frappe.get_cached_doc("Booking Resource", resource_name)
 	if resource_badges := [b.badge_type for b in resource.badges]:
 		user_badges = get_user_badges(frappe.session.user)
 
@@ -232,8 +221,9 @@ def _format_missing_badges_message(missing: list[str]) -> str:
 	from frappe.utils import escape_html
 
 	lines = [_("In order to book this resource you need the following badges:")]
+	routes_by_badge = get_badge_grant_routes_bulk(missing)
 	for badge_type in missing:
-		routes = get_badge_grant_routes(badge_type)
+		routes = routes_by_badge.get(badge_type) or {"lms_course": None, "upcoming_events": []}
 		actions = []
 		if routes.get("lms_course"):
 			course = routes["lms_course"]

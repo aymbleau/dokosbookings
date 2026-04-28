@@ -47,10 +47,7 @@ function getBadgeRequirementText(itm: website_item_t): string {
       <BRichCardBadge v-if="getCapacityText(itm)">
         {{ getCapacityText(itm) }}
       </BRichCardBadge>
-      <BRichCardBadge
-        v-if="itm.required_badges?.length"
-        :title="getBadgeRequirementText(itm)"
-      >
+      <BRichCardBadge v-if="itm.required_badges?.length">
         <FeatherIcon name="award" class="!size-3 mr-1 inline" />
         {{ getBadgeRequirementText(itm) }}
       </BRichCardBadge>
