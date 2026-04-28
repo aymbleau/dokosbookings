@@ -5866,3 +5866,11 @@ msgstr "Défini via l'action « Marquer la présence ». Si l'événement attrib
 msgid "Open for registration"
 msgstr "Ouvert aux inscriptions"
 
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
+msgid "+ Create granting event"
+msgstr "+ Créer un événement attribuant ce badge"
+
+#: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
+msgid "Attribution"
+msgstr "Attribution"
+

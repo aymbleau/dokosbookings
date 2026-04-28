@@ -64,7 +64,7 @@
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "add_granting_event",
    "fieldtype": "Button",
-   "label": "Create granting event"
+   "label": "+ Create granting event"
   }
  ],
  "image_field": "badge_image",
