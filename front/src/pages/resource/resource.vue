@@ -205,7 +205,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BAlert>
         <BLayoutGrid>
           <BResourcePrice
-            :to="missing_badges.length ? undefined : { name: 'Book', query: { r: resourceId, u: price.from_uom } }"
+            :to="{ name: 'Book', query: { r: resourceId, u: price.from_uom } }"
             v-for="price in res.data?.prices"
             :price="price"
           />
