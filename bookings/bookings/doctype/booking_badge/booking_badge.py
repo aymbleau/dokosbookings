@@ -123,26 +123,29 @@ def grant_badge_from_lms_certificate(doc, method=None):
 	_grant_badge(user, badge_type, expiration_date=doc.get("expiry_date"))
 
 
-def grant_badge_from_event_attendance(doc: "EventRegistration", method=None):
+def grant_badge_from_event_attendance(doc: "EventRegistration", method=None) -> str | None:
 	"""Auto-grant a Booking Badge when a registrant is marked as attended.
 
-	Triggered by the ``Event Registration`` ``on_update`` doc event. Only fires on the
-	0→1 transition of the ``attended`` flag, so re-saves are no-ops.
+	Triggered by the ``Event Registration`` ``on_update`` doc event (as a backstop) and
+	by the explicit ``mark_attended`` whitelisted method. Only acts on submitted
+	registrations with ``attended=1``, and on the 0→1 transition when invoked via the hook.
+
+	Returns the granted Booking Badge name, or ``None`` when no badge is granted.
 	"""
 	if not doc.get("attended"):
-		return
+		return None
 	if not doc.get("user") or doc.docstatus != 1:
-		return
+		return None
 
 	previous = doc.get_doc_before_save()
 	if previous and previous.get("attended"):
-		return
+		return None
 
 	badge_type = frappe.db.get_value("Event", doc.event, "grants_badge_type")
 	if not badge_type:
-		return
+		return None
 
-	_grant_badge(doc.user, badge_type)
+	return _grant_badge(doc.user, badge_type)
 
 
 @frappe.whitelist()

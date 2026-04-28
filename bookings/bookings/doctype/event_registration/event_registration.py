@@ -572,6 +572,30 @@ def mark_as_refunded(name: str):
 
 
 @frappe.whitelist()
+def mark_attended(name: str) -> dict:
+	"""Mark a submitted Event Registration as attended and grant the linked badge.
+
+	Returns a small dict reporting the granted badge (if any), so the form can show feedback.
+	The badge grant is invoked explicitly here rather than relying on the ``on_update`` hook —
+	this guarantees the side-effect happens regardless of the save path.
+	"""
+	from bookings.bookings.doctype.booking_badge.booking_badge import grant_badge_from_event_attendance
+
+	doc: EventRegistration = frappe.get_doc("Event Registration", name)
+	doc.check_permission("write")
+
+	if doc.docstatus != 1:
+		frappe.throw(_("Only submitted registrations can be marked attended."))
+	if doc.attended:
+		return {"already_attended": True, "granted_badge": None}
+
+	doc.db_set("attended", 1)
+	doc.reload()
+	granted = grant_badge_from_event_attendance(doc)
+	return {"already_attended": False, "granted_badge": granted}
+
+
+@frappe.whitelist()
 def get_user_info(event: str = ""):
 	user = frappe.session.user
 

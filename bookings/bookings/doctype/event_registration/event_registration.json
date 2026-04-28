@@ -191,11 +191,12 @@
   {
    "allow_on_submit": 1,
    "default": "0",
-   "description": "Mark this registrant as present. If the event grants a badge, it will be granted to the user automatically.",
+   "description": "Set via the \"Mark Attended\" action. If the event grants a badge, it is granted to the user automatically.",
    "fieldname": "attended",
    "fieldtype": "Check",
    "label": "Attended",
-   "permlevel": 1
+   "permlevel": 1,
+   "read_only": 1
   }
  ],
  "is_submittable": 1,
