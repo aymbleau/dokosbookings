@@ -5060,3 +5060,38 @@ msgstr "Mettre à jour"
 
 msgid "file"
 msgstr "fichier"
+
+#. Label of the notice_tab (Tab Break) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
+msgid "Booking Notice"
+msgstr "Préavis de réservation"
+
+#. Label of the minimum_notice (Duration) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
+msgid "Minimum Notice"
+msgstr "Préavis minimum"
+
+#. Label of the maximum_notice (Duration) field in DocType 'Booking Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
+msgid "Maximum Notice"
+msgstr "Préavis maximum"
+
+#. Description of the minimum_notice (Duration) field in DocType 'Booking
+#. Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
+msgid "Minimum delay between now and the booking start. Leave empty for no minimum."
+msgstr "Délai minimum entre maintenant et le début de la réservation. Laisser vide pour ne pas appliquer de minimum."
+
+#. Description of the maximum_notice (Duration) field in DocType 'Booking
+#. Availability'
+#: bookings/bookings/doctype/booking_availability/booking_availability.json
+msgid "Maximum delay between now and the booking start. Leave empty for no maximum."
+msgstr "Délai maximum entre maintenant et le début de la réservation. Laisser vide pour ne pas appliquer de maximum."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "This resource requires a minimum notice of {0} before booking."
+msgstr "Cette ressource nécessite un préavis minimum de {0} avant la réservation."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "This resource cannot be booked more than {0} in advance."
+msgstr "Cette ressource ne peut pas être réservée plus de {0} à l'avance."
