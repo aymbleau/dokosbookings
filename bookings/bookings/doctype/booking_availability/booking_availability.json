@@ -8,17 +8,17 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
-  "slots_tab",
+  "slots_section",
   "slots_calendar_html",
   "setup_button",
   "slots",
+  "exceptions_section",
+  "exceptions_calendar_html",
+  "exceptions",
   "notice_tab",
   "minimum_notice",
   "column_break_notice",
-  "maximum_notice",
-  "exceptions_tab",
-  "exceptions_calendar_html",
-  "exceptions"
+  "maximum_notice"
  ],
  "fields": [
   {
@@ -30,8 +30,8 @@
    "unique": 1
   },
   {
-   "fieldname": "slots_tab",
-   "fieldtype": "Tab Break",
+   "fieldname": "slots_section",
+   "fieldtype": "Section Break",
    "label": "Slots"
   },
   {
@@ -76,8 +76,8 @@
    "non_negative": 1
   },
   {
-   "fieldname": "exceptions_tab",
-   "fieldtype": "Tab Break",
+   "fieldname": "exceptions_section",
+   "fieldtype": "Section Break",
    "label": "Exceptions"
   },
   {
@@ -94,7 +94,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-28 12:00:00.000000",
+ "modified": "2026-04-28 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Availability",
