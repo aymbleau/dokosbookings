@@ -643,14 +643,14 @@ def get_attendance_roster(event: str) -> list[dict]:
 
 
 @frappe.whitelist()
-def bulk_mark_attended(names) -> dict:
-	"""Mark a batch of submitted registrations as attended and grant linked badges.
+def bulk_mark_attended(event: str, names) -> dict:
+	"""Mark a subset of an event's submitted registrations as attended and grant the badge.
 
-	A class roster of 30 means we can't afford ``frappe.get_doc`` per row. Pre-load
-	all registration rows in one query and cache per-event ``starts_on`` /
-	``grants_badge_type`` lookups so the inner loop only writes back per-row.
+	Scoped to a single event by design: the bulk dialog is opened from one Event form
+	and lists that event's roster. The whole batch shares ``starts_on`` and
+	``grants_badge_type``, so we validate the event once instead of per row.
 	"""
-	from frappe.utils import add_days, get_datetime, now_datetime, nowdate
+	from frappe.utils import add_days, nowdate
 
 	from bookings.bookings.doctype.booking_badge.booking_badge import _grant_badge
 
@@ -659,56 +659,27 @@ def bulk_mark_attended(names) -> dict:
 	if not isinstance(names, list) or not names:
 		frappe.throw(_("Invalid registration list"))
 
-	# One permission check up-front: all rows share the doctype.
 	if not frappe.has_permission("Event Registration", ptype="write"):
 		raise frappe.PermissionError
 
+	_ensure_event_started(event)
+
+	event_info = frappe.db.get_value(
+		"Event", event, ["grants_badge_type"], as_dict=True
+	) or frappe._dict()
+	badge_type = event_info.get("grants_badge_type")
+	validity = (
+		frappe.db.get_value("Booking Badge Type", badge_type, "default_validity_days")
+		if badge_type
+		else 0
+	) or 0
+	expiration = add_days(nowdate(), validity) if validity > 0 else None
+
 	rows = frappe.get_all(
 		"Event Registration",
-		filters={"name": ("in", names)},
-		fields=["name", "docstatus", "attended", "event", "user"],
+		filters={"name": ("in", names), "event": event},
+		fields=["name", "docstatus", "attended", "user"],
 	)
-
-	event_ids = {row.event for row in rows if row.event}
-	event_info: dict[str, dict] = {}
-	if event_ids:
-		for ev in frappe.get_all(
-			"Event",
-			filters={"name": ("in", list(event_ids))},
-			fields=["name", "starts_on", "grants_badge_type"],
-		):
-			event_info[ev.name] = ev
-
-	# Pre-load default_validity_days for every badge type referenced by this batch so
-	# the per-row insert path can skip its own get_value lookup. A 30-row roster that
-	# all grant the same badge collapses N queries into 1.
-	badge_type_ids = {ev.grants_badge_type for ev in event_info.values() if ev.grants_badge_type}
-	validity_by_type: dict[str, int] = {}
-	if badge_type_ids:
-		for bt in frappe.get_all(
-			"Booking Badge Type",
-			filters={"name": ("in", list(badge_type_ids))},
-			fields=["name", "default_validity_days"],
-		):
-			validity_by_type[bt.name] = bt.default_validity_days or 0
-	today = nowdate()
-
-	# Pre-validate the whole batch: refuse upfront if any registration's event has not
-	# started yet. Doing this in the write loop would leave the batch half-applied.
-	now = now_datetime()
-	future_events = {
-		ev.name
-		for ev in event_info.values()
-		if ev.starts_on and get_datetime(ev.starts_on) > now
-	}
-	blocking = [r.name for r in rows if r.docstatus == 1 and not r.attended and r.event in future_events]
-	if blocking:
-		frappe.throw(
-			_("Cannot mark attendance: {0} registration(s) belong to events that have not started yet.").format(
-				len(blocking)
-			),
-			title=_("Event has not started"),
-		)
 
 	marked = 0
 	skipped = 0
@@ -721,15 +692,8 @@ def bulk_mark_attended(names) -> dict:
 		frappe.db.set_value("Event Registration", row.name, "attended", 1, update_modified=False)
 		marked += 1
 
-		ev = event_info.get(row.event)
-		badge_type = ev.grants_badge_type if ev else None
-		if badge_type and row.user:
-			# Pass expiration_date explicitly so BookingBadge.before_insert short-circuits
-			# and skips its per-row Booking Badge Type lookup.
-			validity = validity_by_type.get(badge_type, 0)
-			expiration = add_days(today, validity) if validity > 0 else None
-			if _grant_badge(row.user, badge_type, expiration_date=expiration):
-				granted += 1
+		if badge_type and row.user and _grant_badge(row.user, badge_type, expiration_date=expiration):
+			granted += 1
 
 	return {"marked": marked, "skipped": skipped, "granted": granted}
 

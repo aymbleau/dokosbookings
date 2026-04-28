@@ -460,7 +460,7 @@ class TestMarkAttendedFutureEventGuard(BookingsTestSuite):
 		from bookings.bookings.doctype.event_registration.event_registration import bulk_mark_attended
 
 		with self.assertRaises(frappe.ValidationError):
-			bulk_mark_attended([self.reg_name])
+			bulk_mark_attended(event=self.event.name, names=[self.reg_name])
 		self.assertFalse(
 			frappe.db.get_value("Event Registration", self.reg_name, "attended")
 		)

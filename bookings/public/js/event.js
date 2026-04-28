@@ -255,7 +255,7 @@ const markAttendanceDialog = async (frm) => {
 			}
 			frappe.call({
 				method: "bookings.bookings.doctype.event_registration.event_registration.bulk_mark_attended",
-				args: { names: selected },
+				args: { event: frm.doc.name, names: selected },
 				freeze: true,
 				freeze_message: __("Recording attendance..."),
 				callback: (r) => {
