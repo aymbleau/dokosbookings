@@ -11,7 +11,7 @@ import BOpenInDeskButton from "@/components/edit/BOpenInDeskButton.vue";
 import { errorMessage } from "@/utils";
 import { getSessionUserInfo } from "@/composables/session";
 import { BLayout } from "@/dokos-ui";
-import { createResource } from "frappe-ui";
+import { createResource, Dialog as FDialog } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useTitle } from "@vueuse/core";
@@ -304,6 +304,32 @@ const allProjectSupplies = computed<Supply[]>(() => {
 	}
 	return supplies;
 });
+
+// ---------- Delete guide ----------
+const showDeleteConfirm = ref(false);
+const deleteGuideResource = createResource({
+	url: "bookings.ui.api.delete_guide",
+	auto: false,
+	onSuccess() {
+		router.replace({ name: "CreationGuides" });
+	},
+	onError(err: any) {
+		let msg = __("Failed to delete guide");
+		if (err?.messages?.length) {
+			msg = err.messages[0];
+			msg = msg.replace(/<[^>]*>?/gm, '');
+		} else if (err?.message) {
+			msg = err.message;
+		}
+		errorMessage(__("Error"), msg);
+		showDeleteConfirm.value = false;
+	},
+});
+
+function deleteGuide(): void {
+	if (!guide.value?.name) return;
+	deleteGuideResource.fetch({ guide_name: guide.value.name });
+}
 </script>
 
 <template>
@@ -430,6 +456,18 @@ const allProjectSupplies = computed<Supply[]>(() => {
 						{{ saveLabel === "saving" ? __("Saving…") : saveLabel === "saved" ? __("Saved") : __("Save") }}
 					</button>
 
+					<!-- delete guide -->
+					<button
+						v-if="guide.name"
+						type="button"
+						class="flex items-center gap-1.5 text-sm border border-red-200 rounded px-2 py-1 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors"
+						@click="showDeleteConfirm = true"
+						:title="__('Delete guide')"
+					>
+						<LucideTrash class="w-4 h-4" />
+						<span class="hidden md:inline">{{ __("Delete") }}</span>
+					</button>
+
 					<!-- exit edit mode -->
 					<button
 						type="button"
@@ -503,6 +541,36 @@ const allProjectSupplies = computed<Supply[]>(() => {
 				@close="suggestionsModalOpen = false"
 				@refresh="loadGuide"
 			/>
+
+			<!-- Delete confirmation modal -->
+			<FDialog
+				v-model="showDeleteConfirm"
+				:options="{ title: __('Delete this guide?') }"
+			>
+				<template #body-content>
+					<p class="text-gray-600 mb-6">
+						{{ __("Are you sure you want to delete this guide? This action cannot be undone.") }}
+					</p>
+					<div class="flex justify-end gap-3">
+						<button
+							type="button"
+							class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+							@click="showDeleteConfirm = false"
+						>
+							{{ __("Cancel") }}
+						</button>
+						<button
+							type="button"
+							class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+							:disabled="deleteGuideResource.loading"
+							@click="deleteGuide"
+						>
+							<div v-if="deleteGuideResource.loading" class="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent inline-block align-middle" />
+							{{ __("Delete") }}
+						</button>
+					</div>
+				</template>
+			</FDialog>
 
 		</div>
 
