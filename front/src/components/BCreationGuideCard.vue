@@ -60,9 +60,8 @@ function formatDate(dateString?: string) {
 				</h3>
 			</div>
 
-			<p v-if="guide.summary" class="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
-				{{ guide.summary }}
-			</p>
+			<div v-if="guide.summary" class="text-sm text-gray-600 line-clamp-2 mb-4 flex-1 prose-sm prose-p:my-0 prose-p:leading-relaxed" v-html="guide.summary">
+			</div>
 			<div v-else class="flex-1"></div>
 
 			<div class="flex flex-wrap items-center gap-2 mb-4">
