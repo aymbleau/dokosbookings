@@ -79,7 +79,12 @@ def _grant_badge(user: str, badge_type: str, expiration_date: str | None = None)
 	Renewal semantics: only ``Active`` badges block a re-grant. If the user previously held
 	an ``Expired`` or ``Cancelled`` badge of the same type, a fresh ``Active`` row is issued
 	and the old one is preserved as history.
+
+	Expiration: an explicit ``expiration_date`` wins. Otherwise, if the badge type has a
+	non-zero ``default_validity_days``, the new badge expires that many days from today.
 	"""
+	from frappe.utils import add_days, nowdate
+
 	if not (user and badge_type):
 		return None
 
@@ -91,6 +96,13 @@ def _grant_badge(user: str, badge_type: str, expiration_date: str | None = None)
 	})
 	if existing:
 		return None
+
+	if not expiration_date:
+		validity = frappe.db.get_value(
+			"Booking Badge Type", badge_type, "default_validity_days"
+		) or 0
+		if validity > 0:
+			expiration_date = add_days(nowdate(), validity)
 
 	badge = frappe.new_doc("Booking Badge")
 	badge.user = user

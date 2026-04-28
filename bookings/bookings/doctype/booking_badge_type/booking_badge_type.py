@@ -19,6 +19,7 @@ class BookingBadgeType(Document):
 
 		badge_image: DF.AttachImage | None
 		badge_type: DF.Data | None
+		default_validity_days: DF.Int
 		disabled: DF.Check
 		granting_events: DF.Table[BookingBadgeTypeGrantingEvent]
 		lms_course: DF.Link | None
