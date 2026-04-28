@@ -63,8 +63,7 @@
    "fieldname": "granting_events",
    "fieldtype": "Table",
    "label": "Events granting this badge",
-   "options": "Booking Badge Type Granting Event",
-   "read_only": 1
+   "options": "Booking Badge Type Granting Event"
   }
  ],
  "image_field": "badge_image",

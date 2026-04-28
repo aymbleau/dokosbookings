@@ -7,10 +7,16 @@ frappe.ui.form.on("Booking Badge Type", {
 		const lms_installed = !!(frappe.boot?.versions || {})["lms"];
 		frm.toggle_display("lms_section", lms_installed);
 
-		// Frappe hides read-only Table fields when empty — force the events grid to
-		// render so admins always see the section (and the create-event button below).
-		frm.toggle_display("events_section", true);
-		frm.toggle_display("granting_events", true);
+		// Frappe auto-hides read-only Table fields when empty — keep the field
+		// non-read-only at the JSON level and disable add/delete at the grid level
+		// instead, so the empty grid still renders.
+		const grid = frm.fields_dict.granting_events?.grid;
+		if (grid) {
+			grid.cannot_add_rows = true;
+			grid.cannot_delete_rows = true;
+			grid.df.read_only = 1;
+			grid.refresh();
+		}
 
 		if (!frm.doc.__islocal) {
 			frm.add_custom_button(__("Create granting event"), () => {
