@@ -6,9 +6,9 @@ frappe.ui.form.on("Event Registration", {
 			return;
 		}
 
-		frm.page.set_primary_action(__("Mark Attended"), () => {
+		frm.add_custom_button(__("Mark Attended"), () => {
 			confirmAndMarkAttended(frm);
-		});
+		}).removeClass("btn-default").addClass("btn-primary");
 	},
 });
 
