@@ -10,7 +10,8 @@
   "badge_type",
   "badge_image",
   "training_section",
-  "lms_course"
+  "lms_course",
+  "granting_events"
  ],
  "fields": [
   {
@@ -42,6 +43,14 @@
    "fieldtype": "Link",
    "label": "LMS Course",
    "options": "LMS Course"
+  },
+  {
+   "description": "Events whose attendees are automatically granted this badge.",
+   "fieldname": "granting_events",
+   "fieldtype": "Table",
+   "label": "Events granting this badge",
+   "options": "Booking Badge Type Granting Event",
+   "read_only": 1
   }
  ],
  "image_field": "badge_image",
