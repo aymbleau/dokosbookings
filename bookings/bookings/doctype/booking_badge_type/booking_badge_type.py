@@ -54,6 +54,4 @@ class BookingBadgeType(Document):
 
 	def remove_disabled_badges(self):
 		if not self.is_new() and self.disabled:
-			resources = frappe.get_all("Booking Resource Badges", filters={"badge_type": self.name}, pluck="name")
-			for resource in resources:
-				frappe.delete_doc("Booking Resource Badges", resource)
+			frappe.db.delete("Booking Resource Badges", {"badge_type": self.name})

@@ -650,7 +650,7 @@ def bulk_mark_attended(names) -> dict:
 	all registration rows in one query and cache per-event ``starts_on`` /
 	``grants_badge_type`` lookups so the inner loop only writes back per-row.
 	"""
-	from frappe.utils import get_datetime, now_datetime
+	from frappe.utils import add_days, get_datetime, now_datetime, nowdate
 
 	from bookings.bookings.doctype.booking_badge.booking_badge import _grant_badge
 
@@ -678,6 +678,20 @@ def bulk_mark_attended(names) -> dict:
 			fields=["name", "starts_on", "grants_badge_type"],
 		):
 			event_info[ev.name] = ev
+
+	# Pre-load default_validity_days for every badge type referenced by this batch so
+	# the per-row insert path can skip its own get_value lookup. A 30-row roster that
+	# all grant the same badge collapses N queries into 1.
+	badge_type_ids = {ev.grants_badge_type for ev in event_info.values() if ev.grants_badge_type}
+	validity_by_type: dict[str, int] = {}
+	if badge_type_ids:
+		for bt in frappe.get_all(
+			"Booking Badge Type",
+			filters={"name": ("in", list(badge_type_ids))},
+			fields=["name", "default_validity_days"],
+		):
+			validity_by_type[bt.name] = bt.default_validity_days or 0
+	today = nowdate()
 
 	# Pre-validate the whole batch: refuse upfront if any registration's event has not
 	# started yet. Doing this in the write loop would leave the batch half-applied.
@@ -709,8 +723,13 @@ def bulk_mark_attended(names) -> dict:
 
 		ev = event_info.get(row.event)
 		badge_type = ev.grants_badge_type if ev else None
-		if badge_type and row.user and _grant_badge(row.user, badge_type):
-			granted += 1
+		if badge_type and row.user:
+			# Pass expiration_date explicitly so BookingBadge.before_insert short-circuits
+			# and skips its per-row Booking Badge Type lookup.
+			validity = validity_by_type.get(badge_type, 0)
+			expiration = add_days(today, validity) if validity > 0 else None
+			if _grant_badge(row.user, badge_type, expiration_date=expiration):
+				granted += 1
 
 	return {"marked": marked, "skipped": skipped, "granted": granted}
 
