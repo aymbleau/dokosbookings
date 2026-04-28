@@ -158,7 +158,6 @@ class EventRegistration(Document):
 			"Event", self.event, ["allow_registrations", "max_number_of_registrations"], as_dict=True
 		)
 		max_number_of_registrations = int(event_info["max_number_of_registrations"] or 0)
-		max_number_of_registrations = int(event_info["max_number_of_registrations"] or 0)
 
 		if not event_info["allow_registrations"]:  # no limit
 			return float("inf")
@@ -645,29 +644,73 @@ def get_attendance_roster(event: str) -> list[dict]:
 
 @frappe.whitelist()
 def bulk_mark_attended(names) -> dict:
-	"""Mark a batch of submitted registrations as attended and grant linked badges."""
-	from bookings.bookings.doctype.booking_badge.booking_badge import grant_badge_from_event_attendance
+	"""Mark a batch of submitted registrations as attended and grant linked badges.
+
+	A class roster of 30 means we can't afford ``frappe.get_doc`` per row. Pre-load
+	all registration rows in one query and cache per-event ``starts_on`` /
+	``grants_badge_type`` lookups so the inner loop only writes back per-row.
+	"""
+	from frappe.utils import get_datetime, now_datetime
+
+	from bookings.bookings.doctype.booking_badge.booking_badge import _grant_badge
 
 	if isinstance(names, str):
 		names = frappe.parse_json(names)
-	if not isinstance(names, list):
+	if not isinstance(names, list) or not names:
 		frappe.throw(_("Invalid registration list"))
+
+	# One permission check up-front: all rows share the doctype.
+	if not frappe.has_permission("Event Registration", ptype="write"):
+		raise frappe.PermissionError
+
+	rows = frappe.get_all(
+		"Event Registration",
+		filters={"name": ("in", names)},
+		fields=["name", "docstatus", "attended", "event", "user"],
+	)
+
+	event_ids = {row.event for row in rows if row.event}
+	event_info: dict[str, dict] = {}
+	if event_ids:
+		for ev in frappe.get_all(
+			"Event",
+			filters={"name": ("in", list(event_ids))},
+			fields=["name", "starts_on", "grants_badge_type"],
+		):
+			event_info[ev.name] = ev
+
+	# Pre-validate the whole batch: refuse upfront if any registration's event has not
+	# started yet. Doing this in the write loop would leave the batch half-applied.
+	now = now_datetime()
+	future_events = {
+		ev.name
+		for ev in event_info.values()
+		if ev.starts_on and get_datetime(ev.starts_on) > now
+	}
+	blocking = [r.name for r in rows if r.docstatus == 1 and not r.attended and r.event in future_events]
+	if blocking:
+		frappe.throw(
+			_("Cannot mark attendance: {0} registration(s) belong to events that have not started yet.").format(
+				len(blocking)
+			),
+			title=_("Event has not started"),
+		)
 
 	marked = 0
 	skipped = 0
 	granted = 0
-	for name in names:
-		doc = frappe.get_doc("Event Registration", name)
-		doc.check_permission("write")
-		if doc.docstatus != 1 or doc.attended:
+	for row in rows:
+		if row.docstatus != 1 or row.attended:
 			skipped += 1
 			continue
-		_ensure_event_started(doc.event)
-		doc.db_set("attended", 1)
-		doc.reload()
-		if grant_badge_from_event_attendance(doc):
-			granted += 1
+
+		frappe.db.set_value("Event Registration", row.name, "attended", 1, update_modified=False)
 		marked += 1
+
+		ev = event_info.get(row.event)
+		badge_type = ev.grants_badge_type if ev else None
+		if badge_type and row.user and _grant_badge(row.user, badge_type):
+			granted += 1
 
 	return {"marked": marked, "skipped": skipped, "granted": granted}
 
@@ -709,9 +752,7 @@ def register_to_event(event, data):
 
 	data = frappe.parse_json(data)
 
-	user = None
-	if user is None and frappe.session.user != "Guest":
-		user = frappe.session.user
+	user = frappe.session.user if frappe.session.user != "Guest" else None
 
 	if frappe.session.user == "Guest":
 		if getattr(event, "disable_guest_registration", False):

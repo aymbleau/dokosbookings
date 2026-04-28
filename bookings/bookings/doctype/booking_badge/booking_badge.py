@@ -75,6 +75,10 @@ def _grant_badge(user: str, badge_type: str, expiration_date: str | None = None)
 	"""Submit a Booking Badge for ``user`` of ``badge_type`` if they don't already hold it.
 
 	Returns the new badge name, or ``None`` if the user already has an active badge of this type.
+
+	Renewal semantics: only ``Active`` badges block a re-grant. If the user previously held
+	an ``Expired`` or ``Cancelled`` badge of the same type, a fresh ``Active`` row is issued
+	and the old one is preserved as history.
 	"""
 	if not (user and badge_type):
 		return None
@@ -155,39 +159,75 @@ def get_badge_grant_routes(badge_type: str) -> dict:
 	Used by the booking page to tell users *how* to get a missing badge — either by
 	completing a linked LMS course, or by attending an upcoming training event.
 	"""
+	return get_badge_grant_routes_bulk([badge_type]).get(badge_type) or {
+		"badge_type": badge_type,
+		"lms_course": None,
+		"upcoming_events": [],
+	}
+
+
+def get_badge_grant_routes_bulk(badge_types: list[str]) -> dict[str, dict]:
+	"""Batched variant of :func:`get_badge_grant_routes` for N badges in 3 queries total.
+
+	Resource pages and missing-badge error messages typically reference several badges at
+	once; calling the per-badge function in a loop produces N×3 queries. This consolidates
+	to: one Booking Badge Type fetch, one LMS Course fetch, one Event fetch.
+	"""
 	from frappe.utils import now_datetime
 
-	routes: dict = {"badge_type": badge_type, "lms_course": None, "upcoming_events": []}
+	out: dict[str, dict] = {
+		bt: {"badge_type": bt, "lms_course": None, "upcoming_events": []} for bt in badge_types
+	}
+	if not badge_types:
+		return out
 
-	type_doc = frappe.db.get_value(
-		"Booking Badge Type", badge_type, ["lms_course", "disabled"], as_dict=True
+	type_rows = frappe.get_all(
+		"Booking Badge Type",
+		filters={"name": ("in", badge_types), "disabled": 0},
+		fields=["name", "lms_course"],
 	)
-	if not type_doc or type_doc.disabled:
-		return routes
+	active_types = {row.name: row for row in type_rows}
+	if not active_types:
+		return out
 
-	if type_doc.lms_course and frappe.db.exists("DocType", "LMS Course"):
-		course = frappe.db.get_value(
-			"LMS Course", type_doc.lms_course, ["name", "title"], as_dict=True
-		)
-		if course:
-			routes["lms_course"] = {
+	course_ids = [row.lms_course for row in type_rows if row.lms_course]
+	courses_by_id: dict[str, dict] = {}
+	if course_ids and frappe.db.exists("DocType", "LMS Course"):
+		for course in frappe.get_all(
+			"LMS Course",
+			filters={"name": ("in", course_ids)},
+			fields=["name", "title"],
+		):
+			courses_by_id[course.name] = {
 				"name": course.name,
 				"title": course.title or course.name,
 				"url": f"/lms/courses/{course.name}",
 			}
 
+	events_by_badge: dict[str, list[dict]] = {bt: [] for bt in active_types}
 	if frappe.db.has_column("Event", "grants_badge_type"):
-		routes["upcoming_events"] = frappe.get_all(
+		# One query, then bucket by badge type. The 5-per-badge cap is preserved per badge.
+		for event in frappe.get_all(
 			"Event",
 			filters={
-				"grants_badge_type": badge_type,
+				"grants_badge_type": ("in", list(active_types)),
 				"starts_on": (">=", now_datetime()),
 				"published": 1,
 				"allow_registrations": 1,
 			},
-			fields=["name", "subject", "starts_on", "route"],
+			fields=["name", "subject", "starts_on", "route", "grants_badge_type"],
 			order_by="starts_on asc",
-			limit=5,
-		)
+		):
+			bucket = events_by_badge.setdefault(event.grants_badge_type, [])
+			if len(bucket) < 5:
+				bucket.append(
+					{"name": event.name, "subject": event.subject, "starts_on": event.starts_on, "route": event.route}
+				)
 
-	return routes
+	for bt, type_row in active_types.items():
+		entry = out[bt]
+		if type_row.lms_course and (course := courses_by_id.get(type_row.lms_course)):
+			entry["lms_course"] = course
+		entry["upcoming_events"] = events_by_badge.get(bt, [])
+
+	return out
