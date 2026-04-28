@@ -42,7 +42,7 @@ function formatDate(iso: string): string {
       </BBadge>
     </div>
 
-    <div v-if="!owned && (lmsCourse || upcomingEvents.length)" class="flex flex-col gap-2 pt-1">
+    <div v-if="!owned" class="flex flex-col gap-2 pt-1">
       <div class="text-xs text-gray-600">Comment l'obtenir :</div>
 
       <BButton
@@ -71,6 +71,13 @@ function formatDate(iso: string): string {
         >
           {{ ev.subject }} — {{ formatDate(ev.starts_on) }}
         </BButton>
+      </div>
+
+      <div
+        v-if="!lmsCourse && !upcomingEvents.length"
+        class="text-sm text-orange-700"
+      >
+        Aucun parcours d'obtention configuré pour ce badge. Contactez un administrateur.
       </div>
     </div>
   </div>
