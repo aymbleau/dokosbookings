@@ -15,7 +15,7 @@ const props = defineProps<{
 	openToCommunity: boolean;
 	author: string;
 	resources: { resource: string; notes?: string }[];
-	coEditors: { user: string }[];
+	coEditors: { user: string; full_name?: string }[];
 }>();
 
 const emit = defineEmits<{
@@ -85,19 +85,21 @@ const userList = createResource({
 	cache: "user_list_pure",
 	auto: true,
 	transform(data: any[]) {
-		const existingUsers = new Set(props.coEditors.map(e => e.user).filter(Boolean));
-		if (props.author) existingUsers.add(props.author);
-
-		return data
-			.filter((u) => !existingUsers.has(u.name))
-			.map((u) => ({
-				value: u.name,
-				label: u.full_name || u.name,
-			}));
+		return data.map((u) => ({
+			value: u.name,
+			label: u.full_name || u.name,
+		}));
 	},
 	onError(err: any) {
 		console.warn("Could not load users", err);
 	}
+});
+
+const availableUsers = computed(() => {
+	if (!userList.data) return [];
+	const existingUsers = new Set((props.coEditors || []).map(e => e.user).filter(Boolean));
+	if (props.author) existingUsers.add(props.author);
+	return userList.data.filter((u: any) => !existingUsers.has(u.value));
 });
 
 async function uploadImage(
@@ -222,43 +224,41 @@ function removeAttachment(stageIdx: number, stepIdx: number, attachment: Attachm
 			<!-- Co-editors -->
 			<div>
 				<label class="block text-sm font-medium text-gray-700 mb-3">{{ __("Co-editors") }}</label>
-				<div class="space-y-3 mb-3">
-					<div v-for="(editor, idx) in coEditors" :key="idx" class="flex items-center gap-3">
-						<FAutocomplete
-							:modelValue="editor.user"
-							:options="userList.data"
-							:placeholder="__('Search user…')"
-							class="w-1/2"
-							@update:modelValue="(val: any) => {
-								const updated = [...coEditors];
-								updated[idx].user = val?.value || val;
-								emit('update-guide', 'co_editors', updated);
-							}"
-						/>
+				<div class="space-y-2 mb-3">
+					<!-- Existing co-editors -->
+					<div v-for="(editor, idx) in coEditors" :key="idx" class="flex items-center gap-3 bg-white px-3 py-2 border border-gray-200 rounded-md max-w-md">
+						<span class="text-sm font-medium text-gray-700 flex-1">{{ editor.full_name || editor.user }}</span>
 						<button
 							type="button"
-							class="text-gray-400 hover:text-red-500 p-1.5 hover:bg-red-50 rounded-md transition-colors"
+							class="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded-md transition-colors shrink-0"
 							@click="() => {
 								const updated = [...coEditors];
 								updated.splice(idx, 1);
 								emit('update-guide', 'co_editors', updated);
 							}"
+							:title="__('Remove')"
 						>
 							<LucideX class="w-4 h-4" />
 						</button>
 					</div>
+					
+					<!-- Add new co-editor -->
+					<div class="max-w-md mt-2">
+						<FAutocomplete
+							:modelValue="null"
+							:options="availableUsers"
+							:placeholder="__('Add a co-editor…')"
+							class="w-full"
+							@update:modelValue="(val: any) => {
+								if (!val) return;
+								const user = val?.value || val;
+								const label = val?.label || val;
+								const updated = [...(coEditors || []), { user, full_name: label }];
+								emit('update-guide', 'co_editors', updated);
+							}"
+						/>
+					</div>
 				</div>
-				<button
-					type="button"
-					class="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1.5"
-					@click="() => {
-						const updated = [...(coEditors || []), { user: '' }];
-						emit('update-guide', 'co_editors', updated);
-					}"
-				>
-					<LucidePlus class="w-4 h-4" />
-					{{ __("Add co-editor") }}
-				</button>
 			</div>
 
 			<div class="flex items-center gap-3 pt-2">
