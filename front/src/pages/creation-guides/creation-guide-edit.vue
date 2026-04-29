@@ -33,7 +33,7 @@ const guide = ref<{
 	display_mode: string;
 	open_to_community: boolean;
 	author: string;
-	co_editors: { user: string }[];
+	co_editors: { user: string; full_name?: string }[];
 	resources: { resource: string; notes?: string }[];
 	stages: Stage[];
 	supplies: Supply[];

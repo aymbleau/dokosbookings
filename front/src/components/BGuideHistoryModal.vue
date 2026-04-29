@@ -64,6 +64,26 @@ function stripHtml(html: any): string {
 	text = text.replace(/&gt;/g, '>');
 	return text.replace(/\n\s*\n/g, '\n').trim();
 }
+
+function formatRowData(tableName: string, data: any): string {
+	if (!data) return "";
+	if (tableName.toLowerCase().includes("resource")) {
+		return data.resource || data.name || "";
+	}
+	if (tableName.toLowerCase().includes("supplies") || tableName.toLowerCase().includes("supply")) {
+		return `${data.item_name || ""} (${data.supply_type || ""})`.trim();
+	}
+	if (tableName.toLowerCase().includes("stages") || tableName.toLowerCase().includes("stage")) {
+		return `Stage: ${data.title || data.name || ""}`;
+	}
+	if (tableName.toLowerCase().includes("steps") || tableName.toLowerCase().includes("step")) {
+		return `Step: ${data.title || data.name || ""}`;
+	}
+	if (tableName.toLowerCase().includes("editor")) {
+		return `Co-editor: ${data.user || ""}`;
+	}
+	return JSON.stringify(data, null, 2);
+}
 </script>
 
 <template>
@@ -141,16 +161,32 @@ function stripHtml(html: any): string {
 									</details>
 								</div>
 								<div v-if="entry.data.added && entry.data.added.length > 0">
-									<div v-for="(a, idx) in entry.data.added" :key="'a' + idx" class="mt-1 flex items-center gap-1.5 ml-4">
-										<span class="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></span>
-										<span>{{ __("Added to") }} <span class="font-medium">{{ a[0] }}</span></span>
-									</div>
+									<details v-for="(a, idx) in entry.data.added" :key="'a' + idx" class="mt-1 group">
+										<summary class="cursor-pointer list-none flex items-center gap-1.5 text-gray-600 hover:text-gray-900 ml-4">
+											<svg class="w-3 h-3 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+											</svg>
+											<span class="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0"></span>
+											<span>{{ __("Added to") }} <span class="font-medium">{{ a[0] }}</span></span>
+										</summary>
+										<div class="mt-1.5 ml-8 bg-green-50 text-green-800 px-3 py-2 rounded text-[11px] overflow-x-auto whitespace-pre-wrap font-mono">
+											{{ formatRowData(a[0], a[1]) }}
+										</div>
+									</details>
 								</div>
 								<div v-if="entry.data.removed && entry.data.removed.length > 0">
-									<div v-for="(r, idx) in entry.data.removed" :key="'r' + idx" class="mt-1 flex items-center gap-1.5 ml-4">
-										<span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
-										<span>{{ __("Removed from") }} <span class="font-medium">{{ r[0] }}</span></span>
-									</div>
+									<details v-for="(r, idx) in entry.data.removed" :key="'r' + idx" class="mt-1 group">
+										<summary class="cursor-pointer list-none flex items-center gap-1.5 text-gray-600 hover:text-gray-900 ml-4">
+											<svg class="w-3 h-3 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+											</svg>
+											<span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+											<span>{{ __("Removed from") }} <span class="font-medium">{{ r[0] }}</span></span>
+										</summary>
+										<div class="mt-1.5 ml-8 bg-red-50 text-red-800 px-3 py-2 rounded text-[11px] overflow-x-auto whitespace-pre-wrap font-mono">
+											{{ formatRowData(r[0], r[1]) }}
+										</div>
+									</details>
 								</div>
 							</div>
 						</div>

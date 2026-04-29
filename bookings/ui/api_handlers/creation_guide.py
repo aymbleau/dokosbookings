@@ -140,16 +140,37 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 	if "co_editors" in guide_data:
 		co_editors = guide_data.get("co_editors", None)
 		if co_editors is not None:
-			doc.set("co_editors", [{"user": e["user"]} for e in co_editors if e.get("user")])
+			existing_co_editors = {r.name for r in doc.get("co_editors")}
+			doc.set("co_editors", [])
+			for e in co_editors:
+				if e.get("user"):
+					row_name = e.get("name") or generate_hash(length=10)
+					doc.append(
+						"co_editors",
+						{
+							"name": row_name,
+							"__islocal": 1 if row_name not in existing_co_editors else 0,
+							"user": e["user"],
+						},
+					)
 
 	# Resources
 	if "resources" in guide_data:
 		resources = guide_data.get("resources", None)
 		if resources is not None:
-			doc.set(
-				"resources",
-				[{"resource": r["resource"], "notes": r.get("notes", "")} for r in resources],
-			)
+			existing_resources = {r.name for r in doc.get("resources")}
+			doc.set("resources", [])
+			for r in resources:
+				row_name = r.get("name") or generate_hash(length=10)
+				doc.append(
+					"resources",
+					{
+						"name": row_name,
+						"__islocal": 1 if row_name not in existing_resources else 0,
+						"resource": r["resource"],
+						"notes": r.get("notes", ""),
+					},
+				)
 
 	if "stages" in guide_data or "supplies" in guide_data:
 		# Collect existing names to know which ones are new
@@ -626,8 +647,8 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 		"published_on": str(doc.published_on) if doc.published_on else "",
 		"author": doc.author,
 		"open_to_community": bool(doc.open_to_community),
-		"co_editors": [{"user": e.user} for e in doc.co_editors],
-		"resources": [{"resource": r.resource, "notes": r.notes or ""} for r in doc.resources],
+		"co_editors": [{"name": e.name, "user": e.user, "full_name": frappe.db.get_value("User", e.user, "full_name") or e.user} for e in doc.co_editors],
+		"resources": [{"name": r.name, "resource": r.resource, "notes": r.notes or ""} for r in doc.resources],
 		"stages": nested_stages,
 		"supplies": [_supply_to_dict(s) for s in doc.supplies if not s.step],
 		"tags": tags,
@@ -670,13 +691,41 @@ def save_guide(guide_data: str | dict) -> dict:
 						changes.append({field: new_val})
 						
 				if diff.get("added") or diff.get("removed") or diff.get("row_changed"):
-					# For child table changes, we must include the full arrays
-					table_changes = {}
-					for k in ["stages", "steps", "supplies", "attachments", "resources", "co_editors"]:
+					# For child table changes, we split them logically so they can be accepted separately
+					# Group 1: The guide's "body" (stages, steps, supplies, attachments) must go together to maintain references
+					body_keys = ["stages", "steps", "supplies", "attachments"]
+					body_changes = {}
+					body_changed = False
+					
+					# Group 2 & 3: Independent tables
+					independent_keys = ["resources", "co_editors"]
+					
+					for a in diff.get("added", []):
+						if a[0] in body_keys: body_changed = True
+					for r in diff.get("removed", []):
+						if r[0] in body_keys: body_changed = True
+					for rc in diff.get("row_changed", []):
+						if rc[0] in body_keys: body_changed = True
+						
+					if body_changed:
+						for k in body_keys:
+							if k in guide_data:
+								body_changes[k] = guide_data[k]
+						if body_changes:
+							changes.append(body_changes)
+							
+					for k in independent_keys:
 						if k in guide_data:
-							table_changes[k] = guide_data[k]
-					if table_changes:
-						changes.append(table_changes)
+							table_changed = False
+							for a in diff.get("added", []):
+								if a[0] == k: table_changed = True
+							for r in diff.get("removed", []):
+								if r[0] == k: table_changed = True
+							for rc in diff.get("row_changed", []):
+								if rc[0] == k: table_changed = True
+								
+							if table_changed:
+								changes.append({k: guide_data[k]})
 						
 				# Keep track of existing pending suggestions by this user for this guide
 				existing_suggestions = frappe.get_all(
