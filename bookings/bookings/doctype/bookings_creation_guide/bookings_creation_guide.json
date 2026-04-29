@@ -30,8 +30,7 @@
   "settings_tab",
   "co_editors",
   "resources_section",
-  "resources",
-  "tags"
+  "resources"
  ],
  "fields": [
   {
@@ -185,12 +184,6 @@
    "fieldtype": "Table",
    "label": "Resources",
    "options": "Bookings Guide Resource"
-  },
-  {
-   "fieldname": "tags",
-   "fieldtype": "Table MultiSelect",
-   "label": "Tags",
-   "options": "Bookings Creation Guide Tags"
   }
  ],
  "index_web_pages_for_search": 1,

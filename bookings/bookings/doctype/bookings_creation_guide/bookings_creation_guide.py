@@ -28,7 +28,6 @@ class BookingsCreationGuide(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.bookings_creation_guide_tags.bookings_creation_guide_tags import BookingsCreationGuideTags
 		from bookings.bookings.doctype.bookings_guide_attachment.bookings_guide_attachment import BookingsGuideAttachment
 		from bookings.bookings.doctype.bookings_guide_editor.bookings_guide_editor import BookingsGuideEditor
 		from bookings.bookings.doctype.bookings_guide_resource.bookings_guide_resource import BookingsGuideResource
@@ -53,7 +52,6 @@ class BookingsCreationGuide(Document):
 		steps: DF.Table[BookingsGuideStep]
 		summary: DF.SmallText | None
 		supplies: DF.Table[BookingsGuideSupply]
-		tags: DF.TableMultiSelect[BookingsCreationGuideTags]
 		title: DF.Data
 		view_count: DF.Int
 	# end: auto-generated types
