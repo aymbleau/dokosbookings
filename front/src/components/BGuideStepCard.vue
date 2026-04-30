@@ -16,7 +16,6 @@ export interface Step {
 	idx: number;
 	title: string;
 	instructions?: string;
-	estimated_duration?: number;
 	tip?: string;
 	supplies?: Supply[];
 	attachments?: Attachment[];
@@ -64,10 +63,6 @@ const afterImages = computed(() =>
 					{{ step.title }}
 				</h3>
 			</div>
-			<span v-if="step.estimated_duration" class="text-xs text-gray-400 flex items-center gap-1 shrink-0 ml-4 mt-1">
-				<LucideClock class="w-3.5 h-3.5" />
-				{{ formatDuration(step.estimated_duration) }}
-			</span>
 		</div>
 
 		<!-- supplies -->

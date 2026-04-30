@@ -12,7 +12,6 @@
   "cover_image",
   "summary",
   "difficulty",
-  "estimated_duration",
   "display_mode",
   "published_on",
   "author",
@@ -80,11 +79,6 @@
    "in_list_view": 1,
    "label": "Difficulty",
    "options": "\nBeginner\nIntermediate\nAdvanced"
-  },
-  {
-   "fieldname": "estimated_duration",
-   "fieldtype": "Duration",
-   "label": "Estimated Duration"
   },
   {
    "fieldname": "published_on",
