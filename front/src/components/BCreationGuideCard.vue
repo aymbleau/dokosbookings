@@ -14,7 +14,6 @@ const props = defineProps<{
 		difficulty?: string;
 		estimated_duration?: number;
 		author_full_name?: string;
-		tags?: string[];
 		view_count?: number;
 		published_on?: string;
 		favorites_count?: number;
@@ -75,16 +74,6 @@ function formatDate(dateString?: string) {
 					{{ guide.difficulty }}
 				</BBadge>
 				
-				<span
-					v-for="tag in guide.tags?.slice(0, 2)"
-					:key="tag"
-					class="text-xs bg-gray-100 text-gray-600 rounded-full px-2.5 py-0.5 border border-gray-200"
-				>
-					{{ tag }}
-				</span>
-				<span v-if="(guide.tags?.length || 0) > 2" class="text-xs text-gray-400">
-					+{{ (guide.tags?.length || 0) - 2 }}
-				</span>
 			</div>
 
 			<div class="pt-4 mt-auto border-t border-gray-100 grid grid-cols-2 gap-y-2 text-xs text-gray-500">
