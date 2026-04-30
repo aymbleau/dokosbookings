@@ -108,75 +108,127 @@ function scrollToStep(stepName: string): void {
 
 import JSZip from "jszip";
 
-function printPage(): void {
-	import("html2pdf.js").then(async (html2pdf) => {
-		const element = document.getElementById("pdf-content");
-		if (!element) return;
 
-		// We clone the element so we can modify it for PDF without affecting the UI
-		const clonedElement = element.cloneNode(true) as HTMLElement;
-		
-		// Remove hidden elements meant for screen
-		clonedElement.querySelectorAll('.print\\:hidden').forEach(el => el.remove());
-		
-		// Show elements meant for print
-		clonedElement.querySelectorAll('.print\\:block').forEach(el => {
-			el.classList.remove('hidden');
-			(el as HTMLElement).style.display = 'block';
-		});
+function printPage(event: MouseEvent): void {
 
-		const opt = {
-			margin:       15,
-			filename:     `${guide.value?.title || 'Guide'}.pdf`,
-			image:        { type: 'jpeg' as const, quality: 0.98 },
-			html2canvas:  { scale: 2, useCORS: true },
-			jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
-		};
+	const button = event.currentTarget as HTMLButtonElement;
+	button.disabled = true;
+	const icon = button.querySelector('svg');
+	const originalIcon = icon?.outerHTML ?? '';
+	button.innerHTML = `
+	<svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+		<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+		<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+	</svg>
+	${__("Generating...")}
+	`;
 
-		// Collect all files from supplies
-		const filesToDownload: { name: string; url: string }[] = [];
-		if (guide.value?.supplies) {
-			for (const supply of guide.value.supplies) {
-				if (supply.file) {
-					const fileName = supply.file.split("/").pop() || "file";
-					filesToDownload.push({ name: fileName, url: supply.file });
-				}
-			}
-		}
+  import("html2canvas-pro").then(async (html2canvasPro) => {
+    import("jspdf").then(async ({ jsPDF }) => {
+      const element = document.getElementById("pdf-content");
+      if (!element) return;
 
-		if (filesToDownload.length > 0) {
-			// Generate PDF as arraybuffer
-			const pdfOutput = await html2pdf.default().set(opt).from(clonedElement).output('arraybuffer');
-			
-			const zip = new JSZip();
-			zip.file(`${guide.value?.title || 'Guide'}.pdf`, pdfOutput);
-			
-			const fileFolder = zip.folder("Files");
-			
-			// Fetch all attached files
-			for (const file of filesToDownload) {
-				try {
-					const response = await fetch(file.url);
-					if (response.ok) {
-						const blob = await response.blob();
-						fileFolder?.file(file.name, blob);
-					}
-				} catch (e) {
-					console.error("Failed to fetch file for archive:", file.url, e);
-				}
-			}
-			
-			zip.generateAsync({ type: "blob" }).then((content) => {
-				const link = document.createElement("a");
-				link.href = URL.createObjectURL(content);
-				link.download = `${guide.value?.title || 'Guide'}.zip`;
-				link.click();
-			});
-		} else {
-			// Just download PDF
-			html2pdf.default().set(opt).from(clonedElement).save();
-		}
-	});
+      const clonedElement = element.cloneNode(true) as HTMLElement;
+      clonedElement.querySelectorAll('.print\\:hidden').forEach(el => el.remove());
+      clonedElement.querySelectorAll('.print\\:block').forEach(el => {
+        el.classList.remove('hidden');
+        (el as HTMLElement).style.display = 'block';
+      });
+
+      clonedElement.style.position = 'absolute';
+      clonedElement.style.left = '-9999px';
+      clonedElement.style.width = '1200px';
+      document.body.appendChild(clonedElement);
+
+      try {
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 15;
+        const contentWidth = pageWidth - margin * 2;
+        const availablePageHeight = pageHeight - margin * 2;
+
+        // Grab all direct block-level children as the split candidates
+        const blocks = Array.from(clonedElement.querySelectorAll<HTMLElement>(
+          '#pdf-content > *, #pdf-content > * > *'
+        ));
+
+       // Mark split points programmatically on the clone — no template changes needed
+		const pdfBlocks: HTMLElement[] = Array.from(
+		clonedElement.querySelectorAll<HTMLElement>([
+			// top-level sections (cover, meta, summary, resources, supplies)
+			':scope > section',
+			// the h1 title shown in print
+			':scope > h1',
+			// mode switcher row (print:hidden so will be removed anyway)
+			':scope > div.flex.gap-2',
+			// each stage block inside the stepped reader
+			':scope > div.flex.gap-8 > div.flex-1 > div',
+		].join(', '))
+		);
+
+        let currentY = margin;
+        let isFirstPage = true;
+
+        for (const block of pdfBlocks) {
+          // Skip invisible elements
+          if (block.offsetHeight === 0 || block.offsetWidth === 0) continue;
+
+          const blockCanvas = await html2canvasPro.default(block, {
+            scale: 2,
+            useCORS: true,
+          });
+
+          if (blockCanvas.width === 0 || blockCanvas.height === 0) continue;
+
+          const blockHeightMm = (blockCanvas.height * contentWidth) / blockCanvas.width;
+          const imgData = blockCanvas.toDataURL('image/jpeg', 0.98);
+
+          // If this block doesn't fit on the current page, start a new one
+          if (!isFirstPage && currentY + blockHeightMm > pageHeight - margin) {
+            pdf.addPage();
+            currentY = margin;
+          }
+
+          pdf.addImage(imgData, 'JPEG', margin, currentY, contentWidth, blockHeightMm);
+          currentY += blockHeightMm + 3; // 3mm gap between blocks
+          isFirstPage = false;
+        }
+
+        const filename = `${guide.value?.title || 'Guide'}.pdf`;
+
+        if (guide.value?.supplies?.some((s: any) => s.file)) {
+          const { default: JSZip } = await import('jszip');
+          const zip = new JSZip();
+          zip.file(filename, pdf.output('arraybuffer'));
+
+          const fileFolder = zip.folder("Files");
+          for (const supply of guide.value.supplies) {
+            if (supply.file) {
+              try {
+                const res = await fetch(supply.file);
+                if (res.ok) fileFolder?.file(supply.file.split("/").pop() || "file", await res.blob());
+              } catch (e) {
+                console.error("Failed to fetch file:", supply.file, e);
+              }
+            }
+          }
+
+          const content = await zip.generateAsync({ type: "blob" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(content);
+          link.download = `${guide.value?.title || 'Guide'}.zip`;
+          link.click();
+        } else {
+          pdf.save(filename);
+        }
+      } finally {
+        document.body.removeChild(clonedElement);
+		button.disabled = false;
+		button.innerHTML = `${originalIcon} ${__("Print")}`;
+      }
+    });
+  });
 }
 </script>
 
@@ -285,7 +337,7 @@ function printPage(): void {
 					<button
 						type="button"
 						class="text-sm px-3 py-1.5 font-medium transition-colors text-blue-600 border-b-2 border-blue-600"
-					>
+					>Print
 						{{ __("Guide") }}
 					</button>
 					<button
