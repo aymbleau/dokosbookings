@@ -7,7 +7,6 @@ export interface Stage {
 	name: string;
 	title: string;
 	description?: string;
-	estimated_duration?: number;
 	steps: Step[];
 }
 

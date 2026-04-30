@@ -6,7 +6,6 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
-  "estimated_duration",
   "description"
  ],
  "fields": [
@@ -16,12 +15,6 @@
    "in_list_view": 1,
    "label": "Title",
    "reqd": 1
-  },
-  {
-   "fieldname": "estimated_duration",
-   "fieldtype": "Duration",
-   "in_list_view": 1,
-   "label": "Estimated Duration"
   },
   {
    "fieldname": "description",

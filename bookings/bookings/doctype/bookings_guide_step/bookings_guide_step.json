@@ -8,7 +8,6 @@
   "title",
   "stage",
   "stage_idx",
-  "estimated_duration",
   "instructions",
   "tip"
  ],
@@ -33,11 +32,6 @@
    "fieldtype": "Int",
    "label": "Stage Order",
    "hidden": 1
-  },
-  {
-   "fieldname": "estimated_duration",
-   "fieldtype": "Duration",
-   "label": "Estimated Duration"
   },
   {
    "fieldname": "instructions",

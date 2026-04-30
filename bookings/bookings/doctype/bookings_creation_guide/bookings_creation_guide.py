@@ -41,7 +41,6 @@ class BookingsCreationGuide(Document):
 		co_editors: DF.Table[BookingsGuideEditor]
 		cover_image: DF.AttachImage | None
 		difficulty: DF.Literal["", "Beginner", "Intermediate", "Advanced"]
-		estimated_duration: DF.Duration | None
 		naming_series: DF.Literal["GUIDE-.####"]
 		open_to_community: DF.Check
 		published_on: DF.Date | None

@@ -29,7 +29,6 @@ const guide = ref<{
 	cover_image: string;
 	summary: string;
 	difficulty: string;
-	estimated_duration: number;
 	display_mode: string;
 	open_to_community: boolean;
 	author: string;
@@ -37,7 +36,6 @@ const guide = ref<{
 	resources: { resource: string; notes?: string }[];
 	stages: Stage[];
 	supplies: Supply[];
-	tags: string[];
 	can_write: boolean;
 } | null>(null);
 
@@ -503,7 +501,6 @@ function deleteGuide(): void {
 					:selected-id="selectedId"
 					:stages="guide.stages"
 					:summary="guide.summary"
-					:estimated-duration="guide.estimated_duration"
 					:open-to-community="guide.open_to_community"
 					:author="guide.author"
 					:resources="guide.resources"

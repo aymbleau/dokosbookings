@@ -12,7 +12,6 @@ const props = defineProps<{
 		cover_image?: string;
 		summary?: string;
 		difficulty?: string;
-		estimated_duration?: number;
 		author_full_name?: string;
 		view_count?: number;
 		published_on?: string;
@@ -84,10 +83,6 @@ function formatDate(dateString?: string) {
 				<div v-if="guide.published_on" class="flex items-center gap-1.5" title="Published Date">
 					<LucideCalendar class="w-3.5 h-3.5 shrink-0" />
 					<span>{{ formatDate(guide.published_on) }}</span>
-				</div>
-				<div v-if="guide.estimated_duration" class="flex items-center gap-1.5" title="Estimated Duration">
-					<LucideClock class="w-3.5 h-3.5 shrink-0" />
-					<span>{{ formatDuration(guide.estimated_duration) }}</span>
 				</div>
 				<div v-if="guide.view_count !== undefined" class="flex items-center gap-1.5" title="Views">
 					<LucideEye class="w-3.5 h-3.5 shrink-0" />

@@ -33,7 +33,6 @@ def _stage_to_dict(row: Any) -> dict:
 		"idx": row.idx,
 		"title": row.title,
 		"description": row.description or "",
-		"estimated_duration": row.estimated_duration or 0,
 	}
 
 
@@ -45,7 +44,6 @@ def _step_to_dict(row: Any) -> dict:
 		"stage": row.stage or "",
 		"stage_idx": row.stage_idx or 0,
 		"instructions": row.instructions or "",
-		"estimated_duration": row.estimated_duration or 0,
 		"tip": row.tip or "",
 	}
 
@@ -131,8 +129,6 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 		doc.cover_image = guide_data.get("cover_image", doc.cover_image)
 	if "difficulty" in guide_data:
 		doc.difficulty = guide_data.get("difficulty", doc.difficulty)
-	if "estimated_duration" in guide_data:
-		doc.estimated_duration = guide_data.get("estimated_duration", doc.estimated_duration)
 	if "open_to_community" in guide_data:
 		doc.open_to_community = guide_data.get("open_to_community", doc.open_to_community)
 
@@ -197,7 +193,6 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 					"__islocal": 1 if stage_name not in existing_stages else 0,
 					"title": stage_data.get("title", ""),
 					"description": stage_data.get("description", ""),
-					"estimated_duration": stage_data.get("estimated_duration") or 0,
 					"idx": stage_idx,
 				},
 			)
@@ -215,7 +210,6 @@ def _flatten_and_save(doc: Any, guide_data: dict, save: bool = True) -> None:
 						"stage": stage_name,
 						"stage_idx": stage_idx,
 						"instructions": step_data.get("instructions", ""),
-						"estimated_duration": step_data.get("estimated_duration") or 0,
 						"tip": step_data.get("tip", ""),
 						"idx": step_idx,
 					},
@@ -305,7 +299,6 @@ def _guide_card_dict(doc: Any) -> dict:
 		"cover_image": doc.cover_image,
 		"summary": doc.summary or "",
 		"difficulty": doc.difficulty or "",
-		"estimated_duration": doc.estimated_duration or 0,
 		"author": doc.author,
 		"author_full_name": frappe.db.get_value("User", doc.author, "full_name") if doc.author else "",
 		"published_on": str(doc.published_on) if doc.published_on else "",
@@ -328,7 +321,6 @@ def _get_guide_doc_by_slug(slug: str) -> Any:
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def list_creation_guides(
 	difficulty: str | None = None,
-	tags: str | None = None,
 	duration_min: int | None = None,
 	duration_max: int | None = None,
 	sort: str = "recent",
@@ -350,10 +342,6 @@ def list_creation_guides(
 		if diff_list:
 			filters.append(["difficulty", "in", diff_list])
 
-	if duration_min is not None:
-		filters.append(["estimated_duration", ">=", int(duration_min)])
-	if duration_max is not None:
-		filters.append(["estimated_duration", "<=", int(duration_max)])
 
 	if str(favorites_only).lower() in ("true", "1") and user != "Guest":
 		filters.append(["_liked_by", "like", f"%{user}%"])
@@ -386,7 +374,6 @@ def list_creation_guides(
 			"cover_image",
 			"summary",
 			"difficulty",
-			"estimated_duration",
 			"author",
 			"published_on",
 			"view_count",
@@ -402,15 +389,10 @@ def list_creation_guides(
 		frappe.get_all("Bookings Creation Guide", filters=filters, or_filters=or_filters, pluck="name")
 	)
 
-	# Enrich with author full name and tags
+	# Enrich with author full name
 	for guide in guides:
 		guide["author_full_name"] = (
 			frappe.db.get_value("User", guide["author"], "full_name") if guide.get("author") else ""
-		)
-		guide["tags"] = frappe.get_all(
-			"Tag Link",
-			filters={"document_type": "Bookings Creation Guide", "document_name": guide["name"]},
-			pluck="tag",
 		)
 		
 		# Likes
@@ -426,18 +408,13 @@ def list_creation_guides(
 			except Exception:
 				pass
 
-	# Filter by tags (OR logic) if requested
-	if tags:
-		tag_list = json.loads(tags) if isinstance(tags, str) else tags
-		if tag_list:
-			guides = [g for g in guides if any(t in g["tags"] for t in tag_list)]
 
 	return {"items": guides, "total": total}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def search_creation_guides(query: str, limit: int = 20, resource: str | None = None) -> dict:
-	"""Full-text search over Bookings Creation Guide title, summary, and tags."""
+	"""Full-text search over Bookings Creation Guide title, summary."""
 	if not query or len(query.strip()) < 2:
 		return {"items": [], "total": 0}
 
@@ -460,7 +437,6 @@ def search_creation_guides(query: str, limit: int = 20, resource: str | None = N
 			BookingsCreationGuide.cover_image,
 			BookingsCreationGuide.summary,
 			BookingsCreationGuide.difficulty,
-			BookingsCreationGuide.estimated_duration,
 			BookingsCreationGuide.author,
 			BookingsCreationGuide.published_on,
 			BookingsCreationGuide.view_count,
@@ -498,11 +474,7 @@ def search_creation_guides(query: str, limit: int = 20, resource: str | None = N
 		guide["author_full_name"] = (
 			frappe.db.get_value("User", guide["author"], "full_name") if guide.get("author") else ""
 		)
-		guide["tags"] = frappe.get_all(
-			"Tag Link",
-			filters={"document_type": "Bookings Creation Guide", "document_name": guide["name"]},
-			pluck="tag",
-		)
+
 		
 		# Likes
 		liked_by_str = guide.get("_liked_by")
@@ -551,11 +523,6 @@ def get_guide(slug: str) -> dict:
 			}
 		)
 
-	tags = frappe.get_all(
-		"Tag Link",
-		filters={"document_type": "Bookings Creation Guide", "document_name": doc.name},
-		pluck="tag",
-	)
 
 	# Likes
 	liked_by_str = doc.get("_liked_by")
@@ -578,11 +545,9 @@ def get_guide(slug: str) -> dict:
 		"cover_image": doc.cover_image,
 		"summary": doc.summary or "",
 		"difficulty": doc.difficulty or "",
-		"estimated_duration": doc.estimated_duration or 0,
 		"published_on": str(doc.published_on) if doc.published_on else "",
 		"author": doc.author,
 		"author_full_name": frappe.db.get_value("User", doc.author, "full_name") if doc.author else "",
-		"tags": tags,
 		"can_write": _can_write(doc, user) or bool(doc.open_to_community),
 		"open_to_community": bool(doc.open_to_community),
 		"stages": nested_stages,
@@ -611,14 +576,12 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 			"cover_image": "",
 			"summary": "",
 			"difficulty": "",
-			"estimated_duration": 0,
 			"author": user,
 			"open_to_community": False,
 			"stages": [],
 			"supplies": [],
 			"resources": [],
 			"co_editors": [],
-			"tags": [],
 			"can_write": True,
 		}
 
@@ -629,11 +592,7 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 		frappe.throw(_("You do not have permission to edit this guide."), frappe.PermissionError)
 
 	nested_stages = _build_nested_guide(doc)
-	tags = frappe.get_all(
-		"Tag Link",
-		filters={"document_type": "Bookings Creation Guide", "document_name": doc.name},
-		pluck="tag",
-	)
+
 
 	return {
 		"name": doc.name,
@@ -643,7 +602,6 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 		"cover_image": doc.cover_image,
 		"summary": doc.summary or "",
 		"difficulty": doc.difficulty or "",
-		"estimated_duration": doc.estimated_duration or 0,
 		"published_on": str(doc.published_on) if doc.published_on else "",
 		"author": doc.author,
 		"open_to_community": bool(doc.open_to_community),
@@ -651,7 +609,6 @@ def get_guide_for_edit(slug: str | None = None) -> dict:
 		"resources": [{"name": r.name, "resource": r.resource, "notes": r.notes or ""} for r in doc.resources],
 		"stages": nested_stages,
 		"supplies": [_supply_to_dict(s) for s in doc.supplies if not s.step],
-		"tags": tags,
 		"can_write": user_can_write,
 		"pending_suggestions_count": frappe.db.count("Bookings Guide Suggestion", {"guide": doc.name, "status": "Pending"}),
 	}
@@ -884,7 +841,7 @@ def get_guides_for_resource(resource_name: str) -> list[dict]:
 		"Bookings Creation Guide",
 		filters=filters,
 		or_filters=or_filters,
-		fields=["name", "slug", "title", "cover_image", "difficulty", "estimated_duration", "author"],
+		fields=["name", "slug", "title", "cover_image", "difficulty", "author"],
 	)
 
 	for guide in guides:
