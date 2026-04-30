@@ -283,19 +283,12 @@ function printPage(event: MouseEvent): void {
 					/>
 				</section>
 
-				<!-- Meta: author, duration, tags -->
+				<!-- Meta: author, duration -->
 				<section class="flex flex-wrap items-center gap-3 mb-6 text-sm text-gray-500">
 					<span v-if="guide.author_full_name">{{ guide.author_full_name }}</span>
 					<span v-if="guide.estimated_duration" class="flex items-center gap-1">
 						<LucideClock class="w-3.5 h-3.5" />
 						{{ guide.estimated_duration }}s
-					</span>
-					<span
-						v-for="tag in guide.tags"
-						:key="tag"
-						class="bg-gray-100 text-gray-600 rounded-full px-2.5 py-0.5 text-xs"
-					>
-						{{ tag }}
 					</span>
 					
 					<div class="ml-auto flex items-center gap-2">
