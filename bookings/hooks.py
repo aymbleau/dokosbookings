@@ -256,6 +256,7 @@ override_doctype_dashboards = {
 	"User": "bookings.controllers.user.get_dashboard_data",
 	"Event": "bookings.overrides.event.get_dashboard_data",
 	"Item": "bookings.overrides.item.get_dashboard_data",
+	"Customer": "bookings.overrides.customer.get_dashboard_data",
 }
 
 
