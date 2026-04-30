@@ -171,6 +171,7 @@ def _get_resources(filters=None, limit=0):
 			item["resource"] = doc.as_dict(
 				no_private_properties=True, no_default_fields=True
 			)  # TODO only keep specific fields
+			item["resource"]["name"] = doc.name
 			if cheapest := _get_cheapest_price(doc, data["settings"]):
 				item.update(cheapest)
 				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(

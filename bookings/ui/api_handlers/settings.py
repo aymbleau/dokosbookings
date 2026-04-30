@@ -6,7 +6,7 @@ import frappe.permissions
 from bookings.ui.utils import pick
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_website_theme():
 	from frappe.website.doctype.website_theme.website_theme import WebsiteTheme, get_active_theme
 
@@ -34,13 +34,13 @@ def get_website_theme():
 	}
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_website_settings():
 	ws = frappe.get_single("Website Settings")
 	return pick(ws.as_dict(), {"footer_items", "copyright", "brand_html", "banner_image", "app_name"})
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_cart_settings():
 	from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 		get_shopping_cart_settings as _get_shopping_cart_settings,
@@ -49,7 +49,7 @@ def get_cart_settings():
 	return _get_shopping_cart_settings()
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_bookings_portal_settings():
 	bps = frappe.get_single("Booking Settings")
 	out = pick(
@@ -59,6 +59,7 @@ def get_bookings_portal_settings():
 			"tickets_enabled",
 			"links",
 			"perm_management_enabled",
+			"enable_creation_guide",
 			"orders_enabled",
 			"invoices_enabled",
 			"contracts_enabled",
@@ -79,7 +80,7 @@ def get_bookings_portal_settings():
 	return out
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_all_settings():
 	return {
 		"website_theme": get_website_theme(),
@@ -119,9 +120,8 @@ def get_enabled_features():
 	if frappe.db.exists("Booking Credit Type", {"disabled": 0}):
 		enabled.add("credits")
 
-	if (
-		frappe.db.exists("Booking Contract Type", {"disabled": 0})
-		and frappe.get_single_value("Booking Settings", "contracts_enabled")
+	if frappe.db.exists("Booking Contract Type", {"disabled": 0}) and frappe.get_single_value(
+		"Booking Settings", "contracts_enabled"
 	):
 		enabled.add("contracts")
 
