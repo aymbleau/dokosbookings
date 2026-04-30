@@ -5117,3 +5117,348 @@ msgstr "Mar"
 
 msgid "Wed"
 msgstr "Mer"
+
+msgid "Add a tip or warning…"
+msgstr "Ajouter un conseil ou un avertissement…"
+
+msgid "Add after image"
+msgstr "Ajouter une image 'après'"
+
+msgid "Add before image"
+msgstr "Ajouter une image 'avant'"
+
+msgid "Add co-editor"
+msgstr "Ajouter un co-éditeur"
+
+msgid "Add guide-level supply"
+msgstr "Ajouter une fourniture globale au guide"
+
+msgid "Add resource link"
+msgstr "Ajouter un lien de ressource"
+
+msgid "Add stage"
+msgstr "Ajouter une phase"
+
+msgid "Add step"
+msgstr "Ajouter une étape"
+
+msgid "Add supply"
+msgstr "Ajouter une fourniture"
+
+msgid "Added to"
+msgstr "Ajouté à"
+
+msgid "Advanced"
+msgstr "Avancé"
+
+msgid "After"
+msgstr "Après"
+
+msgid "After image (optional)"
+msgstr "Image 'après' (optionnel)"
+
+msgid "Alphabetical"
+msgstr "Alphabétique"
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Approving..."
+msgstr "Approbation..."
+
+msgid "Archived"
+msgstr "Archivé"
+
+msgid "Attach file"
+msgstr "Joindre un fichier"
+
+msgid "Before"
+msgstr "Avant"
+
+msgid "Before image (optional)"
+msgstr "Image 'avant' (optionnel)"
+
+msgid "Beginner"
+msgstr "Débutant"
+
+msgid "Book now"
+msgstr "Réserver maintenant"
+
+msgid "By step"
+msgstr "Par étape"
+
+msgid "By type"
+msgstr "Par type"
+
+msgid "Changed"
+msgstr "Modifié"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Co-editors"
+msgstr "Co-éditeurs"
+
+msgid "Copy list"
+msgstr "Copier la liste"
+
+msgid "Created"
+msgstr "Créé"
+
+msgid "Creation Guides"
+msgstr "Guides de création"
+
+msgid "Describe your guide in a few sentences…"
+msgstr "Décrivez votre guide en quelques phrases…"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Difficulty"
+msgstr "Difficulté"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Edit History"
+msgstr "Historique des modifications"
+
+msgid "Edit history"
+msgstr "Historique des modifications"
+
+msgid "Edited"
+msgstr "Modifié"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Exit"
+msgstr "Quitter"
+
+msgid "Exit edit mode"
+msgstr "Quitter le mode édition"
+
+msgid "Failed to save guide"
+msgstr "Échec de l'enregistrement du guide"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Filter by resource"
+msgstr "Filtrer par ressource"
+
+msgid "Guide"
+msgstr "Guide"
+
+msgid "Guide info"
+msgstr "Infos du guide"
+
+msgid "Guide information"
+msgstr "Informations du guide"
+
+msgid "Guide title"
+msgstr "Titre du guide"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "Instructions"
+msgstr "Instructions"
+
+msgid "Intermediate"
+msgstr "Intermédiaire"
+
+msgid "Item name"
+msgstr "Nom de l'article"
+
+msgid "Linked Booking Resources"
+msgstr "Ressources de réservation liées"
+
+msgid "Load more"
+msgstr "Charger plus"
+
+msgid "Mark as done"
+msgstr "Marquer comme terminé"
+
+msgid "Most favorited"
+msgstr "Les plus favoris"
+
+msgid "Most recent"
+msgstr "Les plus récents"
+
+msgid "Most viewed"
+msgstr "Les plus consultés"
+
+msgid "My Favorites"
+msgstr "Mes favoris"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "New guide"
+msgstr "Nouveau guide"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "No creation guide available for this resource."
+msgstr "Aucun guide de création disponible pour cette ressource."
+
+msgid "No guides found."
+msgstr "Aucun guide trouvé."
+
+msgid "No history found."
+msgstr "Aucun historique trouvé."
+
+msgid "No pending suggestions."
+msgstr "Aucune suggestion en attente."
+
+msgid "No step-level supplies yet."
+msgstr "Aucune fourniture pour cette étape pour le moment."
+
+msgid "Notes (optional)"
+msgstr "Notes (optionnel)"
+
+msgid "Old"
+msgstr "Ancien"
+
+msgid "Open to community edits"
+msgstr "Ouvert aux modifications de la communauté"
+
+msgid "Pending Edit Suggestions"
+msgstr "Suggestions de modifications en attente"
+
+msgid "Prev"
+msgstr "Précédent"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Print"
+msgstr "Imprimer"
+
+msgid "Printable"
+msgstr "Imprimable"
+
+msgid "Published"
+msgstr "Publié"
+
+msgid "Qty"
+msgstr "Qté"
+
+msgid "Reject"
+msgstr "Rejeter"
+
+msgid "Rejecting..."
+msgstr "Rejet..."
+
+msgid "Removed from"
+msgstr "Supprimé de"
+
+msgid "Resource:"
+msgstr "Ressource :"
+
+msgid "Resources needed"
+msgstr "Ressources nécessaires"
+
+msgid "Review Suggestions"
+msgstr "Examiner les suggestions"
+
+msgid "Row Changed in"
+msgstr "Ligne modifiée dans"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+msgid "Search guides…"
+msgstr "Rechercher des guides…"
+
+msgid "Search resource…"
+msgstr "Rechercher une ressource…"
+
+msgid "Search user…"
+msgstr "Rechercher un utilisateur…"
+
+msgid "See all"
+msgstr "Tout voir"
+
+msgid "Select a stage or step to edit, or add a new stage."
+msgstr "Sélectionnez une phase ou une étape à modifier, ou ajoutez-en une nouvelle."
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Slideshow"
+msgstr "Diaporama"
+
+msgid "Stage"
+msgstr "Phase"
+
+msgid "Stage title"
+msgstr "Titre de la phase"
+
+msgid "Step"
+msgstr "Étape"
+
+msgid "Step title"
+msgstr "Titre de l'étape"
+
+msgid "Step {0}"
+msgstr "Étape {0}"
+
+msgid "Step {0} of {1}"
+msgstr "Étape {0} sur {1}"
+
+msgid "Stepped Reader"
+msgstr "Lecture par étape"
+
+msgid "Suggest a change"
+msgstr "Suggérer une modification"
+
+msgid "Suggestions"
+msgstr "Suggestions"
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "Supplies"
+msgstr "Fournitures"
+
+msgid "Supplies for this step"
+msgstr "Fournitures pour cette étape"
+
+msgid "This step"
+msgstr "Cette étape"
+
+msgid "Tip / Warning (optional)"
+msgstr "Conseil / Avertissement (optionnel)"
+
+msgid "Untitled stage"
+msgstr "Phase sans titre"
+
+msgid "Untitled step"
+msgstr "Étape sans titre"
+
+msgid "Uploading…"
+msgstr "Téléversement…"
+
+msgid "What you'll need"
+msgstr "Ce dont vous aurez besoin"
+
+msgid "optional"
+msgstr "optionnel"
+
+msgid "{0} / {1} steps"
+msgstr "{0} / {1} étapes"
