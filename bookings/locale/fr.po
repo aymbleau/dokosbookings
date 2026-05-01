@@ -5462,3 +5462,252 @@ msgstr "optionnel"
 
 msgid "{0} / {1} steps"
 msgstr "{0} / {1} étapes"
+
+msgid "Accepted"
+msgstr "Accepté"
+
+msgid "Add a co-editor…"
+msgstr "Ajouter un co-éditeur…"
+
+msgid "Approved"
+msgstr "Approuvé"
+
+msgid "Are you sure you want to delete this guide? This action cannot be undone."
+msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréversible."
+
+msgid "Array of Guide Step row names"
+msgstr "Tableau de noms de lignes d'étapes du guide"
+
+msgid "Attachments"
+msgstr "Pièces jointes"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Bookings Creation Guide"
+msgstr "Guide de création de réservations"
+
+msgid "Bookings Creation Guide not found"
+msgstr "Guide de création de réservations introuvable"
+
+msgid "Bookings Guide Attachment"
+msgstr "Pièce jointe du guide de réservations"
+
+msgid "Bookings Guide Edit Proposal"
+msgstr "Proposition de modification du guide de réservations"
+
+msgid "Bookings Guide Editor"
+msgstr "Éditeur du guide de réservations"
+
+msgid "Bookings Guide Resource"
+msgstr "Ressource du guide de réservations"
+
+msgid "Bookings Guide Stage"
+msgstr "Étape du guide de réservations"
+
+msgid "Bookings Guide Step"
+msgstr "Pas du guide de réservations"
+
+msgid "Bookings Guide Suggestion"
+msgstr "Suggestion du guide de réservations"
+
+msgid "Bookings Guide Supply"
+msgstr "Fourniture du guide de réservations"
+
+msgid "Bookings User Creation Progress"
+msgstr "Progression de création d'utilisateur de réservations"
+
+msgid "Co-Editors"
+msgstr "Co-éditeurs"
+
+msgid "Completed On"
+msgstr "Complété le"
+
+msgid "Completed Steps"
+msgstr "Étapes complétées"
+
+msgid "Consumable"
+msgstr "Consommable"
+
+msgid "Content"
+msgstr "Contenu"
+
+msgid "Cover Image"
+msgstr "Image de couverture"
+
+msgid "Creation Guide"
+msgstr "Guide de création"
+
+msgid "Creation guide {0} not found"
+msgstr "Guide de création {0} introuvable"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete guide"
+msgstr "Supprimer le guide"
+
+msgid "Delete this guide?"
+msgstr "Supprimer ce guide ?"
+
+msgid "Enable Creation Guide"
+msgstr "Activer le guide de création"
+
+msgid "Fablab Manager"
+msgstr "Responsable Fablab"
+
+msgid "Failed to delete guide"
+msgstr "Échec de la suppression du guide"
+
+msgid "Favorites Count"
+msgstr "Nombre de favoris"
+
+msgid "File Name"
+msgstr "Nom du fichier"
+
+msgid "GUIDE-.####"
+msgstr "GUIDE-.####"
+
+msgid "Generating..."
+msgstr "Génération en cours..."
+
+msgid "Image Type"
+msgstr "Type d'image"
+
+msgid "Last Active Step"
+msgstr "Dernière étape active"
+
+msgid "Material"
+msgstr "Matériau"
+
+msgid "New edit proposal for '{0}'"
+msgstr "Nouvelle proposition de modification pour '{0}'"
+
+msgid "Not permitted to delete this guide."
+msgstr "Vous n'êtes pas autorisé à supprimer ce guide."
+
+msgid "Open to Community Edits"
+msgstr "Ouvert aux modifications communautaires"
+
+msgid "Optional"
+msgstr "Optionnel"
+
+msgid "Please add a summary before publishing."
+msgstr "Veuillez ajouter un résumé avant de publier."
+
+msgid "Please add at least one stage before publishing."
+msgstr "Veuillez ajouter au moins une étape principale avant de publier."
+
+msgid "Please add at least one step before publishing."
+msgstr "Veuillez ajouter au moins une étape avant de publier."
+
+msgid "Preview in Portal"
+msgstr "Prévisualiser dans le portail"
+
+msgid "Proposed By"
+msgstr "Proposé par"
+
+msgid "Proposed Content"
+msgstr "Contenu proposé"
+
+msgid "Publish"
+msgstr "Publier"
+
+msgid "Published On"
+msgstr "Publié le"
+
+msgid "Rejected"
+msgstr "Rejeté"
+
+msgid "Required Resources"
+msgstr "Ressources requises"
+
+msgid "Resource"
+msgstr "Ressource"
+
+msgid "Reviewer Note"
+msgstr "Note du relecteur"
+
+msgid "Row name of the owning Guide Step"
+msgstr "Nom de ligne de l'étape de guide parente"
+
+msgid "Row name of the owning Guide Step (empty = guide-level supply)"
+msgstr "Nom de ligne de l'étape de guide parente (vide = fourniture au niveau du guide)"
+
+msgid "Row name of the parent Guide Stage"
+msgstr "Nom de ligne de la phase de guide parente"
+
+msgid "Save the guide first to generate its URL."
+msgstr "Enregistrez le guide d'abord pour générer son URL."
+
+msgid "Series"
+msgstr "Série"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Stage Order"
+msgstr "Ordre de la phase"
+
+msgid "Stages"
+msgstr "Phases"
+
+msgid "Step Order"
+msgstr "Ordre de l'étape"
+
+msgid "Steps"
+msgstr "Étapes"
+
+msgid "Suggested By"
+msgstr "Suggéré par"
+
+msgid "Suggested Changes"
+msgstr "Modifications suggérées"
+
+msgid "Supply"
+msgstr "Fourniture"
+
+msgid "Target Row Name"
+msgstr "Nom de ligne cible"
+
+msgid "Target Type"
+msgstr "Type de cible"
+
+msgid "The child table row name being proposed against"
+msgstr "Le nom de ligne de la table enfant concernée par la proposition"
+
+msgid "This guide is not open to community edits."
+msgstr "Ce guide n'est pas ouvert aux modifications de la communauté."
+
+msgid "This guide is not published yet."
+msgstr "Ce guide n'est pas encore publié."
+
+msgid "Tip / Warning"
+msgstr "Conseil / Avertissement"
+
+msgid "Tool"
+msgstr "Outil"
+
+msgid "URL-friendly identifier, auto-generated from the document name"
+msgstr "Identifiant compatible URL, généré automatiquement à partir du nom du document"
+
+msgid "Unit"
+msgstr "Unité"
+
+msgid "Unpublish"
+msgstr "Dépublier"
+
+msgid "View Count"
+msgstr "Nombre de vues"
+
+msgid "Website User"
+msgstr "Utilisateur du site web"
+
+msgid "You do not have permission to create a guide."
+msgstr "Vous n'avez pas la permission de créer un guide."
+
+msgid "You do not have permission to edit this guide."
+msgstr "Vous n'avez pas la permission de modifier ce guide."
+
+msgid "You must be logged in to favorite guides."
+msgstr "Vous devez être connecté pour ajouter des guides en favoris."
