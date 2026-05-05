@@ -24,6 +24,7 @@ frappe.views.calendar["Resource Booking"] = {
 	//filters: [["Resource Booking", "status", "!=", "Cancelled"]],
 	options: {
 		initialView: "timeGridWeek",
+		slotDuration: "01:00:00",
 	},
 	planning_options: {
 		initialView: "resourceTimelineWeek",
