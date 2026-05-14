@@ -480,12 +480,23 @@ class ResourceBooking(Document):
 		else:
 			child = frappe.new_doc("Resource Booking")
 
-		_gcal_fields = {"google_calendar", "google_calendar_id", "google_calendar_event_id"}
+		_exclude_fields = {
+			"name",
+			"owner",
+			"creation",
+			"modified",
+			"modified_by",
+			"docstatus",
+			"idx",
+			"google_calendar",
+			"google_calendar_id",
+			"google_calendar_event_id",
+		}
 		child.update(
 			{
 				key: value
 				for key, value in self.as_dict().items()
-				if (value is not None and not key.startswith("__") and key not in _gcal_fields)
+				if (value is not None and not key.startswith("__") and key not in _exclude_fields)
 			}
 		)
 		child.booking_resource = booking_resource
