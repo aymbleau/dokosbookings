@@ -422,7 +422,6 @@ class ResourceBooking(Document):
 		):
 			child = frappe.get_doc("Resource Booking", child)
 			child.set_status(status)
-			gcalendar_method(child)
 
 	def on_update(self):
 		if not self.parent_resource_booking:
@@ -484,11 +483,12 @@ class ResourceBooking(Document):
 		else:
 			child = frappe.new_doc("Resource Booking")
 
+		_gcal_fields = {"google_calendar", "google_calendar_id", "google_calendar_event_id"}
 		child.update(
 			{
 				key: value
-				for key, value in frappe.copy_doc(self).as_dict().items()
-				if (value is not None and not key.startswith("__"))
+				for key, value in self.as_dict().items()
+				if (value is not None and not key.startswith("__") and key not in _gcal_fields)
 			}
 		)
 		child.booking_resource = booking_resource
@@ -855,7 +855,7 @@ def book_new_slot_from_event(**kwargs):
 
 
 @frappe.whitelist()
-def remove_booked_slot(name):
+def remove_booked_slot(name, _retry=0):
 	has_booking_permission(name, raise_exception=True)
 	try:
 		for dt in ["Quotation", "Sales Order"]:
@@ -873,8 +873,14 @@ def remove_booked_slot(name):
 
 		return frappe.delete_doc("Resource Booking", name, ignore_permissions=True, force=True)
 	except frappe.TimestampMismatchError:
+		if _retry >= 2:
+			frappe.throw(
+				_("Could not remove booking {0} due to a concurrent modification. Please try again.").format(
+					name
+				)
+			)
 		frappe.get_doc("Resource Booking", name).reload()
-		remove_booked_slot(name)
+		remove_booked_slot(name, _retry=_retry + 1)
 
 
 # TODO: refactor with a class and add an option to get monthly availabilities
@@ -1474,8 +1480,6 @@ def _get_booking_subscriptions_between(
 
 	doc_meta = frappe.get_meta("Subscription")
 	all_fields = []
-	if fields:
-		fields.extend(fieldname for fieldname in fields if doc_meta.has_field(fieldname))
 	for d in doc_meta.fields:
 		if d.fieldtype == "Color":
 			all_fields.append(Subscription.field(d.fieldname).as_("color"))
@@ -1861,6 +1865,17 @@ def insert_event_to_calendar(account, event, recurrence=None):
 	start = event.get("start")
 	end = event.get("end")
 
+	starts_on = get_datetime(start.get("date")) if start.get("date") else get_timezone_naive_datetime(start)
+	ends_on = get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end)
+
+	if not starts_on or not ends_on:
+		frappe.log_error(
+			title=_("Google Calendar - Skipping event {0}: missing start or end datetime").format(
+				event.get("id")
+			)
+		)
+		return
+
 	if resource_values := get_calendar_resource(account):
 		booking_resource, color = resource_values
 	else:
@@ -1877,10 +1892,8 @@ def insert_event_to_calendar(account, event, recurrence=None):
 		"google_calendar_id": account.google_calendar_id,
 		"google_calendar_event_id": event.get("id"),
 		"rrule": recurrence,
-		"starts_on": get_datetime(start.get("date"))
-		if start.get("date")
-		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
+		"starts_on": starts_on,
+		"ends_on": ends_on,
 		"all_day": 1 if start.get("date") else 0,
 		"repeat_this_event": 1 if recurrence else 0,
 		"status": "Confirmed",
@@ -1897,72 +1910,72 @@ def update_event_in_calendar(account, event, recurrence=None):
 	start = event.get("start")
 	end = event.get("end")
 
+	starts_on = get_datetime(start.get("date")) if start.get("date") else get_timezone_naive_datetime(start)
+	ends_on = get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end)
+
+	if not starts_on or not ends_on:
+		frappe.log_error(
+			title=_("Google Calendar - Skipping event {0}: missing start or end datetime").format(
+				event.get("id")
+			)
+		)
+		return
+
 	calendar_event = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event.get("id")})
 
 	if resource_values := get_calendar_resource(account):
-		booking_resource, _ = resource_values
+		booking_resource, _dummy = resource_values
+
+		updated_event = {
+			"booking_resource": booking_resource,
+			"title": event.get("summary"),
+			"notes": event.get("description"),
+			"rrule": recurrence,
+			"starts_on": starts_on,
+			"ends_on": ends_on,
+			"all_day": 1 if start.get("date") else 0,
+			"repeat_this_event": 1 if recurrence else 0,
+			"status": "Confirmed",
+		}
+
+		update = False
+		for field in updated_event:
+			if field == "rrule" and recurrence:
+				update = calendar_event.get(field) is None or (
+					set(calendar_event.get(field).split(";")) != set(updated_event.get(field).split(";"))
+				)
+			else:
+				update = str(calendar_event.get(field)) != str(updated_event.get(field))
+			if update:
+				break
+
+		if update:
+			calendar_event.update(updated_event)
+			calendar_event.flags.pulled_from_google_calendar = True
+			calendar_event.save()
+
 	else:
 		frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
-
-	updated_event = {
-		"booking_resource": booking_resource,
-		"title": event.get("summary"),
-		"notes": event.get("description"),
-		"rrule": recurrence,
-		"starts_on": get_datetime(start.get("date"))
-		if start.get("date")
-		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
-		"all_day": 1 if start.get("date") else 0,
-		"repeat_this_event": 1 if recurrence else 0,
-		"status": "Confirmed",
-	}
-
-	update = False
-	for field in updated_event:
-		if field == "rrule" and recurrence:
-			update = calendar_event.get(field) is None or (
-				set(calendar_event.get(field).split(";")) != set(updated_event.get(field).split(";"))
-			)
-		else:
-			update = str(calendar_event.get(field)) != str(updated_event.get(field))
-		if update:
-			break
-
-	if update:
-		calendar_event.update(updated_event)
-		calendar_event.flags.pulled_from_google_calendar = True
-		calendar_event.save()
 
 
 def cancel_event_in_calendar(account, event):
 	# If any synced Google Calendar Event is cancelled, then close the Event
-	add_comment = False
-
 	if booking_event := frappe.db.exists(
 		"Resource Booking",
 		{"google_calendar_id": account.google_calendar_id, "google_calendar_event_id": event.get("id")},
 	):
 		booking = frappe.get_doc("Resource Booking", booking_event)
+		booking.flags.pulled_from_google_calendar = True
 
-		try:
-			booking.flags.pulled_from_google_calendar = True
-			booking.delete()
-			add_comment = False
-		except frappe.LinkExistsError:
-			# Try to delete event, but only if it has no links
-			add_comment = True
-
-	if add_comment:
-		frappe.get_doc(
-			{
-				"doctype": "Comment",
-				"comment_type": "Info",
-				"reference_doctype": "Resource Booking",
-				"reference_name": booking.get("name"),
-				"content": " {}".format(_("- Event deleted from Google Calendar.")),
-			}
-		).insert(ignore_permissions=True)
+		if booking.status == "In cart" and not frappe.get_all(
+			"Resource Booking", filters={"parent_resource_booking": booking.name}, limit=1
+		):
+			try:
+				booking.delete()
+			except frappe.LinkExistsError:
+				booking.set_status("Cancelled")
+		else:
+			booking.set_status("Cancelled")
 
 
 def insert_event_in_google_calendar(doc, method=None):
