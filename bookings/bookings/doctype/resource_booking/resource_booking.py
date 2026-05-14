@@ -855,7 +855,7 @@ def book_new_slot_from_event(**kwargs):
 
 
 @frappe.whitelist()
-def remove_booked_slot(name):
+def remove_booked_slot(name: str, _retry: int = 0):
 	has_booking_permission(name, raise_exception=True)
 	try:
 		for dt in ["Quotation", "Sales Order"]:
