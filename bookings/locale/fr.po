@@ -5711,3 +5711,9 @@ msgstr "Vous n'avez pas la permission de modifier ce guide."
 
 msgid "You must be logged in to favorite guides."
 msgstr "Vous devez être connecté pour ajouter des guides en favoris."
+
+msgid "Could not remove booking {0} due to a concurrent modification. Please try again."
+msgstr "Impossible de supprimer la réservation {0} en raison d'une modification simultanée. Veuillez réessayer."
+
+msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
+msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
