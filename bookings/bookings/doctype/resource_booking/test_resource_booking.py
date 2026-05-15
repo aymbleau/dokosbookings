@@ -13,11 +13,10 @@ from frappe.tests.utils import make_test_records_for_doctype
 from frappe.utils import add_to_date, get_datetime, get_time, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
+	ResourceBookingGCalSync,
 	get_availabilities,
 	get_booking_count,
 	get_calendar_resource,
-	insert_event_to_calendar,
-	update_event_in_calendar,
 )
 from bookings.tests.utils import BookingsTestSuite
 
@@ -1543,7 +1542,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 			"start": {"dateTime": "2026-04-01T10:00:00+02:00", "timeZone": "Europe/Paris"},
 			"end": {"dateTime": "2026-04-01T11:00:00+02:00", "timeZone": "Europe/Paris"},
 		}
-		insert_event_to_calendar(self.GCAL, event)
+		ResourceBookingGCalSync().pull_insert(self.GCAL, event)
 
 		booking = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event["id"]})
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
@@ -1572,7 +1571,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 			"start": {"dateTime": "2026-04-02T14:00:00+02:00", "timeZone": "Europe/Paris"},
 			"end": {"dateTime": "2026-04-02T15:00:00+02:00", "timeZone": "Europe/Paris"},
 		}
-		update_event_in_calendar(self.GCAL, event)
+		ResourceBookingGCalSync().pull_update(self.GCAL, event)
 
 		booking.reload()
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)

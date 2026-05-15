@@ -15,10 +15,8 @@ from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.setup.utils import get_exchange_rate
 from frappe import _
 from frappe.desk.calendar import process_recurring_events
-from frappe.integrations.doctype.google_calendar.google_calendar import (
-	format_date_according_to_google_calendar,
-	get_google_calendar_object,
-	get_timezone_naive_datetime,
+from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
+	GoogleCalendarSyncController,
 )
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
@@ -38,7 +36,6 @@ from frappe.utils import (
 	time_diff_in_minutes,
 )
 from frappe.utils.deprecations import deprecated
-from googleapiclient.errors import HttpError
 
 from bookings.bookings.doctype.booking_availability.booking_availability import (
 	AvailabilityExceptionEngine,
@@ -422,7 +419,6 @@ class ResourceBooking(Document):
 		):
 			child = frappe.get_doc("Resource Booking", child)
 			child.set_status(status)
-			gcalendar_method(child)
 
 	def on_update(self):
 		if not self.parent_resource_booking:
@@ -484,11 +480,23 @@ class ResourceBooking(Document):
 		else:
 			child = frappe.new_doc("Resource Booking")
 
+		_exclude_fields = {
+			"name",
+			"owner",
+			"creation",
+			"modified",
+			"modified_by",
+			"docstatus",
+			"idx",
+			"google_calendar",
+			"google_calendar_id",
+			"google_calendar_event_id",
+		}
 		child.update(
 			{
 				key: value
-				for key, value in frappe.copy_doc(self).as_dict().items()
-				if (value is not None and not key.startswith("__"))
+				for key, value in self.as_dict().items()
+				if (value is not None and not key.startswith("__") and key not in _exclude_fields)
 			}
 		)
 		child.booking_resource = booking_resource
@@ -873,8 +881,14 @@ def remove_booked_slot(name: str, _retry: int = 0):
 
 		return frappe.delete_doc("Resource Booking", name, ignore_permissions=True, force=True)
 	except frappe.TimestampMismatchError:
+		if _retry >= 2:
+			frappe.throw(
+				_("Could not remove booking {0} due to a concurrent modification. Please try again.").format(
+					name
+				)
+			)
 		frappe.get_doc("Resource Booking", name).reload()
-		remove_booked_slot(name)
+		remove_booked_slot(name, _retry=_retry + 1)
 
 
 # TODO: refactor with a class and add an option to get monthly availabilities
@@ -1474,8 +1488,6 @@ def _get_booking_subscriptions_between(
 
 	doc_meta = frappe.get_meta("Subscription")
 	all_fields = []
-	if fields:
-		fields.extend(fieldname for fieldname in fields if doc_meta.has_field(fieldname))
 	for d in doc_meta.fields:
 		if d.fieldtype == "Color":
 			all_fields.append(Subscription.field(d.fieldname).as_("color"))
@@ -1854,247 +1866,78 @@ def get_calendar_resource(account):
 	)
 
 
-def insert_event_to_calendar(account, event, recurrence=None):
-	"""
-	Inserts event in Dokos Calendar during Sync
-	"""
-	start = event.get("start")
-	end = event.get("end")
+class ResourceBookingGCalSync(GoogleCalendarSyncController):
+	doctype = "Resource Booking"
 
-	if resource_values := get_calendar_resource(account):
-		booking_resource, color = resource_values
-	else:
-		frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
+	def get_frappe_doc(self, event):
+		name = frappe.db.exists("Resource Booking", {"google_calendar_event_id": event.get("id")})
+		return frappe.get_doc("Resource Booking", name) if name else None
 
-	calendar_event = {
-		"doctype": "Resource Booking",
-		"booking_resource": booking_resource,
-		"color": color,
-		"title": event.get("summary"),
-		"notes": event.get("description"),
-		"sync_with_google_calendar": 1,
-		"google_calendar": account.name,
-		"google_calendar_id": account.google_calendar_id,
-		"google_calendar_event_id": event.get("id"),
-		"rrule": recurrence,
-		"starts_on": get_datetime(start.get("date"))
-		if start.get("date")
-		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
-		"all_day": 1 if start.get("date") else 0,
-		"repeat_this_event": 1 if recurrence else 0,
-		"status": "Confirmed",
-	}
-	doc = frappe.get_doc(calendar_event)
-	doc.flags.pulled_from_google_calendar = True
-	doc.insert(ignore_permissions=True)
-
-
-def update_event_in_calendar(account, event, recurrence=None):
-	"""
-	Updates Event in Dokos Calendar if any existing Google Calendar Event is updated
-	"""
-	start = event.get("start")
-	end = event.get("end")
-
-	calendar_event = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event.get("id")})
-
-	if resource_values := get_calendar_resource(account):
-		booking_resource, _ = resource_values
-	else:
-		frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
-
-	updated_event = {
-		"booking_resource": booking_resource,
-		"title": event.get("summary"),
-		"notes": event.get("description"),
-		"rrule": recurrence,
-		"starts_on": get_datetime(start.get("date"))
-		if start.get("date")
-		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
-		"all_day": 1 if start.get("date") else 0,
-		"repeat_this_event": 1 if recurrence else 0,
-		"status": "Confirmed",
-	}
-
-	update = False
-	for field in updated_event:
-		if field == "rrule" and recurrence:
-			update = calendar_event.get(field) is None or (
-				set(calendar_event.get(field).split(";")) != set(updated_event.get(field).split(";"))
+	def build_frappe_doc_fields(self, account, event, recurrence):
+		starts_on, ends_on = self.parse_gcal_datetimes(event)
+		if not starts_on or not ends_on:
+			frappe.log_error(
+				title=_("Google Calendar - Skipping event {0}: missing start or end datetime").format(
+					event.get("id")
+				)
 			)
+			return None
+
+		if resource_values := get_calendar_resource(account):
+			booking_resource, color = resource_values
 		else:
-			update = str(calendar_event.get(field)) != str(updated_event.get(field))
-		if update:
-			break
+			frappe.throw(_("Booking Resource not found for Google Calendar {0}").format(repr(account.name)))
 
-	if update:
-		calendar_event.update(updated_event)
-		calendar_event.flags.pulled_from_google_calendar = True
-		calendar_event.save()
+		start = event.get("start") or {}
+		return {
+			"booking_resource": booking_resource,
+			"color": color,
+			"title": event.get("summary"),
+			"notes": event.get("description"),
+			"sync_with_google_calendar": 1,
+			"google_calendar": account.name,
+			"google_calendar_id": account.google_calendar_id,
+			"google_calendar_event_id": event.get("id"),
+			"rrule": recurrence,
+			"starts_on": starts_on,
+			"ends_on": ends_on,
+			"all_day": 1 if start.get("date") else 0,
+			"repeat_this_event": 1 if recurrence else 0,
+			"status": "Confirmed",
+		}
+
+	def build_gcal_event_body(self, doc):
+		return {
+			"summary": doc.title,
+			"description": doc.notes,
+			"recurrence": [doc.rrule] if doc.repeat_this_event and doc.rrule else [],
+		}
+
+	def cancel_or_delete(self, doc):
+		if doc.status == "In cart" and not frappe.get_all(
+			"Resource Booking", filters={"parent_resource_booking": doc.name}, limit=1
+		):
+			try:
+				doc.delete()
+			except frappe.LinkExistsError:
+				doc.set_status("Cancelled")
+		else:
+			doc.set_status("Cancelled")
 
 
-def cancel_event_in_calendar(account, event):
-	# If any synced Google Calendar Event is cancelled, then close the Event
-	add_comment = False
-
-	if booking_event := frappe.db.exists(
-		"Resource Booking",
-		{"google_calendar_id": account.google_calendar_id, "google_calendar_event_id": event.get("id")},
-	):
-		booking = frappe.get_doc("Resource Booking", booking_event)
-
-		try:
-			booking.flags.pulled_from_google_calendar = True
-			booking.delete()
-			add_comment = False
-		except frappe.LinkExistsError:
-			# Try to delete event, but only if it has no links
-			add_comment = True
-
-	if add_comment:
-		frappe.get_doc(
-			{
-				"doctype": "Comment",
-				"comment_type": "Info",
-				"reference_doctype": "Resource Booking",
-				"reference_name": booking.get("name"),
-				"content": " {}".format(_("- Event deleted from Google Calendar.")),
-			}
-		).insert(ignore_permissions=True)
+_gcal_sync = ResourceBookingGCalSync()
 
 
 def insert_event_in_google_calendar(doc, method=None):
-	"""
-	Insert Events in Google Calendar if sync_with_google_calendar is checked.
-	"""
-	if (
-		not doc.sync_with_google_calendar
-		or doc.flags.pulled_from_google_calendar
-		or not frappe.db.exists(
-			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
-		)
-	):
-		return
-
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	event = {
-		"summary": doc.title,
-		"description": doc.notes,
-		"recurrence": [doc.rrule] if doc.repeat_this_event and doc.rrule else [],
-	}
-	event.update(
-		format_date_according_to_google_calendar(
-			doc.get("all_day", 0), get_datetime(doc.starts_on), get_datetime(doc.ends_on)
-		)
-	)
-
-	try:
-		event = google_calendar.events().insert(calendarId=doc.google_calendar_id, body=event).execute()
-		doc.db_set("google_calendar_event_id", event.get("id"), update_modified=False)
-		frappe.publish_realtime(
-			"event_synced", {"message": _("Event Synced with Google Calendar.")}, user=frappe.session.user
-		)
-	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
-		frappe.throw(
-			_("Google Calendar - Could not insert event in Google Calendar {0}, error code {1}.").format(
-				account.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_insert(doc)
 
 
 def update_event_in_google_calendar(doc, method=None):
-	"""
-	Updates Events in Google Calendar if any existing event is modified in Dokos Calendar
-	"""
-	# Workaround to avoid triggering update when Event is being inserted since
-	# creation and modified are same when inserting doc
-	if (
-		doc.flags.pulled_from_google_calendar
-		or doc.modified == doc.creation
-		or not doc.sync_with_google_calendar
-		or not frappe.db.exists(
-			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
-		)
-	):
-		return
-
-	if doc.sync_with_google_calendar and not doc.google_calendar_event_id:
-		# If sync_with_google_calendar is checked later, then insert the event rather than updating it.
-		return insert_event_in_google_calendar(doc)
-
-	google_calendar, dummy = get_google_calendar_object(doc.google_calendar)
-
-	try:
-		event = (
-			google_calendar.events()
-			.get(calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id)
-			.execute()
-		)
-		event["summary"] = doc.title
-		event["description"] = doc.notes
-		event["recurrence"] = [doc.rrule] if doc.repeat_this_event and doc.rrule else []
-		event["status"] = "cancelled" if doc.status == "Cancelled" else "confirmed"
-		event.update(
-			format_date_according_to_google_calendar(
-				doc.get("all_day", 0), get_datetime(doc.starts_on), get_datetime(doc.ends_on)
-			)
-		)
-
-		google_calendar.events().update(
-			calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id, body=event
-		).execute()
-		frappe.publish_realtime(
-			"event_synced", {"message": _("Event Synced with Google Calendar.")}, user=frappe.session.user
-		)
-	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
-		frappe.throw(
-			_("Google Calendar - Could not update Event {0} in Google Calendar, error code {1}.").format(
-				doc.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_update(doc)
 
 
 def delete_event_in_google_calendar(doc, method=None):
-	"""
-	Delete Events from Google Calendar if Resource Booking is deleted.
-	"""
-
-	if (
-		not doc.google_calendar_event_id
-		or doc.flags.pulled_from_google_calendar
-		or not doc.sync_with_google_calendar
-		or not frappe.db.exists(
-			"Google Calendar", {"name": doc.google_calendar, "push_to_google_calendar": 1}
-		)
-	):
-		return
-
-	google_calendar, account = get_google_calendar_object(doc.google_calendar)
-
-	try:
-		event = (
-			google_calendar.events()
-			.get(calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id)
-			.execute()
-		)
-		event["recurrence"] = None
-		event["status"] = "cancelled"
-
-		google_calendar.events().update(
-			calendarId=doc.google_calendar_id, eventId=doc.google_calendar_event_id, body=event
-		).execute()
-	except HttpError as err:
-		frappe.msgprint(f'{_("Google Error")}: {json.loads(err.content)["error"]["message"]}')
-		frappe.msgprint(
-			_("Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}.").format(
-				doc.name, err.resp.status
-			)
-		)
+	_gcal_sync.push_delete(doc)
 
 
 @frappe.whitelist()
