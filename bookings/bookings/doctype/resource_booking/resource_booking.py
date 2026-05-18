@@ -233,16 +233,9 @@ class ResourceBooking(Document):
 	def check_booking_notice(self):
 		"""Enforce the minimum/maximum notice configured on the Booking Availability.
 
-		Reuses `Booking Settings.role_allowed_to_skip_cart` for the exemption — that role already
-		identifies staff who create bookings on behalf of clients, which is the same audience that
-		needs to override notice windows.
-
 		Only enforced on insert. Rescheduling an existing booking does not re-check notice.
 		"""
 		if not self.is_new():
-			return
-		skip_role = frappe.db.get_single_value("Booking Settings", "role_allowed_to_skip_cart")
-		if skip_role and skip_role in frappe.get_roles():
 			return
 
 		availability = get_availability(self.booking_resource, self.uom)
