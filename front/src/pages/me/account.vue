@@ -5,7 +5,12 @@ import BPaymentMethods from "@/components/BPaymentMethods.vue";
 import BUserDetailsForm from "@/components/BUserDetailsForm.vue";
 import BUserProfilePictureForm from "@/components/BUserProfilePictureForm.vue";
 import { hasPermission } from "@/composables/usePermissions";
+import { getSessionUserInfo } from "@/composables/session";
 import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
+import { computed } from "vue";
+
+const userInfo = getSessionUserInfo();
+const showBadgesSection = computed(() => !!userInfo?.data?.has_active_badge_types);
 </script>
 
 <template>
@@ -37,10 +42,12 @@ import { BButton, BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui";
         <br />
         <br />
         <BCustomerDetailsForm v-if="hasPermission('p_read_all_invoices')" />
-        <br />
-        <br />
-        <BHeader2> Mes badges </BHeader2>
-        <BMyBadges />
+        <template v-if="showBadgesSection">
+          <br />
+          <br />
+          <BHeader2> Mes badges </BHeader2>
+          <BMyBadges />
+        </template>
         <br />
         <br />
         <BHeader2> Moyens de paiement </BHeader2>
