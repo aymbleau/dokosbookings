@@ -7,10 +7,7 @@ from frappe.utils import add_to_date, cint, escape_html, get_start_of_week_index
 from frappe.utils.data import get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
-from bookings.bookings.doctype.booking_badge.booking_badge import (
-	get_badge_grant_routes_bulk,
-	get_user_badges,
-)
+from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 from bookings.ui.utils import normalize_utc_to_system
 
@@ -208,50 +205,27 @@ def check_badges(website_item):
 		user_badges = get_user_badges(frappe.session.user)
 
 		if diff := list(set(resource_badges) - set(user_badges)):
-			# All user-controlled values are escaped in _format_missing_badges_message.
+			# Badge names are escaped inside _format_missing_badges_message.
 			frappe.throw(
-				_format_missing_badges_message(diff),
+				_format_missing_badges_message(diff, resource.route),
 				title=_("Badge required"),
 				allow_dangerous_html=True,
 			)
 
 
-def _format_missing_badges_message(missing: list[str]) -> str:
-	"""Build a user-facing message listing each missing badge with how to obtain it.
+def _format_missing_badges_message(missing: list[str], resource_route: str | None) -> str:
+	"""Build a user-facing message listing the missing badges and pointing to the resource page.
 
-	The message is HTML so the Frappe modal renders the links as clickable. The caller
-	must pass ``allow_dangerous_html=True`` to ``frappe.throw``/``msgprint``. All
-	user-controlled values (badge names, course/event titles, URLs) are escaped.
+	The resource page exposes per-badge "how to obtain" dialogs — we don't duplicate that
+	content here. The caller must pass ``allow_dangerous_html=True`` to ``frappe.throw``.
 	"""
-	from frappe.utils import format_datetime
-
-	intro = _("In order to book this resource you need the following badges:")
-	routes_by_badge = get_badge_grant_routes_bulk(missing)
-	items = []
-	for badge_type in missing:
-		routes = routes_by_badge.get(badge_type) or {"lms_course": None, "upcoming_events": []}
-		safe_badge = escape_html(badge_type)
-
-		sub_items: list[str] = []
-		if course := routes.get("lms_course"):
-			label = _('Take the course "{0}"').format(escape_html(course["title"]))
-			sub_items.append(f'<li><a href="{escape_html(course["url"])}">{label}</a></li>')
-		for event in routes["upcoming_events"]:
-			subject = escape_html(event.get("subject") or event.get("name"))
-			label = _('Attend "{0}"').format(subject)
-			if starts_on := event.get("starts_on"):
-				label += f" — {escape_html(format_datetime(starts_on))}"
-			if event.get("route"):
-				sub_items.append(f'<li><a href="/{escape_html(event["route"])}">{label}</a></li>')
-			else:
-				sub_items.append(f"<li>{label}</li>")
-
-		if sub_items:
-			items.append(f"<li><b>{safe_badge}</b><ul>{''.join(sub_items)}</ul></li>")
-		else:
-			items.append(f"<li><b>{safe_badge}</b></li>")
-
-	return intro + "<ul>" + "".join(items) + "</ul>"
+	badge_list = ", ".join(f"<b>{escape_html(b)}</b>" for b in missing)
+	if resource_route:
+		link = f'<a href="/{escape_html(resource_route)}">{_("the resource page")}</a>'
+		return _(
+			"You need the following badges to book this resource: {0}. See {1} for how to obtain them."
+		).format(badge_list, link)
+	return _("You need the following badges to book this resource: {0}.").format(badge_list)
 
 
 def _get_quantity_based_on_slot_duration(start, end, uom):
