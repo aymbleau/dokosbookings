@@ -51,9 +51,8 @@ def get_resource(route: str):
 	if resource_badges := [b.badge_type for b in resource.badges]:
 		routes_by_badge = get_badge_grant_routes_bulk(resource_badges)
 		for badge in frappe.get_all(
-			"Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name", "badge_image"]
+			"Booking Badge Type", filters={"name": ("in", resource_badges)}, fields=["name"]
 		):
-			badge.image = frappe.utils.get_url(badge.badge_image) if badge.badge_image else None
 			badge.grant_routes = routes_by_badge.get(badge.name) or {
 				"badge_type": badge.name,
 				"lms_course": None,
