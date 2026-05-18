@@ -26,6 +26,12 @@ function render_granting_events(frm) {
 	const wrapper = frm.fields_dict.granting_events_html?.$wrapper;
 	if (!wrapper) return;
 
+	// Delegated click handler — attached once per render, navigates to the linked event.
+	wrapper.off("click.granting").on("click.granting", "tr[data-href]", function (e) {
+		if ($(e.target).closest("a").length) return; // let real links handle their own clicks
+		window.location.href = $(this).data("href");
+	});
+
 	if (frm.doc.__islocal) {
 		wrapper.html(`<p class="text-muted small">${__("Save the badge type to view linked events.")}</p>`);
 		return;
@@ -53,6 +59,9 @@ function render_granting_events(frm) {
 					const starts_on = ev.starts_on
 						? frappe.datetime.str_to_user(ev.starts_on)
 						: "";
+					const published_cell = ev.published
+						? `<i class="fa fa-check" aria-label="${__("Published")}"></i>`
+						: "";
 					const status_label = ev.published
 						? ev.allow_registrations
 							? __("Open for registration")
@@ -60,25 +69,31 @@ function render_granting_events(frm) {
 						: __("Draft");
 					const status_color = ev.published && ev.allow_registrations ? "green" : "gray";
 					return `
-						<tr>
+						<tr data-href="${href}" style="cursor: pointer;">
 							<td><a href="${href}">${subject}</a></td>
 							<td>${starts_on}</td>
+							<td style="text-align: center;">${published_cell}</td>
 							<td><span class="indicator ${status_color}">${status_label}</span></td>
 						</tr>`;
 				})
 				.join("");
 
+			const label = (text) =>
+				`<span class="small" style="color: var(--gray-600);">${text}</span>`;
 			wrapper.html(`
-				<table class="table table-sm">
-					<thead>
-						<tr>
-							<th>${__("Event")}</th>
-							<th>${__("Starts On")}</th>
-							<th>${__("Status")}</th>
-						</tr>
-					</thead>
-					<tbody>${rows}</tbody>
-				</table>
+				<div class="border rounded overflow-hidden mb-4">
+					<table class="table table-sm m-0" style="border-top: 0;">
+						<thead style="background-color: var(--subtle-fg);">
+							<tr>
+								<th style="border-top: 0;">${label(__("Event"))}</th>
+								<th style="border-top: 0;">${label(__("Starts On"))}</th>
+								<th style="border-top: 0; text-align: center;">${label(__("Published"))}</th>
+								<th style="border-top: 0;">${label(__("Status"))}</th>
+							</tr>
+						</thead>
+						<tbody>${rows}</tbody>
+					</table>
+				</div>
 			`);
 		});
 }
