@@ -6,10 +6,13 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate, nowdate
+from frappe.utils import add_days, getdate, now_datetime, nowdate
 
 if TYPE_CHECKING:
 	from bookings.bookings.doctype.event_registration.event_registration import EventRegistration
+
+# Per-badge cap for the user-facing "how to obtain" dialog.
+_USER_FACING_EVENT_LIMIT = 5
 
 
 class BookingBadge(Document):
@@ -36,11 +39,9 @@ class BookingBadge(Document):
 		entry, or direct API ``insert``. The caller can still pass an explicit
 		``expiration_date`` to override.
 		"""
-		from frappe.utils import add_days
-
 		if self.expiration_date or not self.badge_type:
 			return
-		validity = frappe.db.get_value(
+		validity = frappe.get_cached_value(
 			"Booking Badge Type", self.badge_type, "default_validity_days"
 		) or 0
 		if validity > 0:
@@ -150,19 +151,12 @@ def grant_badge_from_lms_certificate(doc, method=None):
 def grant_badge_from_event_attendance(doc: "EventRegistration", method=None) -> str | None:
 	"""Auto-grant a Booking Badge when a registrant is marked as attended.
 
-	Triggered by the ``Event Registration`` ``on_update`` doc event (as a backstop) and
-	by the explicit ``mark_attended`` whitelisted method. Only acts on submitted
-	registrations with ``attended=1``, and on the 0→1 transition when invoked via the hook.
+	Called explicitly from ``mark_attended``. Defensive: only acts on submitted
+	registrations with ``attended=1`` and a known user.
 
 	Returns the granted Booking Badge name, or ``None`` when no badge is granted.
 	"""
-	if not doc.get("attended"):
-		return None
-	if not doc.get("user") or doc.docstatus != 1:
-		return None
-
-	previous = doc.get_doc_before_save()
-	if previous and previous.get("attended"):
+	if not doc.get("attended") or not doc.get("user") or doc.docstatus != 1:
 		return None
 
 	badge_type = frappe.db.get_value("Event", doc.event, "grants_badge_type")
@@ -193,8 +187,6 @@ def get_badge_grant_routes_bulk(badge_types: list[str]) -> dict[str, dict]:
 	once; calling the per-badge function in a loop produces N×3 queries. This consolidates
 	to: one Booking Badge Type fetch, one LMS Course fetch, one Event fetch.
 	"""
-	from frappe.utils import now_datetime
-
 	out: dict[str, dict] = {
 		bt: {"badge_type": bt, "lms_course": None, "upcoming_events": []} for bt in badge_types
 	}
@@ -239,7 +231,7 @@ def get_badge_grant_routes_bulk(badge_types: list[str]) -> dict[str, dict]:
 			order_by="starts_on asc",
 		):
 			bucket = events_by_badge.setdefault(event.grants_badge_type, [])
-			if len(bucket) < 5:
+			if len(bucket) < _USER_FACING_EVENT_LIMIT:
 				bucket.append(
 					{"name": event.name, "subject": event.subject, "starts_on": event.starts_on, "route": event.route}
 				)
