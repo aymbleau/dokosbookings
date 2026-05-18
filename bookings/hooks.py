@@ -212,9 +212,6 @@ doc_events = {
 			"bookings.bookings.doctype.resource_booking.resource_booking.move_booking_with_event",
 		]
 	},
-	"Event Registration": {
-		"on_update": "bookings.bookings.doctype.booking_badge.booking_badge.grant_badge_from_event_attendance",
-	},
 	"LMS Certificate": {
 		"after_insert": "bookings.bookings.doctype.booking_badge.booking_badge.grant_badge_from_lms_certificate",
 	},
