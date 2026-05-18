@@ -8,7 +8,12 @@
  "field_order": [
   "disabled",
   "badge_type",
-  "badge_image"
+  "badge_image",
+  "default_validity_days",
+  "attribution_section",
+  "lms_course",
+  "granting_events_html",
+  "add_granting_event"
  ],
  "fields": [
   {
@@ -28,6 +33,37 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "description": "If set, badges granted of this type will expire this many days after they are issued. Leave blank for no expiration.",
+   "fieldname": "default_validity_days",
+   "fieldtype": "Int",
+   "label": "Default validity (days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "attribution_section",
+   "fieldtype": "Section Break",
+   "label": "Attribution"
+  },
+  {
+   "description": "Users who complete this LMS course are automatically granted this badge.",
+   "fieldname": "lms_course",
+   "fieldtype": "Link",
+   "label": "LMS Course",
+   "options": "LMS Course"
+  },
+  {
+   "description": "Events whose attendees are automatically granted this badge.",
+   "fieldname": "granting_events_html",
+   "fieldtype": "HTML",
+   "label": "Events granting this badge"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "add_granting_event",
+   "fieldtype": "Button",
+   "label": "+ Create granting event"
   }
  ],
  "image_field": "badge_image",

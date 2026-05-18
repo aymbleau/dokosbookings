@@ -3,10 +3,11 @@ from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
+from frappe.utils import add_to_date, cint, escape_html, get_start_of_week_index, getdate, sbool
 from frappe.utils.data import get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
+from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 from bookings.ui.utils import normalize_utc_to_system
 
@@ -96,24 +97,6 @@ def book_new_slot(
 		frappe.throw(frappe._("New resource booking error"))
 
 
-# @frappe.whitelist()
-# def is_slot_available(web_item: str, start: str, end: str, all_day=0, **kwargs):
-# 	website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
-
-# 	if not website_item.published:
-# 		frappe.throw(frappe._("Not Published"))
-
-# 	ib: "ResourceBooking" = frappe.new_doc("Resource Booking")  # type: ignore
-# 	ib.item = website_item.item_code
-# 	ib.starts_on = start
-# 	ib.ends_on = end
-# 	ib.all_day = all_day
-
-# 	try:
-# 		ib.check_overlaps()
-# 	except frappe.ValidationError:
-# 		return False
-# 	return True
 
 
 @frappe.whitelist()
@@ -213,19 +196,36 @@ def check_badges(website_item):
 	if not frappe.db.exists("DocType", "Booking Resource"):
 		return
 
-	resource = frappe.get_cached_doc("Booking Resource", dict(website_item=website_item))
+	resource_name = frappe.db.get_value("Booking Resource", {"website_item": website_item})
+	if not resource_name:
+		return
+
+	resource = frappe.get_cached_doc("Booking Resource", resource_name)
 	if resource_badges := [b.badge_type for b in resource.badges]:
-		user_badges = frappe.get_all(
-			"Booking Badge",
-			filters={"user": frappe.session.user, "status": "Active", "docstatus": 1},
-			pluck="badge_type",
-			distinct=True,
-		)
+		user_badges = get_user_badges(frappe.session.user)
 
 		if diff := list(set(resource_badges) - set(user_badges)):
+			# Badge names are escaped inside _format_missing_badges_message.
 			frappe.throw(
-				_("In order to book this resource you need the following badges: {0}").format(" ,".join(diff))
+				_format_missing_badges_message(diff, resource.route),
+				title=_("Badge required"),
+				allow_dangerous_html=True,
 			)
+
+
+def _format_missing_badges_message(missing: list[str], resource_route: str | None) -> str:
+	"""Build a user-facing message listing the missing badges and pointing to the resource page.
+
+	The resource page exposes per-badge "how to obtain" dialogs — we don't duplicate that
+	content here. The caller must pass ``allow_dangerous_html=True`` to ``frappe.throw``.
+	"""
+	badge_list = ", ".join(f"<b>{escape_html(b)}</b>" for b in missing)
+	if resource_route:
+		link = f'<a href="/{escape_html(resource_route)}">{_("the resource page")}</a>'
+		return _(
+			"You need the following badges to book this resource: {0}. See {1} for how to obtain them."
+		).format(badge_list, link)
+	return _("You need the following badges to book this resource: {0}.").format(badge_list)
 
 
 def _get_quantity_based_on_slot_duration(start, end, uom):

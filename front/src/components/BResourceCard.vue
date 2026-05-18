@@ -2,6 +2,7 @@
 import { website_item_t } from "../types";
 import { strip } from "@/composables/strip";
 import { BRichCard, BRichCardBadge } from "@/dokos-ui";
+import { FeatherIcon } from "frappe-ui";
 
 defineProps<{
   itm: website_item_t;
@@ -18,6 +19,12 @@ function getCapacityText(itm?: website_item_t) {
 
 function getTitleText(itm?: website_item_t) {
   return itm.web_item_name || itm.item_name || itm.item_code || "";
+}
+
+function getBadgeRequirementText(itm: website_item_t): string {
+  const n = itm.required_badges?.length ?? 0;
+  if (!n) return "";
+  return n === 1 ? "Badge requis" : `${n} badges requis`;
 }
 </script>
 
@@ -39,6 +46,10 @@ function getTitleText(itm?: website_item_t) {
     <template #badges>
       <BRichCardBadge v-if="getCapacityText(itm)">
         {{ getCapacityText(itm) }}
+      </BRichCardBadge>
+      <BRichCardBadge v-if="itm.required_badges?.length">
+        <FeatherIcon name="award" class="!size-3 mr-1 inline" />
+        {{ getBadgeRequirementText(itm) }}
       </BRichCardBadge>
     </template>
 

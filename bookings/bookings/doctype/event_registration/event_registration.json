@@ -26,7 +26,9 @@
   "column_break_15",
   "payment_gateway",
   "payment_status",
-  "reference_no"
+  "reference_no",
+  "attendance_section",
+  "attended"
  ],
  "fields": [
   {
@@ -177,6 +179,23 @@
    "fieldname": "reference_no",
    "fieldtype": "Data",
    "label": "Reference No",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.docstatus===1",
+   "fieldname": "attendance_section",
+   "fieldtype": "Section Break",
+   "label": "Attendance",
+   "permlevel": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "description": "Set via the \"Mark Attended\" action. If the event grants a badge, it is granted to the user automatically.",
+   "fieldname": "attended",
+   "fieldtype": "Check",
+   "label": "Attended",
+   "permlevel": 1,
    "read_only": 1
   }
  ],

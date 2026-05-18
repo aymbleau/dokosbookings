@@ -41,6 +41,16 @@ frappe.ui.form.on("Event Registration", {
 
 			frm.trigger("show_linked_invoices");
 		}
+
+		if (frm.doc.docstatus === 1) {
+			if (frm.doc.attended) {
+				frm.dashboard.set_headline_alert(__("Marked attended."), "green");
+			} else {
+				frm.add_custom_button(__("Mark Attended"), () => {
+					confirmAndMarkAttended(frm);
+				}).removeClass("btn-default").addClass("btn-primary");
+			}
+		}
 	},
 	show_linked_invoices(frm) {
 		frappe
@@ -73,6 +83,61 @@ frappe.ui.form.on("Event Registration", {
 			});
 	},
 });
+
+const escapeHtml = (s) => frappe.utils.escape_html(String(s ?? ""));
+
+const confirmAndMarkAttended = async (frm) => {
+	const event_info = await frappe.db.get_value("Event", frm.doc.event, [
+		"starts_on",
+		"grants_badge_type",
+	]);
+	const { starts_on, grants_badge_type } = event_info?.message || {};
+
+	if (starts_on && frappe.datetime.str_to_obj(starts_on) > frappe.datetime.now_datetime(true)) {
+		frappe.msgprint({
+			title: __("Event has not started"),
+			message: __("You can only mark attendance once the event has started ({0}).", [
+				frappe.datetime.str_to_user(starts_on),
+			]),
+			indicator: "orange",
+		});
+		return;
+	}
+
+	const who = escapeHtml(frm.doc.user || frm.doc.email || frm.doc.name);
+	const msg = grants_badge_type
+		? __('Confirm that <b>{0}</b> attended this event? They will be granted the <b>{1}</b> badge.', [
+				who,
+				escapeHtml(grants_badge_type),
+		  ])
+		: __("Confirm that <b>{0}</b> attended this event?", [who]);
+
+	frappe.confirm(msg, () => {
+		frappe.call({
+			method: "bookings.bookings.doctype.event_registration.event_registration.mark_attended",
+			args: { name: frm.doc.name },
+			freeze: true,
+			freeze_message: __("Recording attendance..."),
+			callback: (r) => {
+				const result = r.message || {};
+				if (result.granted_badge) {
+					frappe.show_alert({
+						message: __("Attendance recorded — badge granted ({0}).", [
+							escapeHtml(result.granted_badge),
+						]),
+						indicator: "green",
+					});
+				} else {
+					frappe.show_alert({
+						message: __("Attendance recorded."),
+						indicator: "green",
+					});
+				}
+				frm.reload_doc();
+			},
+		});
+	});
+};
 
 frappe.tour["Event Registration"] = [
 	{
