@@ -235,17 +235,13 @@ class TestBadgeEnforcement(BookingsTestSuite):
 		self._act_as_test_user()
 		check_badges(self.open_resource.website_item)
 
-	def test_missing_badge_message_lists_upcoming_event(self):
-		_create_event(
-			subject="_Test Safety Training",
-			grants_badge_type=self.badge_type_name,
-			starts_on=add_to_date(nowdate(), days=2),
-		)
-
+	def test_missing_badge_message_points_to_resource_page(self):
 		self._act_as_test_user()
 		with self.assertRaises(frappe.ValidationError) as cm:
 			check_badges(self.resource.website_item)
-		self.assertIn("_Test Safety Training", str(cm.exception))
+		exc = str(cm.exception)
+		self.assertIn(self.badge_type_name, exc)
+		self.assertIn(self.resource.route, exc)
 
 
 class TestLMSCertificateGrant(BookingsTestSuite):
@@ -369,43 +365,19 @@ class TestBadgeGrantRoutes(BookingsTestSuite):
 class TestMissingBadgeMessageEscaping(BookingsTestSuite):
 	"""``_format_missing_badges_message`` escapes hostile values as defense-in-depth.
 
-	Frappe sanitises Event.subject and similar fields itself, but the formatter must
-	not rely on upstream sanitisation — LMS course titles, custom Event fields, and
-	migrated data may all carry unescaped HTML.
+	Badge names and resource routes are stored fields, but the formatter must not
+	rely on upstream sanitisation — migrated data may carry unescaped HTML.
 	"""
 
 	def test_hostile_inputs_are_escaped(self):
-		from unittest.mock import patch
-
 		from bookings.ui.api_handlers.book import _format_missing_badges_message
 
-		hostile_routes = {
-			"badge_type": "Welder",
-			"lms_course": {
-				"name": "course-1",
-				"title": '<img src=x onerror="alert(1)">',
-				"url": '/lms/courses/"><script>alert(2)</script>',
-			},
-			"upcoming_events": [
-				{
-					"name": "EV00001",
-					"subject": '<script>alert("xss")</script>',
-					"route": 'events/"><script>alert(3)</script>',
-				}
-			],
-		}
-
-		with patch(
-			"bookings.ui.api_handlers.book.get_badge_grant_routes_bulk",
-			return_value={"Welder": hostile_routes},
-		):
-			msg = _format_missing_badges_message(["Welder"])
+		hostile_badge = '<script>alert("xss")</script>'
+		hostile_route = 'evil/"><script>alert(1)</script>'
+		msg = _format_missing_badges_message([hostile_badge], hostile_route)
 
 		self.assertNotIn("<script>", msg)
-		self.assertNotIn("<img", msg)
-		self.assertNotIn('onerror="', msg)
 		self.assertIn("&lt;script&gt;", msg)
-		self.assertIn("&lt;img", msg)
 
 
 class TestMarkAttendedFutureEventGuard(BookingsTestSuite):
