@@ -12,7 +12,7 @@
   "default_validity_days",
   "attribution_section",
   "lms_course",
-  "granting_events",
+  "granting_events_html",
   "add_granting_event"
  ],
  "fields": [
@@ -55,10 +55,9 @@
   },
   {
    "description": "Events whose attendees are automatically granted this badge.",
-   "fieldname": "granting_events",
-   "fieldtype": "Table",
-   "label": "Events granting this badge",
-   "options": "Booking Badge Type Granting Event"
+   "fieldname": "granting_events_html",
+   "fieldtype": "HTML",
+   "label": "Events granting this badge"
   },
   {
    "depends_on": "eval:!doc.__islocal",
