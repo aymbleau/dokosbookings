@@ -29,7 +29,6 @@ export interface badge_grant_routes_t {
 }
 export interface required_badge_t {
   name: string
-  image?: string | null
   grant_routes?: badge_grant_routes_t
 }
 export interface booking_resource_t {

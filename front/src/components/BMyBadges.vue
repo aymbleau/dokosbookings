@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { Avatar as FAvatar, FeatherIcon, createResource } from "frappe-ui";
+import { FeatherIcon, createResource } from "frappe-ui";
 import { BBadge, BLayoutGrid } from "@/dokos-ui";
 import { computed } from "vue";
 
 interface my_badge_t {
   name: string;
   badge_type: string;
-  badge_image: string | null;
   status: "Active" | "Expired" | "Cancelled";
   expiration_date: string | null;
   creation: string;
@@ -59,7 +58,7 @@ function expiryHint(b: my_badge_t): { tone: "neutral" | "warning"; label: string
         :class="b.status === 'Active' ? 'border-green-500/40 bg-green-50/40' : 'border-gray-300 bg-gray-50/60'"
       >
         <div class="flex items-center gap-2">
-          <FAvatar shape="square" size="2xl" :image="b.badge_image" :label="b.badge_type" />
+          <FeatherIcon name="award" class="!size-6" />
           <div class="flex-1 font-medium">{{ b.badge_type }}</div>
           <BBadge v-if="b.status === 'Active'" theme="green" variant="subtle" size="md">
             <FeatherIcon name="check-circle" class="!size-3 mr-1" />

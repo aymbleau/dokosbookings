@@ -40,14 +40,6 @@ def list_my_badges() -> list[dict]:
 		fields=["name", "badge_type", "status", "expiration_date", "creation"],
 	)
 
-	type_images: dict[str, str | None] = {}
-	for badge in badges:
-		btype = badge["badge_type"]
-		if btype not in type_images:
-			img = frappe.db.get_value("Booking Badge Type", btype, "badge_image")
-			type_images[btype] = frappe.utils.get_url(img) if img else None
-		badge["badge_image"] = type_images[btype]
-
 	status_rank = {"Active": 0, "Expired": 1, "Cancelled": 2}
 	badges.sort(
 		key=lambda b: (

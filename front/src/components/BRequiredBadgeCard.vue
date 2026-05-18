@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Avatar as FAvatar, FeatherIcon, Dialog as FDialog } from "frappe-ui";
+import { FeatherIcon, Dialog as FDialog } from "frappe-ui";
 import { BRichCard } from "@/dokos-ui";
 import { required_badge_t } from "@/types";
 import { computed, ref } from "vue";
@@ -34,7 +34,7 @@ function formatDateTime(iso: string): string {
       ? 'border-green-500/40 bg-green-50 text-green-900'
       : 'border-orange-500/50 bg-orange-50 text-orange-900'"
   >
-    <FAvatar shape="square" size="md" :image="badge.image" :label="badge.name" />
+    <FeatherIcon name="award" class="!size-4" />
     <span class="font-medium">{{ badge.name }}</span>
     <FeatherIcon
       v-if="owned"
