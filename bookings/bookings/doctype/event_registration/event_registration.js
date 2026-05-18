@@ -87,28 +87,28 @@ frappe.ui.form.on("Event Registration", {
 const escapeHtml = (s) => frappe.utils.escape_html(String(s ?? ""));
 
 const confirmAndMarkAttended = async (frm) => {
-	const preview = await frappe.xcall(
-		"bookings.bookings.doctype.event_registration.event_registration.get_attendance_preview",
-		{ name: frm.doc.name }
-	);
+	const event_info = await frappe.db.get_value("Event", frm.doc.event, [
+		"starts_on",
+		"grants_badge_type",
+	]);
+	const { starts_on, grants_badge_type } = event_info?.message || {};
 
-	if (preview.event_in_future) {
+	if (starts_on && frappe.datetime.str_to_obj(starts_on) > frappe.datetime.now_datetime(true)) {
 		frappe.msgprint({
 			title: __("Event has not started"),
-			message: __(
-				"You can only mark attendance once the event has started ({0}).",
-				[frappe.datetime.str_to_user(preview.starts_on)]
-			),
+			message: __("You can only mark attendance once the event has started ({0}).", [
+				frappe.datetime.str_to_user(starts_on),
+			]),
 			indicator: "orange",
 		});
 		return;
 	}
 
-	const who = escapeHtml(preview.registrant);
-	const msg = preview.badge
+	const who = escapeHtml(frm.doc.user || frm.doc.email || frm.doc.name);
+	const msg = grants_badge_type
 		? __('Confirm that <b>{0}</b> attended this event? They will be granted the <b>{1}</b> badge.', [
 				who,
-				escapeHtml(preview.badge),
+				escapeHtml(grants_badge_type),
 		  ])
 		: __("Confirm that <b>{0}</b> attended this event?", [who]);
 
