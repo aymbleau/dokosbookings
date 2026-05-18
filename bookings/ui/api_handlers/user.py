@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import getdate
 
 from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 
@@ -41,10 +42,11 @@ def list_my_badges() -> list[dict]:
 	)
 
 	status_rank = {"Active": 0, "Expired": 1, "Cancelled": 2}
+	far_future = getdate("9999-12-31")
 	badges.sort(
 		key=lambda b: (
 			status_rank.get(b.get("status"), 99),
-			b.get("expiration_date") or "9999-12-31",
+			getdate(b.get("expiration_date")) if b.get("expiration_date") else far_future,
 		)
 	)
 	return badges
