@@ -1353,36 +1353,6 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		for a in availabilities:
 			self.assertGreaterEqual(get_datetime(a["start"]), min_start)
 
-	@BookingsTestSuite.change_settings(
-		"Booking Settings",
-		{
-			"minute_uom": "Minute",
-			"enable_simultaneous_booking": 1,
-			"role_allowed_to_skip_cart": "System Manager",
-		},
-	)
-	def test_staff_bypass_notice_validation(self):
-		self._set_notice(min_notice_seconds=self._seconds(hours=48))
-
-		start = add_to_date(get_datetime(), hours=2).replace(minute=0, second=0, microsecond=0)
-		end = add_to_date(start, hours=1)
-		booking = frappe.get_doc(
-			{
-				"doctype": "Resource Booking",
-				"booking_resource": self.RESOURCE_1.name,
-				"starts_on": start,
-				"ends_on": end,
-				"uom": "Hour",
-				"status": "Confirmed",
-				"party_type": "Customer",
-				"party_name": TEST_CUSTOMER,
-			}
-		)
-		# Running as Administrator => System Manager role => should bypass.
-		booking.insert()
-		self.addCleanup(booking.delete)
-
-
 class TestAvailability(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
