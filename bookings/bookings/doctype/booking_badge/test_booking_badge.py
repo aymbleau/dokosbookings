@@ -396,8 +396,8 @@ class TestMissingBadgeMessageEscaping(BookingsTestSuite):
 		}
 
 		with patch(
-			"bookings.ui.api_handlers.book.get_badge_grant_routes",
-			return_value=hostile_routes,
+			"bookings.ui.api_handlers.book.get_badge_grant_routes_bulk",
+			return_value={"Welder": hostile_routes},
 		):
 			msg = _format_missing_badges_message(["Welder"])
 
