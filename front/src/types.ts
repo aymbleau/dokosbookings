@@ -150,6 +150,9 @@ export interface booking_event_t {
     rate: number;
     currency: string;
   };
+  grants_badge?: {
+    name: string;
+  };
   registrations?: event_registration_t[];
   capacity_info?: event_capacity_info_t;
   category_label?: string;

@@ -5,6 +5,7 @@ import { strip } from "@/composables/strip";
 import { booking_event_t } from "@/types";
 import { computed } from "vue";
 import { BKeyValuePair, BBadge } from "@/dokos-ui";
+import { FeatherIcon } from "frappe-ui";
 
 const props = defineProps<{
   event?: booking_event_t;
@@ -61,5 +62,15 @@ const addressLink = computed(() => {
     >
       {{ shortAddress }}
     </BKeyValuePair>
+    <div
+      v-if="event.grants_badge"
+      class="mt-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 border border-green-500/40 bg-green-50 text-green-900 text-sm"
+    >
+      <FeatherIcon name="award" class="!size-4" />
+      <span>
+        <span class="opacity-75">Badge délivré : </span>
+        <span class="font-medium">{{ event.grants_badge.name }}</span>
+      </span>
+    </div>
   </template>
 </template>
