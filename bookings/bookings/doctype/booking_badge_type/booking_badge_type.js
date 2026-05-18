@@ -37,63 +37,62 @@ function render_granting_events(frm) {
 		return;
 	}
 
-	frappe.db
-		.get_list("Event", {
-			filters: { grants_badge_type: frm.doc.name },
-			fields: ["name", "subject", "starts_on", "published", "allow_registrations"],
-			order_by: "starts_on asc",
-			limit: GRANTING_EVENTS_LIMIT,
-		})
-		.then((events) => {
-			if (!events.length) {
-				wrapper.html(
-					`<p class="text-muted small">${__("No events grant this badge yet.")}</p>`
-				);
-				return;
-			}
+	// Load Event meta so frappe.get_indicator can read its `states`.
+	frappe.model.with_doctype("Event", () => {
+		frappe.db
+			.get_list("Event", {
+				filters: { grants_badge_type: frm.doc.name },
+				fields: ["name", "subject", "starts_on", "status", "published", "docstatus"],
+				order_by: "starts_on asc",
+				limit: GRANTING_EVENTS_LIMIT,
+			})
+			.then((events) => {
+				if (!events.length) {
+					wrapper.html(
+						`<p class="text-muted small">${__("No events grant this badge yet.")}</p>`
+					);
+					return;
+				}
 
-			const rows = events
-				.map((ev) => {
-					const href = frappe.utils.get_form_link("Event", ev.name);
-					const subject = frappe.utils.escape_html(ev.subject || ev.name);
-					const starts_on = ev.starts_on
-						? frappe.datetime.str_to_user(ev.starts_on)
-						: "";
-					const published_cell = ev.published
-						? `<i class="fa fa-check" aria-label="${__("Published")}"></i>`
-						: "";
-					const status_label = ev.published
-						? ev.allow_registrations
-							? __("Open for registration")
-							: __("Published")
-						: __("Draft");
-					const status_color = ev.published && ev.allow_registrations ? "green" : "gray";
-					return `
-						<tr data-href="${href}" style="cursor: pointer;">
-							<td><a href="${href}">${subject}</a></td>
-							<td>${starts_on}</td>
-							<td style="text-align: center;">${published_cell}</td>
-							<td><span class="indicator ${status_color}">${status_label}</span></td>
-						</tr>`;
-				})
-				.join("");
+				const rows = events
+					.map((ev) => {
+						const href = frappe.utils.get_form_link("Event", ev.name);
+						const subject = frappe.utils.escape_html(ev.subject || ev.name);
+						const starts_on = ev.starts_on
+							? frappe.datetime.str_to_user(ev.starts_on)
+							: "";
+						const published_cell = ev.published
+							? `<i class="fa fa-check" aria-label="${__("Published")}"></i>`
+							: "";
+						const [status_label, status_color] =
+							frappe.get_indicator({ ...ev, doctype: "Event" }) || [];
+						return `
+							<tr data-href="${href}" style="cursor: pointer;">
+								<td><a href="${href}">${subject}</a></td>
+								<td>${starts_on}</td>
+								<td style="text-align: center;">${published_cell}</td>
+								<td><span class="indicator ${status_color}">${status_label}</span></td>
+							</tr>`;
+					})
+					.join("");
 
-			const label = (text) =>
-				`<span class="small" style="color: var(--gray-600);">${text}</span>`;
-			wrapper.html(`
-				<div class="border rounded overflow-hidden mb-4">
-					<table class="table table-sm m-0" style="border-top: 0;">
-						<thead style="background-color: var(--subtle-fg);">
-							<tr>
-								<th style="border-top: 0;">${label(__("Event"))}</th>
-								<th style="border-top: 0;">${label(__("Starts On"))}</th>
-								<th style="border-top: 0; text-align: center;">${label(__("Published"))}</th>
-								<th style="border-top: 0;">${label(__("Status"))}</th>
-							</tr>
-						</thead>
-						<tbody>${rows}</tbody>
-					</table>
-				</div>
-			`);
-		});
+				const label = (text) =>
+					`<span class="small" style="color: var(--gray-600);">${text}</span>`;
+				wrapper.html(`
+					<div class="border rounded overflow-hidden mb-4">
+						<table class="table table-sm m-0" style="border-top: 0;">
+							<thead style="background-color: var(--subtle-fg);">
+								<tr>
+									<th style="border-top: 0;">${label(__("Event"))}</th>
+									<th style="border-top: 0;">${label(__("Starts On"))}</th>
+									<th style="border-top: 0; text-align: center;">${label(__("Published"))}</th>
+									<th style="border-top: 0;">${label(__("Status"))}</th>
+								</tr>
+							</thead>
+							<tbody>${rows}</tbody>
+						</table>
+					</div>
+				`);
+			});
+	});
 }
