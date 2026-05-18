@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
+from frappe.utils import add_to_date, cint, escape_html, get_start_of_week_index, getdate, sbool
 from frappe.utils.data import get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
@@ -218,8 +218,6 @@ def _format_missing_badges_message(missing: list[str]) -> str:
 	correctly. Falls back to a plain list when no grant route exists for a badge.
 	All user-controlled values (badge names, course/event titles, URLs) are escaped.
 	"""
-	from frappe.utils import escape_html
-
 	lines = [_("In order to book this resource you need the following badges:")]
 	routes_by_badge = get_badge_grant_routes_bulk(missing)
 	for badge_type in missing:
