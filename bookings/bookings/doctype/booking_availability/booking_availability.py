@@ -28,6 +28,8 @@ class BookingAvailability(Document):
 
 		slots: DF.Table[BookingAvailabilitySlot]
 		title: DF.Data
+		minimum_notice: DF.Duration | None
+		maximum_notice: DF.Duration | None
 		exceptions: DF.Table[BookingAvailabilityException]
 	# end: auto-generated types
 
