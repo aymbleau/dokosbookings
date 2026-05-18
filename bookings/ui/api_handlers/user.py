@@ -7,12 +7,15 @@ from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badge
 @frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_user_info():
 	user = frappe.session.user
-	info = {"badges": []}
+	info = {"badges": [], "has_active_badge_types": False}
 
 	if user == "Guest":
 		return info
 
 	info["badges"] = get_user_badges(user)
+	info["has_active_badge_types"] = bool(
+		frappe.db.exists("Booking Badge Type", {"disabled": 0})
+	)
 	info["roles"] = frappe.get_roles(user)
 	info["can_create_guide"] = frappe.has_permission("Bookings Creation Guide", "create")
 
