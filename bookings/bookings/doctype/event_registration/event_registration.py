@@ -609,27 +609,6 @@ def mark_attended(name: str) -> dict:
 
 
 @frappe.whitelist()
-def get_attendance_preview(name: str) -> dict:
-	"""Return what `mark_attended` will do for this registration, for confirmation UI."""
-	from frappe.utils import get_datetime, now_datetime
-
-	doc = frappe.get_doc("Event Registration", name)
-	doc.check_permission("read")
-	event_info = frappe.db.get_value(
-		"Event", doc.event, ["grants_badge_type", "starts_on"], as_dict=True
-	) or {}
-	starts_on = event_info.get("starts_on")
-	in_future = bool(starts_on and get_datetime(starts_on) > now_datetime())
-	return {
-		"registrant": doc.get("user") or doc.email or doc.name,
-		"badge": event_info.get("grants_badge_type"),
-		"already_attended": bool(doc.attended),
-		"event_in_future": in_future,
-		"starts_on": starts_on.isoformat() if starts_on else None,
-	}
-
-
-@frappe.whitelist()
 def get_attendance_roster(event: str) -> list[dict]:
 	"""Return submitted registrations not yet marked attended, for bulk-mark dialog."""
 	if not frappe.has_permission("Event Registration", ptype="write"):
