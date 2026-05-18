@@ -10,14 +10,13 @@ from typing import TYPE_CHECKING
 import frappe
 from erpnext import get_default_company
 from frappe.tests.utils import make_test_records_for_doctype
-from frappe.utils import add_to_date, get_datetime, getdate
+from frappe.utils import add_to_date, get_datetime, get_time, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
+	ResourceBookingGCalSync,
 	get_availabilities,
 	get_booking_count,
 	get_calendar_resource,
-	insert_event_to_calendar,
-	update_event_in_calendar,
 )
 from bookings.tests.utils import BookingsTestSuite
 
@@ -860,6 +859,125 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			booking.reload()
 			self.assertEqual(booking.status, "Cancelled")
 
+	def test_set_title_respects_field_visibility_and_portal_flag(self):
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)
+		dt_end = add_to_date(dt_start, hours=1)
+
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": dt_start,
+				"ends_on": dt_end,
+				"user": TEST_USER_1,
+				"uom": "Hour",
+			}
+		)
+
+		title_field = booking.meta.get_field("title")
+		original_hidden = title_field.hidden
+
+		booking.set_title()
+		self.assertTrue(booking.title, "Title should be auto-generated when field is hidden (desk default)")
+
+		try:
+			booking.title = None
+			title_field.hidden = 0
+
+			booking.set_title()
+			self.assertFalse(
+				booking.title,
+				"Desk bookings must keep manual title entry when field is visible",
+			)
+
+			booking.flags.from_portal = True
+			booking.set_title()
+			self.assertTrue(
+				booking.title,
+				"Portal bookings must auto-generate title even when field is visible",
+			)
+			self.assertIn(
+				self.RESOURCE_1.name,
+				booking.title or "",
+				"Portal-generated title must include the resource name",
+			)
+
+			# Mirror the real portal insert: only `item` is passed, booking_resource
+			# is linked later by the set_link_to_resource validate hook.
+			portal_booking = frappe.get_doc(
+				{
+					"doctype": "Resource Booking",
+					"item": self.ITEM_BOOKABLE_1.name,
+					"starts_on": dt_start,
+					"ends_on": dt_end,
+					"user": TEST_USER_1,
+					"uom": "Hour",
+				}
+			)
+			portal_booking.flags.from_portal = True
+			portal_booking.set_title()
+			self.assertIn(
+				self.RESOURCE_1.name,
+				portal_booking.title or "",
+				"Portal title must resolve booking_resource from item when not yet linked",
+			)
+		finally:
+			title_field.hidden = original_hidden
+
+	def test_hour_slot_offered_in_non_aligned_free_window(self):
+		"""Regression for dokos/bookings#121: a 14:30-16:00 gap must offer the 15:00-16:00 slot under UOM=Hour."""
+		from bookings.bookings.doctype.resource_booking.resource_booking import (
+			ResourceBookingAvailabilities,
+		)
+
+		av = ResourceBookingAvailabilities(
+			resource=self.RESOURCE_1.name,
+			start=getdate(),
+			end=add_to_date(getdate(), days=1),
+			uom="Hour",
+		)
+
+		dt_base = datetime.combine(getdate(), datetime.min.time())
+		line = {
+			"start": dt_base.replace(hour=8),
+			"end": dt_base.replace(hour=18),
+			"base_start": dt_base.replace(hour=8),
+			"whole": False,
+		}
+		scheduled_items = [
+			{
+				"name": "_TestBlocker1",
+				"starts_on": dt_base.replace(hour=8),
+				"ends_on": dt_base.replace(hour=14, minute=30),
+				"user": "Administrator",
+				"status": "Confirmed",
+			},
+			{
+				"name": "_TestBlocker2",
+				"starts_on": dt_base.replace(hour=16),
+				"ends_on": dt_base.replace(hour=18),
+				"user": "Administrator",
+				"status": "Confirmed",
+			},
+		]
+
+		slots = list(av._get_all_slots(line, True, scheduled_items))
+		starts = {s["starts_on"].strftime("%H:%M") for s in slots}
+		self.assertIn(
+			"15:00",
+			starts,
+			f"Expected 15:00 slot in the 14:30-16:00 gap, got: {sorted(starts)}",
+		)
+
+		for slot in slots:
+			start, end = slot["starts_on"], slot["ends_on"]
+			if start.time() >= get_time("14:30") and start.time() < get_time("16:00"):
+				self.assertLessEqual(
+					end,
+					dt_base.replace(hour=16),
+					f"Slot {start}-{end} overflows the 14:30-16:00 free window",
+				)
+
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@BookingsTestSuite.change_settings(
@@ -1552,7 +1670,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 			"start": {"dateTime": "2026-04-01T10:00:00+02:00", "timeZone": "Europe/Paris"},
 			"end": {"dateTime": "2026-04-01T11:00:00+02:00", "timeZone": "Europe/Paris"},
 		}
-		insert_event_to_calendar(self.GCAL, event)
+		ResourceBookingGCalSync().pull_insert(self.GCAL, event)
 
 		booking = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event["id"]})
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
@@ -1581,7 +1699,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 			"start": {"dateTime": "2026-04-02T14:00:00+02:00", "timeZone": "Europe/Paris"},
 			"end": {"dateTime": "2026-04-02T15:00:00+02:00", "timeZone": "Europe/Paris"},
 		}
-		update_event_in_calendar(self.GCAL, event)
+		ResourceBookingGCalSync().pull_update(self.GCAL, event)
 
 		booking.reload()
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)

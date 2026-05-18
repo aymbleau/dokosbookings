@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTimeRange } from "@/composables/datetime";
+import { formatDateTimeRange, ymd } from "@/composables/datetime";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import StatusBadge from "@/components/list/StatusBadge.vue";
@@ -10,7 +10,7 @@ import { ListView, createListResource } from "frappe-ui";
 import { h, watch } from "vue";
 import { useRouter } from "vue-router";
 
-const nowDate = new Date().toISOString().slice(0, 10);
+const nowDate = ymd(new Date());
 
 const COLUMNS = [
   {

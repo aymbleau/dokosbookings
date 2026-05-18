@@ -470,6 +470,10 @@ def send_weekly_event_digest(force=False):
 	settings = frappe.get_single("Booking Settings")
 	if not settings.weekly_digest_enabled:
 		return
+	
+	if not force and (not settings.weekly_digest_week_day or not settings.weekly_digest_day_hour):
+		return
+
 
 	if not force and settings.weekly_digest_week_day and settings.weekly_digest_day_hour:
 		from frappe.utils import now_datetime

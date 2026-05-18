@@ -256,6 +256,7 @@ override_doctype_dashboards = {
 	"User": "bookings.controllers.user.get_dashboard_data",
 	"Event": "bookings.overrides.event.get_dashboard_data",
 	"Item": "bookings.overrides.item.get_dashboard_data",
+	"Customer": "bookings.overrides.customer.get_dashboard_data",
 }
 
 
@@ -330,11 +331,7 @@ export_python_type_annotations = True
 get_availability = "bookings.bookings.utils.calendar.get_availability"
 
 gcalendar_integrations = {
-	"Resource Booking": {
-		"pull_insert": "bookings.bookings.doctype.resource_booking.resource_booking.insert_event_to_calendar",
-		"pull_update": "bookings.bookings.doctype.resource_booking.resource_booking.update_event_in_calendar",
-		"pull_delete": "bookings.bookings.doctype.resource_booking.resource_booking.cancel_event_in_calendar",
-	}
+	"Resource Booking": "bookings.bookings.doctype.resource_booking.resource_booking.ResourceBookingGCalSync",
 }
 
 auto_reconciliation_methods = [

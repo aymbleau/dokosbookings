@@ -81,6 +81,7 @@ def book_new_slot(
 		}
 
 		doc = frappe.get_doc(params)
+		doc.flags.from_portal = True
 		custform_apply_extras(doc, extras, website_item.name)  # type: ignore
 		doc.insert(ignore_permissions=True)
 

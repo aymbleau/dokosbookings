@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate, formatDateShort } from "@/composables/datetime";
+import { formatDate, formatDateShort, ymd } from "@/composables/datetime";
 import { BButton, BInput } from "@/dokos-ui";
 import { watchImmediate } from "@vueuse/core";
 import { Dialog as FDialog, createResource } from "frappe-ui";
@@ -37,7 +37,7 @@ watch(
 const atDateDate = ref(new Date());
 const atDate = computed<string>({
   get() {
-    return atDateDate.value.toISOString().split("T")[0];
+    return ymd(atDateDate.value);
   },
   set(v: string) {
     atDateDate.value = new Date(v);

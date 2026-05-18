@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from webshop.webshop.shopping_cart.cart import get_party
-
+import json
 from bookings import __version__
 
 no_cache = 1
@@ -18,8 +18,11 @@ def get_context(context):
 		get_party()
 		frappe.db.commit() # nosemgrep
 
-	return context
 
+	messages = frappe.translate.get_translations_from_apps(frappe.local.lang, ["frappe", "bookings"])
+	context.translated_messages = json.dumps(messages)
+
+	return context
 
 @frappe.whitelist(methods=["POST"], allow_guest=True)
 def get_context_for_dev():
@@ -27,8 +30,9 @@ def get_context_for_dev():
 		frappe.throw(_("This method is only meant for developer mode"))
 	return get_boot()
 
-
 def get_boot():
+	
+	messages = frappe.translate.get_translations_from_apps(frappe.local.lang, ["frappe", "bookings"])
 	return frappe._dict(
 		{
 			"frappe_version": frappe.__version__,
@@ -37,6 +41,7 @@ def get_boot():
 			"read_only_mode": frappe.flags.read_only,
 			"csrf_token": frappe.sessions.get_csrf_token(),
 			"favicon": get_favicon(),
+			"translated_messages": json.dumps(messages),
 		}
 	)
 

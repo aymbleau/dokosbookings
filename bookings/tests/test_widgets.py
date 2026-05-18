@@ -363,8 +363,9 @@ def create_widget_test_data():
 	]
 
 	for r in resources:
-		if frappe.db.exists("Booking Resource", {"label": r["label"]}):
-			frappe.delete_doc("Booking Resource", frappe.db.get_value("Booking Resource", {"label": r["label"]}), force=True)
+		existing = frappe.db.exists("Booking Resource", {"label": r["label"]})
+		if existing:
+			frappe.delete_doc("Booking Resource", existing, ignore_permissions=True, force=True)
 		
 		item_code = f'{r["label"]} (Bookings)'
 		if frappe.db.exists("Website Item", {"item_code": item_code}):
@@ -376,5 +377,4 @@ def create_widget_test_data():
 			frappe.get_doc(r).insert(ignore_if_duplicate=True)
 		except frappe.DuplicateEntryError:
 			pass
-	
 	frappe.db.commit()
