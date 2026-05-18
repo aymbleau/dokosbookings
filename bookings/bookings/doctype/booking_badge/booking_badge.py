@@ -54,7 +54,7 @@ class BookingBadge(Document):
 		if self.has_this_badge():
 			frappe.throw(_("This user is already linked to a valid version of this badge."))
 
-		if self.expiration_date and self.expiration_date < nowdate():
+		if self.expiration_date and getdate(self.expiration_date) < getdate():
 			self.status = "Expired"
 		else:
 			self.status = "Active"
