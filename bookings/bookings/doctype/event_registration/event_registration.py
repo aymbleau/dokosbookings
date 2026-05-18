@@ -626,11 +626,8 @@ def bulk_mark_attended(event: str, names) -> dict:
 	"""Mark a subset of an event's submitted registrations as attended and grant the badge.
 
 	Scoped to a single event by design: the bulk dialog is opened from one Event form
-	and lists that event's roster. The whole batch shares ``starts_on`` and
-	``grants_badge_type``, so we validate the event once instead of per row.
+	and lists that event's roster. We validate the event once instead of per row.
 	"""
-	from frappe.utils import add_days, nowdate
-
 	from bookings.bookings.doctype.booking_badge.booking_badge import _grant_badge
 
 	if isinstance(names, str):
@@ -643,16 +640,7 @@ def bulk_mark_attended(event: str, names) -> dict:
 
 	_ensure_event_started(event)
 
-	event_info = frappe.db.get_value(
-		"Event", event, ["grants_badge_type"], as_dict=True
-	) or frappe._dict()
-	badge_type = event_info.get("grants_badge_type")
-	validity = (
-		frappe.db.get_value("Booking Badge Type", badge_type, "default_validity_days")
-		if badge_type
-		else 0
-	) or 0
-	expiration = add_days(nowdate(), validity) if validity > 0 else None
+	badge_type = frappe.db.get_value("Event", event, "grants_badge_type")
 
 	rows = frappe.get_all(
 		"Event Registration",
@@ -671,7 +659,8 @@ def bulk_mark_attended(event: str, names) -> dict:
 		frappe.db.set_value("Event Registration", row.name, "attended", 1, update_modified=False)
 		marked += 1
 
-		if badge_type and row.user and _grant_badge(row.user, badge_type, expiration_date=expiration):
+		# Default validity is applied by ``BookingBadge.before_insert``.
+		if badge_type and row.user and _grant_badge(row.user, badge_type):
 			granted += 1
 
 	return {"marked": marked, "skipped": skipped, "granted": granted}
