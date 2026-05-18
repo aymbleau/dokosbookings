@@ -26,6 +26,7 @@ from frappe.utils import (
 	cint,
 	date_diff,
 	flt,
+	format_duration,
 	get_datetime,
 	get_time,
 	getdate,
@@ -65,6 +66,8 @@ if TYPE_CHECKING:
 		calendar: list[schedule_line_t]
 		name: str | None
 		minimum_duration_in_seconds: int | None  # Minimal duration of a slot in seconds.
+		minimum_notice_in_seconds: int  # Minimum delay between now and the booking start.
+		maximum_notice_in_seconds: int  # Maximum delay between now and the booking start. 0 = unlimited.
 
 	class prepared_schedule_line_t(TypedDict):
 		start: datetime.datetime
@@ -214,6 +217,8 @@ class ResourceBooking(Document):
 		if get_datetime(self.starts_on) > get_datetime(self.ends_on):  # type: ignore
 			frappe.throw(_("Please make sure the end time is greater than the start time"))
 
+		self.check_booking_notice()
+
 		if not self.color:
 			self.color = frappe.db.get_value("Booking Resource", self.booking_resource, "calendar_color")  # type: ignore
 
@@ -221,6 +226,36 @@ class ResourceBooking(Document):
 			self.party_type, self.party_name = get_corresponding_party(self.user)
 
 		self.check_overlaps()
+
+	def check_booking_notice(self):
+		"""Enforce the minimum/maximum notice configured on the Booking Availability.
+
+		Only enforced on insert. Rescheduling an existing booking does not re-check notice.
+		"""
+		if not self.is_new():
+			return
+
+		availability = get_availability(self.booking_resource, self.uom)
+		min_notice = cint(availability.get("minimum_notice_in_seconds"))
+		max_notice = cint(availability.get("maximum_notice_in_seconds"))
+		if not (min_notice or max_notice):
+			return
+
+		starts_on = get_datetime(self.starts_on)
+		now_dt = now_datetime()
+
+		if min_notice and starts_on < now_dt + timedelta(seconds=min_notice):
+			frappe.throw(
+				_("This resource requires a minimum notice of {0} before booking.").format(
+					format_duration(min_notice)
+				)
+			)
+		if max_notice and starts_on > now_dt + timedelta(seconds=max_notice):
+			frappe.throw(
+				_("This resource cannot be booked more than {0} in advance.").format(
+					format_duration(max_notice)
+				)
+			)
 
 	def check_overlaps(self):
 		overlapping_bookings = self.get_overlapping_bookings()
@@ -953,10 +988,14 @@ class ResourceBookingAvailabilities:
 		if not self.init or not self.finish:
 			return []
 
+		effective_finish = self.finish
+		if self._max_allowed_start and self._max_allowed_start < effective_finish:
+			effective_finish = self._max_allowed_start
+
 		output = []
 
 		seen: set[str] = set()
-		for dt in daterange_including_start(self.init, self.finish):
+		for dt in daterange_including_start(self.init, effective_finish):
 			# For each day, get the available slots
 			for slot in self._check_availability(dt):
 				slot_id = slot.get("id")
@@ -974,7 +1013,7 @@ class ResourceBookingAvailabilities:
 			eng = AvailabilityExceptionEngine(cal_name)
 
 			for op in eng.get_operations():
-				if op.dt_start > self.finish or op.dt_end < self.init:
+				if op.dt_start > effective_finish or op.dt_end < self.init:
 					continue
 				if op.type == "+":
 					sch: prepared_schedule_line_t = {
@@ -984,10 +1023,18 @@ class ResourceBookingAvailabilities:
 						"whole": False,
 					}
 					slots = self._get_availability_from_schedule([sch])
-					slots = eng.filter_keep_in_range(self.init, self.finish, slots)
+					slots = eng.filter_keep_in_range(self.init, effective_finish, slots)
 					output.extend(slots)
 				elif op.type == "-":
 					output = eng.filter_from_op(op, output)
+
+		# Also filter slots added by `+` exception operations, which bypass the
+		# day iteration and its _min_allowed_start-shifted dt_now.
+		if self.minimum_notice_in_seconds or self._max_allowed_start:
+			output = [
+				s for s in output
+				if self._min_allowed_start <= get_datetime(s.get("start")) <= (self._max_allowed_start or get_datetime(s.get("start")))
+			]
 
 		if self.limit:
 			output = output[: self.limit]
@@ -1001,6 +1048,24 @@ class ResourceBookingAvailabilities:
 	def minimum_duration_in_seconds(self):
 		return frappe.cint(self.item_calendar.get("minimum_duration_in_seconds") or 1)
 
+	@cached_property
+	def minimum_notice_in_seconds(self) -> int:
+		return cint(self.item_calendar.get("minimum_notice_in_seconds"))
+
+	@cached_property
+	def maximum_notice_in_seconds(self) -> int:
+		return cint(self.item_calendar.get("maximum_notice_in_seconds"))
+
+	@cached_property
+	def _min_allowed_start(self) -> datetime.datetime:
+		return now_datetime() + timedelta(seconds=self.minimum_notice_in_seconds)
+
+	@cached_property
+	def _max_allowed_start(self) -> datetime.datetime | None:
+		if not self.maximum_notice_in_seconds:
+			return None
+		return now_datetime() + timedelta(seconds=self.maximum_notice_in_seconds)
+
 	def _check_availability(self, date):
 		date = getdate(date)
 		if not date:
@@ -1012,7 +1077,8 @@ class ResourceBookingAvailabilities:
 	def generate_schedules_for_date(self, date: datetime.date):
 		day = calendar.day_name[date.weekday()]
 
-		dt_now = now_datetime()
+		# Shift "now" by the minimum notice so earlier slots are skipped like past ones.
+		dt_now = self._min_allowed_start
 		if cal := self.item_calendar["calendar"]:
 			schedule_for_the_day = filter(lambda x: x.get("day") == day, cal)
 			for line in schedule_for_the_day:
@@ -1573,9 +1639,17 @@ def get_availability(resource: str | None = None, uom: str | None = None) -> "av
 				"calendar": lines,  # type: ignore
 				"name": str(calendar.name),
 				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
+				"minimum_notice_in_seconds": cint(calendar.get("minimum_notice")),
+				"maximum_notice_in_seconds": cint(calendar.get("maximum_notice")),
 			}
 
-	return {"type": "Daily", "calendar": [], "name": None}  # type: ignore
+	return {
+		"type": "Daily",
+		"calendar": [],
+		"name": None,
+		"minimum_notice_in_seconds": 0,
+		"maximum_notice_in_seconds": 0,
+	}  # type: ignore
 
 
 def get_uom_in_minutes(uom=None, minute_uom=None):
