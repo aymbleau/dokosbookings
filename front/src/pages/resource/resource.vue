@@ -8,7 +8,7 @@ import BXEditBoundary from "@/components/edit/BXEditBoundary.vue";
 import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
-import BResourceBadge from "@/components/BResourceBadge.vue";
+import BRequiredBadgeCard from "@/components/BRequiredBadgeCard.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
 import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
@@ -88,14 +88,17 @@ const can_be_booked = computed(() => {
   return res.data?.prices?.length && !missing_badges.value.length
 })
 
+const owned_badge_names = computed<string[]>(() => userInfo?.data?.badges ?? []);
+
 const missing_badges = computed(() => {
-  const required_badges = res.data?.badges;
-  return required_badges?.filter((badge) => {
-    if (!userInfo?.data?.badges.includes(badge.name)) {
-      return badge;
-    }
-  }) ?? [];
+  return (res.data?.badges ?? []).filter(
+    (badge) => !owned_badge_names.value.includes(badge.name),
+  );
 })
+
+function isOwned(badge: { name: string }) {
+  return owned_badge_names.value.includes(badge.name);
+}
 
 const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 </script>
@@ -126,8 +129,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
           >
             Réserver
           </BButton>
-          <!-- <BSaveButton v-model="saved" /> -->
-          <!-- <BShareButton /> -->
         </BHeaderActions>
       </BHeader>
 
@@ -139,23 +140,10 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         />
       </section>
 
-      <!-- <section>
-        <div class="grid gap-2" style="grid-template-rows: repeat(1, 100px); grid-template-columns: 1fr 2fr;">
-          <BButton theme="blue" variant="soft" size="xl" class="hover:shadow-2xl">
-            <div class="grow text-center font-light tracking-normal text-[4vmin]">Réserver</div>
-          </BButton>
-          <BButton theme="blue" variant="soft" size="xl" class="relative hover:shadow-2xl">
-            <div class="absolute inset-0 flex rounded overflow-hidden">
-              <img class="object-cover w-full" :src="image">
-            </div>
-            <div class="absolute inset-0 rounded grid place-items-center bg-black/50">
-              <div class="font-light tracking-normal text-[4vmin] text-white">
-                Voir les photos
-              </div>
-            </div>
-          </BButton>
-        </div>
-      </section> -->
+      <BAlert v-if="missing_badges.length" icon="lock" theme="orange">
+        Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
+      </BAlert>
+
 
       <section v-if="res.data?.html_description">
         <BXEditBoundary
@@ -185,17 +173,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BXEditBoundary>
       </section>
 
-      <section v-if="missing_badges?.length">
-        <BHeader2 class="mb-1">{{ "Badges nécessaires" }}</BHeader2>
-        <div>Il vous manque les badges suivants pour pouvoir réserver cette ressource :</div>
-        <BLayoutGrid>
-          <BResourceBadge
-            v-for="badge in missing_badges"
-            v-bind="badge"
-          />
-        </BLayoutGrid>
-      </section>
-
       <section v-if="res.data?.services?.length">
         <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
         <BLayoutGrid>
@@ -206,7 +183,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BLayoutGrid>
       </section>
 
-      <section v-if="res.data?.prices?.length && !missing_badges.length">
+      <section v-if="res.data?.prices?.length">
         <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
         <BLayoutGrid>
           <BResourcePrice
@@ -221,27 +198,32 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BLayoutGrid>
       </section>
 
-      <section v-else-if="!res.data?.prices?.length && !missing_badges.length">
+      <section v-else>
         <BAlert icon="info" theme="gray">
           Cette ressource n'est pas encore disponible à la réservation.
         </BAlert>
       </section>
 
-      <!-- <section v-if="res.data">
-        <BHeader2 class="mb-1">
-          Choisissez un tarif
-        </BHeader2>
-        <BLayoutGrid>
-          <BResourcePrice :selected="selectedUom == price.from_uom" @click="selectedUom = price.from_uom" v-for="price in res.data?.prices" :price="price" />
-        </BLayoutGrid>
-        <br>
-        <BResourceBookingPicker
-          v-model:dateRangeStart="dateRangeStart"
-          v-model:bookingStart="dateRangeStart"
-          v-model:uom="selectedUom"
-          :resource="res.data"
-        />
-      </section> -->
+      <section v-if="res.data?.badges?.length">
+        <BHeader2 class="mb-1">Badges nécessaires</BHeader2>
+        <div v-if="missing_badges.length" class="mb-2 text-sm text-gray-700">
+          Il vous manque
+          {{ missing_badges.length === 1 ? "le badge suivant" : "les badges suivants" }}
+          pour pouvoir réserver cette ressource :
+        </div>
+        <div v-else class="mb-2 text-sm text-gray-600">
+          Vous disposez de tous les badges nécessaires pour cette ressource.
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <BRequiredBadgeCard
+            v-for="badge in res.data.badges"
+            :key="badge.name"
+            :badge="badge"
+            :owned="isOwned(badge)"
+          />
+        </div>
+      </section>
+
 
       <section>
         <BHeader2 class="mb-1" v-show="res.data?.schedule?.length"> Horaires </BHeader2>
@@ -281,7 +263,6 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         </BAlert>
       </section>
 
-      <!-- <pre class="text-2xs">{{ JSON.stringify(res.data, null, 2) }}</pre> -->
     </BLayoutPage>
   </BLayout>
 </template>

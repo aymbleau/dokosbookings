@@ -58,3 +58,4 @@ from bookings.ui.api_handlers.resource_group import get_resource_group, list_res
 from bookings.ui.api_handlers.settings import get_all_settings
 from bookings.ui.api_handlers.shopping_cart import get_cart
 from bookings.ui.api_handlers.social import list_published_profiles
+from bookings.ui.api_handlers.user import list_my_badges
