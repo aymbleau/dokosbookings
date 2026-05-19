@@ -212,6 +212,9 @@ doc_events = {
 			"bookings.bookings.doctype.resource_booking.resource_booking.move_booking_with_event",
 		]
 	},
+	"LMS Certificate": {
+		"after_insert": "bookings.bookings.doctype.booking_badge.booking_badge.grant_badge_from_lms_certificate",
+	},
 	"Google Calendar": {
 		"on_update": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_resource",
 		"on_trash": "bookings.bookings.doctype.resource_booking.resource_booking.register_google_calendar_resource",

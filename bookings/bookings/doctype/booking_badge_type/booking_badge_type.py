@@ -15,7 +15,9 @@ class BookingBadgeType(Document):
 
 		badge_image: DF.AttachImage | None
 		badge_type: DF.Data | None
+		default_validity_days: DF.Int
 		disabled: DF.Check
+		lms_course: DF.Link | None
 	# end: auto-generated types
 
 	def validate(self):

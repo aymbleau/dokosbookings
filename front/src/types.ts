@@ -20,6 +20,16 @@ export interface website_item_t {
   wished: 0 | 1
   formatted_resource_price?: string
   formatted_number_of_seats?: string
+  required_badges?: { name: string }[]
+}
+export interface badge_grant_routes_t {
+  badge_type: string
+  lms_course?: { name: string; title: string; url: string } | null
+  upcoming_events?: { name: string; subject: string; starts_on: string; route: string }[]
+}
+export interface required_badge_t {
+  name: string
+  grant_routes?: badge_grant_routes_t
 }
 export interface booking_resource_t {
   name: string
@@ -32,7 +42,7 @@ export interface booking_resource_t {
   html_description: string
   services: any[]
   schedule: any[]
-  badges: any[]
+  badges: required_badge_t[]
   prices: booking_resource_price_t[]
   contracts: booking_resource_contract_t[]
   website_item_data: {
@@ -138,6 +148,9 @@ export interface booking_event_t {
     item_code: string;
     rate: number;
     currency: string;
+  };
+  grants_badge?: {
+    name: string;
   };
   registrations?: event_registration_t[];
   capacity_info?: event_capacity_info_t;

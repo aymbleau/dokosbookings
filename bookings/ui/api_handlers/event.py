@@ -185,6 +185,9 @@ def get_event(id: str) -> event_t:
 			"label": frappe.get_cached_value("Booking Event Category", v, "label"),
 		}
 
+	if grants_badge_type := doc.get("grants_badge_type"):
+		out["grants_badge"] = {"name": grants_badge_type}
+
 	if (party := ui_get_party()) and (item_code := doc.get("registration_item_code")):
 		price_list: str = get_default_price_list(party) or get_shopping_cart_settings().price_list
 		args = frappe._dict(

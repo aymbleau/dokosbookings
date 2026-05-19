@@ -70,6 +70,7 @@ class EventRegistration(Document):
 
 		amended_from: DF.Link | None
 		amount: DF.Currency
+		attended: DF.Check
 		company: DF.Link | None
 		contact: DF.Link | None
 		customer: DF.Link | None
@@ -156,7 +157,6 @@ class EventRegistration(Document):
 		event_info = frappe.db.get_value(
 			"Event", self.event, ["allow_registrations", "max_number_of_registrations"], as_dict=True
 		)
-		max_number_of_registrations = int(event_info["max_number_of_registrations"] or 0)
 		max_number_of_registrations = int(event_info["max_number_of_registrations"] or 0)
 
 		if not event_info["allow_registrations"]:  # no limit
@@ -570,6 +570,102 @@ def mark_as_refunded(name: str):
 		doc.db_set("payment_status", "Refunded")
 
 
+def _ensure_event_started(event: str):
+	"""Reject attendance marking for events that have not yet started."""
+	from frappe.utils import get_datetime, now_datetime
+
+	starts_on = frappe.db.get_value("Event", event, "starts_on")
+	if starts_on and get_datetime(starts_on) > now_datetime():
+		frappe.throw(
+			_("Cannot mark attendance: this event has not started yet."),
+			title=_("Event has not started"),
+		)
+
+
+@frappe.whitelist()
+def mark_attended(name: str) -> dict:
+	"""Mark a submitted Event Registration as attended and grant the linked badge.
+
+	Returns a small dict reporting the granted badge (if any), so the form can show feedback.
+	The badge grant is invoked explicitly here rather than relying on the ``on_update`` hook —
+	this guarantees the side-effect happens regardless of the save path.
+	"""
+	from bookings.bookings.doctype.booking_badge.booking_badge import grant_badge_from_event_attendance
+
+	doc: EventRegistration = frappe.get_doc("Event Registration", name)
+	doc.check_permission("write")
+
+	if doc.docstatus != 1:
+		frappe.throw(_("Only submitted registrations can be marked attended."))
+	if doc.attended:
+		return {"already_attended": True, "granted_badge": None}
+
+	_ensure_event_started(doc.event)
+
+	doc.db_set("attended", 1)
+	doc.reload()
+	granted = grant_badge_from_event_attendance(doc)
+	return {"already_attended": False, "granted_badge": granted}
+
+
+@frappe.whitelist()
+def get_attendance_roster(event: str) -> list[dict]:
+	"""Return submitted registrations not yet marked attended, for bulk-mark dialog."""
+	if not frappe.has_permission("Event Registration", ptype="write"):
+		raise frappe.PermissionError
+	return frappe.get_all(
+		"Event Registration",
+		filters={"event": event, "docstatus": 1, "attended": 0},
+		fields=["name", "first_name", "last_name", "email", "user"],
+		order_by="last_name asc, first_name asc",
+	)
+
+
+@frappe.whitelist()
+def bulk_mark_attended(event: str, names) -> dict:
+	"""Mark a subset of an event's submitted registrations as attended and grant the badge.
+
+	Scoped to a single event by design: the bulk dialog is opened from one Event form
+	and lists that event's roster. We validate the event once instead of per row.
+	"""
+	from bookings.bookings.doctype.booking_badge.booking_badge import _grant_badge
+
+	if isinstance(names, str):
+		names = frappe.parse_json(names)
+	if not isinstance(names, list) or not names:
+		frappe.throw(_("Invalid registration list"))
+
+	if not frappe.has_permission("Event Registration", ptype="write"):
+		raise frappe.PermissionError
+
+	_ensure_event_started(event)
+
+	badge_type = frappe.db.get_value("Event", event, "grants_badge_type")
+
+	rows = frappe.get_all(
+		"Event Registration",
+		filters={"name": ("in", names), "event": event},
+		fields=["name", "docstatus", "attended", "user"],
+	)
+
+	marked = 0
+	skipped = 0
+	granted = 0
+	for row in rows:
+		if row.docstatus != 1 or row.attended:
+			skipped += 1
+			continue
+
+		frappe.db.set_value("Event Registration", row.name, "attended", 1, update_modified=False)
+		marked += 1
+
+		# Default validity is applied by ``BookingBadge.before_insert``.
+		if badge_type and row.user and _grant_badge(row.user, badge_type):
+			granted += 1
+
+	return {"marked": marked, "skipped": skipped, "granted": granted}
+
+
 @frappe.whitelist()
 def get_user_info(event: str = ""):
 	user = frappe.session.user
@@ -607,9 +703,7 @@ def register_to_event(event, data):
 
 	data = frappe.parse_json(data)
 
-	user = None
-	if user is None and frappe.session.user != "Guest":
-		user = frappe.session.user
+	user = frappe.session.user if frappe.session.user != "Guest" else None
 
 	if frappe.session.user == "Guest":
 		if getattr(event, "disable_guest_registration", False):

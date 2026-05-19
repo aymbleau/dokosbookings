@@ -88,6 +88,7 @@ def get_custom_fields():
 	__ = _("Registration Item")
 	__ = _("Venue")
 	__ = _("Category")
+	__ = _("Grants Badge Type")
 
 	custom_fields = {
 		"Quotation": [
@@ -238,6 +239,14 @@ def get_custom_fields():
 				"options": "Booking Event Category",
 				"label": "Category",
 				"insert_after": "venue",
+			},
+			{
+				"description": "Attendees marked as present on this event will automatically receive this badge.",
+				"fieldname": "grants_badge_type",
+				"fieldtype": "Link",
+				"options": "Booking Badge Type",
+				"label": "Grants Badge Type",
+				"insert_after": "category",
 			},
 		],
 		"Google Calendar": [
