@@ -14,6 +14,11 @@ frappe.ui.form.on("Event", {
 				frm.add_custom_button(__("Email Registrants"), function () {
 					emailRegistrants(frm);
 				});
+				if (frappe.model.can_write("Event Registration")) {
+					frm.add_custom_button(__("Mark Attendance"), function () {
+						markAttendanceDialog(frm);
+					});
+				}
 			}
 		}
 
@@ -186,6 +191,88 @@ const refresh_intro_header = (frm) => {
 			frm.set_intro("");
 			return frm.set_intro(msg.join("<br/>"), color);
 		});
+};
+
+const markAttendanceDialog = async (frm) => {
+	if (frm.doc.starts_on && frappe.datetime.str_to_obj(frm.doc.starts_on) > frappe.datetime.now_datetime(true)) {
+		frappe.msgprint({
+			title: __("Event has not started"),
+			message: __(
+				"You can only mark attendance once the event has started ({0}).",
+				[frappe.datetime.str_to_user(frm.doc.starts_on)]
+			),
+			indicator: "orange",
+		});
+		return;
+	}
+
+	const roster = await frappe.xcall(
+		"bookings.bookings.doctype.event_registration.event_registration.get_attendance_roster",
+		{ event: frm.doc.name }
+	);
+	if (!roster.length) {
+		frappe.msgprint(__("No pending registrations to mark attended."));
+		return;
+	}
+
+	const badge = frm.doc.grants_badge_type;
+	const description = badge
+		? __("Selected attendees will be granted the <b>{0}</b> badge.", [
+				frappe.utils.escape_html(badge),
+		  ])
+		: __("This event does not grant a badge — attendance will be recorded only.");
+
+	const options = roster.map((reg) => {
+		const fullName = [reg.first_name, reg.last_name].filter(Boolean).join(" ").trim();
+		const email = reg.email ? ` &lt;${frappe.utils.escape_html(reg.email)}&gt;` : "";
+		return {
+			label: `${frappe.utils.escape_html(fullName || reg.name)}${email}`,
+			value: reg.name,
+			checked: 0,
+		};
+	});
+
+	const d = new frappe.ui.Dialog({
+		title: __("Mark Attendance"),
+		size: "large",
+		fields: [
+			{ fieldname: "info", fieldtype: "HTML", options: `<p>${description}</p>` },
+			{
+				fieldname: "attendees",
+				fieldtype: "MultiCheck",
+				label: __("Attendees"),
+				options: options,
+				columns: 2,
+				select_all: true,
+			},
+		],
+		primary_action_label: __("Mark Attended"),
+		primary_action(values) {
+			const selected = values.attendees || [];
+			if (!selected.length) {
+				frappe.msgprint(__("Select at least one attendee."));
+				return;
+			}
+			frappe.call({
+				method: "bookings.bookings.doctype.event_registration.event_registration.bulk_mark_attended",
+				args: { event: frm.doc.name, names: selected },
+				freeze: true,
+				freeze_message: __("Recording attendance..."),
+				callback: (r) => {
+					const result = r.message || {};
+					frappe.show_alert({
+						message: __("{0} marked attended — {1} badge(s) granted.", [
+							result.marked || 0,
+							result.granted || 0,
+						]),
+						indicator: "green",
+					});
+					d.hide();
+				},
+			});
+		},
+	});
+	d.show();
 };
 
 const emailRegistrants = async (frm) => {
