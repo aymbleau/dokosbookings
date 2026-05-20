@@ -59,42 +59,43 @@ class BookingContractType(Document):
 		recurring_uom = frappe.db.get_value("Recurrence Period", self.billing_recurrence, "billing_interval")
 		one_time_uoms = frappe.db.get_value("Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True)
 		return {
-			"recurring_fee": self.get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
-			"one_time_fee": self.get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
+			"recurring_fee": get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
+			"one_time_fee": get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
 			"deposit": self.deposit
 		}
 
-	def get_item_price(self, company, item, customer, uom=None):
-		customer_doc = frappe.get_doc("Customer", customer)
-		price_list = get_default_price_list(customer_doc)
-		if not price_list:
-			price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
-		args = {
-			"company": company,
-			"price_list": price_list,
-			"currency": frappe.db.get_value("Company", company, "default_currency"),
+def get_item_price(company, item, customer, uom=None):
+	customer_doc = frappe.get_doc("Customer", customer)
+	price_list = get_default_price_list(customer_doc)
+	if not price_list:
+		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+
+	args = {
+		"company": company,
+		"price_list": price_list,
+		"currency": frappe.db.get_value("Company", company, "default_currency"),
+		"transaction_date": nowdate(),
+		"qty": 1,
+		"customer": customer,
+		"uom": uom,
+	}
+
+	price_list_rate = get_price_list_rate_for(args, item)
+
+	args.update(
+		{
+			"item_code": item,
+			"stock_qty": 1,
+			"transaction_type": "selling",
+			"price_list_rate": price_list_rate,
+			"price_list_currency": frappe.db.get_value("Price List", price_list, "currency"),
 			"transaction_date": nowdate(),
-			"qty": 1,
-			"customer": customer,
-			"uom": uom,
+			"warehouse": frappe.db.get_value("Warehouse", dict(is_group=1, parent_warehouse="")),
 		}
+	)
+	rule = get_pricing_rule_for_item(frappe._dict(args))
+	if rule.get("price_list_rate"):
+		price_list_rate = rule.get("price_list_rate")
 
-		price_list_rate = get_price_list_rate_for(args, item)
-
-		args.update(
-			{
-				"item_code": item,
-				"stock_qty": 1,
-				"transaction_type": "selling",
-				"price_list_rate": price_list_rate,
-				"price_list_currency": frappe.db.get_value("Price List", price_list, "currency"),
-				"transaction_date": nowdate(),
-				"warehouse": frappe.db.get_value("Warehouse", dict(is_group=1, parent_warehouse="")),
-			}
-		)
-		rule = get_pricing_rule_for_item(frappe._dict(args))
-		if rule.get("price_list_rate"):
-			price_list_rate = rule.get("price_list_rate")
-
-		return price_list_rate or 0
+	return price_list_rate or 0
