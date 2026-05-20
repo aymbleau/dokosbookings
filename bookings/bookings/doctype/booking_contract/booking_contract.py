@@ -38,10 +38,12 @@ class BookingContract(WebsiteGenerator):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from bookings.bookings.doctype.booking_contract_additional_item.booking_contract_additional_item import BookingContractAdditionalItem
 		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
 		from bookings.bookings.doctype.booking_contract_services.booking_contract_services import BookingContractServices
 		from frappe.types import DF
 
+		additional_items: DF.Table[BookingContractAdditionalItem]
 		address_display: DF.TextEditor | None
 		amended_contract: DF.Link | None
 		amended_from: DF.Link | None
@@ -95,8 +97,39 @@ class BookingContract(WebsiteGenerator):
 		super().validate()
 		self.validate_dates()
 		self.get_template_pricing()
+		self.validate_additional_items()
 		self.get_email_address()
 		self.write_contract()
+
+	def validate_additional_items(self):
+		if not self.additional_items:
+			return
+
+		billing_recurrence = frappe.db.get_value(
+			"Booking Contract Type", self.contract_type, "billing_recurrence"
+		)
+
+		for row in self.additional_items:
+			row.amount = (row.qty or 0) * (row.rate or 0)
+
+			is_recurring, item_label = frappe.db.get_value(
+				"Item", row.item_code, ["is_recurring_item", "item_name"]
+			) or (None, None)
+
+			if not is_recurring:
+				frappe.throw(
+					_("Additional item {0} must be a recurring item.").format(item_label or row.item_code)
+				)
+
+			if billing_recurrence and not frappe.db.exists(
+				"Item Recurrence Periods",
+				{"parent": row.item_code, "recurrence_period": billing_recurrence},
+			):
+				frappe.throw(
+					_("Additional item {0} is not available for the {1} billing recurrence.").format(
+						item_label or row.item_code, billing_recurrence
+					)
+				)
 
 	def autoname(self):
 		if self.amended_contract:
@@ -224,6 +257,16 @@ class BookingContract(WebsiteGenerator):
 			sales_order.append(
 				"items",
 				{"qty": 1, "item_code": contract_type.one_time_billing_item, "rate": self.one_time_fees},
+			)
+
+		for additional_item in self.additional_items or []:
+			sales_order.append(
+				"items",
+				{
+					"qty": additional_item.qty,
+					"item_code": additional_item.item_code,
+					"rate": additional_item.rate,
+				},
 			)
 
 		if self.deposit:
@@ -540,6 +583,25 @@ def get_contract_pricing(doc):
 		return contract_type.run_method("get_contract_pricing", company=parsed_doc.company, customer=parsed_doc.customer)
 
 	return {"recurring_fee": 0.0, "one_time_fee": 0.0, "deposit": 0.0}
+
+
+@frappe.whitelist()
+def get_additional_item_rate(item_code: str, customer: str, company: str) -> float:
+	"""Fetch the default price-list rate for an annex item on a Booking Contract."""
+	from bookings.bookings.doctype.booking_contract_type.booking_contract_type import get_item_price
+
+	if not (item_code and customer and company):
+		return 0.0
+
+	# Endpoint exposes per-customer pricing; gate on read access to both records.
+	frappe.has_permission("Customer", "read", doc=customer, throw=True)
+	frappe.has_permission("Item", "read", doc=item_code, throw=True)
+
+	uom = frappe.db.get_value("Item", item_code, ["sales_uom", "stock_uom"], as_dict=True)
+	if not uom:
+		return 0.0
+
+	return get_item_price(company, item_code, customer, uom.get("sales_uom") or uom.get("stock_uom"))
 
 
 def get_customer_primary_contact(customer):
