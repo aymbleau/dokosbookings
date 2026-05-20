@@ -359,6 +359,95 @@ class TestBookingContract(BookingsTestSuite):
 		# We're past minimum_duration (7 > 6), so prior_notice (1 month) applies from today
 		self.assertGreaterEqual(getdate(min_date), getdate(add_months(nowdate(), 1)))
 
+	# --- Additional recurring items (issue #144) ---
+
+	def test_additional_items_amount_computed_on_validate(self):
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			recurring_rate=100,
+			additional_items=[
+				{"item_code": "_Test Annex Parking", "qty": 2, "rate": 50},
+			],
+		)
+		self.assertEqual(contract.additional_items[0].amount, 100)
+
+	def test_additional_items_flow_into_subscription(self):
+		"""
+		Issue #144: Each additional recurring item must produce its own
+		Sales Order line AND survive into the generated Subscription so
+		it is invoiced on each recurrence period.
+		"""
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			recurring_rate=100,
+			additional_items=[
+				{"item_code": "_Test Annex Parking", "qty": 1, "rate": 50},
+				{"item_code": "_Test Annex Storage", "qty": 2, "rate": 30},
+			],
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		sales_order_name = frappe.db.get_value(
+			"Sales Order", {"booking_contract": contract.name}
+		)
+		sales_order = frappe.get_doc("Sales Order", sales_order_name)
+
+		annex_codes = {"_Test Annex Parking", "_Test Annex Storage"}
+		so_annex = {item.item_code: item for item in sales_order.items if item.item_code in annex_codes}
+		self.assertEqual(set(so_annex.keys()), annex_codes)
+		self.assertEqual(so_annex["_Test Annex Parking"].qty, 1)
+		self.assertEqual(so_annex["_Test Annex Parking"].rate, 50)
+		self.assertEqual(so_annex["_Test Annex Storage"].qty, 2)
+		self.assertEqual(so_annex["_Test Annex Storage"].rate, 30)
+
+		# Subscription plans must include the annex items (regression guard:
+		# ERPNext drops non-recurring SO lines from the Subscription)
+		self.assertTrue(sales_order.subscription)
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		plan_items = {p.item for p in subscription.plans}
+		self.assertIn("_Test Annex Parking", plan_items)
+		self.assertIn("_Test Annex Storage", plan_items)
+
+	def test_additional_items_reject_non_recurring(self):
+		"""Validation must refuse annex items that are not flagged as recurring."""
+		one_off_code = "_Test Annex One Off"
+		if not frappe.db.exists("Item", one_off_code):
+			frappe.get_doc({
+				"doctype": "Item",
+				"item_code": one_off_code,
+				"item_name": one_off_code,
+				"item_group": "All Item Groups",
+				"is_stock_item": 0,
+				"is_recurring_item": 0,
+				"stock_uom": "Unit",
+			}).insert(ignore_permissions=True)
+
+		with self.assertRaises(frappe.ValidationError):
+			self._create_contract_directly(
+				contract_start_date=nowdate(),
+				recurring_rate=100,
+				additional_items=[{"item_code": one_off_code, "qty": 1, "rate": 10}],
+			)
+
+	def test_get_additional_item_rate_returns_price_list_rate(self):
+		from bookings.bookings.doctype.booking_contract.booking_contract import get_additional_item_rate
+
+		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+		frappe.get_doc({
+			"doctype": "Item Price",
+			"item_code": "_Test Annex Parking",
+			"price_list": price_list,
+			"price_list_rate": 42,
+		}).insert(ignore_if_duplicate=True)
+
+		rate = get_additional_item_rate(
+			item_code="_Test Annex Parking",
+			customer="_Test Customer",
+			company=erpnext.get_default_company(),
+		)
+		self.assertEqual(rate, 42)
+
 
 ADDRESS_RECORDS = [
 	{
@@ -440,5 +529,37 @@ ITEM_RECORDS = [
 			{"recurrence_period": "Daily"},
 			{"recurrence_period": "Monthly"},
 		],
+	},
+	{
+		"description": "_Test Annex Parking",
+		"doctype": "Item",
+		"is_recurring_item": 1,
+		"has_batch_no": 0,
+		"has_serial_no": 0,
+		"inspection_required": 0,
+		"is_stock_item": 0,
+		"is_sub_contracted_item": 0,
+		"item_code": "_Test Annex Parking",
+		"item_group": "All Item Groups",
+		"item_name": "_Test Annex Parking",
+		"stock_uom": "Unit",
+		"item_defaults": [],
+		"recurrence_periods": [{"recurrence_period": "Monthly"}],
+	},
+	{
+		"description": "_Test Annex Storage",
+		"doctype": "Item",
+		"is_recurring_item": 1,
+		"has_batch_no": 0,
+		"has_serial_no": 0,
+		"inspection_required": 0,
+		"is_stock_item": 0,
+		"is_sub_contracted_item": 0,
+		"item_code": "_Test Annex Storage",
+		"item_group": "All Item Groups",
+		"item_name": "_Test Annex Storage",
+		"stock_uom": "Unit",
+		"item_defaults": [],
+		"recurrence_periods": [{"recurrence_period": "Monthly"}],
 	},
 ]
