@@ -47,13 +47,13 @@ function cycleType(): void {
 			:class="['text-xs font-medium rounded px-2 py-1 shrink-0 whitespace-nowrap', typeColors[supply.supply_type ?? 'Material']]"
 			@click="cycleType"
 		>
-			{{ supply.supply_type || "Material" }}
+			{{ __(supply.supply_type || "Material") }}
 		</button>
 		<span
 			v-else
 			:class="['text-xs font-medium rounded px-2 py-1 shrink-0', typeColors[supply.supply_type ?? 'Material']]"
 		>
-			{{ supply.supply_type || "Material" }}
+			{{ __(supply.supply_type || "Material") }}
 		</span>
 
 		<!-- item name -->
