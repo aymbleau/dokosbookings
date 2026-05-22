@@ -161,7 +161,7 @@ function toggleDifficulty(d: string): void {
 						]"
 						@click="toggleDifficulty(d)"
 					>
-						{{ d }}
+						{{ __(d) }}
 					</button>
 
 					<Popover
@@ -253,7 +253,7 @@ function toggleDifficulty(d: string): void {
 					class="flex items-center gap-1 text-xs bg-blue-50 text-blue-700 rounded-full px-2.5 py-1 hover:bg-blue-100"
 					@click="toggleDifficulty(d)"
 				>
-					{{ d }}
+					{{ __(d) }}
 					<LucideX class="w-3 h-3" />
 				</button>
 				<button
