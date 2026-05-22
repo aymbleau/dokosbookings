@@ -259,7 +259,7 @@ function printPage(event: MouseEvent): void {
 								v-if="guide.difficulty"
 								:theme="difficultyTheme[guide.difficulty] ?? 'gray'"
 							>
-								{{ guide.difficulty }}
+								{{ __(guide.difficulty) }}
 							</BBadge>
 							<BButton
 								v-if="guide.can_write && userInfo.data?.can_create_guide"
@@ -327,7 +327,7 @@ function printPage(event: MouseEvent): void {
 					<button
 						type="button"
 						class="text-sm px-3 py-1.5 font-medium transition-colors text-blue-600 border-b-2 border-blue-600"
-					>Print
+					>
 						{{ __("Guide") }}
 					</button>
 					<button

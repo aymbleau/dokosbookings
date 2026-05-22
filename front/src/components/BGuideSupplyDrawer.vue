@@ -75,7 +75,7 @@ const modelValue = computed({
 				<!-- by type -->
 				<template v-if="activeTab === 'type'">
 					<div v-for="[type, items] in byType" :key="type">
-						<h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{{ type }}</h4>
+						<h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">{{ __(type) }}</h4>
 						<div class="space-y-2">
 							<BGuideSupplyRow
 								v-for="(s, i) in items"

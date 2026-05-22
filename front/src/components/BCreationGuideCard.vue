@@ -70,7 +70,7 @@ function formatDate(dateString?: string) {
 					size="sm"
 					class="rounded-full px-2.5"
 				>
-					{{ guide.difficulty }}
+					{{ __(guide.difficulty) }}
 				</BBadge>
 				
 			</div>

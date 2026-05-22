@@ -59,7 +59,7 @@ function copyList(): void {
 
 		<div v-if="open" class="px-4 py-3 space-y-4">
 			<div v-for="[type, items] in byType" :key="type">
-				<h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{{ type }}</h4>
+				<h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{{ __(type) }}</h4>
 				<div class="space-y-0.5">
 					<BGuideSupplyRow
 						v-for="supply in items"
