@@ -442,6 +442,21 @@ frappe.ui.form.on("Booking Contract", {
 });
 
 
+function update_total_recurring(frm) {
+	const annex_total = (frm.doc.additional_items || []).reduce(
+		(sum, row) => sum + flt(row.amount),
+		0,
+	);
+	frm.set_value("total_recurring_amount", flt(frm.doc.recurring_rate) + annex_total);
+}
+
+
+frappe.ui.form.on("Booking Contract", {
+	recurring_rate: update_total_recurring,
+	additional_items_remove: update_total_recurring,
+});
+
+
 frappe.ui.form.on("Booking Contract Additional Item", {
 	async item_code(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
@@ -470,11 +485,13 @@ frappe.ui.form.on("Booking Contract Additional Item", {
 	qty(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate));
+		update_total_recurring(frm);
 	},
 
 	rate(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate));
+		update_total_recurring(frm);
 	},
 });
 
