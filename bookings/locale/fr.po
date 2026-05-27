@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-27 10:04+0009\n"
+"POT-Creation-Date: 2026-05-27 11:06+0009\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -292,16 +292,16 @@ msgstr "Ajouter à une commande client existante"
 msgid "Add to an existing sales invoice"
 msgstr "Ajouter à une facture de vente existante"
 
+#. Label of the additional_items_section (Section Break) field in DocType
+#. 'Booking Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Additional Billable Items"
+msgstr "Articles facturables supplémentaires"
+
 #. Label of the additional_items (Table) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Additional Items"
 msgstr "Articles complémentaires"
-
-#. Label of the additional_items_section (Section Break) field in DocType
-#. 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-msgid "Additional Recurring Services"
-msgstr "Services récurrents complémentaires"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:133
 msgid "Additional item {0} is not available for the {1} billing recurrence."
@@ -550,12 +550,6 @@ msgstr "Une erreur a empêché votre inscription. Veuillez réessayer ou nous co
 msgid "An existing resource booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Booking Settings."
 msgstr "Une réservation de ressource ou un abonnement existant pour cet article chevauche ce document. Veuillez modifier ses dates pour l'enregistrer, ou modifiez vos paramètres dans les Paramètres de réservation."
 
-#. Description of the 'Additional Items' (Table) field in DocType 'Booking
-#. Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-msgid "Annex services billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment)."
-msgstr "Services annexes facturés avec le contrat principal sur la même périodicité (par exemple parking, stockage, équipement supplémentaire)."
-
 #. Description of the 'Automatically synchronize with Google Calendar' (Check)
 #. field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
@@ -730,6 +724,12 @@ msgstr "Heures facturées"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Billed Item for registration"
 msgstr "Article facturé pour l'inscription"
+
+#. Description of the 'Additional Items' (Table) field in DocType 'Booking
+#. Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment)."
+msgstr "Facturé avec le contrat principal sur la même périodicité (par exemple parking, stockage, équipement supplémentaire)."
 
 #. Label of the billing_tab (Tab Break) field in DocType 'Booking Contract
 #. Type'
@@ -2621,7 +2621,13 @@ msgstr "Pour réserver cette ressource, vous avez besoin des badges suivants : {
 msgid "Inactive"
 msgstr "Inactif"
 
-#: bookings/bookings/doctype/event_registration/event_registration.js:81
+#. Label of the services_section (Section Break) field in DocType 'Booking
+#. Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Included Services"
+msgstr "Services inclus"
+
+#: bookings/bookings/doctype/event_registration/event_registration.js:146
 msgid "Indicate the first name of the person registering for the event."
 msgstr "Indiquez le prénom de la personne qui s'inscrit à l'événement."
 
@@ -4068,9 +4074,8 @@ msgstr "Envoie chaque semaine une liste consolidée des événements publics à 
 msgid "Service"
 msgstr "Service"
 
-#. Label of the services_section (Section Break) field in DocType 'Booking
-#. Contract'
 #. Label of the services (Table) field in DocType 'Booking Contract'
+#. Label of the services_section (Section Break) field in DocType 'Booking
 #. Resource'
 #. Label of the services (Table) field in DocType 'Booking Resource'
 #. Label of a Workspace Sidebar Item

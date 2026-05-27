@@ -332,7 +332,7 @@
    "depends_on": "eval:doc.customer",
    "fieldname": "services_section",
    "fieldtype": "Section Break",
-   "label": "Services"
+   "label": "Included Services"
   },
   {
    "fieldname": "services_html",
@@ -350,10 +350,10 @@
    "depends_on": "eval:doc.customer",
    "fieldname": "additional_items_section",
    "fieldtype": "Section Break",
-   "label": "Additional Recurring Services"
+   "label": "Additional Billable Items"
   },
   {
-   "description": "Annex services billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment).",
+   "description": "Billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment).",
    "fieldname": "additional_items",
    "fieldtype": "Table",
    "label": "Additional Items",
