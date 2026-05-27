@@ -26,6 +26,9 @@
   "one_time_fees",
   "deposit",
   "no_automatic_payment",
+  "additional_items_break",
+  "additional_items",
+  "total_recurring_amount",
   "contract_duration_section",
   "fixed_duration",
   "contract_start_date",
@@ -329,7 +332,7 @@
    "depends_on": "eval:doc.customer",
    "fieldname": "services_section",
    "fieldtype": "Section Break",
-   "label": "Services"
+   "label": "Included Services"
   },
   {
    "fieldname": "services_html",
@@ -342,6 +345,26 @@
    "hidden": 1,
    "label": "Services",
    "options": "Booking Contract Services"
+  },
+  {
+   "depends_on": "eval:doc.customer",
+   "fieldname": "additional_items_break",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment).",
+   "fieldname": "additional_items",
+   "fieldtype": "Table",
+   "label": "Additional Billable Items",
+   "options": "Booking Contract Additional Item"
+  },
+  {
+   "depends_on": "eval:doc.additional_items && doc.additional_items.length",
+   "description": "Recurring billing rate plus all additional items.",
+   "fieldname": "total_recurring_amount",
+   "fieldtype": "Currency",
+   "label": "Total Recurring Amount",
+   "read_only": 1
   },
   {
    "allow_on_submit": 1,
