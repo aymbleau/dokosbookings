@@ -28,6 +28,7 @@
   "no_automatic_payment",
   "additional_items_section",
   "additional_items",
+  "total_recurring_amount",
   "contract_duration_section",
   "fixed_duration",
   "contract_start_date",
@@ -357,6 +358,14 @@
    "fieldtype": "Table",
    "label": "Additional Items",
    "options": "Booking Contract Additional Item"
+  },
+  {
+   "depends_on": "eval:doc.additional_items && doc.additional_items.length",
+   "description": "Recurring billing rate plus all additional items.",
+   "fieldname": "total_recurring_amount",
+   "fieldtype": "Currency",
+   "label": "Total Recurring Amount",
+   "read_only": 1
   },
   {
    "allow_on_submit": 1,

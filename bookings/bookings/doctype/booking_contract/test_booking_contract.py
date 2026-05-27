@@ -370,6 +370,14 @@ class TestBookingContract(BookingsTestSuite):
 			],
 		)
 		self.assertEqual(contract.additional_items[0].amount, 100)
+		self.assertEqual(contract.total_recurring_amount, 200)
+
+	def test_total_recurring_amount_matches_recurring_rate_when_no_annex(self):
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			recurring_rate=350,
+		)
+		self.assertEqual(contract.total_recurring_amount, 350)
 
 	def test_additional_items_flow_into_subscription(self):
 		"""

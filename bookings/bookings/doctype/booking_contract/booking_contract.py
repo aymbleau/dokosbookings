@@ -70,6 +70,7 @@ class BookingContract(WebsiteGenerator):
 		resources: DF.Table[BookingContractResources]
 		route: DF.Data | None
 		services: DF.Table[BookingContractServices]
+		total_recurring_amount: DF.Currency
 		signatory: DF.Link | None
 		signature_checkbox: DF.Check
 		signature_datetime: DF.Datetime | None
@@ -102,6 +103,8 @@ class BookingContract(WebsiteGenerator):
 		self.write_contract()
 
 	def validate_additional_items(self):
+		self.total_recurring_amount = self.recurring_rate or 0
+
 		if not self.additional_items:
 			return
 
@@ -111,6 +114,7 @@ class BookingContract(WebsiteGenerator):
 
 		for row in self.additional_items:
 			row.amount = (row.qty or 0) * (row.rate or 0)
+			self.total_recurring_amount += row.amount
 
 			is_recurring, item_label = frappe.db.get_value(
 				"Item", row.item_code, ["is_recurring_item", "item_name"]
