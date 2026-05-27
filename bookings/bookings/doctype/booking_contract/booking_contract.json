@@ -26,7 +26,6 @@
   "one_time_fees",
   "deposit",
   "no_automatic_payment",
-  "additional_items_section",
   "additional_items",
   "total_recurring_amount",
   "contract_duration_section",
@@ -347,16 +346,10 @@
    "options": "Booking Contract Services"
   },
   {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "additional_items_section",
-   "fieldtype": "Section Break",
-   "label": "Additional Billable Items"
-  },
-  {
    "description": "Billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment).",
    "fieldname": "additional_items",
    "fieldtype": "Table",
-   "label": "Additional Items",
+   "label": "Additional Billable Items",
    "options": "Booking Contract Additional Item"
   },
   {

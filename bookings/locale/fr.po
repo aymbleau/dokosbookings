@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-27 11:06+0009\n"
+"POT-Creation-Date: 2026-05-27 11:14+0009\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -292,16 +292,10 @@ msgstr "Ajouter à une commande client existante"
 msgid "Add to an existing sales invoice"
 msgstr "Ajouter à une facture de vente existante"
 
-#. Label of the additional_items_section (Section Break) field in DocType
-#. 'Booking Contract'
+#. Label of the additional_items (Table) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Additional Billable Items"
 msgstr "Articles facturables supplémentaires"
-
-#. Label of the additional_items (Table) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-msgid "Additional Items"
-msgstr "Articles complémentaires"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:133
 msgid "Additional item {0} is not available for the {1} billing recurrence."
@@ -725,8 +719,8 @@ msgstr "Heures facturées"
 msgid "Billed Item for registration"
 msgstr "Article facturé pour l'inscription"
 
-#. Description of the 'Additional Items' (Table) field in DocType 'Booking
-#. Contract'
+#. Description of the 'Additional Billable Items' (Table) field in DocType
+#. 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Billed alongside the main contract on the same recurrence (e.g. parking, storage, extra equipment)."
 msgstr "Facturé avec le contrat principal sur la même périodicité (par exemple parking, stockage, équipement supplémentaire)."
