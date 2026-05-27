@@ -26,6 +26,10 @@ frappe.ui.form.on("Booking Contract", {
 		frm.set_query('contact_person', erpnext.queries.contact_query)
 
 		frm.ignore_doctypes_on_cancel_all = ['Booking Deposit', 'Sales Order']
+
+		frm.set_query('item_code', 'additional_items', () => ({
+			filters: { is_recurring_item: 1, disabled: 0 },
+		}));
 	},
 
 	refresh(frm) {
@@ -434,6 +438,60 @@ frappe.ui.form.on("Booking Contract", {
 			frm.dashboard.clear_headline();
 			frm.dashboard.set_headline_alert(__("This contract is set to be terminated on {0}", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]));
 		}
+	},
+});
+
+
+function update_total_recurring(frm) {
+	const annex_total = (frm.doc.additional_items || []).reduce(
+		(sum, row) => sum + flt(row.amount),
+		0,
+	);
+	frm.set_value("total_recurring_amount", flt(frm.doc.recurring_rate) + annex_total);
+}
+
+
+frappe.ui.form.on("Booking Contract", {
+	recurring_rate: update_total_recurring,
+	additional_items_remove: update_total_recurring,
+});
+
+
+frappe.ui.form.on("Booking Contract Additional Item", {
+	async item_code(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.item_code || !frm.doc.customer || !frm.doc.company) return;
+
+		const r = await frappe.xcall(
+			"bookings.bookings.doctype.booking_contract.booking_contract.get_additional_item_rate",
+			{
+				item_code: row.item_code,
+				customer: frm.doc.customer,
+				company: frm.doc.company,
+			},
+		);
+
+		// Don't clobber a manually-entered rate with 0 when no price list is set.
+		if (r) {
+			frappe.model.set_value(cdt, cdn, "rate", r);
+		} else if (!row.rate) {
+			frappe.show_alert({
+				message: __("No price list rate found for {0}. Please enter a rate manually.", [row.item_code]),
+				indicator: "orange",
+			});
+		}
+	},
+
+	qty(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate));
+		update_total_recurring(frm);
+	},
+
+	rate(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "amount", flt(row.qty) * flt(row.rate));
+		update_total_recurring(frm);
 	},
 });
 
