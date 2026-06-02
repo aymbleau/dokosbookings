@@ -43,6 +43,14 @@ frappe.ui.form.on("Booking Contract Type", {
 		frm.trigger("show_deposit_alert");
 	},
 
+	fixed_duration(frm) {
+		// Reset the now-hidden duration so an open-ended type can't carry a stale value
+		// that would give contracts created from it an unintended end date.
+		if (!frm.doc.fixed_duration) {
+			frm.set_value("contract_duration", 0);
+		}
+	},
+
 	show_deposit_alert(frm) {
 		frm.dashboard.clear_headline()
 		if (!frm.doc.deposit || frm.doc.deposit === 0.0) {

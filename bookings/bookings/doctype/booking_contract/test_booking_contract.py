@@ -456,6 +456,53 @@ class TestBookingContract(BookingsTestSuite):
 		)
 		self.assertEqual(rate, 42)
 
+	# --- Fixed-duration switch tests ---
+
+	def test_open_ended_type_produces_contract_without_end_date(self):
+		"""
+		Full issue flow: a contract type first set as fixed-duration (12 months) and
+		then switched to open-ended must produce contracts with NO end date. The stale
+		duration left on the type used to silently give every new contract a 12-month
+		expiry that only surfaced after submit.
+		"""
+		contract_type = frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Switchable Office Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"fixed_duration": 1,
+				"contract_duration": 12,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		)
+		contract_type.insert(ignore_if_duplicate=True)
+
+		# User switches the type to open-ended ("durée indéterminée")
+		contract_type.fixed_duration = 0
+		contract_type.save()
+		self.assertEqual(contract_type.contract_duration, 0)
+
+		contract = self._create_contract_directly(
+			contract_type=contract_type.name,
+			fixed_duration=0,
+			contract_start_date=nowdate(),
+		)
+		contract.submit()
+
+		self.assertIsNone(contract.contract_end_date)
+
+	def test_fixed_duration_type_still_derives_end_date(self):
+		"""Positive control: a fixed-duration contract still gets its end date derived."""
+		start = nowdate()
+		contract = self._create_contract_directly(
+			fixed_duration=1,
+			contract_start_date=start,
+		)
+		self.assertEqual(
+			getdate(contract.contract_end_date), getdate(add_days(add_months(start, 12), -1))
+		)
+
 
 ADDRESS_RECORDS = [
 	{
