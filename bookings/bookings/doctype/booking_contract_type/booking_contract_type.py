@@ -41,6 +41,12 @@ class BookingContractType(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		# A contract duration only makes sense for fixed-term contracts. Clearing it when the
+		# type is switched to open-ended prevents a stale value from silently giving every new
+		# contract an end date (the field is only hidden, not reset, when fixed_duration is off).
+		if not self.fixed_duration:
+			self.contract_duration = 0
+
 		if self.contract_template_selector and not self.contract_template:
 			template = frappe.db.get_value("Contract Template", self.contract_template_selector, "contract_terms")
 			self.contract_template = template
