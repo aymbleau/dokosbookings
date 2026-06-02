@@ -168,7 +168,9 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	contract_start_date(frm) {
-		if (frm.doc.contract_start_date) {
+		// Only fixed-term contracts derive an end date from the type's duration. Open-ended
+		// contracts must never inherit one, regardless of any value left on the contract type.
+		if (frm.doc.contract_start_date && frm.doc.fixed_duration) {
 			frappe.db.get_value("Booking Contract Type", frm.doc.contract_type, "contract_duration", r => {
 				if (r && r.contract_duration) {
 					frm.set_value("contract_end_date", frappe.datetime.add_days(
