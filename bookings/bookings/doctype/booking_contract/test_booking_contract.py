@@ -461,15 +461,12 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertIsNone(original_subscription.cancellation_date)
 
 		# Build the amendment the way the desk "Amend" button does (copy_doc with
-		# amended_contract set), changing the additional items.
+		# amended_contract set), changing the additional items. before_insert resets the
+		# signature/status/contract fields, so only the amendment fields need setting here.
 		amendment_start = add_days(nowdate(), 30)
 		amendment = frappe.copy_doc(contract)
 		amendment.amended_contract = contract.name
 		amendment.amendment_start_date = amendment_start
-		amendment.signatory = None
-		amendment.signature_datetime = None
-		amendment.signature_checkbox = 0
-		amendment.status = "Draft"
 		amendment.additional_items = []
 		amendment.append("additional_items", {"item_code": "_Test Annex Parking", "qty": 1, "rate": 50})
 		amendment.insert(ignore_permissions=True)
