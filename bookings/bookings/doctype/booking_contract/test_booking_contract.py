@@ -417,6 +417,77 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertIn("_Test Annex Parking", plan_items)
 		self.assertIn("_Test Annex Storage", plan_items)
 
+	def test_amendment_cancels_non_fixed_duration_subscription(self):
+		"""
+		Amending a non-fixed-duration contract (e.g. to change its additional
+		recurring items) must terminate the original subscription even though
+		it has no cancellation_date. Otherwise the customer keeps being billed
+		on both the original and the amendment's subscription.
+
+		Mirror of the termination-path fix (commit ca4505d, issue #100): the
+		amendment path filtered subscriptions on `cancellation_date > start`,
+		which silently excludes the NULL cancellation_date of open-ended
+		subscriptions.
+		"""
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Non-Fixed Amendable Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"amendment_template": "Avenant {{ doc.name }}",
+				"fixed_duration": 0,
+				"minimum_duration": 0,
+				"prior_notice": 1,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		contract = self._create_contract_directly(
+			contract_type="Non-Fixed Amendable Booking",
+			fixed_duration=0,
+			minimum_duration=0,
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		original_so = frappe.db.get_value("Sales Order", {"booking_contract": contract.name})
+		original_subscription = frappe.get_doc(
+			"Subscription", frappe.db.get_value("Sales Order", original_so, "subscription")
+		)
+		# Precondition: open-ended subscription has no cancellation_date
+		self.assertIsNone(original_subscription.cancellation_date)
+
+		# Build the amendment the way the desk "Amend" button does (copy_doc with
+		# amended_contract set), changing the additional items.
+		amendment_start = add_days(nowdate(), 30)
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = amendment_start
+		amendment.signatory = None
+		amendment.signature_datetime = None
+		amendment.signature_checkbox = 0
+		amendment.status = "Draft"
+		amendment.additional_items = []
+		amendment.append("additional_items", {"item_code": "_Test Annex Parking", "qty": 1, "rate": 50})
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		# The original subscription must now be cancelled the day before the amendment starts.
+		original_subscription.reload()
+		self.assertEqual(
+			getdate(original_subscription.cancellation_date), getdate(add_days(amendment_start, -1))
+		)
+
+		# A new subscription carrying the amended items must exist alongside it.
+		subscriptions = frappe.get_all(
+			"Subscription", filters={"booking_contract": contract.name}, pluck="name"
+		)
+		self.assertEqual(len(subscriptions), 2)
+
 	def test_additional_items_reject_non_recurring(self):
 		"""Validation must refuse annex items that are not flagged as recurring."""
 		one_off_code = "_Test Annex One Off"
