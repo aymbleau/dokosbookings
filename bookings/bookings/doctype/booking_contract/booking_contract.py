@@ -504,11 +504,18 @@ class BookingContract(WebsiteGenerator):
 	def terminate_previous_subscriptions(self):
 		for subscription in frappe.get_all(
 			"Subscription",
-			filters={
-				"booking_contract": self.amended_contract,
-				"cancellation_date": (">", self.amendment_start_date),
-			},
+			filters={"booking_contract": self.amended_contract},
+			fields=["name", "cancellation_date"],
 		):
+			# Non-fixed-duration subscriptions have no cancellation_date and must also be
+			# cancelled — filtering on `cancellation_date > start` in the query would drop
+			# them silently and leave the customer billed on both subscriptions (same guard
+			# as terminate_contract, issue #100).
+			if subscription.cancellation_date and getdate(subscription.cancellation_date) <= getdate(
+				self.amendment_start_date
+			):
+				continue
+
 			subscription_doc: Subscription = frappe.get_doc("Subscription", subscription.name)
 			subscription_doc.flags.booking_contract_amendment = True
 			subscription_doc.cancel_subscription(
