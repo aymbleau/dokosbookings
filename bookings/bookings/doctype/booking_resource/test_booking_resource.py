@@ -4,18 +4,17 @@
 from typing import TYPE_CHECKING
 
 import frappe
-from bookings.tests.utils import BookingsTestSuite
+from frappe.utils import add_to_date, now_datetime
 
 from bookings.bookings.utils.web_prices import BookingsUnsupportedUOM
-
-from frappe.utils import add_to_date, now_datetime
+from bookings.tests.utils import BookingsTestSuite
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
+	from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking
 
 
 class TestBookingResource(BookingsTestSuite):
@@ -38,7 +37,9 @@ class TestBookingResource(BookingsTestSuite):
 		booking_settings.month_uom = "Month"
 		booking_settings.venue_units_of_measure = []
 		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Hour", "duration": 3600})
-		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600})
+		booking_settings.append(
+			"venue_units_of_measure", {"unit_of_measure": "Half-day", "duration": 3 * 3600}
+		)
 		booking_settings.append("venue_units_of_measure", {"unit_of_measure": "Day", "duration": 7 * 3600})
 		booking_settings.venue_long_uoms = []
 		booking_settings.append(
@@ -62,16 +63,20 @@ class TestBookingResource(BookingsTestSuite):
 	def test_website_prices(self):
 		self._setup_booking_settings()
 
-		resource = self._make_resource("Test", [
-			{"uom": "Month", "rate": 2000},
-			{"uom": "Hour", "rate": 25},
-			{"uom": "Day", "rate": 150},
-			{"uom": "3 months", "rate": 5000},
-		])
+		resource = self._make_resource(
+			"Test",
+			[
+				{"uom": "Month", "rate": 2000},
+				{"uom": "Hour", "rate": 25},
+				{"uom": "Day", "rate": 150},
+				{"uom": "3 months", "rate": 5000},
+			],
+		)
 
 		# Basic checks
 		self.assertEqual(resource.item, "Test (Bookings)")
-		self.assertTrue(resource.website_item)
+		# The resource owns its own web route (no Website Item).
+		self.assertTrue(resource.route)
 
 		# Check that Item properties are set from the resource
 		item: "Item" = frappe.get_doc("Item", resource.item)  # type: ignore
@@ -79,10 +84,6 @@ class TestBookingResource(BookingsTestSuite):
 		self.assertEqual(item.sales_uom, "Month")
 		self.assertEqual(item.stock_uom, "Month")
 		self.assertEqual(len(item.uoms), 4)
-
-		# Check that Website Item properties are set from the resource
-		web_item: "WebsiteItem" = frappe.get_doc("Website Item", resource.website_item)  # type: ignore
-		self.assertEqual(web_item.route, resource.route)
 
 		# Test that non-convertible UOMs are not allowed
 		with self.assertRaises(BookingsUnsupportedUOM):
@@ -107,18 +108,23 @@ class TestBookingResource(BookingsTestSuite):
 	def test_website_prices_filters_by_price_list(self):
 		self._setup_booking_settings()
 
-		other_price_list = frappe.get_doc({
-			"doctype": "Price List",
-			"price_list_name": "_Test Buying List",
-			"buying": 1,
-			"selling": 0,
-		}).insert(ignore_if_duplicate=True)
+		other_price_list = frappe.get_doc(
+			{
+				"doctype": "Price List",
+				"price_list_name": "_Test Buying List",
+				"buying": 1,
+				"selling": 0,
+			}
+		).insert(ignore_if_duplicate=True)
 
-		resource = self._make_resource("Test PL Filter", [
-			{"uom": "Hour", "rate": 25, "price_list": "Standard Selling"},
-			{"uom": "Hour", "rate": 99, "price_list": other_price_list.name},
-			{"uom": "Day", "rate": 150, "price_list": "Standard Selling"},
-		])
+		resource = self._make_resource(
+			"Test PL Filter",
+			[
+				{"uom": "Hour", "rate": 25, "price_list": "Standard Selling"},
+				{"uom": "Hour", "rate": 99, "price_list": other_price_list.name},
+				{"uom": "Day", "rate": 150, "price_list": "Standard Selling"},
+			],
+		)
 
 		uoms = [p.uom for p in resource.get_website_prices()]
 		self.assertEqual(uoms, ["Hour", "Day"])
@@ -127,11 +133,14 @@ class TestBookingResource(BookingsTestSuite):
 	def test_website_prices_deduplicates_by_uom(self):
 		self._setup_booking_settings()
 
-		resource = self._make_resource("Test UOM Dedup", [
-			{"uom": "Day", "rate": 238},
-			{"uom": "Hour", "rate": 20},
-			{"uom": "Day", "rate": 150},
-		])
+		resource = self._make_resource(
+			"Test UOM Dedup",
+			[
+				{"uom": "Day", "rate": 238},
+				{"uom": "Hour", "rate": 20},
+				{"uom": "Day", "rate": 150},
+			],
+		)
 
 		uoms = [p.uom for p in resource.get_website_prices()]
 		self.assertEqual(uoms.count("Day"), 1)
@@ -140,9 +149,6 @@ class TestBookingResource(BookingsTestSuite):
 class TestLinkedResources(BookingsTestSuite):
 	def setUp(self) -> None:
 		frappe.local.test_objects.setdefault("Booking Resource", [])
-		super().setUp()
-
-	def setUp(self) -> None:
 		super().setUp()
 		# Linked resources with qty > 1 require simultaneous bookings
 		frappe.db.set_single_value("Booking Settings", "enable_simultaneous_booking", 1)
@@ -164,13 +170,15 @@ class TestLinkedResources(BookingsTestSuite):
 
 	def _make_booking(self, resource_name) -> "ResourceBooking":
 		now = now_datetime()
-		booking = frappe.get_doc({
-			"doctype": "Resource Booking",
-			"booking_resource": resource_name,
-			"starts_on": now,
-			"ends_on": add_to_date(now, hours=1),
-			"status": "Not confirmed",
-		})
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": resource_name,
+				"starts_on": now,
+				"ends_on": add_to_date(now, hours=1),
+				"status": "Not confirmed",
+			}
+		)
 		booking.insert(ignore_permissions=True)
 		return booking
 

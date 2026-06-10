@@ -4,7 +4,7 @@ app_publisher = "Dokos SAS"
 app_description = "Bookings application for Dokos"
 app_email = "hello@dokos.io"
 app_license = "agpl-3.0"
-required_apps = ["webshop", "blog"]
+required_apps = ["blog"]
 
 add_to_apps_screen = [
 	{
