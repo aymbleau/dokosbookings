@@ -32,14 +32,11 @@ def _get_credit_type(id: str) -> credit_type_t | None:
 	doc: "BookingCreditType" = frappe.get_cached_doc("Booking Credit Type", id)  # type: ignore
 	assert doc.name
 
-	website_item = frappe.db.get_value(
-		"Website Item",
-		filters={"item_code": doc.item, "published": True},
-		fieldname=["name", "route", "website_image"],
-		as_dict=True,
-	)
-	if not website_item:
+	if not doc.item:
 		return None
+
+	# Web display data comes from the Item (no Website Item dependency).
+	image = frappe.db.get_value("Item", doc.item, "image") or ""
 
 	product_info = get_product_info_for_website(doc.item, True) or {}
 	formatted_price = ((product_info.get("product_info") or {}).get("price") or {}).get(
@@ -50,13 +47,13 @@ def _get_credit_type(id: str) -> credit_type_t | None:
 		"id": doc.name,
 		"conversion_table": doc.conversion_table,  # type: ignore
 		"credits": doc.credits,
-		"image": website_item.website_image or "",
+		"image": image,
 		"item": doc.item,
 		"label": doc.label,
 		"uom": doc.uom,
 		"validity": doc.validity,
-		"website_item": website_item.name,
-		"route": website_item.route,
+		"website_item": None,
+		"route": None,
 		"formatted_price": formatted_price or "",
 	}
 
