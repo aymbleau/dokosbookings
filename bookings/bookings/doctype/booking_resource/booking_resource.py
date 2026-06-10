@@ -117,11 +117,20 @@ class BookingResource(WebsiteGenerator):
 		self.validate_uoms()
 
 	def ensure_route(self):
-		"""Generate a unique route from the label when none is set (replaces Website Item sync)."""
+		"""Generate a unique route from the label when none is set (replaces Website Item sync).
+
+		Different labels can scrub to the same slug, so de-duplicate by appending a counter.
+		"""
 		if not self.route:
 			from frappe.website.utils import cleanup_page_name
 
-			self.route = cleanup_page_name(self.label)
+			base = cleanup_page_name(self.label) or "booking-resource"
+			route = base
+			i = 1
+			while frappe.db.exists("Booking Resource", {"name": ("!=", self.name), "route": route}):
+				i += 1
+				route = f"{base}-{i}"
+			self.route = route
 
 	def validate_uoms(self):
 		if frappe.flags.no_uom_validation:
