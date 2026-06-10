@@ -370,10 +370,6 @@ def convert_items_to_resources():
 	if not frappe.db.has_column("Item", "enable_item_booking"):
 		return
 
-	webshop_settings = frappe.get_single("Webshop Settings")
-	webshop_settings.flags.ignore_mandatory = True
-	webshop_settings.save()
-
 	resource_names = []
 	for item in frappe.get_all(
 		"Item",

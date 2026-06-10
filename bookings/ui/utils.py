@@ -43,7 +43,7 @@ def ui_get_party() -> "Customer | None":
 		return get_party()  # type: ignore
 	except frappe.Redirect:
 		frappe.local.flags.redirect_location = ""
-		frappe.throw("Webshop Settings: cart is not enabled")
+		frappe.throw("Shopping cart is not enabled in the Booking Settings")
 	except Exception:
 		frappe.log_error()
 		raise

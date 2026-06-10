@@ -73,7 +73,21 @@
   "weekly_digest_recipient_type",
   "column_break_wd2",
   "weekly_digest_role",
-  "weekly_digest_email_group"
+  "weekly_digest_email_group",
+  "cart_tab",
+  "cart_enabled",
+  "cart_section",
+  "cart_company",
+  "cart_price_list",
+  "cart_default_customer_group",
+  "cart_quotation_series",
+  "cart_col",
+  "cart_enable_checkout",
+  "cart_no_payment_gateway",
+  "cart_allow_items_not_in_stock",
+  "cart_show_price",
+  "cart_save_quotations_as_draft",
+  "cart_price_display_suffix"
  ],
  "fields": [
   {
@@ -498,6 +512,88 @@
    "fieldtype": "Link",
    "label": "Email Group",
    "options": "Email Group"
+  },
+  {
+   "fieldname": "cart_tab",
+   "fieldtype": "Tab Break",
+   "label": "Shopping Cart"
+  },
+  {
+   "fieldname": "cart_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Shopping Cart",
+   "default": "0"
+  },
+  {
+   "fieldname": "cart_section",
+   "fieldtype": "Section Break",
+   "depends_on": "cart_enabled"
+  },
+  {
+   "fieldname": "cart_company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "mandatory_depends_on": "cart_enabled"
+  },
+  {
+   "fieldname": "cart_price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List",
+   "mandatory_depends_on": "cart_enabled"
+  },
+  {
+   "fieldname": "cart_default_customer_group",
+   "fieldtype": "Link",
+   "label": "Default Customer Group",
+   "options": "Customer Group",
+   "mandatory_depends_on": "cart_enabled"
+  },
+  {
+   "fieldname": "cart_quotation_series",
+   "fieldtype": "Data",
+   "label": "Quotation Series",
+   "default": "QTN-CART-"
+  },
+  {
+   "fieldname": "cart_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cart_enable_checkout",
+   "fieldtype": "Check",
+   "label": "Enable Checkout",
+   "default": "0"
+  },
+  {
+   "fieldname": "cart_no_payment_gateway",
+   "fieldtype": "Check",
+   "label": "No Payment Gateway",
+   "default": "0"
+  },
+  {
+   "fieldname": "cart_allow_items_not_in_stock",
+   "fieldtype": "Check",
+   "label": "Allow Items Not In Stock",
+   "default": "1"
+  },
+  {
+   "fieldname": "cart_show_price",
+   "fieldtype": "Check",
+   "label": "Show Price",
+   "default": "1"
+  },
+  {
+   "fieldname": "cart_save_quotations_as_draft",
+   "fieldtype": "Check",
+   "label": "Save Quotations as Draft",
+   "default": "0"
+  },
+  {
+   "fieldname": "cart_price_display_suffix",
+   "fieldtype": "Data",
+   "label": "Price Display Suffix"
   }
  ],
  "grid_page_length": 50,

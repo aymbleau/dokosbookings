@@ -69,7 +69,7 @@ def remap_fields(doctype: str, doc: dict):
 
 def get_default_price_list() -> str | None:
 	price_list: str | None = None
-	if price_list := frappe.db.get_single_value("Webshop Settings", "price_list"):
+	if price_list := frappe.db.get_single_value("Booking Settings", "cart_price_list"):
 		return price_list
 	if price_list := frappe.db.get_single_value("Selling Settings", "selling_price_list"):
 		return price_list
@@ -77,7 +77,7 @@ def get_default_price_list() -> str | None:
 		return price_list
 	if price_list := frappe.db.get_value("Price List", {"selling": 1}, "name"):
 		return price_list
-	frappe.throw("Please define a Price List in Webshop Settings")
+	frappe.throw("Please define a Price List in the Booking Settings shopping cart configuration")
 	# return None
 
 

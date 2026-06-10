@@ -59,7 +59,7 @@ class TestBookingResource(BookingsTestSuite):
 		resource.save()
 		return resource
 
-	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
 	def test_website_prices(self):
 		self._setup_booking_settings()
 
@@ -104,7 +104,7 @@ class TestBookingResource(BookingsTestSuite):
 			)
 		self.assertSetEqual(set(prices), expected_prices)
 
-	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
 	def test_website_prices_filters_by_price_list(self):
 		self._setup_booking_settings()
 
@@ -129,7 +129,7 @@ class TestBookingResource(BookingsTestSuite):
 		uoms = [p.uom for p in resource.get_website_prices()]
 		self.assertEqual(uoms, ["Hour", "Day"])
 
-	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
 	def test_website_prices_deduplicates_by_uom(self):
 		self._setup_booking_settings()
 

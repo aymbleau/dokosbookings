@@ -12,6 +12,8 @@ import frappe
 
 
 def execute():
+	_migrate_cart_settings()
+
 	if not frappe.db.exists("DocType", "Website Item"):
 		return
 
@@ -46,3 +48,34 @@ def execute():
 				changed = True
 		if changed:
 			item.save(ignore_permissions=True)
+
+
+def _migrate_cart_settings():
+	"""Copy the cart configuration from Webshop Settings onto Booking Settings (cart_* fields)."""
+	if not frappe.db.exists("DocType", "Webshop Settings"):
+		return
+
+	mapping = {
+		"enabled": "cart_enabled",
+		"company": "cart_company",
+		"price_list": "cart_price_list",
+		"default_customer_group": "cart_default_customer_group",
+		"quotation_series": "cart_quotation_series",
+		"enable_checkout": "cart_enable_checkout",
+		"no_payment_gateway": "cart_no_payment_gateway",
+		"allow_items_not_in_stock": "cart_allow_items_not_in_stock",
+		"show_price": "cart_show_price",
+		"save_quotations_as_draft": "cart_save_quotations_as_draft",
+	}
+	ws = frappe.get_single("Webshop Settings")
+	bs = frappe.get_single("Booking Settings")
+	changed = False
+	for ws_field, bs_field in mapping.items():
+		value = ws.get(ws_field)
+		if value not in (None, "") and not bs.get(bs_field):
+			bs.set(bs_field, value)
+			changed = True
+	if changed:
+		bs.flags.ignore_mandatory = True
+		bs.flags.ignore_permissions = True
+		bs.save()
