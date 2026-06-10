@@ -30,6 +30,12 @@ class BookingResource(WebsiteGenerator):
 		frappe.local.flags.redirect_location = f"/bookings-ui/resource/{self.route}"
 		raise frappe.Redirect
 
+	def autoname(self):
+		# Preserve the doctype's `format:{label}` naming. WebsiteGenerator would otherwise
+		# name the document after its route slug.
+		if self.label:
+			self.name = self.label.strip()
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
