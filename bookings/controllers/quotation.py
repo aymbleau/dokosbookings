@@ -32,15 +32,15 @@ class BookingQuotation(Quotation):
 
 		kept_items, deleted_items = [], []
 		for item in self.items:
-			has_compatible_web_item = frappe.get_all(
-				"Website Item",
+			has_compatible_item = frappe.get_all(
+				"Item",
 				limit=1,
 				filters=[
 					["item_code", "=", item.item_code],
 					filter_mc,
 				],
 			)
-			if has_compatible_web_item:
+			if has_compatible_item:
 				kept_items.append(item)
 			else:
 				if item.resource_booking:

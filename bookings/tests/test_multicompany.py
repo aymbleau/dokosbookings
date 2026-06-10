@@ -2,11 +2,11 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.auth import CookieManager
-from webshop.webshop.doctype.override_doctype.booking_settings import (
+
+from bookings.bookings.doctype.booking_settings.booking_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
-
 from bookings.bookings.shopping_cart.cart import (
 	_get_cart_quotation,
 	get_shopping_cart_settings,
@@ -201,8 +201,6 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 
 		# Clean up data created for this test to ensure isolation
 		for item in [TEST_ITEM_1["item_code"], TEST_ITEM_2["item_code"], TEST_ITEM_ALL["item_code"]]:
-			if frappe.db.exists("Website Item", {"item_code": item}):
-				frappe.delete_doc("Website Item", frappe.db.get_value("Website Item", {"item_code": item}))
 			if frappe.db.exists("Item", item):
 				frappe.delete_doc("Item", item)
 
@@ -220,15 +218,9 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 	def setUp(self) -> None:
 		super().setUp()
 
-		self.item1 = frappe.get_doc(
-			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_1["item_code"]})
-		)
-		self.item2 = frappe.get_doc(
-			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_2["item_code"]})
-		)
-		self.item_all_companies = frappe.get_doc(
-			"Website Item", frappe.db.get_value("Website Item", {"item_code": TEST_ITEM_ALL["item_code"]})
-		)
+		self.item1 = frappe.get_doc("Item", TEST_ITEM_1["item_code"])
+		self.item2 = frappe.get_doc("Item", TEST_ITEM_2["item_code"])
+		self.item_all_companies = frappe.get_doc("Item", TEST_ITEM_ALL["item_code"])
 
 	def make_cart(self, items: list):
 		"""
@@ -360,7 +352,12 @@ class TestMulticompanyShoppingCartQuotation(BaseTestBookingCartSettings):
 
 
 def create_multicompany_test_data():
-	from webshop.webshop.doctype.website_item.website_item import make_website_item
+	from bookings.bookings.doctype.booking_settings.booking_settings import (
+		multicompany_create_custom_fields,
+	)
+
+	# Ensure the `only_companies` custom field exists on Item before tagging.
+	multicompany_create_custom_fields(frappe.get_single("Booking Settings"))
 
 	items_to_create = [
 		TEST_ITEM_1,
@@ -372,8 +369,10 @@ def create_multicompany_test_data():
 		item_code = item_data["item_code"]
 		only_companies = item_data["only_companies"]
 
-		if not frappe.db.exists("Item", item_code):
-			frappe.get_doc(
+		if frappe.db.exists("Item", item_code):
+			it = frappe.get_doc("Item", item_code)
+		else:
+			it = frappe.get_doc(
 				{
 					"doctype": "Item",
 					"item_code": item_code,
@@ -381,21 +380,16 @@ def create_multicompany_test_data():
 					"item_group": "Products",
 					"is_stock_item": 0,
 				}
-			).insert(ignore_permissions=True)
+			)
 
-		res = frappe.get_list("Website Item", filters={"item_code": item_code}, limit=1, fields=["name"])
-		if res:
-			it = frappe.get_doc("Website Item", res[0].name)
-			it.only_companies = []
-			for c in only_companies:
-				it.append("only_companies", {"company": c})
-			it.save(ignore_permissions=True)
-		else:
-			it = make_website_item(frappe.get_doc("Item", item_code), save=False)
-			it.only_companies = []
-			for c in only_companies:
-				it.append("only_companies", {"company": c})
+		# Multi-company tagging now lives on the Item (no Website Item dependency).
+		it.only_companies = []
+		for c in only_companies:
+			it.append("only_companies", {"company": c})
+		if it.is_new():
 			it.insert(ignore_permissions=True)
+		else:
+			it.save(ignore_permissions=True)
 
 	companies = ["_Test Company with perpetual inventory", "_Test Company", "_Test Company 3"]
 	for company in companies:
