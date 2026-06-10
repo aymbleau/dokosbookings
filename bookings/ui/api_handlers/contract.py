@@ -1,7 +1,7 @@
 import frappe
-from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 from bookings.bookings.doctype.booking_contract.booking_contract import BookingContract
+from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
 from bookings.ui.api_handlers.list import get_list
 
 

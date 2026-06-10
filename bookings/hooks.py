@@ -248,10 +248,6 @@ scheduler_events = {
 # Overriding Methods
 # ------------------------------
 
-override_whitelisted_methods = {
-	"webshop.webshop.shopping_cart.booking.book_new_slot": "bookings.ui.api_handlers.book.book_new_slot"
-}
-
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
@@ -263,17 +259,9 @@ override_doctype_dashboards = {
 }
 
 
-override_cart_quotation_context = "bookings.controllers.cart.override_cart_quotation_context"
-
-on_cart_item_removal = [
-	"bookings.controllers.quotation.on_cart_item_removal",
-	"bookings.controllers.event_registration.on_cart_item_removal",
-	"bookings.controllers.resource_booking.on_cart_item_removal",
-]
-on_cart_item_update = [
-	"bookings.controllers.quotation.on_cart_item_update",
-	"bookings.controllers.event_registration.on_cart_item_update",
-]
+# NOTE: the former webshop cart hooks (override_cart_quotation_context, on_cart_item_removal,
+# on_cart_item_update) are now invoked directly by the bookings cart engine in
+# bookings.bookings.shopping_cart.cart — they are no longer registered as webshop hooks.
 
 # exempt linked doctypes from being automatically cancelled
 #

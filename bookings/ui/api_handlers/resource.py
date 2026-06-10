@@ -4,9 +4,8 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils.data import get_weekdays, getdate, nowdate
-from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
-from webshop.webshop.product_data_engine.query import ProductQuery
 
+from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
 from bookings.bookings.utils.web_prices import get_resource_price
 from bookings.ui.api_handlers.book import custform_get_custom_fields
 
@@ -30,11 +29,16 @@ def get_resource(route: str):
 	if can_write:
 		perms = {"write": True}
 
-	website_item_data = frappe.db.get_value(
-		"Website Item",
-		resource.website_item,
-		["name", "route", "website_image", "web_item_name", "description", "web_long_description"],
-		as_dict=True,
+	# Web data is mastered on the Booking Resource (no Website Item dependency).
+	website_item_data = frappe._dict(
+		{
+			"name": resource.website_item,
+			"route": resource.route,
+			"website_image": resource.image,
+			"web_item_name": resource.label,
+			"description": resource.description,
+			"web_long_description": resource.html_description,
+		}
 	)
 
 	venue = None
@@ -136,50 +140,63 @@ def _get_resource_by_route(route: str):
 
 
 def _get_resources(filters=None, limit=0):
+	"""Native listing of published booking resources (no webshop ProductQuery)."""
 	filters = frappe.parse_json(filters) if filters else {}
 
-	item_codes = frappe.get_all(
-		"Booking Resource", {"disabled": 0, "published": 1, "item": ("is", "set")}, pluck="item"
+	query_filters = {"disabled": 0, "published": 1, "item": ("is", "set")}
+	if filters.get("item_groups"):
+		query_filters["item_group"] = ("in", filters.get("item_groups"))
+
+	resource_names = frappe.get_all(
+		"Booking Resource",
+		filters=query_filters,
+		pluck="name",
+		order_by="label asc",
+		limit=limit or None,
 	)
 
-	query_filters = [
-		["item_code", "in", item_codes],
-		["published", "=", 1],
-	]
-	if filters.get("item_groups"):
-		query_filters.append(["item_group", "in", filters.get("item_groups")])
+	settings = get_shopping_cart_settings()
+	suffix = settings.get("price_display_suffix_custom") or ""
+	search_term = (filters.get("search") or "").strip().lower()
 
-	search_term = filters.get("search", "")
+	items = []
+	for name in resource_names:
+		doc = frappe.get_cached_doc("Booking Resource", name)
 
-	engine = ProductQuery()
-	engine.page_length = limit or 999999999
-	engine.filters = query_filters
-	data = engine.query(fields={}, search_term=search_term, start=0, item_group=None)
-	data["settings"] = get_shopping_cart_settings()
+		if search_term and not (
+			search_term in (doc.label or "").lower() or search_term in (doc.html_description or "").lower()
+		):
+			continue
 
-	suffix = data["settings"].get("price_display_suffix_custom") or ""
-
-	for item in data["items"]:
-		try:
-			doc = frappe.get_cached_doc("Booking Resource", {"website_item": item["name"]})
-			item["resource"] = doc.as_dict(
+		item = {
+			"name": doc.name,
+			"item_code": doc.item,
+			"item_name": doc.label,
+			"web_item_name": doc.label,
+			"website_image": doc.image,
+			"item_group": doc.item_group,
+			"web_long_description": doc.html_description,
+			"route": doc.route,
+			"resource": doc.as_dict(
 				no_private_properties=True, no_default_fields=True
-			)  # TODO only keep specific fields
-			item["resource"]["name"] = doc.name
-			item["required_badges"] = [{"name": b.badge_type} for b in doc.badges]
-			if cheapest := _get_cheapest_price(doc, data["settings"]):
-				item.update(cheapest)
-				item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
-					cheapest.get("formatted_price"),
-					suffix,
-					frappe._(cheapest.get("uom")),
-				)
-			if n_seats := doc.simultaneous_bookings_allowed:
-				item["formatted_number_of_seats"] = frappe._("{0} seats").format(n_seats)
-		except frappe.DoesNotExistError:
-			frappe.clear_last_message()
+			),  # TODO only keep specific fields
+			"required_badges": [{"name": b.badge_type} for b in doc.badges],
+		}
+		item["resource"]["name"] = doc.name
 
-	return data
+		if cheapest := _get_cheapest_price(doc, settings):
+			item.update(cheapest)
+			item["formatted_resource_price"] = frappe._("From {0} {1} / {2}").format(
+				cheapest.get("formatted_price"),
+				suffix,
+				frappe._(cheapest.get("uom")),
+			)
+		if n_seats := doc.simultaneous_bookings_allowed:
+			item["formatted_number_of_seats"] = frappe._("{0} seats").format(n_seats)
+
+		items.append(item)
+
+	return {"items": items, "settings": settings}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -214,7 +231,7 @@ def get_unavailabilities_for_resource(resource: str, start, end, uom=None):
 def _get_cheapest_price(doc, settings):
 	"""Return the price with the lowest rate across all configured UOMs."""
 	cheapest = None
-	for pricing in (doc.prices or []):
+	for pricing in doc.prices or []:
 		price = get_resource_price(doc, settings, pricing.uom)
 		if not price:
 			continue

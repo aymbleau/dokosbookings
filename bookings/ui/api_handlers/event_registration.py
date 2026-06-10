@@ -13,11 +13,11 @@ from frappe.utils.data import now_datetime, sbool
 from frappe.website.doctype.web_form.web_form import WebForm
 from frappe.website.doctype.web_form.web_form import accept as _webform_accept
 from frappe.website.doctype.web_form_field.web_form_field import WebFormField
-from webshop.webshop.shopping_cart.cart import update_cart
 
 from bookings.bookings.doctype.event_registration.event_registration import (
 	register_to_event as _register_to_event,
 )
+from bookings.bookings.shopping_cart.cart import update_cart
 from bookings.ui.types import form_field_t, form_t
 from bookings.ui.utils import ui_get_event, ui_get_party
 
@@ -94,7 +94,7 @@ def list_event_registrations(
 	"""
 	if isinstance(filters, str):
 		filters = frappe.parse_json(filters)
-	filters = dict(filters or {}) # type: ignore
+	filters = dict(filters or {})  # type: ignore
 	filter_type = filters.pop("filter_type", "upcoming")
 
 	ER = frappe.qb.DocType("Event Registration")

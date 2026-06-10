@@ -1,11 +1,17 @@
 import frappe
+from frappe.utils import now_datetime, sbool
 
-from frappe.utils import sbool, now_datetime
+from bookings.bookings.shopping_cart.cart import get_cart_quotation, render_quotation
 
-from webshop.webshop.shopping_cart.cart import render_quotation, get_cart_quotation
 
 def override_cart_quotation_context(context):
-	if not (acceptance_checkboxes := [custom_cart_block for custom_cart_block in context.cart_settings.custom_cart_blocks if custom_cart_block.web_template == "Acceptance Checkbox"]):
+	if not (
+		acceptance_checkboxes := [
+			custom_cart_block
+			for custom_cart_block in context.cart_settings.custom_cart_blocks
+			if custom_cart_block.web_template == "Acceptance Checkbox"
+		]
+	):
 		return
 
 	default_print_format = frappe.db.get_value(

@@ -5,10 +5,10 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, escape_html, get_start_of_week_index, getdate, sbool
 from frappe.utils.data import get_datetime
-from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
 from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
+from bookings.bookings.shopping_cart.cart import get_party, update_cart
 from bookings.ui.utils import normalize_utc_to_system
 
 if TYPE_CHECKING:
@@ -95,8 +95,6 @@ def book_new_slot(
 
 		frappe.log_error()
 		frappe.throw(frappe._("New resource booking error"))
-
-
 
 
 @frappe.whitelist()

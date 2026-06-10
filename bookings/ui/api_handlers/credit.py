@@ -1,7 +1,7 @@
 import frappe
-from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
 from bookings.bookings.doctype.booking_credit_type.booking_credit_type import BookingCreditType
+from bookings.bookings.shopping_cart.product_info import get_product_info_for_website
 from bookings.ui.types import credit_type_t
 from bookings.ui.utils import ui_get_party
 

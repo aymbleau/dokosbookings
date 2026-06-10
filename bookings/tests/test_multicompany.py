@@ -6,12 +6,12 @@ from webshop.webshop.doctype.override_doctype.booking_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
-from webshop.webshop.shopping_cart.cart import (
+
+from bookings.bookings.shopping_cart.cart import (
 	_get_cart_quotation,
 	get_shopping_cart_settings,
 	update_cart,
 )
-
 from bookings.tests.utils import BookingsTestSuite
 
 

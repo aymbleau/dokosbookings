@@ -847,9 +847,7 @@ def get_item_uoms(item_code):
 @frappe.whitelist()
 @deprecated
 def book_new_slot(**kwargs):
-	frappe.log_error(
-		"book_new_slot is deprecated: use webshop.webshop.shopping_cart.booking.book_new_slot instead"
-	)
+	frappe.log_error("book_new_slot is deprecated: use bookings.ui.api_handlers.book.book_new_slot instead")
 	try:
 		doc = frappe.get_doc(
 			{
@@ -1032,8 +1030,11 @@ class ResourceBookingAvailabilities:
 		# day iteration and its _min_allowed_start-shifted dt_now.
 		if self.minimum_notice_in_seconds or self._max_allowed_start:
 			output = [
-				s for s in output
-				if self._min_allowed_start <= get_datetime(s.get("start")) <= (self._max_allowed_start or get_datetime(s.get("start")))
+				s
+				for s in output
+				if self._min_allowed_start
+				<= get_datetime(s.get("start"))
+				<= (self._max_allowed_start or get_datetime(s.get("start")))
 			]
 
 		if self.limit:
