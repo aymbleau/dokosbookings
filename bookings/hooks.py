@@ -149,7 +149,6 @@ before_uninstall = "bookings.uninstall.before_uninstall"
 override_doctype_class = {
 	"Sales Order": "bookings.controllers.sales_order.BookingSalesOrder",
 	"Sales Invoice": "bookings.controllers.sales_invoice.BookingSalesInvoice",
-	"Website Item": "bookings.controllers.website_item.BookingWebsiteItem",
 	"Event": "bookings.bookings.doctype.event_registration.event.event.DokosEvent",
 	"Quotation": "bookings.controllers.quotation.BookingQuotation",
 }

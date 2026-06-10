@@ -12,9 +12,21 @@ from bookings.bookings.shopping_cart.cart import get_party, update_cart
 from bookings.ui.utils import normalize_utc_to_system
 
 if TYPE_CHECKING:
-	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
-
 	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
+
+
+def _resolve_booking_resource(web_item: str) -> "BookingResource":
+	"""Resolve a Booking Resource from an identifier (name, item code, or route)."""
+	name = None
+	if frappe.db.exists("Booking Resource", web_item):
+		name = web_item
+	elif rn := frappe.db.get_value("Booking Resource", {"item": web_item}):
+		name = rn
+	elif rn := frappe.db.get_value("Booking Resource", {"route": web_item}):
+		name = rn
+	if not name:
+		frappe.throw(_("Booking resource not found"))
+	return frappe.get_cached_doc("Booking Resource", name)  # type: ignore
 
 
 @frappe.whitelist()
@@ -43,20 +55,17 @@ def book_new_slot(
 		quantity = q
 
 	try:
-		if frappe.db.exists("Website Item", web_item):
-			website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
-		else:
-			website_item: "WebsiteItem" = frappe.get_doc("Website Item", {"item_code": web_item})  # type: ignore
+		resource = _resolve_booking_resource(web_item)
 
-		if not website_item.published:
+		if not resource.published:
 			frappe.throw(frappe._("Not Published"))
 
-		check_badges(website_item.name)
+		check_badges(resource.name)
 
 		status = "In cart"
 		if skip_cart:
 			# Frontend wants to skip cart
-			if website_item.can_skip_cart(uom=uom):
+			if resource.can_skip_cart(uom=uom):
 				# ...and is allowed to.
 				status = "Confirmed"
 				add_to_cart = False
@@ -66,7 +75,7 @@ def book_new_slot(
 
 		params = {
 			"doctype": "Resource Booking",
-			"item": website_item.item_code,
+			"item": resource.item,
 			"starts_on": start,
 			"ends_on": end,
 			"user": frappe.session.user,
@@ -83,11 +92,11 @@ def book_new_slot(
 
 		doc = frappe.get_doc(params)
 		doc.flags.from_portal = True
-		custform_apply_extras(doc, extras, website_item.name)  # type: ignore
+		custform_apply_extras(doc, extras, resource.name)
 		doc.insert(ignore_permissions=True)
 
 		if add_to_cart:
-			update_cart(website_item.item_code, quantity or 1, uom=uom, booking=doc.name)
+			update_cart(resource.item, quantity or 1, uom=uom, booking=doc.name)
 		return doc.name
 	except Exception:
 		if frappe.conf.developer_mode:
@@ -190,12 +199,8 @@ def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], c
 	return period_start, period_end
 
 
-def check_badges(website_item):
-	if not frappe.db.exists("DocType", "Booking Resource"):
-		return
-
-	resource_name = frappe.db.get_value("Booking Resource", {"website_item": website_item})
-	if not resource_name:
+def check_badges(resource_name):
+	if not resource_name or not frappe.db.exists("Booking Resource", resource_name):
 		return
 
 	resource = frappe.get_cached_doc("Booking Resource", resource_name)
@@ -252,10 +257,8 @@ def _get_quantity_based_on_slot_duration(start, end, uom):
 		return n_long_periods
 
 
-def custform_apply_extras(doc, extras: dict | None, website_item_name: str):
-	resource: BookingResource = frappe.get_cached_doc(
-		"Booking Resource", dict(website_item=website_item_name)
-	)  # type: ignore
+def custform_apply_extras(doc, extras: dict | None, resource_name: str):
+	resource: BookingResource = frappe.get_cached_doc("Booking Resource", resource_name)  # type: ignore
 	if not extras:
 		return
 	valid_fields = custform_get_valid_custom_fields(

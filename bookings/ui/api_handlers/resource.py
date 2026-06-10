@@ -32,7 +32,7 @@ def get_resource(route: str):
 	# Web data is mastered on the Booking Resource (no Website Item dependency).
 	website_item_data = frappe._dict(
 		{
-			"name": resource.website_item,
+			"name": None,
 			"route": resource.route,
 			"website_image": resource.image,
 			"web_item_name": resource.label,
@@ -74,7 +74,7 @@ def get_resource(route: str):
 		"item_group": resource.item_group,
 		"route": resource.route,
 		"html_description": resource.html_description,
-		"website_item": resource.website_item,
+		"website_item": None,
 		"website_item_data": website_item_data,
 		"slideshow_images": slideshow_images,
 		"can_write": can_write,
@@ -126,10 +126,6 @@ def get_schedule(route: str):
 
 def _get_resource_by_route(route: str):
 	name = frappe.db.get_value("Booking Resource", {"route": route})
-	if not name:
-		wi = frappe.db.get_value("Website Item", {"route": route})
-		if wi:
-			name = frappe.db.get_value("Booking Resource", {"website_item": wi})
 	if not name:
 		name = route
 	try:
