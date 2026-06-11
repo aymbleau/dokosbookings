@@ -1,7 +1,15 @@
 from bookings.bookings.doctype.resource_booking.resource_booking import remove_booked_slot
+from bookings.bookings.shopping_cart.cart import (
+	apply_coupon_code,
+	place_order,
+	remove_coupon_code,
+	update_cart,
+	update_cart_address,
+)
 from bookings.ui.api_handlers.account import get_contact_details, set_contact_details
 from bookings.ui.api_handlers.articles import get_help_article, get_help_articles
 from bookings.ui.api_handlers.blog import get_blog_post, list_blog_posts
+from bookings.ui.api_handlers.book import book_new_slot
 from bookings.ui.api_handlers.booking import (
 	get_availabilities_for_cart,
 	get_booking,
@@ -11,22 +19,22 @@ from bookings.ui.api_handlers.booking import (
 )
 from bookings.ui.api_handlers.contract import get_contract, sign_contract
 from bookings.ui.api_handlers.creation_guide import (
+	approve_guide_suggestion,
+	delete_guide,
 	get_guide,
 	get_guide_for_edit,
+	get_guide_history,
+	get_guide_suggestions,
 	get_guides_for_resource,
 	get_progress,
 	list_creation_guides,
 	mark_step_done,
+	reject_guide_suggestion,
 	save_guide,
-	delete_guide,
 	search_creation_guides,
 	submit_edit_proposal,
-	unmark_step_done,
-	get_guide_history,
-	get_guide_suggestions,
-	approve_guide_suggestion,
-	reject_guide_suggestion,
 	toggle_favorite,
+	unmark_step_done,
 )
 from bookings.ui.api_handlers.credit import get_credit_balance, get_credit_types
 from bookings.ui.api_handlers.customer import get_customer_details, get_customers, set_customer_details

@@ -8,11 +8,11 @@ import frappe
 from frappe.utils.caching import request_cache
 from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
 from pytz import timezone
-from webshop.webshop.doctype.webshop_settings.webshop_settings import (
+
+from bookings.bookings.shopping_cart.cart import _get_cart_quotation, get_party
+from bookings.bookings.shopping_cart.settings import (
 	get_shopping_cart_settings as _get_shopping_cart_settings,
 )
-from webshop.webshop.shopping_cart.cart import _get_cart_quotation, get_party
-
 from bookings.ui.types import item_info_t, option_t
 
 if TYPE_CHECKING:
@@ -43,7 +43,7 @@ def ui_get_party() -> "Customer | None":
 		return get_party()  # type: ignore
 	except frappe.Redirect:
 		frappe.local.flags.redirect_location = ""
-		frappe.throw("Webshop Settings: cart is not enabled")
+		frappe.throw("Shopping cart is not enabled in the Booking Settings")
 	except Exception:
 		frappe.log_error()
 		raise

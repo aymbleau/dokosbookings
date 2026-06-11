@@ -42,7 +42,7 @@ def get_website_settings():
 
 @frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_cart_settings():
-	from webshop.webshop.doctype.webshop_settings.webshop_settings import (
+	from bookings.bookings.shopping_cart.settings import (
 		get_shopping_cart_settings as _get_shopping_cart_settings,
 	)
 

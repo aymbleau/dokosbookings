@@ -55,22 +55,6 @@ PROPERTY_SETTERS = [
 		"property": "hidden",
 		"value": "1",
 	},
-	{
-		"name": "Website Item-route-read_only",
-		"doc_type": "Website Item",
-		"doctype_or_field": "DocField",
-		"field_name": "route",
-		"property": "read_only",
-		"value": "1",
-	},
-	{
-		"name": "Website Item-route-description",
-		"doc_type": "Website Item",
-		"doctype_or_field": "DocField",
-		"field_name": "route",
-		"property": "description",
-		"value": "Please edit it from the associated Booking Resource",
-	},
 ]
 
 
@@ -159,17 +143,6 @@ def get_custom_fields():
 				"insert_after": "booking_contract",
 				"translatable": 0,
 			},
-		],
-		"Website Item": [
-			{
-				"fieldname": "booking_resource",
-				"fieldtype": "Link",
-				"label": "Booking Resource",
-				"read_only": 1,
-				"hidden": 1,
-				"options": "Booking Resource",
-				"print_hide": 1,
-			}
 		],
 		"Subscription": [
 			{
@@ -397,10 +370,6 @@ def convert_items_to_resources():
 	if not frappe.db.has_column("Item", "enable_item_booking"):
 		return
 
-	webshop_settings = frappe.get_single("Webshop Settings")
-	webshop_settings.flags.ignore_mandatory = True
-	webshop_settings.save()
-
 	resource_names = []
 	for item in frappe.get_all(
 		"Item",
@@ -414,32 +383,15 @@ def convert_items_to_resources():
 		booking_resource.label = item.item_name if item.item_name.lower() not in resource_names else item.name
 		booking_resource.simultaneous_bookings_allowed = cint(item.simultaneous_bookings_allowed) or 1
 
-		if website_item_name := frappe.db.get_value("Website Item", dict(item_code=item.name)):
-			website_item = frappe.get_doc("Website Item", website_item_name)
-			booking_resource.website_item = website_item_name
-			booking_resource.published = website_item.published
-			booking_resource.image = website_item.website_image
-			booking_resource.slideshow = website_item.slideshow
-			booking_resource.label = website_item.web_item_name
-			booking_resource.calendar_display = website_item.calendar_display
-			booking_resource.html_description = website_item.web_long_description
-			booking_resource.route = website_item.route
-
 		booking_resource.grab_prices_from_price_list()
 		for price in booking_resource.prices:
 			if not price.uom:
-				price.uom = website_item.stock_uom if website_item_name else item.stock_uom
+				price.uom = item.stock_uom
 
 		for price in booking_resource.prices:
 			calendar = get_availability(item.name, price.uom)
 			if calendar.get("name"):
 				price.availability = calendar.get("name")
-
-		if website_item_name:
-			if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
-				for price in booking_resource.prices:
-					if price.uom not in enabled_uoms:
-						booking_resource.remove(price)
 
 		try:
 			frappe.flags.no_uom_validation = True

@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
-import { useSelectedCustomer } from "@/composables/useCustomer";
 
 export const REDIRECT_PAGE = "/login?redirect-to=/bookings-ui";
 
@@ -67,11 +66,7 @@ const routes = [
   {
     path: "/cart",
     name: "Cart",
-    beforeEnter() {
-      const url = new URL("/cart", location.origin);
-      url.searchParams.set("webshop_customer", useSelectedCustomer().value);
-      location.replace(url.toString());
-    }
+    component: () => import("@/pages/cart.vue"),
   },
   {
     path: "/login",

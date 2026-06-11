@@ -15,9 +15,9 @@ from frappe.desk.doctype.event.event import get_events as frappe_get_events
 from frappe.utils import nowdate, strip_html_tags
 from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
-from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 from bookings.bookings.doctype.event_registration.event.event import get_capacity_info
+from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
 from bookings.ui.types import event_t
 from bookings.ui.utils import (
 	normalize_utc_to_system,

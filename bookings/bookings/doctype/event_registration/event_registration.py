@@ -4,17 +4,14 @@
 from functools import cached_property
 
 import frappe
+from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, is_desk
 
-from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
-from erpnext.utilities import webshop_app_import_guard
-
 
 def _get_shopping_cart_settings():
-	with webshop_app_import_guard():
-		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+	from bookings.bookings.shopping_cart.cart import get_shopping_cart_settings
 
 	return get_shopping_cart_settings()
 
@@ -80,7 +77,9 @@ class EventRegistration(Document):
 		last_name: DF.Data
 		mobile_number: DF.Data | None
 		payment_gateway: DF.Link | None
-		payment_status: DF.Literal["", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"]
+		payment_status: DF.Literal[
+			"", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"
+		]
 		qty: DF.Int
 		reference_no: DF.Data | None
 		user: DF.Link | None
@@ -405,12 +404,11 @@ class EventRegistration(Document):
 
 	def make_payment_entry(self, *, reference_no, payment_gateway, invoice_doc, mode_of_payment=None):
 		# Imports
-		from frappe.utils import nowdate
-
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			_get_payment_gateway_controller,
 		)
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+		from frappe.utils import nowdate
 
 		# Check parameters
 		if isinstance(payment_gateway, str):

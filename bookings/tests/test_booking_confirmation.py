@@ -3,7 +3,11 @@
 
 import frappe
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-from erpnext.selling.doctype.quotation.quotation import make_sales_order
+
+try:
+	from erpnext.selling.doctype.quotation.quotation import make_sales_order
+except ImportError:
+	from erpnext.selling.doctype.quotation.mapper import make_sales_order
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.utils import add_days, nowdate
 

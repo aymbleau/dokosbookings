@@ -4,15 +4,13 @@
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.model.document import Document
-from pypika.functions import Coalesce
+from frappe.website.website_generator import WebsiteGenerator
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler, get_default_price_list
 from bookings.bookings.utils.web_prices import get_website_prices, validate_uoms
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 
 def get_default_item_group() -> str:
@@ -20,23 +18,51 @@ def get_default_item_group() -> str:
 		return str(ig)
 
 
-class BookingResource(Document):
+class BookingResource(WebsiteGenerator):
+	# The public resource route redirects to the bookings-ui SPA (the canonical UI).
+	website = frappe._dict(
+		page_title_field="label",
+		condition_field="published",
+	)
+
+	def get_context(self, context):
+		# Server-rendered resource pages are owned by the bookings-ui SPA.
+		frappe.local.flags.redirect_location = f"/bookings-ui/resource/{self.route}"
+		raise frappe.Redirect
+
+	def autoname(self):
+		# Preserve the doctype's `format:{label}` naming. WebsiteGenerator would otherwise
+		# name the document after its route slug.
+		if self.label:
+			self.name = self.label.strip()
+
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import BookingResourceBadges
-		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import BookingResourceCustomFormField
-		from bookings.bookings.doctype.booking_resource_linked_resource.booking_resource_linked_resource import BookingResourceLinkedResource
-		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import BookingResourcePricing
-		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_resource_badges.booking_resource_badges import (
+			BookingResourceBadges,
+		)
+		from bookings.bookings.doctype.booking_resource_custom_form_field.booking_resource_custom_form_field import (
+			BookingResourceCustomFormField,
+		)
+		from bookings.bookings.doctype.booking_resource_linked_resource.booking_resource_linked_resource import (
+			BookingResourceLinkedResource,
+		)
+		from bookings.bookings.doctype.booking_resource_pricing.booking_resource_pricing import (
+			BookingResourcePricing,
+		)
+		from bookings.bookings.doctype.booking_services.booking_services import BookingServices
 
 		badges: DF.Table[BookingResourceBadges]
 		calendar_color: DF.Color | None
-		calendar_display: DF.Literal["Show calendar", "Only show calendar to logged in users", "Do not show calendar"]
+		calendar_display: DF.Literal[
+			"Show calendar", "Only show calendar to logged in users", "Do not show calendar"
+		]
 		custom_fields: DF.Table[BookingResourceCustomFormField]
 		description: DF.TextEditor | None
 		disabled: DF.Check
@@ -85,10 +111,26 @@ class BookingResource(Document):
 
 		# Order of operations is important here
 		self.sync_item()
-		self.sync_website_item()
+		self.ensure_route()
 		self.sync_item_prices()
-		self.validate_route()  # After sync_website_item
+		self.validate_route()  # After ensure_route
 		self.validate_uoms()
+
+	def ensure_route(self):
+		"""Generate a unique route from the label when none is set (replaces Website Item sync).
+
+		Different labels can scrub to the same slug, so de-duplicate by appending a counter.
+		"""
+		if not self.route:
+			from frappe.website.utils import cleanup_page_name
+
+			base = cleanup_page_name(self.label) or "booking-resource"
+			route = base
+			i = 1
+			while frappe.db.exists("Booking Resource", {"name": ("!=", self.name), "route": route}):
+				i += 1
+				route = f"{base}-{i}"
+			self.route = route
 
 	def validate_uoms(self):
 		if frappe.flags.no_uom_validation:
@@ -120,15 +162,12 @@ class BookingResource(Document):
 				frappe.throw(frappe._("Please enable simultaneous resource bookings in Booking Settings."))
 
 	def on_update(self):
-		if webitem_doc := self.get_website_item_doc():
-			webitem_doc.db_set("booking_resource", self.name)
+		super().on_update()
 
 	def on_trash(self):
+		super().on_trash()
 		if item_doc := self.get_item_doc():
 			item_doc.db_set("disabled", 1)
-		if webitem_doc := self.get_website_item_doc():
-			webitem_doc.db_set("booking_resource", "")  # Unlink
-			webitem_doc.db_set("published", 0)
 
 	def sync_item(self):
 		item_doc = self.get_item_doc()
@@ -165,25 +204,24 @@ class BookingResource(Document):
 		self.item = item_doc.name
 		self.description = item_doc.description
 
-	def sync_website_item(self): # TODO: remove relation with website item
-		webitem_doc = self.get_website_item_doc()
-		webitem_doc.update(
-			{
-				"website_image": self.image,
-				"is_recurring_item": 0,
-				"item_code": self.item,
-				"published": self.published,
-				"slideshow": self.slideshow,
-				"web_item_name": self.label,
-				"calendar_display": self.calendar_display,
-				"web_long_description": self.html_description,
-			}
-		)
-		if self.route:
-			webitem_doc.route = self.route
-		webitem_doc.save()
-		self.website_item = webitem_doc.name
-		self.route = webitem_doc.route
+	def can_skip_cart(self, **kwargs) -> bool | None:
+		"""Whether the current user may book this resource without going through the cart.
+
+		Ported from the former webshop ``WebsiteItem.can_skip_cart`` + bookings override:
+		allowed by role (Booking Settings) or for holders of an active contract on this resource.
+		"""
+		from erpnext.controllers.website_list_for_contact import get_customers_suppliers
+
+		skip_cart_role = frappe.db.get_single_value("Booking Settings", "role_allowed_to_skip_cart")
+		if skip_cart_role and skip_cart_role in frappe.get_roles():
+			return True
+
+		customers, _ = get_customers_suppliers("Booking Contract", frappe.session.user)
+		if not customers:
+			return
+
+		if get_active_contracts_for(resource=self.name, customers=customers):
+			return True
 
 	@frappe.whitelist()
 	def get_item_group(self):
@@ -202,12 +240,6 @@ class BookingResource(Document):
 			item_doc.item_group = self.item_group
 			item_doc.is_stock_item = False
 			return item_doc
-
-	def get_website_item_doc(self) -> "WebsiteItem":
-		if self.website_item:
-			return frappe.get_doc("Website Item", self.website_item)  # type: ignore
-		else:
-			return frappe.new_doc("Website Item")  # type: ignore
 
 	def bookings_get_uoms_multiselect(self):
 		return [{"uom": uom_name} for uom_name in self.bookings_get_uoms() if uom_name]
@@ -299,7 +331,6 @@ class BookingResource(Document):
 
 	@frappe.whitelist()
 	def grab_contract_types(self):
-		website_item = frappe.qb.DocType("Website Item")
 		contract_type = frappe.qb.DocType("Booking Contract Type")
 		contract_resources = frappe.qb.DocType("Booking Contract Resources")
 		recurrence_period = frappe.qb.DocType("Recurrence Period")
@@ -312,17 +343,11 @@ class BookingResource(Document):
 				& (contract_resources.parenttype == "Booking Contract Type")
 				& (contract_resources.booking_resource == self.name)
 			)
-			.inner_join(website_item)
-			.on(
-				website_item.item_code
-				== Coalesce(contract_type.one_time_billing_item, contract_type.recurring_billing_item)
-			)
 			.inner_join(recurrence_period)
 			.on(recurrence_period.name == contract_type.billing_recurrence)
-			.where((contract_type.disabled == 0) & (website_item.published == 1))
+			.where(contract_type.disabled == 0)
 			.select(
 				contract_type.contract_type.as_("label"),
-				website_item.route.as_("website_item_route"),
 				contract_type.name.as_("contract_type"),
 				recurrence_period.billing_interval.as_("uom"),
 				contract_type.recurring_billing_item,
@@ -330,6 +355,8 @@ class BookingResource(Document):
 			)
 		)
 		res = query.run(as_dict=True)
+		for r in res:
+			r["website_item_route"] = None
 		return res
 
 
