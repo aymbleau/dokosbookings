@@ -47,13 +47,6 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			("Booking Resource", "Coworking space - _Test Item for Resource Booking with Subscription"),
 			("Booking Resource", "Rarely available coworking space"),
 			("Booking Resource", "Coworking space with whole slots"),
-			("Website Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
-			(
-				"Website Item",
-				"Monthly subscription coworking - _Test Item for Resource Booking with Subscription",
-			),
-			("Website Item", "Rarely available coworking space"),
-			("Website Item", "Coworking space with whole slots"),
 			("Item", "Coworking space - _Test Item for Resource Booking with Subscription"),
 			("Item", "Monthly subscription coworking - _Test Item for Resource Booking with Subscription"),
 			("Item", "Rarely available coworking space"),
@@ -62,12 +55,8 @@ class BaseTestWithBookableItem(BookingsTestSuite):
 			("Booking Availability", "_Test Booking Calendar for Rarely available coworking space"),
 			("Booking Availability", "_Test Booking Calendar for Resource Booking with Whole Slots"),
 		]:
-			doc_name = (
-				frappe.db.get_value(doctype, {"item_code": name}) if doctype == "Website Item" else name
-			)
+			doc_name = name
 			if doc_name and frappe.db.exists(doctype, doc_name):
-				if doctype == "Booking Resource":
-					frappe.db.set_value(doctype, doc_name, "website_item", None)
 				try:
 					frappe.delete_doc(doctype, doc_name, force=True, ignore_missing=True)
 				except frappe.DoesNotExistError:
@@ -1471,6 +1460,7 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		for a in availabilities:
 			self.assertGreaterEqual(get_datetime(a["start"]), min_start)
 
+
 class TestAvailability(BookingsTestSuite):
 	def setUp(self) -> None:
 		make_test_records_for_doctype("Resource Booking", force=True)
@@ -1659,7 +1649,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 	def test_get_calendar_resource_returns_booking_resource(self):
 		result = get_calendar_resource(self.GCAL)
 		self.assertIsNotNone(result, "get_calendar_resource should find the linked Booking Resource")
-		resource_name, calendar_color = result
+		resource_name, _calendar_color = result
 		self.assertEqual(resource_name, self.RESOURCE_1.name)
 
 	def test_insert_event_sets_booking_resource(self):

@@ -1,12 +1,12 @@
 import frappe
+from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, getdate, squoted
-from webshop.controllers.sales_order import WebshopSalesOrder
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
 
 
-class BookingSalesOrder(WebshopSalesOrder):
+class BookingSalesOrder(SalesOrder):
 	def validate_subscription_creation(self):
 		if self.booking_contract:
 			return
@@ -89,7 +89,24 @@ class BookingSalesOrder(WebshopSalesOrder):
 				else "/bookings-ui"
 			)
 
-		return super().get_redirect_url(shopping_cart_settings)
+		# Payment-gateway redirect (ported from the former webshop Sales Order override):
+		# reuse an existing submitted Payment Request or create a new one.
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		if existing_pr := frappe.db.exists(
+			"Payment Request",
+			dict(reference_doctype=self.doctype, reference_name=self.name, docstatus=1),
+		):
+			return frappe.db.get_value("Payment Request", existing_pr, "payment_url")
+
+		pr = make_payment_request(
+			dn=self.name,
+			dt=self.doctype,
+			submit_doc=1,
+			order_type="Shopping Cart",
+			return_doc=1,
+		)
+		return pr.payment_url
 
 	def set_status(self, update=False, status=None, update_modified=True):
 		super().set_status(update, status, update_modified)

@@ -4,7 +4,8 @@ from itertools import chain
 from typing import TYPE_CHECKING, Literal
 
 import frappe
-from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+
+from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
 
 if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
@@ -165,7 +166,7 @@ def _resolve_customer():
 	"""Resolve the current session's customer record, or None for guests."""
 	if frappe.session.user == "Guest":
 		return None
-	from webshop.webshop.shopping_cart.cart import get_party
+	from bookings.bookings.shopping_cart.cart import get_party
 
 	with suppress(frappe.Redirect):
 		return get_party()

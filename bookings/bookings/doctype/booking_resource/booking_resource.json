@@ -7,6 +7,8 @@
  "default_view": "Image",
  "doctype": "DocType",
  "engine": "InnoDB",
+ "has_web_view": 1,
+ "is_published_field": "published",
  "field_order": [
   "bookings_tab",
   "section_break_hhaj",
@@ -45,8 +47,6 @@
   "services",
   "section_break_dakd",
   "route",
-  "website_item_link_section",
-  "website_item",
   "custom_form_section",
   "custom_fields",
   "calendars_tab",
@@ -106,14 +106,6 @@
    "fieldtype": "Text Editor",
    "label": "Description",
    "max_height": "150px"
-  },
-  {
-   "description": "Leave empty for auto-creation",
-   "fieldname": "website_item",
-   "fieldtype": "Link",
-   "label": "Website Item",
-   "no_copy": 1,
-   "options": "Website Item"
   },
   {
    "fieldname": "hidden_section",
@@ -250,11 +242,6 @@
    "fieldname": "item_link_section",
    "fieldtype": "Section Break",
    "label": "Item Link"
-  },
-  {
-   "fieldname": "website_item_link_section",
-   "fieldtype": "Section Break",
-   "label": "Website Item Link"
   },
   {
    "description": "Check the badges required to book this resource",

@@ -4,7 +4,6 @@
 from types import SimpleNamespace
 
 import frappe
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, add_to_date, nowdate
 
 from bookings.bookings.doctype.booking_badge.booking_badge import (
@@ -15,15 +14,14 @@ from bookings.bookings.doctype.booking_badge.booking_badge import (
 	grant_badge_from_lms_certificate,
 	set_status_for_badges,
 )
+from bookings.tests.utils import BookingsTestSuite
 from bookings.ui.api_handlers.book import check_badges
 
 
 def _fresh_badge_type(default_validity_days: int = 0, lms_course: str | None = None) -> str:
 	"""Insert a fresh Booking Badge Type and return its name. Auto-rolled back at class teardown."""
 	name = f"_Test Badge {frappe.generate_hash(length=6)}"
-	frappe.get_doc({"doctype": "Booking Badge Type", "badge_type": name}).insert(
-		ignore_permissions=True
-	)
+	frappe.get_doc({"doctype": "Booking Badge Type", "badge_type": name}).insert(ignore_permissions=True)
 	# Side-step the LMS Course Link validation when LMS isn't installed.
 	updates = {}
 	if default_validity_days:
@@ -129,9 +127,7 @@ class TestBookingBadge(BookingsTestSuite):
 		expired_type = _fresh_badge_type()
 
 		self._create_badge(badge_type=active_type).submit()
-		self._create_badge(
-			badge_type=expired_type, expiration_date=add_days(nowdate(), -1)
-		).submit()
+		self._create_badge(badge_type=expired_type, expiration_date=add_days(nowdate(), -1)).submit()
 
 		badges = get_user_badges("Administrator")
 		self.assertIn(active_type, badges)
@@ -201,16 +197,14 @@ class TestBadgeEnforcement(BookingsTestSuite):
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def _submit_badge(self, **kwargs):
-		badge = frappe.get_doc({"doctype": "Booking Badge", **kwargs}).insert(
-			ignore_permissions=True
-		)
+		badge = frappe.get_doc({"doctype": "Booking Badge", **kwargs}).insert(ignore_permissions=True)
 		badge.submit()
 		return badge
 
 	def test_blocked_without_badge(self):
 		self._act_as_test_user()
 		with self.assertRaises(frappe.ValidationError):
-			check_badges(self.resource.website_item)
+			check_badges(self.resource.name)
 
 	def test_blocked_with_expired_badge(self):
 		badge = self._submit_badge(
@@ -222,23 +216,23 @@ class TestBadgeEnforcement(BookingsTestSuite):
 
 		self._act_as_test_user()
 		with self.assertRaises(frappe.ValidationError):
-			check_badges(self.resource.website_item)
+			check_badges(self.resource.name)
 
 	def test_allowed_with_active_badge(self):
 		badge = self._submit_badge(user=TEST_USER, badge_type=self.badge_type_name)
 		self.assertEqual(badge.status, "Active")
 
 		self._act_as_test_user()
-		check_badges(self.resource.website_item)
+		check_badges(self.resource.name)
 
 	def test_no_enforcement_without_requirement(self):
 		self._act_as_test_user()
-		check_badges(self.open_resource.website_item)
+		check_badges(self.open_resource.name)
 
 	def test_missing_badge_message_points_to_resource_page(self):
 		self._act_as_test_user()
 		with self.assertRaises(frappe.ValidationError) as cm:
-			check_badges(self.resource.website_item)
+			check_badges(self.resource.name)
 		exc = str(cm.exception)
 		self.assertIn(self.badge_type_name, exc)
 		self.assertIn(self.resource.route, exc)
@@ -287,9 +281,7 @@ class TestLMSCertificateGrant(BookingsTestSuite):
 			{"user": self.user, "badge_type": self.badge_type_name, "docstatus": 1},
 			"name",
 		)
-		self.assertEqual(
-			str(frappe.db.get_value("Booking Badge", badge_name, "expiration_date")), expiry
-		)
+		self.assertEqual(str(frappe.db.get_value("Booking Badge", badge_name, "expiration_date")), expiry)
 
 
 class TestEventAttendanceGrant(BookingsTestSuite):
@@ -403,15 +395,11 @@ class TestMarkAttendedFutureEventGuard(BookingsTestSuite):
 
 		with self.assertRaises(frappe.ValidationError):
 			mark_attended(self.reg_name)
-		self.assertFalse(
-			frappe.db.get_value("Event Registration", self.reg_name, "attended")
-		)
+		self.assertFalse(frappe.db.get_value("Event Registration", self.reg_name, "attended"))
 
 	def test_bulk_mark_attended_rejects_future_event(self):
 		from bookings.bookings.doctype.event_registration.event_registration import bulk_mark_attended
 
 		with self.assertRaises(frappe.ValidationError):
 			bulk_mark_attended(event=self.event.name, names=[self.reg_name])
-		self.assertFalse(
-			frappe.db.get_value("Event Registration", self.reg_name, "attended")
-		)
+		self.assertFalse(frappe.db.get_value("Event Registration", self.reg_name, "attended"))

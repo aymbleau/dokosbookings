@@ -87,7 +87,7 @@ onMounted(() => {
 });
 
 const resBook = createResource({
-  url: "webshop.webshop.shopping_cart.booking.book_new_slot",
+  url: "bookings.ui.api.book_new_slot",
 });
 
 const customForm = useBookingCustomForm(toRef(props, "resource"));

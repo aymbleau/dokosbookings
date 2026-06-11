@@ -35,9 +35,15 @@ export function useCartResource() {
 
 export function makeUpdateCartRes(): Resource {
   return createResource({
-    url: "webshop.webshop.shopping_cart.cart.update_cart",
+    url: "bookings.ui.api.update_cart",
     onSuccess() {
       refreshCart();
     },
+  })
+}
+
+export function makePlaceOrderRes(): Resource {
+  return createResource({
+    url: "bookings.ui.api.place_order",
   })
 }

@@ -25,7 +25,7 @@ def get_customer(user=None):
 		user = frappe.session.user
 
 	try:
-		from webshop.webshop.shopping_cart.cart import get_party
+		from bookings.bookings.shopping_cart.cart import get_party
 
 		if party := get_party(user=user):
 			return party.name

@@ -20,6 +20,7 @@ class venue_uom_info_t(frappe._dict):
 	from_uom: str
 	to_uom: str
 
+
 class BookingSettings(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -27,11 +28,16 @@ class BookingSettings(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from frappe.types import DF
+
 		from bookings.bookings.doctype.booking_cart_settings.booking_cart_settings import BookingCartSettings
 		from bookings.bookings.doctype.booking_portal_links.booking_portal_links import BookingPortalLinks
-		from bookings.bookings.doctype.booking_units_of_measure.booking_units_of_measure import BookingUnitsofMeasure
-		from bookings.bookings.doctype.booking_uom_conversion.booking_uom_conversion import BookingUOMConversion
-		from frappe.types import DF
+		from bookings.bookings.doctype.booking_units_of_measure.booking_units_of_measure import (
+			BookingUnitsofMeasure,
+		)
+		from bookings.bookings.doctype.booking_uom_conversion.booking_uom_conversion import (
+			BookingUOMConversion,
+		)
 
 		allow_event_cancellation: DF.Check
 		cancellation_delay: DF.Duration | None
@@ -76,7 +82,9 @@ class BookingSettings(Document):
 		weekly_digest_enabled: DF.Check
 		weekly_digest_recipient_type: DF.Literal["Role", "Email Group"]
 		weekly_digest_role: DF.Link | None
-		weekly_digest_week_day: DF.Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+		weekly_digest_week_day: DF.Literal[
+			"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+		]
 		weekly_digest_weeks_ahead: DF.Int
 	# end: auto-generated types
 
@@ -267,6 +275,7 @@ class BookingSettings(Document):
 			return NOT_ALLOWED
 		return None
 
+
 MULTICOMPANY_COOKIE_NAME = "company"
 MULTICOMPANY_FLAG_NAME = "multicompany_current_company"
 MULTICOMPANY_CONTEXT_DROPDOWN = "multicompany_dropdown"
@@ -335,29 +344,34 @@ def multicompany_clear_cookie():
 
 ## Custom fields for multi company
 def get_custom_fields_for_multicompany():
-	def _get_fields(insert_after: str, depends_on: str = None):
+	def _get_fields(insert_after: str, depends_on: str | None = None):
 		# hint for translation
 		# frappe._('Show only for selected companies')
 		# frappe._('Multi-venue mode')
 
-		return [{
-			'insert_after': insert_after,
-			'fieldname': '_section_break_multicompany',
-			'fieldtype': 'Section Break',
-			'label': 'Multi-venue mode',
-			'collapsible': 0,
-			'depends_on': depends_on,
-		}, {
-			'insert_after': '_section_break_multicompany',
-			'fieldname': 'only_companies',
-			'fieldtype': 'Table MultiSelect',
-			'label': 'Show only for the following companies',
-			'options': 'Booking Selected Company',
-		}]
+		return [
+			{
+				"insert_after": insert_after,
+				"fieldname": "_section_break_multicompany",
+				"fieldtype": "Section Break",
+				"label": "Multi-venue mode",
+				"collapsible": 0,
+				"depends_on": depends_on,
+			},
+			{
+				"insert_after": "_section_break_multicompany",
+				"fieldname": "only_companies",
+				"fieldtype": "Table MultiSelect",
+				"label": "Show only for the following companies",
+				"options": "Booking Selected Company",
+			},
+		]
+
 	return {
-		'Item Group': _get_fields(insert_after='website_specifications', depends_on='show_in_website'),
-		'Website Item': _get_fields(insert_after='brand', depends_on='published'),
+		"Item Group": _get_fields(insert_after="website_specifications", depends_on="show_in_website"),
+		"Item": _get_fields(insert_after="brand", depends_on="is_sales_item"),
 	}
+
 
 def multicompany_create_custom_fields(booking_settings=None):
 	if not booking_settings:
@@ -366,21 +380,19 @@ def multicompany_create_custom_fields(booking_settings=None):
 			return
 
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
 	custom_fields = get_custom_fields_for_multicompany()
 	create_custom_fields(custom_fields)
+
 
 def multicompany_delete_custom_fields(booking_settings):
 	custom_fields = get_custom_fields_for_multicompany()
 	for doctype, fields in custom_fields.items():
 		for df in fields:
-			docname = frappe.db.get_value('Custom Field', {
-				'dt': doctype,
-				'fieldname': df['fieldname']
-			})
+			docname = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": df["fieldname"]})
 
 			if docname:
-				frappe.delete_doc('Custom Field', docname)
-
+				frappe.delete_doc("Custom Field", docname)
 
 
 @frappe.whitelist()
@@ -470,17 +482,17 @@ def send_weekly_event_digest(force=False):
 	settings = frappe.get_single("Booking Settings")
 	if not settings.weekly_digest_enabled:
 		return
-	
+
 	if not force and (not settings.weekly_digest_week_day or not settings.weekly_digest_day_hour):
 		return
 
-
 	if not force and settings.weekly_digest_week_day and settings.weekly_digest_day_hour:
 		from frappe.utils import now_datetime
+
 		now = now_datetime()
 		if now.strftime("%A") != settings.weekly_digest_week_day:
 			return
-		
+
 		if isinstance(settings.weekly_digest_day_hour, str):
 			parts = settings.weekly_digest_day_hour.split(":")
 			target_hour = int(parts[0])
@@ -488,7 +500,7 @@ def send_weekly_event_digest(force=False):
 		else:
 			target_hour = settings.weekly_digest_day_hour.seconds // 3600
 			target_minute = (settings.weekly_digest_day_hour.seconds // 60) % 60
-			
+
 		if now.hour != target_hour or now.minute != target_minute:
 			return
 
