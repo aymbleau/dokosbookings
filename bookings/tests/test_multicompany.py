@@ -30,14 +30,17 @@ def with_cookies(cookies):
 	for key, value in cookies.items():
 		frappe.local.cookie_manager.set_cookie(key, value, expires=365)
 
-	yield
-
-	frappe.local.cookie_manager = original_object
-	frappe.request = original_request
-	if original_flag != 0:
-		frappe.flags[MULTICOMPANY_FLAG_NAME] = original_flag
-	else:
-		frappe.flags.pop(MULTICOMPANY_FLAG_NAME, None)
+	try:
+		yield
+	finally:
+		# Always restore, even if the body raises, otherwise the fake request leaks
+		# into later tests (e.g. an http-cached call would see a request without `.method`).
+		frappe.local.cookie_manager = original_object
+		frappe.request = original_request
+		if original_flag != 0:
+			frappe.flags[MULTICOMPANY_FLAG_NAME] = original_flag
+		else:
+			frappe.flags.pop(MULTICOMPANY_FLAG_NAME, None)
 
 
 @contextmanager
