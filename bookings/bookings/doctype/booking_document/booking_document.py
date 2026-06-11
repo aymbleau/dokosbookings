@@ -80,7 +80,7 @@ class BookingDocument(Document):
 			return super().has_permission(permtype, debug=debug, user=user)
 
 		if self.owner == (user or frappe.session.user):
-			True
+			return True
 
 		if bookings_has_org_permission("p_read_all_invoices"):
 			return True
