@@ -8,6 +8,25 @@ frappe.ui.form.on("Booking Credit Type", {
 				query: "bookings.bookings.doctype.booking_settings.booking_settings.get_booking_uoms",
 			};
 		});
+
+		// Only offer UOMs actually configured on the invoiced item so the credit type
+		// stays consistent with what is sold (work item #181).
+		frm.set_query("uom", function (doc) {
+			if (!doc.item) {
+				frappe.throw(__("Please select an item first."));
+			}
+			return {
+				query: "bookings.bookings.doctype.booking_credit_type.booking_credit_type.get_item_uoms",
+				filters: { item: doc.item },
+			};
+		});
+	},
+
+	item(frm) {
+		// A UOM picked for the previous item may not exist on the new one.
+		if (frm.doc.uom) {
+			frm.set_value("uom", null);
+		}
 	},
 
 	refresh(frm) {
