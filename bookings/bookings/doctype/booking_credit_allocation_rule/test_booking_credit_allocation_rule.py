@@ -2,8 +2,9 @@
 # For license information, please see license.txt
 
 import frappe
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import nowdate
+
+from bookings.tests.utils import BookingsTestSuite
 
 CUSTOMER = "_Test BC Customer"
 ITEM = "_Test BC Item"
@@ -18,6 +19,7 @@ def _make_test_fixtures():
 				"item_name": ITEM,
 				"item_group": frappe.get_all("Item Group", limit=1, pluck="name")[0],
 				"is_stock_item": 0,
+				"stock_uom": "Unit",
 			}
 		).insert(ignore_permissions=True)
 
@@ -47,7 +49,6 @@ def _make_credit_type(name):
 
 
 class IntegrationTestBookingCreditAllocationRule(BookingsTestSuite):
-
 	def setUp(self):
 		super().setUp()
 		_make_test_fixtures()
