@@ -2,13 +2,13 @@
 # For license information, please see license.txt
 
 import frappe
-from bookings.tests.utils import BookingsTestSuite
 from frappe.utils import add_days, nowdate
 
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	get_balance,
 	process_expired_booking_credits,
 )
+from bookings.tests.utils import BookingsTestSuite
 
 CREDIT_TYPE = "_Test Credit Short"
 CUSTOMER = "_Test BC Customer"
@@ -39,6 +39,7 @@ def _make_test_fixtures():
 				"item_name": ITEM,
 				"item_group": frappe.get_all("Item Group", limit=1, pluck="name")[0],
 				"is_stock_item": 0,
+				"stock_uom": "Unit",
 			}
 		).insert(ignore_permissions=True)
 
@@ -56,7 +57,6 @@ def _make_test_fixtures():
 
 
 class IntegrationTestBookingCredit(BookingsTestSuite):
-
 	def setUp(self):
 		super().setUp()
 		_make_test_fixtures()
