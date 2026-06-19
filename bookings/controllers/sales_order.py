@@ -141,12 +141,15 @@ class BookingSalesOrder(WebshopSalesOrder):
 			"Booking Settings", f"{order_type}_booking_confirmation_mode"
 		)
 
+		advance_paid = flt(frappe.db.get_value(self.doctype, self.name, "advance_paid"))
+		# Compare the advance against rounded_total: with a multi-decimal currency the cash
+		# advance is rounded, so matching raw grand_total would miss by the rounding remainder.
+		paid_in_full = advance_paid >= flt(self.rounded_total or self.grand_total)
+
 		for d in self.get("items"):
 			if d.get("resource_booking"):
-				# Check if the confirmation should be set before payment or if advance paid equals due amount
-				if confirmation_mode == "On Order" or self.grand_total == frappe.db.get_value(
-					self.doctype, self.name, "advance_paid"
-				):
+				# Confirm up front when the order is fully paid, regardless of the mode
+				if confirmation_mode == "On Order" or paid_in_full:
 					status = "Confirmed"
 				elif confirmation_mode == "On Payment":
 					t1 = frappe.qb.DocType("Sales Invoice")
