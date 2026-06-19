@@ -162,6 +162,24 @@ class TestBookingConfirmation(BookingsTestSuite):
 		self.assertEqual(booking_status, "Confirmed")
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
+	def test_full_advance_confirms_despite_rounding_gap(self):
+		"""A rounded cash advance must confirm even when it trails grand_total.
+
+		Regression: multi-decimal currencies round the advance below grand_total, so an
+		exact `grand_total == advance_paid` check missed and the booking stayed unconfirmed.
+		"""
+		so, booking = self.create_sales_order_with_booking(type="desk")
+		so.submit()
+
+		# Multi-decimal order whose cash advance is rounded just below grand_total
+		frappe.db.set_value("Sales Order", so.name, "advance_paid", 86.86)
+		so.grand_total = 86.863
+		so.rounded_total = 86.86
+		so.update_item_bookings()
+
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Confirmed")
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
 	def test_on_payment_mode_without_advance(self):
 		"""Test 'On Payment' mode without advance payment"""
 		so, booking = self.create_sales_order_with_booking(type="desk")
@@ -172,6 +190,31 @@ class TestBookingConfirmation(BookingsTestSuite):
 		# Booking should not be confirmed yet
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
 		self.assertEqual(booking_status, "Not confirmed")
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
+	def test_desk_on_payment_mode_confirms_when_invoice_paid(self):
+		"""'On Payment' must confirm the booking once its invoice is fully paid.
+
+		Regression: a payment is booked against the invoice, not the order, so the
+		order's confirmation logic was never re-run and the booking stayed unconfirmed
+		even though the invoice was Paid.
+		"""
+		so, booking = self.create_sales_order_with_booking(type="desk")
+		so.submit()
+
+		# Not confirmed until the invoice is actually paid
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Not confirmed")
+
+		si = make_sales_invoice(so.name)
+		si.submit()
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Not confirmed")
+
+		pe = get_payment_entry("Sales Invoice", si.name)
+		pe.submit()
+
+		# Invoice is now Paid -> booking must be confirmed
+		self.assertEqual(frappe.db.get_value("Sales Invoice", si.name, "status"), "Paid")
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Confirmed")
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "Never"})
 	def test_booking_credits_override_never_mode(self):
@@ -237,6 +280,22 @@ class TestBookingConfirmation(BookingsTestSuite):
 		# Booking should remain not confirmed (waiting for payment)
 		booking_status = frappe.db.get_value("Resource Booking", booking.name, "status")
 		self.assertEqual(booking_status, "Not confirmed")
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"portal_booking_confirmation_mode": "On Payment"})
+	def test_portal_on_payment_mode_confirms_when_invoice_paid(self):
+		"""Portal 'On Payment' must confirm the booking once its invoice is fully paid."""
+		so, booking = self.create_sales_order_with_booking(type="portal")
+		so.skip_delivery_note = 1
+		so.submit()
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Not confirmed")
+
+		si = make_sales_invoice(so.name)
+		si.submit()
+		pe = get_payment_entry("Sales Invoice", si.name)
+		pe.submit()
+
+		self.assertEqual(frappe.db.get_value("Sales Invoice", si.name, "status"), "Paid")
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Confirmed")
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings",
