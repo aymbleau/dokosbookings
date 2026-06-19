@@ -31,9 +31,11 @@ def _make_item():
 class IntegrationTestBookingCreditType(BookingsTestSuite):
 	"""Integration tests for BookingCreditType — work item #181 (UOM consistency)."""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
+		# Recreate per test: ERPNextTestSuite.tearDown rolls back the whole
+		# transaction after each test, so fixtures created in setUpClass would
+		# only survive the first test.
 		_make_item()
 
 	def _credit_type(self, uom):
