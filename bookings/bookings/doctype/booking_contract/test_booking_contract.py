@@ -1,14 +1,14 @@
 # Copyright (c) 2024, Dokos SAS and Contributors
 # For license information, please see license.txt
 
-import frappe
 import erpnext
+import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
-from bookings.tests.utils import BookingsTestSuite
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, getdate, nowdate
 
 from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
+from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Item", "Customer"]
 
@@ -108,9 +108,7 @@ class TestBookingContract(BookingsTestSuite):
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
 		self.assertEqual(subscription.start, contract.contract_start_date)
 		self.assertEqual(subscription.start, sales_order.from_date)
-		self.assertEqual(
-			subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1)
-		)
+		self.assertEqual(subscription.cancellation_date, add_days(add_months(subscription.start, 12), -1))
 
 	def test_contract_termination(self):
 		sales_order = self._create_booking_sales_order()
@@ -127,9 +125,7 @@ class TestBookingContract(BookingsTestSuite):
 		contract.terminate_contract(add_days(nowdate(), 15))
 
 		subscription.reload()
-		self.assertEqual(
-			getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15))
-		)
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15)))
 
 	def test_non_fixed_duration_contract_termination(self):
 		"""
@@ -251,12 +247,15 @@ class TestBookingContract(BookingsTestSuite):
 		credit_type = _ensure_booking_credit_type("_Test Coworking Pass")
 
 		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
-		contract_type.append("booking_credit_rules", {
-			"booking_credit_type": credit_type,
-			"recurrence": "Every Month",
-			"quantity": 10,
-			"expiration_days": 30,
-		})
+		contract_type.append(
+			"booking_credit_rules",
+			{
+				"booking_credit_type": credit_type,
+				"recurrence": "Every Month",
+				"quantity": 10,
+				"expiration_days": 30,
+			},
+		)
 		contract_type.save()
 		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
 
@@ -265,7 +264,14 @@ class TestBookingContract(BookingsTestSuite):
 		bcars = frappe.get_all(
 			"Booking Credit Allocation Rule",
 			filters={"booking_contract": contract.name},
-			fields=["booking_credit_type", "recurrence", "quantity", "expiration_days", "customer", "start_date"],
+			fields=[
+				"booking_credit_type",
+				"recurrence",
+				"quantity",
+				"expiration_days",
+				"customer",
+				"start_date",
+			],
 		)
 		self.assertEqual(len(bcars), 1)
 		self.assertEqual(bcars[0].booking_credit_type, credit_type)
@@ -290,23 +296,28 @@ class TestBookingContract(BookingsTestSuite):
 		credit_type = _ensure_booking_credit_type("_Test Submit Cancel Pass")
 
 		# Create a standalone BCAR not linked to any contract
-		standalone = frappe.get_doc({
-			"doctype": "Booking Credit Allocation Rule",
-			"customer": "_Test Customer",
-			"booking_credit_type": credit_type,
-			"recurrence": "Once",
-			"quantity": 1,
-			"start_date": nowdate(),
-		})
+		standalone = frappe.get_doc(
+			{
+				"doctype": "Booking Credit Allocation Rule",
+				"customer": "_Test Customer",
+				"booking_credit_type": credit_type,
+				"recurrence": "Once",
+				"quantity": 1,
+				"start_date": nowdate(),
+			}
+		)
 		standalone.insert(ignore_permissions=True)
 
 		# Create contract type with a credit rule
 		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
-		contract_type.append("booking_credit_rules", {
-			"booking_credit_type": credit_type,
-			"recurrence": "Once",
-			"quantity": 5,
-		})
+		contract_type.append(
+			"booking_credit_rules",
+			{
+				"booking_credit_type": credit_type,
+				"recurrence": "Once",
+				"quantity": 5,
+			},
+		)
 		contract_type.save()
 		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
 		self.addCleanup(lambda: standalone.delete())
@@ -396,9 +407,7 @@ class TestBookingContract(BookingsTestSuite):
 		contract.submit()
 		contract.validate_contract()
 
-		sales_order_name = frappe.db.get_value(
-			"Sales Order", {"booking_contract": contract.name}
-		)
+		sales_order_name = frappe.db.get_value("Sales Order", {"booking_contract": contract.name})
 		sales_order = frappe.get_doc("Sales Order", sales_order_name)
 
 		annex_codes = {"_Test Annex Parking", "_Test Annex Storage"}
@@ -489,15 +498,17 @@ class TestBookingContract(BookingsTestSuite):
 		"""Validation must refuse annex items that are not flagged as recurring."""
 		one_off_code = "_Test Annex One Off"
 		if not frappe.db.exists("Item", one_off_code):
-			frappe.get_doc({
-				"doctype": "Item",
-				"item_code": one_off_code,
-				"item_name": one_off_code,
-				"item_group": "All Item Groups",
-				"is_stock_item": 0,
-				"is_recurring_item": 0,
-				"stock_uom": "Unit",
-			}).insert(ignore_permissions=True)
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": one_off_code,
+					"item_name": one_off_code,
+					"item_group": "All Item Groups",
+					"is_stock_item": 0,
+					"is_recurring_item": 0,
+					"stock_uom": "Unit",
+				}
+			).insert(ignore_permissions=True)
 
 		with self.assertRaises(frappe.ValidationError):
 			self._create_contract_directly(
@@ -510,12 +521,14 @@ class TestBookingContract(BookingsTestSuite):
 		from bookings.bookings.doctype.booking_contract.booking_contract import get_additional_item_rate
 
 		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
-		frappe.get_doc({
-			"doctype": "Item Price",
-			"item_code": "_Test Annex Parking",
-			"price_list": price_list,
-			"price_list_rate": 42,
-		}).insert(ignore_if_duplicate=True)
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": "_Test Annex Parking",
+				"price_list": price_list,
+				"price_list_rate": 42,
+			}
+		).insert(ignore_if_duplicate=True)
 
 		rate = get_additional_item_rate(
 			item_code="_Test Annex Parking",
@@ -567,9 +580,7 @@ class TestBookingContract(BookingsTestSuite):
 			fixed_duration=1,
 			contract_start_date=start,
 		)
-		self.assertEqual(
-			getdate(contract.contract_end_date), getdate(add_days(add_months(start, 12), -1))
-		)
+		self.assertEqual(getdate(contract.contract_end_date), getdate(add_days(add_months(start, 12), -1)))
 
 
 ADDRESS_RECORDS = [
@@ -580,9 +591,7 @@ ADDRESS_RECORDS = [
 		"address_title": "_Test Billing Address Title",
 		"city": "Paris",
 		"country": "France",
-		"links": [
-			{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
-		],
+		"links": [{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}],
 	},
 ]
 
@@ -593,11 +602,10 @@ CONTACT_RECORDS = [
 		"last_name": "Dupond",
 		"email_ids": [{"email_id": "jean@dupond.com", "is_primary": 1, "doctype": "Contact Email"}],
 		"is_primary_contact": 1,
-		"links": [
-			{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
-		],
+		"links": [{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}],
 	}
 ]
+
 
 def _clear_contract_type_credit_rules(contract_type):
 	try:
@@ -615,21 +623,26 @@ def _ensure_booking_credit_type(label):
 
 	item_code = f"{label} Item"
 	if not frappe.db.exists("Item", item_code):
-		frappe.get_doc({
-			"doctype": "Item",
-			"item_code": item_code,
-			"item_name": item_code,
-			"item_group": "All Item Groups",
-			"is_stock_item": 0,
-		}).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": item_code,
+				"item_name": item_code,
+				"item_group": "All Item Groups",
+				"is_stock_item": 0,
+				"stock_uom": "Unit",
+			}
+		).insert(ignore_permissions=True)
 
-	frappe.get_doc({
-		"doctype": "Booking Credit Type",
-		"label": label,
-		"item": item_code,
-		"uom": "Unit",
-		"credits": 1,
-	}).insert(ignore_permissions=True)
+	frappe.get_doc(
+		{
+			"doctype": "Booking Credit Type",
+			"label": label,
+			"item": item_code,
+			"uom": "Unit",
+			"credits": 1,
+		}
+	).insert(ignore_permissions=True)
 	return label
 
 
