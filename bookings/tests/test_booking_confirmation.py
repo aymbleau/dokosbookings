@@ -162,6 +162,24 @@ class TestBookingConfirmation(BookingsTestSuite):
 		self.assertEqual(booking_status, "Confirmed")
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
+	def test_full_advance_confirms_despite_rounding_gap(self):
+		"""A rounded cash advance must confirm even when it trails grand_total.
+
+		Regression: multi-decimal currencies round the advance below grand_total, so an
+		exact `grand_total == advance_paid` check missed and the booking stayed unconfirmed.
+		"""
+		so, booking = self.create_sales_order_with_booking(type="desk")
+		so.submit()
+
+		# Multi-decimal order whose cash advance is rounded just below grand_total
+		frappe.db.set_value("Sales Order", so.name, "advance_paid", 86.86)
+		so.grand_total = 86.863
+		so.rounded_total = 86.86
+		so.update_item_bookings()
+
+		self.assertEqual(frappe.db.get_value("Resource Booking", booking.name, "status"), "Confirmed")
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"desk_booking_confirmation_mode": "On Payment"})
 	def test_on_payment_mode_without_advance(self):
 		"""Test 'On Payment' mode without advance payment"""
 		so, booking = self.create_sales_order_with_booking(type="desk")
