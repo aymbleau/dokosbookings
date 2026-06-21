@@ -14,12 +14,25 @@ from bookings.ui.utils import normalize_utc_to_system
 if TYPE_CHECKING:
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
-	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
+def _resolve_booking_resource(web_item: str | None) -> "BookingResource":
+	"""Resolve a Booking Resource from an identifier (name, item code, or route)."""
+	if not web_item:
+		frappe.throw(_("Booking resource not found"))
+	name = None
+	if frappe.db.exists("Booking Resource", web_item):
+		name = web_item
+	elif rn := frappe.db.get_value("Booking Resource", {"item": web_item}):
+		name = rn
+	elif rn := frappe.db.get_value("Booking Resource", {"route": web_item}):
+		name = rn
+	if not name:
+		frappe.throw(_("Booking resource not found"))
+	return frappe.get_cached_doc("Booking Resource", name)  # type: ignore
 
 
 @frappe.whitelist()
 def book_new_slot(
-	web_item: str,
+	web_item: str | None,
 	start: str,
 	end: str,
 	uom: str,
