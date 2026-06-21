@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-12 06:05+0000\n"
+"POT-Creation-Date: 2026-06-21 02:02+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -120,12 +120,12 @@ msgstr "86400"
 msgid "<div class=\"ql-editor read-mode\"><p>{{ _(\"Use the following form to register for this event.\") }}</p></div>"
 msgstr "<div class=\"ql-editor read-mode\"><p>{{ _(\"Utilisez le formulaire suivant pour vous inscrire à cet événement.\") }}</p></div>"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:108
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:127
 #, python-brace-format
 msgid "<strong>{0}</strong> credit gives access to 1"
 msgstr "<strong>{0}</strong> crédit donne accès à 1"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:110
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:129
 #, python-brace-format
 msgid "<strong>{0}</strong> of"
 msgstr "<strong>{0}</strong> de"
@@ -261,7 +261,7 @@ msgstr "Ajouter une ressource liée"
 msgid "Add a new booking credit allocation rule"
 msgstr "Ajouter une nouvelle règle d'allocation de crédits de réservation"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:30
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:49
 msgid "Add a new conversion rule for this credit type"
 msgstr "Ajouter une nouvelle règle de conversion pour ce type de crédit"
 
@@ -328,7 +328,7 @@ msgid "Add this price"
 msgstr "Ajouter ce prix"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:715
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:63
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Add this rule"
 msgstr "Ajouter cette règle"
 
@@ -426,7 +426,7 @@ msgstr "Après"
 msgid "After image (optional)"
 msgstr "Image 'après' (optionnel)"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:41
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:60
 msgid "Against one"
 msgstr "Contre un"
 
@@ -2460,7 +2460,7 @@ msgstr "Modifier"
 msgid "Edit History"
 msgstr "Historique des modifications"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:29
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:48
 msgid "Edit conversion rule"
 msgstr "Modifier la règle de conversion"
 
@@ -2948,7 +2948,7 @@ msgstr "Flexible"
 msgid "For one"
 msgstr "Pour un"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:55
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:74
 msgid "For this resource"
 msgstr "Pour cette ressource"
 
@@ -3162,7 +3162,7 @@ msgstr "Combien de temps ces crédits doivent-ils rester actifs ?"
 msgid "How many credit should be attributed for each sales ?"
 msgstr "Combien de crédits doivent être attribués pour chaque vente ?"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:33
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:52
 msgid "How many credits should be used ?"
 msgstr "Combien de crédits doivent être utilisés ?"
 
@@ -3244,6 +3244,10 @@ msgstr "Inactif"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Included Services"
 msgstr "Services inclus"
+
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:54
+msgid "Inconsistent unit of measure"
+msgstr "Unité de mesure incohérente"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:146
 msgid "Indicate the first name of the person registering for the event."
@@ -3878,6 +3882,10 @@ msgstr "Aucune inscription en attente de marquage."
 msgid "No pending suggestions."
 msgstr "Aucune suggestion en attente."
 
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:62
+msgid "No price for this unit of measure"
+msgstr "Aucun prix pour cette unité de mesure"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:481
 #, python-brace-format
 msgid "No price list rate found for {0}. Please enter a rate manually."
@@ -3903,7 +3911,7 @@ msgstr "Aucune ressource trouvée"
 msgid "No results"
 msgstr "Aucun résultat"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:186
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:205
 msgid "No rules added"
 msgstr "Aucune règle ajoutée"
 
@@ -3930,7 +3938,7 @@ msgid "Non"
 msgstr "Non"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:583
-#: bookings/public/js/calendar_pages/workspace_calendar.js:126
+#: bookings/public/js/calendar_pages/workspace_calendar.js:121
 msgid "None"
 msgstr "Aucun"
 
@@ -4343,6 +4351,10 @@ msgstr "Veuillez sélectionner un mode de livraison"
 #, python-brace-format
 msgid "Please select a {0}"
 msgstr "Veuillez sélectionner un {0}"
+
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:16
+msgid "Please select an item first."
+msgstr "Veuillez d'abord sélectionner un article."
 
 #: bookings/public/js/event.js:127
 msgid "Please select at least one resource"
@@ -4826,7 +4838,7 @@ msgstr "Ressource :"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
-#: bookings/public/js/calendar_pages/workspace_calendar.js:141
+#: bookings/public/js/calendar_pages/workspace_calendar.js:136
 #: bookings/public/js/widgets/availability_matrix.js:161
 #: bookings/public/js/widgets/occupancy_gauges.js:93
 #: bookings/workspace_sidebar/bookings.json
@@ -5738,6 +5750,11 @@ msgstr "Le résumé hebdomadaire des événements est activé mais aucun destina
 msgid "The {0} has been updated"
 msgstr "Le/La {0} a été mis(e) à jour"
 
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:60
+#, python-brace-format
+msgid "There is no Item Price for {0} in {1}. Credits are only attributed for the UOM actually sold, so this credit type may never be triggered."
+msgstr "Aucun prix d'article pour {0} dans {1}. Les crédits ne sont attribués que pour l'UOM effectivement vendue, ce type de crédit ne pourra donc jamais être déclenché."
+
 #: bookings/templates/emails/weekly_events.html:86
 #, python-brace-format
 msgid "This automated weekly digest is sent from {0}."
@@ -5985,6 +6002,11 @@ msgstr "Unité de mesure"
 msgid "UOM is not set for resource {0}"
 msgstr "L'UdM n'est pas définie pour la ressource {0}"
 
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:49
+#, python-brace-format
+msgid "UOM {0} is not configured on item {1}. Allowed UOMs: {2}."
+msgstr "L'UOM {0} n'est pas configurée sur l'article {1}. UOM autorisées : {2}."
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:981
 #, python-brace-format
 msgid "UOM {0} is not supported"
@@ -6063,7 +6085,7 @@ msgid "Upcoming Events"
 msgstr "Événements à venir"
 
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:221
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:63
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Update"
 msgstr "Mettre à jour"
 
@@ -6509,6 +6531,10 @@ msgstr "label"
 #: bookings/ui/api_handlers/articles.py:44
 msgid "level"
 msgstr "niveau"
+
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:52
+msgid "none"
+msgstr "aucun"
 
 #: front/src/components/BGuideSupplyRow.vue:91
 #: front/src/components/BGuideSupplyWidget.vue:24
