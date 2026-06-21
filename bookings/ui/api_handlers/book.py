@@ -15,8 +15,10 @@ if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
-def _resolve_booking_resource(web_item: str) -> "BookingResource":
+def _resolve_booking_resource(web_item: str | None) -> "BookingResource":
 	"""Resolve a Booking Resource from an identifier (name, item code, or route)."""
+	if not web_item:
+		frappe.throw(_("Booking resource not found"))
 	name = None
 	if frappe.db.exists("Booking Resource", web_item):
 		name = web_item
@@ -31,7 +33,7 @@ def _resolve_booking_resource(web_item: str) -> "BookingResource":
 
 @frappe.whitelist()
 def book_new_slot(
-	web_item: str,
+	web_item: str | None,
 	start: str,
 	end: str,
 	uom: str,
