@@ -14,20 +14,7 @@ from bookings.ui.utils import normalize_utc_to_system
 if TYPE_CHECKING:
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
-def _resolve_booking_resource(web_item: str | None) -> "BookingResource":
-	"""Resolve a Booking Resource from an identifier (name, item code, or route)."""
-	if not web_item:
-		frappe.throw(_("Booking resource not found"))
-	name = None
-	if frappe.db.exists("Booking Resource", web_item):
-		name = web_item
-	elif rn := frappe.db.get_value("Booking Resource", {"item": web_item}):
-		name = rn
-	elif rn := frappe.db.get_value("Booking Resource", {"route": web_item}):
-		name = rn
-	if not name:
-		frappe.throw(_("Booking resource not found"))
-	return frappe.get_cached_doc("Booking Resource", name)  # type: ignore
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 
 @frappe.whitelist()
@@ -43,6 +30,13 @@ def book_new_slot(
 	extras=None,
 	**kwargs,
 ):
+	# The resource API legitimately returns website_item = None, so the frontend
+	# pickers post web_item=None. Short-circuit to a clear error instead of letting
+	# the Website Item lookup below raise an opaque DoesNotExist / "Not Published".
+	# See dokos/bookings#183. Keep this guard if book_new_slot is ever refactored.
+	if not web_item:
+		frappe.throw(_("Booking resource not found"))
+
 	start = normalize_utc_to_system(start)  # type: ignore
 	end = normalize_utc_to_system(end)  # type: ignore
 
