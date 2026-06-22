@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 @frappe.whitelist()
 def book_new_slot(
-	web_item: str,
+	web_item: str | None,
 	start: str,
 	end: str,
 	uom: str,
@@ -30,6 +30,13 @@ def book_new_slot(
 	extras=None,
 	**kwargs,
 ):
+	# The resource API legitimately returns website_item = None, so the frontend
+	# pickers post web_item=None. Short-circuit to a clear error instead of letting
+	# the Website Item lookup below raise an opaque DoesNotExist / "Not Published".
+	# See dokos/bookings#183. Keep this guard if book_new_slot is ever refactored.
+	if not web_item:
+		frappe.throw(_("Booking resource not found"))
+
 	start = normalize_utc_to_system(start)  # type: ignore
 	end = normalize_utc_to_system(end)  # type: ignore
 
