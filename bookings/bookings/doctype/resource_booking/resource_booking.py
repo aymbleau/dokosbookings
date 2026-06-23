@@ -980,6 +980,11 @@ class ResourceBookingAvailabilities:
 		if self.duration == 0:
 			if not self.uom:
 				frappe.throw(_("UOM is not set for resource {0}").format(self.resource))
+			if is_long_uom(self.uom):
+				# Resources booked by the month/week/day have no minute-slot availability;
+				# they use a whole-period booking flow instead. Return no slots rather than
+				# aborting callers like the planning view that fan out over every resource.
+				return
 			frappe.throw(_("UOM {0} is not supported").format(self.uom))
 
 	def get_available_slots(self):
@@ -1658,6 +1663,19 @@ def get_uom_in_minutes(uom=None, minute_uom=None):
 		return 1
 
 	return frappe.db.get_value("UOM Conversion Factor", dict(from_uom=uom, to_uom=minute_uom), "value") or 0
+
+
+def is_long_uom(uom: str | None) -> bool:
+	"""Whether a UOM is booked as a whole period (Month/Week/Day/Year) rather than minute slots.
+
+	Long UOMs have no minute-slot availability, so the slot engine cannot compute
+	durations for them. They are recognized from the Booking Settings UOM configuration.
+	"""
+	if not uom:
+		return False
+
+	info = frappe.get_cached_doc("Booking Settings").get_uom_infos().get(uom)
+	return bool(info and info.get("selector") == "long")
 
 
 def get_sales_qty(item, start, end):

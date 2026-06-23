@@ -440,6 +440,18 @@ class TestResourceBooking(BaseTestWithBookableItem):
 			except Exception as exc:
 				raise AssertionError(f"Case: {start}, {end}, {op}, {expected}") from exc
 
+	def test_long_uom_returns_no_slots_instead_of_raising(self):
+		# A resource booked by the month (or any "long" UOM) has no minute-slot
+		# availability. Callers that fan out over every resource — e.g. the desk
+		# planning view — must get an empty list rather than a thrown exception
+		# that aborts the whole view. "Month" is configured as month_uom in setup.
+		dt_now = add_to_date(getdate(), days=2)
+
+		availabilities = get_availabilities(
+			self.RESOURCE_1.name, start=dt_now, end=add_to_date(dt_now, days=1), uom="Month"
+		)
+		self.assertEqual(availabilities, [])
+
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
