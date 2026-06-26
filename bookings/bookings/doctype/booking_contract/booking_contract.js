@@ -3,6 +3,12 @@
 
 frappe.provide("bookings")
 
+// Pricing fields the contract creation assistant collects itself. When the assistant drives
+// creation it writes these onto the form directly, so the contract type's own defaults must
+// not overwrite them — issue #175: a deposit entered in the assistant was wiped because the
+// contract type has no deposit and the async field copy below reset it to 0.
+const WIZARD_PRICING_FIELDS = ["recurring_rate", "one_time_fees", "deposit"];
+
 frappe.ui.form.on("Booking Contract", {
 	onload(frm) {
 		frm.page.clear_actions_menu();
@@ -68,6 +74,7 @@ frappe.ui.form.on("Booking Contract", {
 				frm.events.set_resources(frm, doc);
 
 				frm.meta.fields.forEach(field => {
+					if (frm._skip_pricing_fetch && WIZARD_PRICING_FIELDS.includes(field.fieldname)) return;
 					if (!(frappe.model.table_fields + frappe.model.layout_fields).includes(field.fieldtype) && Object.keys(doc).includes(field.fieldname)) {
 						frm.set_value(field.fieldname, doc[field.fieldname])
 					}
@@ -425,8 +432,9 @@ frappe.ui.form.on("Booking Contract", {
 			size: "large",
 			steps: steps,
 			onComplete(data) {
-				// Skip the automatic pricing fetch triggered by contract_type change
-				// since the wizard already collected pricing values
+				// The assistant already collected the pricing values, so flag the form to keep
+				// the contract_type handler from refetching pricing or overwriting these fields
+				// with the contract type's own defaults (issue #175).
 				frm._skip_pricing_fetch = true;
 				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees", "deposit"]) {
 					if (data[field] != null) frm.set_value(field, data[field]);
