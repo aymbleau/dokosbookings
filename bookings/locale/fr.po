@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-27 06:41+0000\n"
+"POT-Creation-Date: 2026-06-28 01:47+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2843,7 +2843,7 @@ msgstr "Nombre de favoris"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:7
 msgid "February"
-msgstr ""
+msgstr "Février"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -2863,7 +2863,7 @@ msgstr "Fichier"
 #. Label of the file_name (Data) field in DocType 'Bookings Guide Attachment'
 #: bookings/bookings/doctype/bookings_guide_attachment/bookings_guide_attachment.json
 msgid "File Name"
-msgstr ""
+msgstr "Nom du fichier"
 
 #: bookings/public/js/widgets/availability_matrix.js:156
 #: bookings/public/js/widgets/occupancy_gauges.js:88
@@ -2872,7 +2872,7 @@ msgstr "Filtrer les ressources"
 
 #: front/src/pages/creation-guides/creation-guides.vue:177
 msgid "Filter by resource"
-msgstr ""
+msgstr "Filtrer par ressource"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -2931,7 +2931,7 @@ msgstr "Heures gratuites"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Fri"
-msgstr ""
+msgstr "ven."
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -2966,7 +2966,7 @@ msgstr "Complet"
 #. Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "GUIDE-.####"
-msgstr ""
+msgstr "GUIDE-.####"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:109
 msgid "General - Days and Hours"
@@ -2980,7 +2980,7 @@ msgstr "Générer un créneau de réservation couvrant toute la durée de ce cr�
 
 #: front/src/pages/creation-guides/creation-guide.vue:123
 msgid "Generating..."
-msgstr ""
+msgstr "Génération en cours..."
 
 #. In Custom HTML Block 'Bookings Greeting' (script)
 #: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json:16
@@ -3009,7 +3009,7 @@ msgstr "Google Agenda"
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:1972
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
-msgstr ""
+msgstr "Google Calendar - Événement ignoré {0} : heure de début ou de fin manquante"
 
 #. Label of the google_calendar_event_id (Small Text) field in DocType
 #. 'Resource Booking'
@@ -3030,7 +3030,7 @@ msgstr "Donne accès aux ressources suivantes"
 
 #: bookings/install.py:91
 msgid "Grants Badge Type"
-msgstr ""
+msgstr "Type de badge de subvention"
 
 #. Label of the group (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -3039,19 +3039,19 @@ msgstr "Groupe"
 
 #: front/src/pages/creation-guides/creation-guide.vue:331
 msgid "Guide"
-msgstr ""
+msgstr "Guide"
 
 #: front/src/components/BGuideOutlinePanel.vue:51
 msgid "Guide info"
-msgstr ""
+msgstr "Informations sur le guide"
 
 #: front/src/components/BGuideContentPanel.vue:162
 msgid "Guide information"
-msgstr ""
+msgstr "Informations sur le guide"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:355
 msgid "Guide title"
-msgstr ""
+msgstr "Titre du guide"
 
 #: bookings/bookings/notification/reservation_de_ressource___notification_gestionnaire/reservation_de_ressource___notification_gestionnaire.html:1
 #: bookings/bookings/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:1
@@ -3091,7 +3091,7 @@ msgstr "Masquer le prix sur le portail ?"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:420
 msgid "History"
-msgstr ""
+msgstr "Historique"
 
 #. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
@@ -3107,13 +3107,13 @@ msgstr "Heure"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 #: bookings/public/js/event_list.js:64
 msgid "Hour of day"
-msgstr ""
+msgstr "Heure de la journée"
 
 #. Description of the 'Hour of day' (Time) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 #: bookings/public/js/event_list.js:66
 msgid "Hour of day for sending the digest"
-msgstr ""
+msgstr "Heure de la journée pour l'envoi du digest"
 
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:272
 msgid "Hours Booked"
@@ -3165,7 +3165,7 @@ msgstr "Si coché, les abonnements liés à une ressource seront affichés sur l
 #. Badge Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
 msgid "If set, badges granted of this type will expire this many days after they are issued. Leave blank for no expiration."
-msgstr ""
+msgstr "Si défini, les badges de ce type expireront ce nombre de jours après leur émission. Laissez vide pour aucune expiration."
 
 #: bookings/bookings/notification/confirmed_registration_email/confirmed_registration_email.html:17
 #, python-brace-format
@@ -3187,7 +3187,7 @@ msgstr "Image"
 #. Attachment'
 #: bookings/bookings/doctype/bookings_guide_attachment/bookings_guide_attachment.json
 msgid "Image Type"
-msgstr ""
+msgstr "Type d'image"
 
 #: front/src/components/BEventMyRegistrations.vue:92
 msgid "In Cart"
@@ -3214,7 +3214,7 @@ msgstr "Services inclus"
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:54
 msgid "Inconsistent unit of measure"
-msgstr ""
+msgstr "Unité de mesure incohérente"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:146
 msgid "Indicate the first name of the person registering for the event."
@@ -3235,7 +3235,7 @@ msgstr "Date de fin de contrat initiale"
 #: bookings/bookings/doctype/bookings_guide_step/bookings_guide_step.json
 #: front/src/components/BGuideContentPanel.vue:390
 msgid "Instructions"
-msgstr ""
+msgstr "Instructions"
 
 #. Label of the pubprofiles_show_interest (Check) field in DocType 'Booking
 #. Settings'
@@ -3249,7 +3249,7 @@ msgstr "Intérêts"
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 #: front/src/pages/creation-guides/creation-guide-edit.vue:384
 msgid "Intermediate"
-msgstr ""
+msgstr "Intermédiaire"
 
 #: bookings/ui/api_handlers/book.py:125
 msgid "Invalid Start Date"
@@ -3257,7 +3257,7 @@ msgstr "Date de début invalide"
 
 #: bookings/bookings/doctype/event_registration/event_registration.py:636
 msgid "Invalid registration list"
-msgstr ""
+msgstr "Liste d'inscription invalide"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:82
 msgid "Invoices"
@@ -3324,7 +3324,7 @@ msgstr "Code article non spécifié pour l'inscription à l'événement"
 
 #: front/src/components/BGuideSupplyRow.vue:64
 msgid "Item name"
-msgstr ""
+msgstr "Nom de l'article"
 
 #. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
@@ -3333,20 +3333,20 @@ msgstr "Articles"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:7
 msgid "January"
-msgstr ""
+msgstr "Janvier"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:8
 msgid "July"
-msgstr ""
+msgstr "Juillet"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:8
 msgid "June"
-msgstr ""
+msgstr "Juin"
 
 #. Label of the lms_course (Link) field in DocType 'Booking Badge Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
 msgid "LMS Course"
-msgstr ""
+msgstr "Formation LMS"
 
 #. Label of the label (Data) field in DocType 'Booking Event Category'
 #. Label of the label (Data) field in DocType 'Booking Portal Links'
@@ -3371,7 +3371,7 @@ msgstr "Libellé"
 #. Creation Progress'
 #: bookings/bookings/doctype/bookings_user_creation_progress/bookings_user_creation_progress.json
 msgid "Last Active Step"
-msgstr ""
+msgstr "Dernière étape active"
 
 #. Label of the last_name (Data) field in DocType 'Event Registration'
 #. Label of a field in the event-registration-form Web Form
@@ -3429,7 +3429,7 @@ msgstr "Lien"
 
 #: front/src/components/BGuideContentPanel.vue:173
 msgid "Linked Booking Resources"
-msgstr ""
+msgstr "Ressources de réservation liées"
 
 #. Label of the linked_resources_section (Section Break) field in DocType
 #. 'Booking Resource'
@@ -3462,7 +3462,7 @@ msgstr "Vue liste"
 
 #: front/src/pages/creation-guides/creation-guides.vue:288
 msgid "Load more"
-msgstr ""
+msgstr "Charger plus"
 
 #: bookings/public/js/widgets/availability_matrix.js:15
 #: bookings/public/js/widgets/booking_heatmap.js:14
@@ -3563,7 +3563,7 @@ msgstr "Nombre maximum d'inscriptions"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:8
 msgid "May"
-msgstr ""
+msgstr "Mai"
 
 #. Label of the manager_notification_frequency (Select) field in DocType
 #. 'Booking Calendar Long'
@@ -3588,13 +3588,13 @@ msgstr "Durée minimum (Mois)"
 #. Availability'
 #: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Minimum Notice"
-msgstr ""
+msgstr "Préavis minimum"
 
 #. Description of the 'Minimum Notice' (Duration) field in DocType 'Booking
 #. Availability'
 #: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Minimum delay between now and the booking start. Leave empty for no minimum."
-msgstr ""
+msgstr "Délai minimum entre maintenant et le début de la réservation. Laissez vide pour aucun minimum."
 
 #. Label of the minute_uom (Link) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:216
@@ -3637,7 +3637,7 @@ msgstr "Le mode de paiement '{0}' doit avoir un compte de frais et un centre de 
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Mon"
-msgstr ""
+msgstr "lun."
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -3661,15 +3661,15 @@ msgstr "UdM mois"
 
 #: front/src/pages/creation-guides/creation-guides.vue:206
 msgid "Most favorited"
-msgstr ""
+msgstr "Les plus favoris"
 
 #: front/src/pages/creation-guides/creation-guides.vue:204
 msgid "Most recent"
-msgstr ""
+msgstr "Les plus récents"
 
 #: front/src/pages/creation-guides/creation-guides.vue:205
 msgid "Most viewed"
-msgstr ""
+msgstr "Les plus consultés"
 
 #. Label of the multi_venue_section (Tab Break) field in DocType 'Booking
 #. Settings'
@@ -3679,7 +3679,7 @@ msgstr "Mode multi-lieux"
 
 #: front/src/pages/creation-guides/creation-guides.vue:222
 msgid "My Favorites"
-msgstr ""
+msgstr "Mes favoris"
 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:262
 #: front/src/components/BEventMyRegistrations.vue:62
@@ -3737,17 +3737,17 @@ msgstr "Jamais"
 #: front/src/components/BGuideSuggestionsModal.vue:182
 #: front/src/components/BGuideSuggestionsModal.vue:201
 msgid "New"
-msgstr ""
+msgstr "Nouveau"
 
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.py:42
 #, python-brace-format
 msgid "New edit proposal for '{0}'"
-msgstr ""
+msgstr "Nouvelle proposition de modification pour '{0}'"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:51
 #: front/src/pages/creation-guides/creation-guides.vue:232
 msgid "New guide"
-msgstr ""
+msgstr "Nouveau guide"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:874
 #: bookings/ui/api_handlers/book.py:104
@@ -3791,11 +3791,11 @@ msgstr "Aucun type de contrat trouvé"
 
 #: front/src/pages/resource/resource.vue:262
 msgid "No creation guide available for this resource."
-msgstr ""
+msgstr "Aucun guide de création disponible pour cette ressource."
 
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:110
 msgid "No credit rules configured"
-msgstr ""
+msgstr "Aucune règle de crédit configurée"
 
 #: bookings/public/js/widgets/credit_burndown.js:40
 msgid "No credit types configured"
@@ -3811,7 +3811,7 @@ msgstr "Aucune description"
 
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:52
 msgid "No events grant this badge yet."
-msgstr ""
+msgstr "Aucun événement n'accorde encore ce badge."
 
 #: front/src/pages/event-slots/event-slots.vue:67
 msgid "No events to display"
@@ -3819,11 +3819,11 @@ msgstr "Aucun événement à afficher"
 
 #: front/src/pages/creation-guides/creation-guides.vue:275
 msgid "No guides found."
-msgstr ""
+msgstr "Aucun guide trouvé."
 
 #: front/src/components/BGuideHistoryModal.vue:104
 msgid "No history found."
-msgstr ""
+msgstr "Aucun historique trouvé."
 
 #: bookings/public/js/linked_resources_editor.js:72
 msgid "No linked resources"
@@ -3839,7 +3839,7 @@ msgstr "Aucune suggestion en attente."
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:62
 msgid "No price for this unit of measure"
-msgstr ""
+msgstr "Aucun prix pour cette unité de mesure"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:489
 #, python-brace-format
@@ -3872,7 +3872,7 @@ msgstr "Aucune règle ajoutée"
 
 #: front/src/components/BGuideSupplyDrawer.vue:117
 msgid "No step-level supplies yet."
-msgstr ""
+msgstr "Aucun approvisionnement au niveau des étapes pour l'instant."
 
 #: bookings/templates/emails/weekly_events.html:77
 msgid "No upcoming events this period."
@@ -3926,7 +3926,7 @@ msgstr "Non autorisé"
 
 #: bookings/ui/api_handlers/creation_guide.py:739
 msgid "Not permitted to delete this guide."
-msgstr ""
+msgstr "Non autorisé à supprimer ce guide."
 
 #. Label of the notes (Small Text) field in DocType 'Bookings Guide Resource'
 #. Label of the notes (Small Text) field in DocType 'Bookings Guide Supply'
@@ -3944,11 +3944,11 @@ msgstr "Notes"
 
 #: front/src/components/BGuideContentPanel.vue:190
 msgid "Notes (optional)"
-msgstr ""
+msgstr "Notes (facultatif)"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:9
 msgid "November"
-msgstr ""
+msgstr "Novembre"
 
 #. Label of the qty (Int) field in DocType 'Event Registration'
 #. Label of a field in the event-registration-form Web Form
@@ -3968,7 +3968,7 @@ msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:9
 msgid "October"
-msgstr ""
+msgstr "Octobre"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:2064
 msgid "Offset bookings"
@@ -3979,7 +3979,7 @@ msgstr "Décaler les réservations"
 #: front/src/components/BGuideSuggestionsModal.vue:180
 #: front/src/components/BGuideSuggestionsModal.vue:199
 msgid "Old"
-msgstr ""
+msgstr "Ancien"
 
 #. Option for the 'Auto-confirm bookings on portal' (Select) field in DocType
 #. 'Booking Settings'
@@ -4054,7 +4054,7 @@ msgstr "Afficher uniquement aux utilisateurs connectés"
 
 #: bookings/bookings/doctype/event_registration/event_registration.py:599
 msgid "Only submitted registrations can be marked attended."
-msgstr ""
+msgstr "Seules les inscriptions soumises peuvent être marquées comme présentes."
 
 #. Description of the 'Limit to Role' (Link) field in DocType 'Booking Portal
 #. Links'
@@ -4090,16 +4090,16 @@ msgstr "Ouvrir dans un nouvel onglet"
 #. Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Open to Community Edits"
-msgstr ""
+msgstr "Ouvert aux modifications communautaires"
 
 #: front/src/components/BGuideContentPanel.vue:272
 msgid "Open to community edits"
-msgstr ""
+msgstr "Ouvert aux modifications communautaires"
 
 #. Label of the optional (Check) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Optional"
-msgstr ""
+msgstr "Facultatif"
 
 #. Label of the bookings_tab (Tab Break) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -4198,7 +4198,7 @@ msgstr "En attente"
 
 #: front/src/components/BGuideSuggestionsModal.vue:133
 msgid "Pending Edit Suggestions"
-msgstr ""
+msgstr "Suggestions de modification en attente"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
@@ -4246,15 +4246,15 @@ msgstr "Veuillez ajouter une adresse email par défaut dans le contact associé 
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.py:97
 msgid "Please add a summary before publishing."
-msgstr ""
+msgstr "Veuillez ajouter un résumé avant de publier."
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.py:99
 msgid "Please add at least one stage before publishing."
-msgstr ""
+msgstr "Veuillez ajouter au moins une étape avant de publier."
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.py:101
 msgid "Please add at least one step before publishing."
-msgstr ""
+msgstr "Veuillez ajouter au moins une étape avant de publier."
 
 #: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:80
 #: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:90
@@ -4288,7 +4288,7 @@ msgstr "Veuillez sélectionner un {0}"
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:16
 msgid "Please select an item first."
-msgstr ""
+msgstr "Veuillez d'abord sélectionner un élément."
 
 #: bookings/public/js/event.js:127
 msgid "Please select at least one resource"
@@ -4305,7 +4305,7 @@ msgstr "Paramètres du portail"
 
 #: front/src/components/BGuideSlideshow.vue:246
 msgid "Prev"
-msgstr ""
+msgstr "Préc."
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:103
 #: front/src/pages/creation-guides/creation-guide-edit.vue:408
@@ -4353,7 +4353,7 @@ msgstr "Table de tarification HTML"
 #: front/src/pages/creation-guides/creation-guide.vue:228
 #: front/src/pages/creation-guides/creation-guide.vue:347
 msgid "Print"
-msgstr ""
+msgstr "Imprimer"
 
 #. Label of the print_format (Link) field in DocType 'Booking Contract'
 #. Label of the print_format (Link) field in DocType 'Booking Contract Type'
@@ -4382,13 +4382,13 @@ msgstr "Préavis (Mois)"
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Proposed By"
-msgstr ""
+msgstr "Proposé par"
 
 #. Label of the proposed_content (Text Editor) field in DocType 'Bookings Guide
 #. Edit Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Proposed Content"
-msgstr ""
+msgstr "Contenu proposé"
 
 #. Label of the trombinoscope_section (Section Break) field in DocType 'Booking
 #. Settings'
@@ -4398,7 +4398,7 @@ msgstr "Organigramme public"
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:16
 msgid "Publish"
-msgstr ""
+msgstr "Publier"
 
 #. Label of the published (Check) field in DocType 'Booking Document Template'
 #. Option for the 'Status' (Select) field in DocType 'Bookings Creation Guide'
@@ -4413,7 +4413,7 @@ msgstr "Publié"
 #. Label of the published_on (Date) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Published On"
-msgstr ""
+msgstr "Publié le"
 
 #. Label of the published (Check) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -4492,7 +4492,7 @@ msgstr "Destinataires"
 #: bookings/bookings/doctype/event_registration/event_registration.js:120
 #: bookings/public/js/event.js:260
 msgid "Recording attendance..."
-msgstr ""
+msgstr "Enregistrement de la présence..."
 
 #. Label of the recurrence (Select) field in DocType 'Booking Contract Type
 #. Credit Rule'
@@ -4633,7 +4633,7 @@ msgstr "Inscriptions"
 
 #: front/src/components/BGuideSuggestionsModal.vue:165
 msgid "Reject"
-msgstr ""
+msgstr "Rejeter"
 
 #. Option for the 'Status' (Select) field in DocType 'Bookings Guide Edit
 #. Proposal'
@@ -4642,11 +4642,11 @@ msgstr ""
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 #: bookings/bookings/doctype/bookings_guide_suggestion/bookings_guide_suggestion.json
 msgid "Rejected"
-msgstr ""
+msgstr "Rejeté"
 
 #: front/src/components/BGuideSuggestionsModal.vue:165
 msgid "Rejecting..."
-msgstr ""
+msgstr "Rejet en cours..."
 
 #. Option for the 'Type' (Select) field in DocType 'Booking Availability
 #. Exception'
@@ -4661,7 +4661,7 @@ msgstr "Supprimer"
 #: front/src/components/BGuideHistoryModal.vue:184
 #: front/src/components/BGuideSuggestionsModal.vue:229
 msgid "Removed from"
-msgstr ""
+msgstr "Supprimé de"
 
 #. Label of the repeat (HTML) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
@@ -4707,7 +4707,7 @@ msgstr "Réservations"
 #. Label of the resource (Link) field in DocType 'Bookings Guide Resource'
 #: bookings/bookings/doctype/bookings_guide_resource/bookings_guide_resource.json
 msgid "Resource"
-msgstr ""
+msgstr "Ressource"
 
 #: bookings/public/js/widgets/availability_matrix.js:46
 msgid "Resource Availability"
@@ -4738,11 +4738,11 @@ msgstr "Taux de réservation de ressource"
 #. Label of the resource_group (Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 msgid "Resource Group"
-msgstr ""
+msgstr "Groupe de ressources"
 
 #: front/src/pages/creation-guides/creation-guides.vue:246
 msgid "Resource:"
-msgstr ""
+msgstr "Ressource :"
 
 #. Label of the resources_section (Section Break) field in DocType 'Booking
 #. Contract'
@@ -4771,7 +4771,7 @@ msgstr "HTML Ressources"
 
 #: front/src/components/BGuideResourcePanel.vue:19
 msgid "Resources needed"
-msgstr ""
+msgstr "Ressources nécessaires"
 
 #. Label of an action in the Onboarding Step 'Review booking settings'
 #: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
@@ -4780,7 +4780,7 @@ msgstr "Vérifier les paramètres de réservation"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:430
 msgid "Review Suggestions"
-msgstr ""
+msgstr "Examiner les suggestions"
 
 #. Title of an Onboarding Step
 #: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
@@ -4791,7 +4791,7 @@ msgstr "Vérifier les paramètres de réservation"
 #. Edit Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Reviewer Note"
-msgstr ""
+msgstr "Note du relecteur"
 
 #. Label of the pubprofiles_role (Link) field in DocType 'Booking Settings'
 #. Option for the 'Send To' (Select) field in DocType 'Booking Settings'
@@ -4824,23 +4824,23 @@ msgstr "Chemin"
 #: front/src/components/BGuideHistoryModal.vue:148
 #: front/src/components/BGuideSuggestionsModal.vue:193
 msgid "Row Changed in"
-msgstr ""
+msgstr "Ligne modifiée dans"
 
 #. Description of the 'Step' (Data) field in DocType 'Bookings Guide
 #. Attachment'
 #: bookings/bookings/doctype/bookings_guide_attachment/bookings_guide_attachment.json
 msgid "Row name of the owning Guide Step"
-msgstr ""
+msgstr "Nom de la ligne de l'étape de guide propriétaire"
 
 #. Description of the 'Step' (Data) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Row name of the owning Guide Step (empty = guide-level supply)"
-msgstr ""
+msgstr "Nom de la ligne de l'étape de guide propriétaire (vide = approvisionnement au niveau du guide)"
 
 #. Description of the 'Stage' (Data) field in DocType 'Bookings Guide Step'
 #: bookings/bookings/doctype/bookings_guide_step/bookings_guide_step.json
 msgid "Row name of the parent Guide Stage"
-msgstr ""
+msgstr "Nom de la ligne de l'étape de guide parente"
 
 #. Label of the section_break_shme (Section Break) field in DocType 'Booking
 #. Credit Allocation Rule'
@@ -4906,7 +4906,7 @@ msgstr "Utilisateur des ventes"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Sat"
-msgstr ""
+msgstr "Sam."
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -4927,19 +4927,19 @@ msgstr "Enregistrer"
 
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:36
 msgid "Save the badge type to view linked events."
-msgstr ""
+msgstr "Enregistrez le type de badge pour voir les événements associés."
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:11
 msgid "Save the guide first to generate its URL."
-msgstr ""
+msgstr "Enregistrez d'abord le guide pour générer son URL."
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:454
 msgid "Saved"
-msgstr ""
+msgstr "Enregistré"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:454
 msgid "Saving…"
-msgstr ""
+msgstr "Enregistrement en cours…"
 
 #: bookings/public/js/event_list.js:44
 msgid "Scope"
@@ -4959,7 +4959,7 @@ msgstr "Rechercher..."
 
 #: front/src/pages/resource/resource.vue:251
 msgid "See all"
-msgstr ""
+msgstr "Voir tout"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:296
 msgid "Select"
@@ -4985,7 +4985,7 @@ msgstr "Sélectionnez un client..."
 
 #: front/src/components/BGuideContentPanel.vue:438
 msgid "Select a stage or step to edit, or add a new stage."
-msgstr ""
+msgstr "Sélectionnez une étape ou une phase à modifier, ou ajoutez-en une nouvelle."
 
 #. Label of the select_rrule (Button) field in DocType 'Booking Document
 #. Template'
@@ -4999,7 +4999,7 @@ msgstr "Sélectionner un article"
 
 #: bookings/public/js/event.js:253
 msgid "Select at least one attendee."
-msgstr ""
+msgstr "Sélectionnez au moins un participant."
 
 #. Label of the uom (Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
@@ -5009,7 +5009,7 @@ msgstr "Unité de mesure sélectionnée"
 #: bookings/public/js/event.js:221
 #, python-brace-format
 msgid "Selected attendees will be granted the <b>{0}</b> badge."
-msgstr ""
+msgstr "Les participants sélectionnés se verront attribuer le badge <b>{0}</b>."
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:131
 msgid "Send Now"
@@ -5037,13 +5037,13 @@ msgstr "Envoie chaque semaine une liste consolidée des événements publics à 
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:9
 msgid "September"
-msgstr ""
+msgstr "Septembre"
 
 #. Label of the naming_series (Select) field in DocType 'Bookings Creation
 #. Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Series"
-msgstr ""
+msgstr "Série"
 
 #. Label of the service (Link) field in DocType 'Booking Contract Services'
 #. Label of the service (Link) field in DocType 'Booking Services'
@@ -5092,7 +5092,7 @@ msgstr "Configurer les disponibilités"
 #. Description of the 'Attended' (Check) field in DocType 'Event Registration'
 #: bookings/bookings/doctype/event_registration/event_registration.json
 msgid "Set via the \"Mark Attended\" action. If the event grants a badge, it is granted to the user automatically."
-msgstr ""
+msgstr "Définie via l'action « Marquer comme présent ». Si l'événement attribue un badge, il est automatiquement attribué à l'utilisateur."
 
 #. Label of the settings_tab (Tab Break) field in DocType 'Bookings Creation
 #. Guide'
@@ -5111,7 +5111,7 @@ msgstr "Configurer le planning"
 
 #: front/src/pages/creation-guides/creation-guide.vue:417
 msgid "Share"
-msgstr ""
+msgstr "Partager"
 
 #. Label of the short_bookings_section (Section Break) field in DocType
 #. 'Booking Settings'
@@ -5207,7 +5207,7 @@ msgstr "Créneaux disponibles"
 #. Label of the slug (Data) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Slug"
-msgstr ""
+msgstr "Slug"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -5230,21 +5230,21 @@ msgstr "Stable"
 #: bookings/bookings/doctype/bookings_guide_step/bookings_guide_step.json
 #: front/src/pages/creation-guides/creation-guide-edit.vue:174
 msgid "Stage"
-msgstr ""
+msgstr "Étape"
 
 #. Label of the stage_idx (Int) field in DocType 'Bookings Guide Step'
 #: bookings/bookings/doctype/bookings_guide_step/bookings_guide_step.json
 msgid "Stage Order"
-msgstr ""
+msgstr "Ordre des étapes"
 
 #: front/src/components/BGuideContentPanel.vue:280
 msgid "Stage title"
-msgstr ""
+msgstr "Titre de l'étape"
 
 #. Label of the stages (Table) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Stages"
-msgstr ""
+msgstr "Étapes"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:124
 msgid "Standard Selling"
