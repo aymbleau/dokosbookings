@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-28 01:47+0000\n"
+"POT-Creation-Date: 2026-06-29 01:40+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -5329,23 +5329,23 @@ msgstr "Statut de la réservation. Si le statut est annulé, le créneau restera
 #: front/src/components/BGuideSupplyDrawer.vue:105
 #: front/src/pages/creation-guides/creation-guide-edit.vue:203
 msgid "Step"
-msgstr ""
+msgstr "Étape"
 
 #. Label of the step_idx (Int) field in DocType 'Bookings Guide Attachment'
 #. Label of the step_idx (Int) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_attachment/bookings_guide_attachment.json
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Step Order"
-msgstr ""
+msgstr "Ordre de l'étape"
 
 #: front/src/components/BGuideContentPanel.vue:303
 msgid "Step title"
-msgstr ""
+msgstr "Titre de l'étape"
 
 #: front/src/components/BGuideStepCard.vue:60
 #, python-brace-format
 msgid "Step {0}"
-msgstr ""
+msgstr "Étape {0}"
 
 #: front/src/components/BGuideSlideshow.vue:193
 #, python-brace-format
@@ -5357,7 +5357,7 @@ msgstr "Étape {0} sur {1}"
 #. Label of the steps (Table) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "Steps"
-msgstr ""
+msgstr "Étapes"
 
 #: bookings/ui/api_handlers/issue.py:73
 msgid "Subject"
@@ -5393,32 +5393,32 @@ msgstr "Abonnements"
 
 #: front/src/pages/creation-guides/creation-guide.vue:424
 msgid "Suggest a change"
-msgstr ""
+msgstr "Suggérer une modification"
 
 #. Label of the user (Link) field in DocType 'Bookings Guide Suggestion'
 #: bookings/bookings/doctype/bookings_guide_suggestion/bookings_guide_suggestion.json
 msgid "Suggested By"
-msgstr ""
+msgstr "Suggéré par"
 
 #. Label of the suggested_changes (Code) field in DocType 'Bookings Guide
 #. Suggestion'
 #: bookings/bookings/doctype/bookings_guide_suggestion/bookings_guide_suggestion.json
 msgid "Suggested Changes"
-msgstr ""
+msgstr "Modifications suggérées"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:434
 msgid "Suggestions"
-msgstr ""
+msgstr "Suggestions"
 
 #. Label of the summary (Small Text) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 #: front/src/components/BGuideContentPanel.vue:164
 msgid "Summary"
-msgstr ""
+msgstr "Résumé"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Sun"
-msgstr ""
+msgstr "Dim"
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -5435,18 +5435,18 @@ msgstr "Dimanche"
 #: front/src/components/BGuideSlideshow.vue:277
 #: front/src/components/BGuideSupplyDrawer.vue:54
 msgid "Supplies"
-msgstr ""
+msgstr "Fournitures"
 
 #: front/src/components/BGuideContentPanel.vue:415
 #: front/src/components/BGuideStepCard.vue:71
 msgid "Supplies for this step"
-msgstr ""
+msgstr "Fournitures pour cette étape"
 
 #. Option for the 'Target Type' (Select) field in DocType 'Bookings Guide Edit
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Supply"
-msgstr ""
+msgstr "Fourniture"
 
 #. Label of the support_section (Section Break) field in DocType 'Booking
 #. Settings'
@@ -5503,13 +5503,13 @@ msgstr "Responsable Système"
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Target Row Name"
-msgstr ""
+msgstr "Nom de la ligne cible"
 
 #. Label of the target_type (Select) field in DocType 'Bookings Guide Edit
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Target Type"
-msgstr ""
+msgstr "Type cible"
 
 #. Label of the target_type (Select) field in DocType 'Booking UOM Conversion'
 #: bookings/bookings/doctype/booking_uom_conversion/booking_uom_conversion.json
@@ -5589,7 +5589,7 @@ msgstr "La date de début de l'avenant doit être avant la date de fin du contra
 #. Edit Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "The child table row name being proposed against"
-msgstr ""
+msgstr "Le nom de la ligne de la table enfant proposée"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:176
 msgid "The contact will be assigned automatically if you have already set a user. However, you can also select a contact directly instead of a user."
@@ -5633,12 +5633,12 @@ msgstr "Le résumé hebdomadaire des événements est activé mais aucun destina
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:310
 #, python-brace-format
 msgid "The {0} has been updated"
-msgstr ""
+msgstr "La {0} a été mise à jour"
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:60
 #, python-brace-format
 msgid "There is no Item Price for {0} in {1}. Credits are only attributed for the UOM actually sold, so this credit type may never be triggered."
-msgstr ""
+msgstr "Aucun prix d'article n'est défini pour {0} dans {1}. Les crédits ne sont attribués que pour l'UOM effectivement vendue, donc ce type de crédit peut ne jamais être déclenché."
 
 #: bookings/templates/emails/weekly_events.html:86
 #, python-brace-format
@@ -5667,7 +5667,7 @@ msgstr "Ce document sera automatiquement supprimé dans {0} minutes s'il n'est p
 
 #: bookings/public/js/event.js:223
 msgid "This event does not grant a badge — attendance will be recorded only."
-msgstr ""
+msgstr "Cet événement ne permet pas d'obtenir un badge — seule la présence sera enregistrée."
 
 #: bookings/bookings/doctype/event_registration/event/event.py:17
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:225
@@ -5692,11 +5692,11 @@ msgstr "Ce champ vous permet d'enregistrer des notes liées à cette réservatio
 
 #: bookings/ui/api_handlers/creation_guide.py:807
 msgid "This guide is not open to community edits."
-msgstr ""
+msgstr "Ce guide n'est pas ouvert aux modifications communautaires."
 
 #: bookings/ui/api_handlers/creation_guide.py:502
 msgid "This guide is not published yet."
-msgstr ""
+msgstr "Ce guide n'est pas encore publié."
 
 #: bookings/www/bookings_ui/index.py:30
 msgid "This method is only meant for developer mode"
@@ -5713,12 +5713,12 @@ msgstr "Cette réservation de ressource chevauche une autre réservation de ress
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:255
 #, python-brace-format
 msgid "This resource cannot be booked more than {0} in advance."
-msgstr ""
+msgstr "Cette ressource ne peut pas être réservée plus de {0} à l'avance."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:249
 #, python-brace-format
 msgid "This resource requires a minimum notice of {0} before booking."
-msgstr ""
+msgstr "Cette ressource nécessite un préavis minimum de {0} avant réservation."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:134
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:149
@@ -5749,7 +5749,7 @@ msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Thu"
-msgstr ""
+msgstr "Jeu"
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -5774,11 +5774,11 @@ msgstr "Créneaux horaires"
 #. Label of the tip (Small Text) field in DocType 'Bookings Guide Step'
 #: bookings/bookings/doctype/bookings_guide_step/bookings_guide_step.json
 msgid "Tip / Warning"
-msgstr ""
+msgstr "Conseil / Avertissement"
 
 #: front/src/components/BGuideContentPanel.vue:401
 msgid "Tip / Warning (optional)"
-msgstr ""
+msgstr "Conseil / Avertissement (facultatif)"
 
 #. Label of the title (Data) field in DocType 'Booking Availability'
 #. Label of the title (Data) field in DocType 'Booking Calendar Long'
@@ -5833,7 +5833,7 @@ msgstr "Jeton"
 #. Option for the 'Type' (Select) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Tool"
-msgstr ""
+msgstr "Outil"
 
 #. Label of a chart in the Bookings Dashboard Workspace
 #: bookings/bookings/workspace/bookings_dashboard/bookings_dashboard.json
@@ -5853,7 +5853,7 @@ msgstr "Total des ressources"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Tue"
-msgstr ""
+msgstr "Mar"
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -5886,7 +5886,7 @@ msgstr "L'UdM n'est pas définie pour la ressource {0}"
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:49
 #, python-brace-format
 msgid "UOM {0} is not configured on item {1}. Allowed UOMs: {2}."
-msgstr ""
+msgstr "L'UOM {0} n'est pas configurée sur l'article {1}. UOM autorisées : {2}."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:988
 #, python-brace-format
@@ -5912,7 +5912,7 @@ msgstr "Indisponible"
 #. Label of the unit (Link) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Unit"
-msgstr ""
+msgstr "Unité"
 
 #. Label of the uom (Link) field in DocType 'Booking Credit'
 #. Label of the uom (Link) field in DocType 'Booking Credit Ledger'
@@ -5951,15 +5951,15 @@ msgstr "Factures impayées"
 
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:23
 msgid "Unpublish"
-msgstr ""
+msgstr "Dépublier"
 
 #: front/src/components/BGuideOutlinePanel.vue:73
 msgid "Untitled stage"
-msgstr ""
+msgstr "Étape sans titre"
 
 #: front/src/components/BGuideOutlinePanel.vue:100
 msgid "Untitled step"
-msgstr ""
+msgstr "Étape sans titre"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:540
 msgid "Upcoming Events"
@@ -5968,12 +5968,12 @@ msgstr "Événements à venir"
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:221
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Update"
-msgstr ""
+msgstr "Mettre à jour"
 
 #: front/src/components/BGuideContentPanel.vue:341
 #: front/src/components/BGuideContentPanel.vue:378
 msgid "Uploading…"
-msgstr ""
+msgstr "Téléchargement…"
 
 #. Description of the 'Minute UOM' (Link) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
@@ -6029,7 +6029,7 @@ msgstr "Utilisateur lié à cette réservation."
 #. Description of the 'LMS Course' (Link) field in DocType 'Booking Badge Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
 msgid "Users who complete this LMS course are automatically granted this badge."
-msgstr ""
+msgstr "Les utilisateurs qui terminent ce cours LMS se voient automatiquement attribuer ce badge."
 
 #. Description of the 'Cancellation delay' (Duration) field in DocType 'Booking
 #. Settings'
@@ -6096,7 +6096,7 @@ msgstr "Gestionnaire du lieu"
 #. Label of the view_count (Int) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
 msgid "View Count"
-msgstr ""
+msgstr "Nombre de vues"
 
 #: bookings/bookings/web_template/event_card/event_card.html:122
 msgid "View List"
@@ -6149,11 +6149,11 @@ msgstr "Paramètres du site web"
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 #: bookings/bookings/doctype/bookings_user_creation_progress/bookings_user_creation_progress.json
 msgid "Website User"
-msgstr ""
+msgstr "Utilisateur du site web"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Wed"
-msgstr ""
+msgstr "Mer"
 
 #. Option for the 'Day' (Select) field in DocType 'Booking Availability Slot'
 #. Option for the 'Day of week' (Select) field in DocType 'Booking Settings'
@@ -6218,7 +6218,7 @@ msgstr "Quel est le nom de votre type de crédit de réservation ?"
 #: front/src/components/BGuideSupplyWidget.vue:19
 #: front/src/components/BGuideSupplyWidget.vue:42
 msgid "What you'll need"
-msgstr ""
+msgstr "Ce dont vous aurez besoin"
 
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.js:12
 msgid "When should the document be submitted again ?"
@@ -6276,7 +6276,7 @@ msgstr "Vous pouvez aussi copier-coller le lien suivant dans votre navigateur"
 #: bookings/public/js/event.js:202
 #, python-brace-format
 msgid "You can only mark attendance once the event has started ({0})."
-msgstr ""
+msgstr "Vous ne pouvez marquer la présence qu'une fois l'événement commencé ({0})."
 
 #. Description of the 'Icon' (Data) field in DocType 'Booking Portal Links'
 #: bookings/bookings/doctype/booking_portal_links/booking_portal_links.json
@@ -6303,7 +6303,7 @@ msgstr "Vous devez autoriser au moins une réservation par créneau pour cette r
 
 #: bookings/ui/api_handlers/creation_guide.py:858
 msgid "You must be logged in to favorite guides."
-msgstr ""
+msgstr "Vous devez être connecté pour mettre en favori des guides."
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:105
 msgid "You must select at least one company in the cart settings overrides"
@@ -6414,7 +6414,7 @@ msgstr "expire après {0} jours"
 #. Default value of the icon (Icon) field in DocType 'Booking Contract Type'
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "file"
-msgstr ""
+msgstr "fichier"
 
 #: bookings/ui/utils.py:100
 msgid "label"
@@ -6426,12 +6426,12 @@ msgstr "niveau"
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:52
 msgid "none"
-msgstr ""
+msgstr "aucun"
 
 #: front/src/components/BGuideSupplyRow.vue:91
 #: front/src/components/BGuideSupplyWidget.vue:24
 msgid "optional"
-msgstr ""
+msgstr "facultatif"
 
 #: bookings/public/js/widgets/occupancy_gauges.js:152
 msgid "pers.-h"
@@ -6448,7 +6448,7 @@ msgstr "créneaux disponibles"
 
 #: bookings/ui/api_handlers/book.py:231
 msgid "the resource page"
-msgstr ""
+msgstr "la page de la ressource"
 
 #: bookings/templates/emails/weekly_events.html:22
 msgid "upcoming event(s)"
@@ -6461,7 +6461,7 @@ msgstr "utilisateur"
 #: front/src/components/BGuideProgressBar.vue:22
 #, python-brace-format
 msgid "{0} / {1} steps"
-msgstr ""
+msgstr "{0} / {1} étapes"
 
 #: bookings/public/js/widgets/credit_burndown.js:36
 #, python-brace-format
@@ -6476,7 +6476,7 @@ msgstr "{0} n'est pas une adresse e-mail valide"
 #: bookings/public/js/event.js:264
 #, python-brace-format
 msgid "{0} marked attended — {1} badge(s) granted."
-msgstr ""
+msgstr "{0} marqué présent — {1} badge(s) attribué(s)."
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:103
 #, python-brace-format
