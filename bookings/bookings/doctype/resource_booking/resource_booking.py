@@ -1357,19 +1357,30 @@ class ResourceBookingAvailabilities:
 
 
 @frappe.whitelist()
-def get_resource_ids_for_planning(doctype: str, resource: str, filters=None):
+def get_resource_ids_for_planning(doctype: str, resource: str, filters: list | dict | str | None = None):
 	"""Return resource rows for the planning view.
 
-	When the selected resource field is ``booking_resource``, all Booking
-	Resource records are returned so that the timeline is never empty.
+	When the selected resource field is ``booking_resource``, every Booking
+	Resource that has a bookable UOM is returned so that the timeline is never
+	empty. Resources without a priced UOM are skipped: their availability cannot
+	be computed (see ``BookingResource.sales_uom``), and the planning fans out an
+	availability lookup over every row, so including them would break the view.
 	For any other resource field the standard frappe helper is used.
 	"""
 	if resource == "booking_resource":
 		title_field = frappe.get_meta("Booking Resource").get_title_field()
 		R = frappe.qb.DocType("Booking Resource")
+		P = frappe.qb.DocType("Booking Resource Pricing")
 		return (
 			frappe.qb.from_(R)
 			.where(R.disabled == 0)
+			.where(
+				R.name.isin(
+					frappe.qb.from_(P)
+					.select(P.parent)
+					.where((P.parenttype == "Booking Resource") & (P.parentfield == "prices") & (P.uom != ""))
+				)
+			)
 			.select(R.name.as_("id"), R[title_field].as_("title"))
 			.run(as_dict=True)
 		)

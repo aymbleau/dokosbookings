@@ -17,6 +17,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import (
 	get_availabilities,
 	get_booking_count,
 	get_calendar_resource,
+	get_resource_ids_for_planning,
 )
 from bookings.tests.utils import BookingsTestSuite
 
@@ -978,6 +979,33 @@ class TestResourceBooking(BaseTestWithBookableItem):
 					dt_base.replace(hour=16),
 					f"Slot {start}-{end} overflows the 14:30-16:00 free window",
 				)
+
+	def _make_resource_without_uom(self, label: str):
+		# A resource has a bookable UOM only through its price rows; create one
+		# with none so its derived sales_uom is empty.
+		frappe.flags.no_uom_validation = True
+		try:
+			resource = frappe.new_doc("Booking Resource")
+			resource.item_group = self.ITEM_BOOKABLE_1.item_group
+			resource.label = label
+			resource.simultaneous_bookings_allowed = 1
+			resource.save()
+		finally:
+			frappe.flags.no_uom_validation = False
+		return resource
+
+	def test_resource_without_uom_is_omitted_from_planning(self):
+		"""Resources with no priced UOM are skipped on the planning timeline,
+		while priced resources are still returned."""
+		resource = self._make_resource_without_uom("Resource without UOM - planning")
+
+		planning_ids = {
+			row["id"] for row in get_resource_ids_for_planning("Resource Booking", "booking_resource")
+		}
+
+		self.assertNotIn(resource.name, planning_ids)
+		# RESOURCE_1 has a priced UOM via the fixtures, so it must still appear.
+		self.assertIn(self.RESOURCE_1.name, planning_ids)
 
 
 class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
