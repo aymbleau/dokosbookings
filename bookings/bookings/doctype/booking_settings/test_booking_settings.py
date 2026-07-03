@@ -1,12 +1,13 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from datetime import datetime
 from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
 from frappe.tests import UnitTestCase
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from bookings.bookings.doctype.booking_settings.booking_settings import (
 	_get_weekly_digest_recipients,
@@ -108,6 +109,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		"weekly_digest_recipient_type",
 		"weekly_digest_role",
 		"weekly_digest_email_group",
+		"weekly_digest_last_sent",
 	]
 
 	def setUp(self):
@@ -144,6 +146,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 			weekly_digest_recipient_type="Role",
 			weekly_digest_role="System Manager",
 			weekly_digest_email_group="",
+			weekly_digest_last_sent="",
 		)
 		values.update(overrides)
 		self._set_digest_settings(**values)
@@ -320,3 +323,62 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 			events = mock_mail.call_args.kwargs["args"]["events"]
 			start_dates = [e.starts_on for e in events]
 			self.assertEqual(start_dates, sorted(start_dates))
+
+	def test_email_args_contain_site_label(self):
+		"""The site name is passed to the template so it can head the email."""
+		self._make_public_event()
+		self._enable_digest()
+		with patch("frappe.sendmail") as mock_mail:
+			send_weekly_event_digest(force=True)
+			self.assertIn("site_label", mock_mail.call_args.kwargs["args"])
+
+	# ── scheduling / idempotency ────────────────────────────────────────────────
+
+	def test_last_sent_stamp_written_after_send(self):
+		"""A successful send stamps today's date on the settings."""
+		self._make_public_event()
+		self._enable_digest()
+		with patch("frappe.sendmail"):
+			send_weekly_event_digest(force=True)
+		self.assertEqual(
+			getdate(frappe.db.get_single_value("Booking Settings", "weekly_digest_last_sent")),
+			getdate(),
+		)
+
+	def test_scheduled_send_matches_on_hour_ignoring_minute(self):
+		"""The hourly job sends when the hour matches, regardless of the minute."""
+		self._make_public_event()
+		self._enable_digest(weekly_digest_week_day="Monday", weekly_digest_day_hour="09:00:00")
+		self._set_digest_settings(weekly_digest_last_sent="")
+		monday_9_37 = datetime(2024, 1, 1, 9, 37)  # 2024-01-01 is a Monday
+		with (
+			patch("frappe.utils.now_datetime", return_value=monday_9_37),
+			patch("frappe.sendmail") as mock_mail,
+		):
+			send_weekly_event_digest(force=False)
+			mock_mail.assert_called_once()
+
+	def test_scheduled_send_skipped_on_wrong_hour(self):
+		self._make_public_event()
+		self._enable_digest(weekly_digest_week_day="Monday", weekly_digest_day_hour="09:00:00")
+		self._set_digest_settings(weekly_digest_last_sent="")
+		monday_10_00 = datetime(2024, 1, 1, 10, 0)
+		with (
+			patch("frappe.utils.now_datetime", return_value=monday_10_00),
+			patch("frappe.sendmail") as mock_mail,
+		):
+			send_weekly_event_digest(force=False)
+			mock_mail.assert_not_called()
+
+	def test_not_sent_twice_on_same_day(self):
+		"""Once stamped for today, a second scheduled run in the same hour is a no-op."""
+		self._make_public_event()
+		self._enable_digest(weekly_digest_week_day="Monday", weekly_digest_day_hour="09:00:00")
+		self._set_digest_settings(weekly_digest_last_sent=nowdate())
+		monday_9_00 = datetime(2024, 1, 1, 9, 0)
+		with (
+			patch("frappe.utils.now_datetime", return_value=monday_9_00),
+			patch("frappe.sendmail") as mock_mail,
+		):
+			send_weekly_event_digest(force=False)
+			mock_mail.assert_not_called()

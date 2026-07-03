@@ -69,6 +69,7 @@
   "weekly_digest_weeks_ahead",
   "weekly_digest_week_day",
   "weekly_digest_day_hour",
+  "weekly_digest_last_sent",
   "weekly_digest_recipients_section",
   "weekly_digest_recipient_type",
   "column_break_wd2",
@@ -467,6 +468,13 @@
    "fieldname": "weekly_digest_day_hour",
    "fieldtype": "Time",
    "label": "Hour of day"
+  },
+  {
+   "description": "Automatically set when the weekly digest is sent. Prevents duplicate sends within the same day.",
+   "fieldname": "weekly_digest_last_sent",
+   "fieldtype": "Date",
+   "label": "Last Sent On",
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.weekly_digest_enabled",
