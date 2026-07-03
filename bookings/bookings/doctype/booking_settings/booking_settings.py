@@ -473,18 +473,37 @@ def get_weekly_event_digest_preview():
 
 	return frappe.render_template(
 		"templates/emails/weekly_events.html",
-		{"events": events, "today": today, "next_week": end_date},
+		{
+			"events": events,
+			"today": today,
+			"next_week": end_date,
+			"site_label": _get_weekly_digest_site_label(),
+		},
 	)
 
 
+def _get_weekly_digest_site_label():
+	"""Human-readable name of the current site, shown at the top of the digest.
+
+	Falls back through the default Company name, the Website Settings app name and
+	finally the raw site name so the email always carries a recognisable heading.
+	"""
+	label = frappe.defaults.get_global_default("company")
+	if not label:
+		label = frappe.db.get_single_value("Website Settings", "app_name")
+	return label or frappe.local.site
+
+
 def send_weekly_event_digest(force=False):
-	"""Minutely scheduled task: sends an aggregate digest of upcoming public events to a role or email group if conditions match."""
+	"""Hourly scheduled task: sends an aggregate digest of upcoming public events to a role or email group if conditions match."""
 	settings = frappe.get_single("Booking Settings")
 	if not settings.weekly_digest_enabled:
 		return
 
 	if not force and (not settings.weekly_digest_week_day or not settings.weekly_digest_day_hour):
 		return
+
+	today = getdate()
 
 	if not force and settings.weekly_digest_week_day and settings.weekly_digest_day_hour:
 		from frappe.utils import now_datetime
@@ -493,18 +512,21 @@ def send_weekly_event_digest(force=False):
 		if now.strftime("%A") != settings.weekly_digest_week_day:
 			return
 
+		# The task runs hourly, so match on the hour only (the configured minute is
+		# never guaranteed to coincide with the scheduler tick).
 		if isinstance(settings.weekly_digest_day_hour, str):
-			parts = settings.weekly_digest_day_hour.split(":")
-			target_hour = int(parts[0])
-			target_minute = int(parts[1]) if len(parts) > 1 else 0
+			target_hour = int(settings.weekly_digest_day_hour.split(":")[0])
 		else:
 			target_hour = settings.weekly_digest_day_hour.seconds // 3600
-			target_minute = (settings.weekly_digest_day_hour.seconds // 60) % 60
 
-		if now.hour != target_hour or now.minute != target_minute:
+		if now.hour != target_hour:
 			return
 
-	today = getdate()
+		# Idempotency: never send more than once per day, even if the scheduler
+		# fires several times within the target hour or backfills missed ticks.
+		if settings.weekly_digest_last_sent and getdate(settings.weekly_digest_last_sent) == today:
+			return
+
 	end_date = add_days(today, 7 * cint(settings.weekly_digest_weeks_ahead or 1))
 
 	events = frappe.get_all(
@@ -548,9 +570,13 @@ def send_weekly_event_digest(force=False):
 			"events": events,
 			"today": today,
 			"next_week": end_date,
+			"site_label": _get_weekly_digest_site_label(),
 		},
 		header=[frappe._("Upcoming Events"), "blue"],
 	)
+
+	# Stamp the send so the idempotency guard blocks any further send today.
+	frappe.db.set_single_value("Booking Settings", "weekly_digest_last_sent", today)
 
 
 def _get_weekly_digest_recipients(settings):
