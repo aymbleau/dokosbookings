@@ -828,11 +828,17 @@ def get_party(user=None):
 		contact.insert(ignore_permissions=True)
 	cart_settings = get_shopping_cart_settings()
 
-	try:
-		if forced_customer := _handle_multi_customer():
-			party_doctype, party = forced_customer
-	except Exception:
-		pass
+	# The org switcher (X-Webshop-Customer header / webshop_customer cookie) is scoped to the
+	# current session. When get_party() resolves a *different* user server-side — e.g. a console
+	# or batch script filling Booking Credit.customer for each member via get_customer(member) —
+	# honoring the session's selection would bind every member to the operator's org and misfile
+	# their documents. Only consult it when resolving the session user.
+	if user == frappe.session.user:
+		try:
+			if forced_customer := _handle_multi_customer():
+				party_doctype, party = forced_customer
+		except Exception:
+			pass
 
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
