@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-29 01:40+0000\n"
+"POT-Creation-Date: 2026-07-04 01:40+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -431,9 +431,9 @@ msgid "Against one"
 msgstr "Contre un"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:456
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:514
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:535
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
-#: bookings/templates/emails/weekly_events.html:35
+#: bookings/templates/emails/weekly_events.html:40
 msgid "All Day"
 msgstr "Toute la journée"
 
@@ -666,7 +666,7 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréve
 msgid "Array of Guide Step row names"
 msgstr "Liste des noms de lignes d'étapes de guide"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2059
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2070
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
@@ -736,6 +736,11 @@ msgstr "Confirmer automatiquement les réservations sur le portail"
 #: bookings/public/js/event_list.js:134
 msgid "Automated weekly summary"
 msgstr "Résumé hebdomadaire automatisé"
+
+#. Description of the 'Last Sent On' (Date) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Automatically set when the weekly digest is sent. Prevents duplicate sends within the same day."
+msgstr "Définie automatiquement lors de l'envoi du récapitulatif hebdomadaire. Empêche l'envoi de doublons le même jour."
 
 #. Label of the sync_with_google_calendar (Check) field in DocType 'Booking
 #. Settings'
@@ -1258,7 +1263,7 @@ msgstr "Ressource réservable liée"
 msgid "Booking Resource Pricing"
 msgstr "Tarif de la ressource"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1981
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1992
 #, python-brace-format
 msgid "Booking Resource not found for Google Calendar {0}"
 msgstr "Ressource de réservation introuvable pour Google Calendar {0}"
@@ -1304,7 +1309,7 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2091
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2102
 #, python-brace-format
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
@@ -3006,7 +3011,7 @@ msgstr "Bonjour"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1972
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1983
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Calendar - Événement ignoré {0} : heure de début ou de fin manquante"
@@ -3380,6 +3385,12 @@ msgstr "Dernière étape active"
 #: bookings/ui/api_handlers/account.py:51
 msgid "Last Name"
 msgstr "Nom de famille"
+
+#. Label of the weekly_digest_last_sent (Date) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Last Sent On"
+msgstr "Dernier envoi le"
 
 #. Label of the last_sync (Data) field in DocType 'Neop Integration Settings'
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
@@ -3874,7 +3885,7 @@ msgstr "Aucune règle ajoutée"
 msgid "No step-level supplies yet."
 msgstr "Aucun approvisionnement au niveau des étapes pour l'instant."
 
-#: bookings/templates/emails/weekly_events.html:77
+#: bookings/templates/emails/weekly_events.html:82
 msgid "No upcoming events this period."
 msgstr "Aucun événement à venir pour cette période."
 
@@ -3970,7 +3981,7 @@ msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 msgid "October"
 msgstr "Octobre"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2064
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2075
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
@@ -5382,7 +5393,7 @@ msgstr "Abonné.e"
 #. Rule'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1518
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1529
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -5626,7 +5637,7 @@ msgstr "Cette image sera remplacée par ce diaporama."
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
 msgstr "Le nombre maximum de réservations simultanées autorisées pour cet article a été atteint."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:525
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:546
 msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
 msgstr "Le résumé hebdomadaire des événements est activé mais aucun destinataire n'a pu être déterminé. Veuillez vérifier l'onglet Résumé hebdomadaire dans les Paramètres de réservation."
 
@@ -5640,7 +5651,7 @@ msgstr "La {0} a été mise à jour"
 msgid "There is no Item Price for {0} in {1}. Credits are only attributed for the UOM actually sold, so this credit type may never be triggered."
 msgstr "Aucun prix d'article n'est défini pour {0} dans {1}. Les crédits ne sont attribués que pour l'UOM effectivement vendue, donc ce type de crédit peut ne jamais être déclenché."
 
-#: bookings/templates/emails/weekly_events.html:86
+#: bookings/templates/emails/weekly_events.html:91
 #, python-brace-format
 msgid "This automated weekly digest is sent from {0}."
 msgstr "Ce résumé hebdomadaire automatisé est envoyé depuis {0}."
@@ -5961,7 +5972,7 @@ msgstr "Étape sans titre"
 msgid "Untitled step"
 msgstr "Étape sans titre"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:540
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:562
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
@@ -6102,7 +6113,7 @@ msgstr "Nombre de vues"
 msgid "View List"
 msgstr "Voir la liste"
 
-#: bookings/templates/emails/weekly_events.html:65
+#: bookings/templates/emails/weekly_events.html:70
 msgid "View event"
 msgstr "Voir l'événement"
 
@@ -6185,11 +6196,11 @@ msgstr "Résumé hebdomadaire"
 msgid "Weekly Digest Preview"
 msgstr "Aperçu du résumé hebdomadaire"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:523
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:544
 msgid "Weekly Event Digest: no recipients"
 msgstr "Résumé hebdomadaire des événements : pas de destinataires"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:533
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:554
 #: bookings/public/js/event_list.js:31
 #: bookings/templates/emails/weekly_events.html:10
 msgid "Weekly Events Digest"
@@ -6251,7 +6262,7 @@ msgstr "Entier"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2058
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2069
 #, python-brace-format
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
@@ -6450,7 +6461,7 @@ msgstr "créneaux disponibles"
 msgid "the resource page"
 msgstr "la page de la ressource"
 
-#: bookings/templates/emails/weekly_events.html:22
+#: bookings/templates/emails/weekly_events.html:27
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
 
@@ -6522,7 +6533,7 @@ msgstr "{0}/{1}"
 #: bookings/bookings/doctype/event_registration/event_registration.py:514
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:100
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1517
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1528
 #: bookings/public/js/event.js:188
 #, python-brace-format
 msgid "{0}: {1}"
