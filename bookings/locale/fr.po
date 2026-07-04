@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-21 02:02+0000\n"
+"POT-Creation-Date: 2026-07-04 01:40+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -257,7 +257,7 @@ msgstr "Ajouter une durée pour définir une période d'expiration ou laisser vi
 msgid "Add a linked resource"
 msgstr "Ajouter une ressource liée"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:655
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:663
 msgid "Add a new booking credit allocation rule"
 msgstr "Ajouter une nouvelle règle d'allocation de crédits de réservation"
 
@@ -277,7 +277,7 @@ msgstr "Ajouter un prix"
 msgid "Add a resource"
 msgstr "Ajouter une ressource"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:633
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:641
 msgid "Add a rule"
 msgstr "Ajouter une règle"
 
@@ -327,7 +327,7 @@ msgstr "Ajouter une fourniture"
 msgid "Add this price"
 msgstr "Ajouter ce prix"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:715
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:723
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Add this rule"
 msgstr "Ajouter cette règle"
@@ -431,9 +431,9 @@ msgid "Against one"
 msgstr "Contre un"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:468
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:526
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:548
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
-#: bookings/templates/emails/weekly_events.html:35
+#: bookings/templates/emails/weekly_events.html:40
 msgid "All Day"
 msgstr "Toute la journée"
 
@@ -452,7 +452,7 @@ msgstr "Toutes les ressources sont filtrées"
 msgid "All users associated with this customer will be attributed this role profile"
 msgstr "Tous les utilisateurs associés à ce client se verront attribuer ce profil de rôle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:572
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:580
 msgid "Allocated credits"
 msgstr "Crédits alloués"
 
@@ -537,7 +537,7 @@ msgstr "Alphabétique"
 msgid "Already booked"
 msgstr "Déjà réservé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:273
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:280
 msgid "Amend contract"
 msgstr "Créer un avenant"
 
@@ -677,7 +677,7 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréve
 msgid "Array of Guide Step row names"
 msgstr "Tableau de noms de lignes d'étapes du guide"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2042
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2071
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
@@ -747,6 +747,11 @@ msgstr "Confirmer automatiquement les réservations sur le portail"
 #: bookings/public/js/event_list.js:134
 msgid "Automated weekly summary"
 msgstr "Résumé hebdomadaire automatisé"
+
+#. Description of the 'Last Sent On' (Date) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Automatically set when the weekly digest is sent. Prevents duplicate sends within the same day."
+msgstr "Définie automatiquement lorsque l'envoi du récapitulatif hebdomadaire est effectué. Empêche l'envoi en double le même jour."
 
 #. Label of the sync_with_google_calendar (Check) field in DocType 'Booking
 #. Settings'
@@ -847,7 +852,7 @@ msgstr "Type de badge"
 msgid "Badge Types"
 msgstr "Types de badges"
 
-#: bookings/ui/api_handlers/book.py:214
+#: bookings/ui/api_handlers/book.py:216
 msgid "Badge required"
 msgstr "Badge requis"
 
@@ -923,7 +928,7 @@ msgid "Billing"
 msgstr "Facturation"
 
 #. Label of the recurring_rate (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:376
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:383
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Billing Rate"
 msgstr "Prix de facturation"
@@ -1032,7 +1037,7 @@ msgstr "Paramètres du panier de réservation"
 #. Allocation Rule'
 #. Label of the booking_contract (Link) field in DocType 'Booking Deposit'
 #. Title of the booking-contract Web Form
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:707
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:715
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
@@ -1129,7 +1134,7 @@ msgstr "Règles de crédit de réservation"
 #. Label of the booking_credit_type (Link) field in DocType 'Booking Credit
 #. Usage'
 #. Label of a Link in the Bookings Workspace
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:542
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:550
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:188
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
@@ -1143,7 +1148,7 @@ msgstr "Règles de crédit de réservation"
 msgid "Booking Credit Type"
 msgstr "Type de crédits de réservation"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:666
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:674
 msgid "Booking Credit Type ?"
 msgstr "Type de crédit de réservation ?"
 
@@ -1269,7 +1274,7 @@ msgstr "Ressource réservable liée"
 msgid "Booking Resource Pricing"
 msgstr "Tarif de la ressource"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1964
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1993
 #, python-brace-format
 msgid "Booking Resource not found for Google Calendar {0}"
 msgstr "Ressource de réservation introuvable pour l'agenda Google {0}"
@@ -1315,7 +1320,7 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2074
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2103
 #, python-brace-format
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
@@ -1324,7 +1329,8 @@ msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle cheva
 msgid "Booking rate"
 msgstr "Taux de réservation"
 
-#: bookings/ui/api_handlers/book.py:28
+#: bookings/ui/api_handlers/book.py:21
+#: bookings/ui/api_handlers/book.py:30
 msgid "Booking resource not found"
 msgstr "Ressource de réservation introuvable"
 
@@ -1342,7 +1348,7 @@ msgstr "Ressource de réservation introuvable"
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/desktop_icon/bookings.json
 #: bookings/install.py:357
-#: bookings/overrides/customer.py:7
+#: bookings/overrides/customer.py:9
 #: bookings/overrides/item.py:7
 #: bookings/workspace_sidebar/bookings.json
 msgid "Bookings"
@@ -1767,7 +1773,7 @@ msgstr "Contenu"
 msgid "Contract"
 msgstr "Contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:424
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:431
 msgid "Contract Creation Assistant"
 msgstr "Assistant de création de contrat"
 
@@ -1833,8 +1839,8 @@ msgstr "Contrat terminé le"
 msgid "Contract ends on"
 msgstr "Fin de contrat le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:250
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:265
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:257
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:272
 msgid "Contract sent to customer"
 msgstr "Contrat envoyé au client"
 
@@ -1842,11 +1848,11 @@ msgstr "Contrat envoyé au client"
 msgid "Contract started on"
 msgstr "Contrat démarré le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:216
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:223
 msgid "Contract terminated"
 msgstr "Contrat résilié"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:290
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:297
 msgid "Contract validated"
 msgstr "Contrat validé"
 
@@ -1931,7 +1937,7 @@ msgid "Create a Contract"
 msgstr "Créer un contrat"
 
 #. Label of an action in the Onboarding Step 'Create a contract type'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:322
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:329
 #: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
 msgid "Create a Contract Type"
 msgstr "Créer un type de contrat"
@@ -2121,8 +2127,8 @@ msgstr "Libellé personnalisé"
 #. Default value of the reference_doctype (Link) field in DocType 'Bookings
 #. Portal Permission'
 #. Label of the customer (Link) field in DocType 'Event Registration'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:360
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:699
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:367
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:707
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -2169,7 +2175,7 @@ msgstr "Portail client"
 msgid "Customers"
 msgstr "Clients"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:670
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:678
 msgid "Daily Coworking Pass"
 msgstr "Pass coworking quotidien"
 
@@ -2235,7 +2241,7 @@ msgstr "Jour de la semaine"
 msgid "Days"
 msgstr "Jours"
 
-#: bookings/bookings/shopping_cart/cart.py:879
+#: bookings/bookings/shopping_cart/cart.py:899
 #, python-brace-format
 msgid "Debtors ({0})"
 msgstr "Débiteurs ({0})"
@@ -2289,7 +2295,7 @@ msgstr "Épuisé"
 
 #. Label of the deposit (Currency) field in DocType 'Booking Contract'
 #. Group in Booking Contract's connections
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:386
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:393
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Deposit"
 msgstr "Dépôt de garantie"
@@ -2733,7 +2739,7 @@ msgstr "Chaque jour"
 #. Credit Rule'
 #. Option for the 'Recurrence' (Select) field in DocType 'Booking Credit
 #. Allocation Rule'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:679
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:687
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 msgid "Every Month"
@@ -2787,7 +2793,7 @@ msgstr "Quitter le mode édition"
 
 #. Label of the expiration_tab (Tab Break) field in DocType 'Booking Document
 #. Template'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:563
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:571
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json
 msgid "Expiration"
 msgstr "Expiration"
@@ -2843,7 +2849,7 @@ msgstr "Expiré"
 msgid "Expires Periodically"
 msgstr "Expire périodiquement"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:684
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:692
 msgid "Expires after (Days) ?"
 msgstr "Expire après (Jours) ?"
 
@@ -2952,7 +2958,7 @@ msgstr "Pour un"
 msgid "For this resource"
 msgstr "Pour cette ressource"
 
-#: bookings/bookings/shopping_cart/cart.py:1070
+#: bookings/bookings/shopping_cart/cart.py:1090
 #: bookings/bookings/web_template/event_card/event_card.html:114
 #: bookings/templates/generators/item/booking_resource_prices.html:17
 msgid "Free"
@@ -3039,7 +3045,7 @@ msgstr "Bonjour"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1955
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1984
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Agenda - Événement {0} ignoré : date/heure de début ou de fin manquante"
@@ -3284,7 +3290,7 @@ msgstr "Intérêts"
 msgid "Intermediate"
 msgstr "Intermédiaire"
 
-#: bookings/ui/api_handlers/book.py:125
+#: bookings/ui/api_handlers/book.py:127
 msgid "Invalid Start Date"
 msgstr "Date de début invalide"
 
@@ -3321,7 +3327,7 @@ msgstr "Il sera disponible avec la disponibilité suivante"
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:469
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
-#: bookings/bookings/shopping_cart/cart.py:518
+#: bookings/bookings/shopping_cart/cart.py:526
 msgid "Item"
 msgstr "Article"
 
@@ -3415,6 +3421,12 @@ msgstr "Dernière étape active"
 msgid "Last Name"
 msgstr "Nom de famille"
 
+#. Label of the weekly_digest_last_sent (Date) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Last Sent On"
+msgstr "Dernier envoi le"
+
 #. Label of the last_sync (Data) field in DocType 'Neop Integration Settings'
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json
 msgid "Last Synced On"
@@ -3433,7 +3445,7 @@ msgstr "Laisser vide pour une création automatique"
 #. Contract Type Credit Rule'
 #. Description of the 'Expiration (Days)' (Int) field in DocType 'Booking
 #. Credit Allocation Rule'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:688
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:696
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:217
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -3534,7 +3546,7 @@ msgstr "Gérer les membres et les permissions"
 #. Label of the reqd (Check) field in DocType 'Booking Resource Custom Form
 #. Field'
 #: bookings/bookings/doctype/booking_resource_custom_form_field/booking_resource_custom_form_field.json
-#: bookings/bookings/shopping_cart/cart.py:875
+#: bookings/bookings/shopping_cart/cart.py:895
 msgid "Mandatory"
 msgstr "Obligatoire"
 
@@ -3645,7 +3657,7 @@ msgstr "Passerelle de paiement manquante"
 msgid "Missing Reference Number"
 msgstr "Numéro de référence manquant"
 
-#: bookings/bookings/shopping_cart/cart.py:899
+#: bookings/bookings/shopping_cart/cart.py:919
 #, python-brace-format
 msgid "Missing group for debtors account for company '{0}' and currency '{1}'"
 msgstr "Groupe manquant pour le compte débiteurs de la société '{0}' et la devise '{1}'"
@@ -3789,7 +3801,7 @@ msgid "New guide"
 msgstr "Nouveau guide"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:872
-#: bookings/ui/api_handlers/book.py:106
+#: bookings/ui/api_handlers/book.py:108
 msgid "New resource booking error"
 msgstr "Erreur de nouvelle réservation de ressource"
 
@@ -3798,7 +3810,7 @@ msgstr "Erreur de nouvelle réservation de ressource"
 msgid "New rule"
 msgstr "Nouvelle règle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:828
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:836
 #: front/src/components/BGuideSlideshow.vue:265
 msgid "Next"
 msgstr "Suivant"
@@ -3830,7 +3842,7 @@ msgstr "Aucun changement"
 msgid "No confirmed registrants for this event."
 msgstr "Aucun inscrit confirmé pour cet évènement."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:318
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:325
 msgid "No contract type found"
 msgstr "Aucun type de contrat trouvé"
 
@@ -3846,7 +3858,7 @@ msgstr "Aucune règle de crédits configurée"
 msgid "No credit types configured"
 msgstr "Aucun type de crédit configuré"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:623
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:631
 msgid "No credits allocations for this contract"
 msgstr "Aucune allocation de crédits pour ce contrat"
 
@@ -3886,7 +3898,7 @@ msgstr "Aucune suggestion en attente."
 msgid "No price for this unit of measure"
 msgstr "Aucun prix pour cette unité de mesure"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:481
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:489
 #, python-brace-format
 msgid "No price list rate found for {0}. Please enter a rate manually."
 msgstr "Aucun prix trouvé dans la liste de prix pour {0}. Veuillez saisir un prix manuellement."
@@ -3907,7 +3919,7 @@ msgstr "Aucune ressource configurée"
 msgid "No resources found"
 msgstr "Aucune ressource trouvée"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:772
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:780
 msgid "No results"
 msgstr "Aucun résultat"
 
@@ -3919,7 +3931,7 @@ msgstr "Aucune règle ajoutée"
 msgid "No step-level supplies yet."
 msgstr "Aucune fourniture pour cette étape pour le moment."
 
-#: bookings/templates/emails/weekly_events.html:77
+#: bookings/templates/emails/weekly_events.html:82
 msgid "No upcoming events this period."
 msgstr "Aucun événement à venir pour cette période."
 
@@ -3942,7 +3954,7 @@ msgstr "Non"
 msgid "None"
 msgstr "Aucun"
 
-#: bookings/ui/api_handlers/book.py:61
+#: bookings/ui/api_handlers/book.py:63
 msgid "Not Published"
 msgstr "Non publié"
 
@@ -4015,7 +4027,7 @@ msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 msgid "October"
 msgstr "Octobre"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2047
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2076
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
@@ -4082,7 +4094,7 @@ msgid "One-time Billing Item"
 msgstr "Article de facturation à la signature"
 
 #. Label of the one_time_fees (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:381
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:388
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "One-time Fees"
 msgstr "Frais à la signature"
@@ -4156,7 +4168,7 @@ msgstr "Optionnel"
 msgid "Overview"
 msgstr "Vue d'ensemble"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:824
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:832
 #, python-brace-format
 msgid "Page {0} of {1}"
 msgstr "Page {0} sur {1}"
@@ -4223,7 +4235,7 @@ msgstr "Paiement"
 msgid "Payment Gateway"
 msgstr "Passerelle de paiement"
 
-#: bookings/bookings/shopping_cart/cart.py:875
+#: bookings/bookings/shopping_cart/cart.py:895
 msgid "Payment Gateway Account not set"
 msgstr "Compte de passerelle de paiement non défini"
 
@@ -4327,11 +4339,11 @@ msgstr "Veuillez le modifier depuis la ressource de réservation associée"
 msgid "Please enable simultaneous resource bookings in Booking Settings."
 msgstr "Veuillez activer les réservations simultanées de ressources dans les Paramètres de réservation."
 
-#: bookings/bookings/shopping_cart/cart.py:1016
+#: bookings/bookings/shopping_cart/cart.py:1036
 msgid "Please enter a coupon code"
 msgstr "Veuillez saisir un code promo"
 
-#: bookings/bookings/shopping_cart/cart.py:1020
+#: bookings/bookings/shopping_cart/cart.py:1040
 msgid "Please enter a valid coupon code"
 msgstr "Veuillez saisir un code promo valide"
 
@@ -4343,7 +4355,7 @@ msgstr "Veuillez trouver les détails ci-dessous."
 msgid "Please make sure the end time is greater than the start time"
 msgstr "Veuillez vous assurer que l'heure de fin est supérieure à l'heure de début"
 
-#: bookings/bookings/shopping_cart/cart.py:1087
+#: bookings/bookings/shopping_cart/cart.py:1107
 msgid "Please select a shipping method"
 msgstr "Veuillez sélectionner un mode de livraison"
 
@@ -4382,7 +4394,7 @@ msgstr "Aperçu"
 msgid "Preview in Portal"
 msgstr "Prévisualiser dans le portail"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:813
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:821
 msgid "Previous"
 msgstr "Précédent"
 
@@ -4414,7 +4426,7 @@ msgstr "Prix"
 
 #. Label of the pricing_section (Section Break) field in DocType 'Booking
 #. Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:371
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:378
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Pricing"
 msgstr "Tarification"
@@ -4531,7 +4543,7 @@ msgstr "Qté"
 msgid "Quantity"
 msgstr "Quantité"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:658
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:666
 msgid "Quantity ?"
 msgstr "Quantité ?"
 
@@ -4581,14 +4593,14 @@ msgstr "Enregistrement de la présence..."
 #. Credit Rule'
 #. Label of the recurrence (Select) field in DocType 'Booking Credit Allocation
 #. Rule'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:550
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:558
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:196
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 msgid "Recurrence"
 msgstr "Récurrence"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:675
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:683
 msgid "Recurrence ?"
 msgstr "Récurrence ?"
 
@@ -4778,7 +4790,7 @@ msgstr "Demandé"
 msgid "Required Resources"
 msgstr "Ressources requises"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:258
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:265
 msgid "Resend to customer"
 msgstr "Renvoyer au client"
 
@@ -5042,7 +5054,7 @@ msgstr "Rechercher des guides…"
 msgid "Search resource…"
 msgstr "Rechercher une ressource…"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:749
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:757
 msgid "Search..."
 msgstr "Rechercher..."
 
@@ -5060,15 +5072,15 @@ msgstr "Sélectionner"
 msgid "Select a Contract Template"
 msgstr "Sélectionnez un modèle de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:344
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:351
 msgid "Select a contract type"
 msgstr "Sélectionnez un type de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:355
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:362
 msgid "Select a customer"
 msgstr "Sélectionnez un client"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:364
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:371
 msgid "Select a customer..."
 msgstr "Sélectionnez un client..."
 
@@ -5115,7 +5127,7 @@ msgstr "Envoyer à"
 msgid "Send the weekly digest email now to all configured recipients?"
 msgstr "Envoyer l'e-mail de résumé hebdomadaire maintenant à tous les destinataires configurés ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:243
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:250
 msgid "Send to customer"
 msgstr "Envoyer au client"
 
@@ -5211,7 +5223,7 @@ msgstr "Partager"
 msgid "Shopping Cart"
 msgstr "Panier"
 
-#: bookings/bookings/shopping_cart/cart.py:717
+#: bookings/bookings/shopping_cart/cart.py:725
 msgid "Shopping Cart is disabled. Please enable it in the cart settings."
 msgstr "Le panier est désactivé. Veuillez l'activer dans les paramètres du panier."
 
@@ -5381,7 +5393,7 @@ msgstr "Heure de début"
 #. Label of the starts_on (Datetime) field in DocType 'Event Slot Booking'
 #. Label of the starts_on (Datetime) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:87
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:559
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:567
 #: bookings/bookings/doctype/event_slot_booking/event_slot_booking.json
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 #: bookings/bookings/web_template/event_card/event_card.html:93
@@ -5489,7 +5501,7 @@ msgstr "Abonné.e"
 #. Rule'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1514
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1530
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -5639,11 +5651,11 @@ msgstr "Modèle"
 msgid "Template Title"
 msgstr "Titre du modèle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:277
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:284
 msgid "Terminate contract"
 msgstr "Résilier le contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:222
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:229
 msgid "Terminate this contract"
 msgstr "Résilier ce contrat"
 
@@ -5652,7 +5664,7 @@ msgstr "Résilier ce contrat"
 msgid "Terminated"
 msgstr "Terminé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:200
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:207
 msgid "Termination Date"
 msgstr "Date de résiliation"
 
@@ -5680,7 +5692,7 @@ msgstr "Merci ! Vous avez été inscrit avec succès."
 msgid "Thanks"
 msgstr "Merci"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:692
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:700
 msgid "The allocation starts on ?"
 msgstr "L'allocation commence le ?"
 
@@ -5733,7 +5745,7 @@ msgstr "Cette image sera remplacée par ce diaporama."
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
 msgstr "Le nombre maximum de réservations simultanées autorisées pour cet article a été atteint."
 
-#: bookings/bookings/shopping_cart/cart.py:1095
+#: bookings/bookings/shopping_cart/cart.py:1115
 msgid "The shipping method is no longer applicable"
 msgstr "Le mode de livraison n'est plus applicable"
 
@@ -5741,7 +5753,7 @@ msgstr "Le mode de livraison n'est plus applicable"
 msgid "The shopping cart has been emptied because none of the items are available in the selected company."
 msgstr "Le panier a été vidé car aucun des articles n'est disponible dans la société sélectionnée."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:537
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:559
 msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
 msgstr "Le résumé hebdomadaire des événements est activé mais aucun destinataire n'a pu être déterminé. Veuillez vérifier l'onglet Résumé hebdomadaire dans les Paramètres de réservation."
 
@@ -5755,7 +5767,7 @@ msgstr "Le/La {0} a été mis(e) à jour"
 msgid "There is no Item Price for {0} in {1}. Credits are only attributed for the UOM actually sold, so this credit type may never be triggered."
 msgstr "Aucun prix d'article pour {0} dans {1}. Les crédits ne sont attribués que pour l'UOM effectivement vendue, ce type de crédit ne pourra donc jamais être déclenché."
 
-#: bookings/templates/emails/weekly_events.html:86
+#: bookings/templates/emails/weekly_events.html:91
 #, python-brace-format
 msgid "This automated weekly digest is sent from {0}."
 msgstr "Ce résumé hebdomadaire automatisé est envoyé depuis {0}."
@@ -5764,7 +5776,7 @@ msgstr "Ce résumé hebdomadaire automatisé est envoyé depuis {0}."
 msgid "This availability schedule will be used to display available slots on the customer portal."
 msgstr "Cette disponibilité sera utilisée pour afficher les créneaux disponibles sur le portail client."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:441
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:449
 #, python-brace-format
 msgid "This contract is set to be terminated on {0}"
 msgstr "Ce contrat sera résilié le {0}"
@@ -6007,7 +6019,7 @@ msgstr "L'UdM n'est pas définie pour la ressource {0}"
 msgid "UOM {0} is not configured on item {1}. Allowed UOMs: {2}."
 msgstr "L'UOM {0} n'est pas configurée sur l'article {1}. UOM autorisées : {2}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:981
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:986
 #, python-brace-format
 msgid "UOM {0} is not supported"
 msgstr "L'UdM {0} n'est pas prise en charge"
@@ -6080,7 +6092,7 @@ msgstr "Phase sans titre"
 msgid "Untitled step"
 msgstr "Étape sans titre"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:552
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:575
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
@@ -6162,15 +6174,15 @@ msgstr "Les utilisateurs ne pourront pas annuler plus tard que ce délai avant l
 msgid "Users with this role will be able to make bookings without having to validate a shopping cart and create a sales order"
 msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations sans avoir à valider un panier d'achat et créer une commande client"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:222
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:229
 msgid "Validate"
 msgstr "Valider"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:283
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:290
 msgid "Validate amendment"
 msgstr "Valider l'avenant"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:283
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:290
 msgid "Validate contract"
 msgstr "Valider le contrat"
 
@@ -6221,7 +6233,7 @@ msgstr "Nombre de vues"
 msgid "View List"
 msgstr "Voir la liste"
 
-#: bookings/templates/emails/weekly_events.html:65
+#: bookings/templates/emails/weekly_events.html:70
 msgid "View event"
 msgstr "Voir l'événement"
 
@@ -6293,11 +6305,11 @@ msgstr "Résumé hebdomadaire"
 msgid "Weekly Digest Preview"
 msgstr "Aperçu du résumé hebdomadaire"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:535
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:557
 msgid "Weekly Event Digest: no recipients"
 msgstr "Résumé hebdomadaire des événements : pas de destinataires"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:545
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:567
 #: bookings/public/js/event_list.js:31
 #: bookings/templates/emails/weekly_events.html:10
 msgid "Weekly Events Digest"
@@ -6359,7 +6371,7 @@ msgstr "Entier"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2041
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2070
 #, python-brace-format
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
@@ -6421,12 +6433,12 @@ msgstr "Vous devez sélectionner au moins une société dans les remplacements d
 msgid "You need the following badges in order to book this resource:"
 msgstr "Pour réserver cette ressource vous devez avoir les badges suivants :"
 
-#: bookings/ui/api_handlers/book.py:231
+#: bookings/ui/api_handlers/book.py:233
 #, python-brace-format
 msgid "You need the following badges to book this resource: {0}."
 msgstr "Vous devez posséder les badges suivants pour réserver cette ressource : {0}."
 
-#: bookings/ui/api_handlers/book.py:229
+#: bookings/ui/api_handlers/book.py:231
 #, python-brace-format
 msgid "You need the following badges to book this resource: {0}. See {1} for how to obtain them."
 msgstr "Vous devez posséder les badges suivants pour réserver cette ressource : {0}. Consultez {1} pour savoir comment les obtenir."
@@ -6554,11 +6566,11 @@ msgstr "créneau disponible"
 msgid "slots available"
 msgstr "créneaux disponibles"
 
-#: bookings/ui/api_handlers/book.py:227
+#: bookings/ui/api_handlers/book.py:229
 msgid "the resource page"
 msgstr "la page de la ressource"
 
-#: bookings/templates/emails/weekly_events.html:22
+#: bookings/templates/emails/weekly_events.html:27
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
 
@@ -6635,7 +6647,7 @@ msgstr "{0}/{1}"
 #: bookings/bookings/doctype/event_registration/event_registration.py:512
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:100
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1513
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1529
 #: bookings/public/js/event.js:188
 #, python-brace-format
 msgid "{0}: {1}"
