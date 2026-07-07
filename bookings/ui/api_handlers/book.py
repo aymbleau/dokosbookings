@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 from math import ceil
 from typing import TYPE_CHECKING, Literal
 
@@ -59,6 +59,17 @@ def book_new_slot(
 	all_day = sbool(all_day)
 
 	conversion = _get_uom_conversion(uom)
+
+	# A "week" UOM is billed per fixed calendar week, like a month is billed per
+	# calendar month. Snap any incoming range onto whole calendar weeks so the
+	# weekly rate can't be obtained for a partial range (issue #182). The front
+	# end already snaps; this also protects direct API callers. ``value`` is the
+	# number of weeks per UOM unit (e.g. 2 for a fortnight), so snap in multiples.
+	if conversion and conversion.target_type == "Week":
+		start, end = _snap_to_calendar_weeks(start, end, conversion.value)
+
+	if q := _get_quantity_based_on_slot_duration(start, end, conversion):
+		quantity = q
 
 	try:
 		if frappe.db.exists("Website Item", web_item):
@@ -240,81 +251,8 @@ def _snap_to_calendar_weeks(start, end, week_multiple=1):
 	return get_datetime(week_start), get_datetime(week_end)
 
 
-def _resolve_week_booking(resource, uom, start, end, conversion):
-	"""Shape a Week-UOM booking.
-
-	Snaps ``[start, end)`` onto whole calendar weeks, bills one unit per week
-	(``value`` weeks per unit), and spans the price's open-hours window instead of
-	midnight-to-midnight. Returns ``(starts_on, ends_on, quantity, all_day)``.
-	Falls back to the whole midnight-to-midnight week (all-day) when the price
-	exposes no availability calendar.
-	"""
-	week_start, week_end = _snap_to_calendar_weeks(start, end, conversion.value)
-	weeks = max(1, round((getdate(week_end) - getdate(week_start)).days / 7))
-	quantity = max(1, weeks // max(1, int(conversion.value or 1)))
-
-	window = _availability_window(resource, uom, getdate(week_start), weeks) if resource else None
-	if window:
-		return window[0], window[1], quantity, 0
-	return week_start, week_end, quantity, 1
-
-
-def _booking_resource(website_item_name):
-	"""The Booking Resource behind a Website Item, or None."""
-	name = frappe.db.get_value("Booking Resource", {"website_item": website_item_name})
-	return frappe.get_cached_doc("Booking Resource", name) if name else None
-
-
-def _availability_window(resource, uom, week_start, weeks):
-	"""``(start_dt, end_dt)`` covering the open days/hours of the UOM's availability
-	calendar across ``weeks`` weeks from ``week_start`` (a date), or None when the
-	price has no availability calendar or slots.
-
-	Runs from the first open day of the first week at its earliest slot start to
-	the last open day of the last week at its latest slot end.
-	"""
-	calendar = next(
-		(p.availability for p in resource.prices if p.uom == uom and p.get("availability")),
-		None,
-	)
-	if not calendar:
-		return None
-
-	slots = frappe.get_all(
-		"Booking Availability Slot",
-		filters={"parent": calendar},
-		fields=["day", "start_time", "end_time"],
-	)
-
-	# Per weekday index: earliest slot start and latest slot end.
-	hours_by_weekday: dict[int, tuple] = {}
-	for slot in slots:
-		idx = _WEEKDAY_NAME_TO_PY.get(slot.day)
-		if idx is None:
-			continue
-		start_time, end_time = get_time(slot.start_time), get_time(slot.end_time)
-		earliest, latest = hours_by_weekday.get(idx, (start_time, end_time))
-		hours_by_weekday[idx] = (min(earliest, start_time), max(latest, end_time))
-
-	# Offsets from week_start (0 … 6) that land on an open weekday.
-	open_offsets = [o for o in range(7) if (week_start + timedelta(days=o)).weekday() in hours_by_weekday]
-	if not open_offsets:
-		return None
-
-	first_day = week_start + timedelta(days=open_offsets[0])
-	last_day = week_start + timedelta(days=(weeks - 1) * 7 + open_offsets[-1])
-	return (
-		get_datetime(datetime.combine(first_day, hours_by_weekday[first_day.weekday()][0])),
-		get_datetime(datetime.combine(last_day, hours_by_weekday[last_day.weekday()][1])),
-	)
-
-
-def check_badges(website_item):
-	if not frappe.db.exists("DocType", "Booking Resource"):
-		return
-
-	resource_name = frappe.db.get_value("Booking Resource", {"website_item": website_item})
-	if not resource_name:
+def check_badges(resource_name):
+	if not resource_name or not frappe.db.exists("Booking Resource", resource_name):
 		return
 
 	resource = frappe.get_cached_doc("Booking Resource", resource_name)
@@ -343,10 +281,6 @@ def _format_missing_badges_message(missing: list[str], resource_route: str | Non
 			"You need the following badges to book this resource: {0}. See {1} for how to obtain them."
 		).format(badge_list, link)
 	return _("You need the following badges to book this resource: {0}.").format(badge_list)
-
-
-def _fixed_calendar_weeks_enabled():
-	return cint(frappe.db.get_single_value("Booking Settings", "fixed_calendar_weeks"))
 
 
 def _get_uom_conversion(uom):
