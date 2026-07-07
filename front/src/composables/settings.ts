@@ -41,13 +41,6 @@ export function useFirstDayOfWeek() {
   return computed(() => res.data?.booking_settings?.first_day_of_week ?? 1)
 }
 
-// Opt-in (Booking Settings): Week UOMs book one fixed calendar week, like
-// months. When off, they keep the free date-range picker.
-export function useFixedCalendarWeeks() {
-  maybeReload()
-  return computed(() => Boolean(res.data?.booking_settings?.fixed_calendar_weeks))
-}
-
 export function hasFeature(key: string) {
   maybeReload()
   return Boolean(res.data?.enabled_features?.[key] || false)
