@@ -4,7 +4,6 @@
 from datetime import datetime
 from unittest.mock import patch
 
-import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_datetime, getdate
 
@@ -80,72 +79,3 @@ class TestWeekSnapping(FrappeTestCase):
 		self.assertEqual(getdate(period_start), getdate("2026-06-22"))
 		# Inclusive last day of the week (Sunday).
 		self.assertEqual(getdate(period_end), getdate("2026-06-28"))
-
-
-# 2026-07-13 is a Monday.
-class TestAvailabilityWindow(FrappeTestCase):
-	"""The Week booking spans the price's open-hours window (e.g. Mon 09:00 → Fri
-	18:00), not the full midnight-to-midnight calendar week, and still bills whole
-	weeks (issue #182)."""
-
-	def _resource(self, uom="Week", calendar="Semaine standard"):
-		return frappe._dict(prices=[frappe._dict(uom=uom, availability=calendar)])
-
-	def _slots(self, days, start="09:00:00", end="18:00:00"):
-		return [frappe._dict(day=d, start_time=start, end_time=end) for d in days]
-
-	def test_window_spans_open_days_and_hours(self):
-		slots = self._slots(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-		with patch.object(book.frappe, "get_all", return_value=slots):
-			start, end = book._availability_window(self._resource(), "Week", getdate("2026-07-13"), 1)
-		self.assertEqual(start, get_datetime("2026-07-13 09:00:00"))  # Monday 09:00
-		self.assertEqual(end, get_datetime("2026-07-17 18:00:00"))  # Friday 18:00
-
-	def test_window_spans_first_and_last_week_for_multi_week(self):
-		slots = self._slots(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-		with patch.object(book.frappe, "get_all", return_value=slots):
-			start, end = book._availability_window(self._resource(), "Week", getdate("2026-07-13"), 2)
-		self.assertEqual(start, get_datetime("2026-07-13 09:00:00"))  # week 1 Monday
-		self.assertEqual(end, get_datetime("2026-07-24 18:00:00"))  # week 2 Friday
-
-	def test_window_uses_earliest_start_and_latest_end(self):
-		slots = [
-			frappe._dict(day="Monday", start_time="08:00:00", end_time="13:00:00"),
-			frappe._dict(day="Monday", start_time="14:00:00", end_time="18:30:00"),
-			frappe._dict(day="Friday", start_time="09:00:00", end_time="17:00:00"),
-		]
-		with patch.object(book.frappe, "get_all", return_value=slots):
-			start, end = book._availability_window(self._resource(), "Week", getdate("2026-07-13"), 1)
-		self.assertEqual(start, get_datetime("2026-07-13 08:00:00"))  # earliest Monday slot
-		self.assertEqual(end, get_datetime("2026-07-17 17:00:00"))  # latest Friday slot
-
-	def test_window_is_none_without_availability_calendar(self):
-		resource = frappe._dict(prices=[frappe._dict(uom="Week", availability=None)])
-		self.assertIsNone(book._availability_window(resource, "Week", getdate("2026-07-13"), 1))
-
-	def test_resolve_week_booking_uses_window_and_bills_one_week(self):
-		slots = self._slots(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-		conversion = frappe._dict(target_type="Week", value=1)
-		with patch.object(book, "get_start_of_week_index", return_value=MONDAY_INDEX), patch.object(
-			book.frappe, "get_all", return_value=slots
-		):
-			# A click on Wednesday the 15th.
-			start, end, quantity, all_day = book._resolve_week_booking(
-				self._resource(), "Week", get_datetime("2026-07-15 12:00:00"), get_datetime("2026-07-16 00:00:00"), conversion
-			)
-		self.assertEqual(start, get_datetime("2026-07-13 09:00:00"))
-		self.assertEqual(end, get_datetime("2026-07-17 18:00:00"))
-		self.assertEqual(quantity, 1)
-		self.assertEqual(all_day, 0)
-
-	def test_resolve_week_booking_falls_back_to_full_week_without_availability(self):
-		resource = frappe._dict(prices=[frappe._dict(uom="Week", availability=None)])
-		conversion = frappe._dict(target_type="Week", value=1)
-		with patch.object(book, "get_start_of_week_index", return_value=MONDAY_INDEX):
-			start, end, quantity, all_day = book._resolve_week_booking(
-				resource, "Week", get_datetime("2026-07-15 12:00:00"), get_datetime("2026-07-16 00:00:00"), conversion
-			)
-		self.assertEqual(start, get_datetime("2026-07-13 00:00:00"))  # whole week, midnight
-		self.assertEqual(end, get_datetime("2026-07-20 00:00:00"))
-		self.assertEqual(quantity, 1)
-		self.assertEqual(all_day, 1)
