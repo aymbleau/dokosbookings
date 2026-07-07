@@ -134,7 +134,7 @@ def _price_payload(resource) -> list[dict]:
 	return sorted(prices, key=lambda p: (p.get("price_doc") or {}).get("rate") or 0)
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep
+@frappe.whitelist(allow_guest=True)
 def get_schedule(route: str):
 	resource = _get_resource_by_route(route)
 	if not resource.published:
