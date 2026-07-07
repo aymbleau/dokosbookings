@@ -12,6 +12,18 @@ from bookings.ui.api_handlers.book import custform_get_custom_fields
 if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 
+# Maps the Booking Availability Slot day name to the JavaScript Date.getDay()
+# index (0 = Sunday … 6 = Saturday) used by the front-end calendar.
+WEEKDAY_TO_JS_INDEX = {
+	"Sunday": 0,
+	"Monday": 1,
+	"Tuesday": 2,
+	"Wednesday": 3,
+	"Thursday": 4,
+	"Friday": 5,
+	"Saturday": 6,
+}
+
 
 @frappe.whitelist(allow_guest=True)
 def list_resources(limit=0):
@@ -79,10 +91,7 @@ def get_resource(route: str):
 		"slideshow_images": slideshow_images,
 		"can_write": can_write,
 		"services": resource.render_services(),
-		"prices": sorted(
-			[{**x.__dict__, "from_uom_label": frappe._(x.from_uom)} for x in resource.get_website_prices()],
-			key=lambda p: (p.get("price_doc") or {}).get("rate") or 0,
-		),
+		"prices": _price_payload(resource),
 		"contracts": resource.grab_contract_types(),
 		"schedule": get_schedule(route),
 		"venue": venue,
@@ -93,15 +102,51 @@ def get_resource(route: str):
 	}
 
 
+def _availability_calendars(resource) -> list[str]:
+	"""Names of the Booking Availability calendars referenced by the resource's prices."""
+	return list({p.availability for p in resource.prices if p.get("availability")})
+
+
+def _weekdays_by_calendar(cals: list[str]) -> dict[str, list[int]]:
+	"""Map each Booking Availability calendar to the weekday indices it has slots on
+	(0 = Sunday … 6 = Saturday). Lets each price's picker offer only its bookable days."""
+	if not cals:
+		return {}
+	rows = frappe.get_all(
+		"Booking Availability Slot", filters={"parent": ("in", cals)}, fields=["parent", "day"]
+	)
+	by_cal = defaultdict(set)
+	for row in rows:
+		if row.day in WEEKDAY_TO_JS_INDEX:
+			by_cal[row.parent].add(WEEKDAY_TO_JS_INDEX[row.day])
+	return {cal: sorted(days) for cal, days in by_cal.items()}
+
+
+def _price_payload(resource) -> list[dict]:
+	"""Website prices with their bookable weekdays attached (per the price's own
+	availability calendar), sorted cheapest first."""
+	weekdays_by_cal = _weekdays_by_calendar(_availability_calendars(resource))
+	prices = [
+		{
+			**x.__dict__,
+			"from_uom_label": frappe._(x.from_uom),
+			# The availability calendar lives on the underlying price row (price_doc).
+			"available_weekdays": weekdays_by_cal.get((x.price_doc or {}).get("availability"), []),
+		}
+		for x in resource.get_website_prices()
+	]
+	return sorted(prices, key=lambda p: (p.get("price_doc") or {}).get("rate") or 0)
+
+
 @frappe.whitelist(allow_guest=True)
 def get_schedule(route: str):
 	resource = _get_resource_by_route(route)
 	if not resource.published:
 		return []
 
-	cals: set[str | None] = set()
-	cals.union(p.availability for p in resource.prices)
-	cals.difference_update({"", None})
+	cals = _availability_calendars(resource)
+	if not cals:
+		return []
 
 	schedules: list[tuple[str, str, str]] = frappe.get_all(
 		"Booking Availability Slot",
