@@ -67,6 +67,7 @@ declare module 'vue' {
     BResourceBookingPickerDay: typeof import('./src/components/BResourceBookingPickerDay.vue')['default']
     BResourceBookingPickerMinute: typeof import('./src/components/BResourceBookingPickerMinute.vue')['default']
     BResourceBookingPickerMonth: typeof import('./src/components/BResourceBookingPickerMonth.vue')['default']
+    BResourceBookingPickerWeek: typeof import('./src/components/BResourceBookingPickerWeek.vue')['default']
     BResourceBookingWidget: typeof import('./src/components/BResourceBookingWidget.vue')['default']
     BResourceCard: typeof import('./src/components/BResourceCard.vue')['default']
     BResourceContractPrice: typeof import('./src/components/BResourceContractPrice.vue')['default']

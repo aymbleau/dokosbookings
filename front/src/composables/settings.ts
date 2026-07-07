@@ -34,6 +34,13 @@ export function useCartSettings() {
   return computed(() => res.data?.cart_settings || {})
 }
 
+// First day of the week as an index (0 = Sunday … 6 = Saturday), matching the
+// date picker's `week-start` convention. Falls back to Monday.
+export function useFirstDayOfWeek() {
+  maybeReload()
+  return computed(() => res.data?.booking_settings?.first_day_of_week ?? 1)
+}
+
 export function hasFeature(key: string) {
   maybeReload()
   return Boolean(res.data?.enabled_features?.[key] || false)

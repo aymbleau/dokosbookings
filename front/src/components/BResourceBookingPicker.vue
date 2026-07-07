@@ -5,6 +5,7 @@ import { watchImmediate } from "@vueuse/core";
 import { computed, Ref } from "vue";
 import BResourceBookingPickerDay from "./BResourceBookingPickerDay.vue";
 import BResourceBookingPickerMinute from "./BResourceBookingPickerMinute.vue";
+import BResourceBookingPickerWeek from "./BResourceBookingPickerWeek.vue";
 
 const resource = defineModel<booking_resource_t>("resource");
 const uom = defineModel<string>("uom");
@@ -41,6 +42,15 @@ watchImmediate(dateRangeStart, ensureSetToDate(dateRangeStart))
     </p>
     <BResourceBookingPickerMinute
       v-model:dateRangeStart="dateRangeStart"
+      v-model:uom="uom"
+      :resource="resource"
+    />
+  </template>
+  <template v-else-if="price.target_type == 'Week'">
+    <BHeader2 class="mb-1"> Sélectionnez votre semaine </BHeader2>
+    <BResourceBookingPickerWeek
+      v-model:bookingStart="bookingStart"
+      v-model:bookingEnd="bookingEnd"
       v-model:uom="uom"
       :resource="resource"
     />
