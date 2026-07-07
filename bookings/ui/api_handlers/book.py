@@ -1,4 +1,5 @@
 from datetime import timedelta
+from math import ceil
 from typing import TYPE_CHECKING, Literal
 
 import frappe
@@ -46,7 +47,17 @@ def book_new_slot(
 	with_credits = sbool(with_credits)
 	all_day = sbool(all_day)
 
-	if q := _get_quantity_based_on_slot_duration(start, end, uom):
+	conversion = _get_uom_conversion(uom)
+
+	# A "week" UOM is billed per fixed calendar week, like a month is billed per
+	# calendar month. Snap any incoming range onto whole calendar weeks so the
+	# weekly rate can't be obtained for a partial range (issue #182). The front
+	# end already snaps; this also protects direct API callers. ``value`` is the
+	# number of weeks per UOM unit (e.g. 2 for a fortnight), so snap in multiples.
+	if conversion and conversion.target_type == "Week":
+		start, end = _snap_to_calendar_weeks(start, end, conversion.value)
+
+	if q := _get_quantity_based_on_slot_duration(start, end, conversion):
 		quantity = q
 
 	try:
@@ -125,14 +136,7 @@ def book_long_slot(
 		return frappe.throw(frappe._("Invalid Start Date"))
 
 	# Validate chosen UOM
-	booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
-	uom_infos = booking_settings.get_uom_infos()
-	conversion = None
-	for info in uom_infos.values():
-		if info.from_uom == uom:
-			conversion = info
-			break
-
+	conversion = _get_uom_conversion(uom)
 	if not conversion:
 		# The UOM was not found
 		return frappe.throw(f"Invalid UOM: {uom!r}")
@@ -181,11 +185,7 @@ def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], c
 		# do nothing to start date
 		period_end = add_to_date(period_start, days=count)
 	elif period == "Week":
-		# monday - monday
-		sow = get_start_of_week_index() - 1
-		days_after_monday = period_start.weekday()
-		days_till_start = (14 + days_after_monday - sow) % 7
-		period_start = add_to_date(period_start, days=-days_till_start)  # Ensure day is start of week
+		period_start = get_start_of_week(period_start)
 		period_end = add_to_date(period_start, days=7 * count) + timedelta(days=-1)
 	elif period == "Month":
 		period_start = period_start.replace(day=1)
@@ -197,6 +197,35 @@ def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], c
 		raise ValueError("Invalid period")
 
 	return period_start, period_end
+
+
+def get_start_of_week(date):
+	"""Return the first day of the calendar week containing ``date``.
+
+	Honors the "First Day of the Week" System Setting so the start-of-week
+	matches everywhere (front-end picker, period boundaries, week snapping).
+	"""
+	day = getdate(date)
+	sow = get_start_of_week_index() - 1
+	days_till_start = (14 + day.weekday() - sow) % 7
+	return getdate(add_to_date(day, days=-days_till_start))
+
+
+def _snap_to_calendar_weeks(start, end, week_multiple=1):
+	"""Snap an arbitrary ``[start, end)`` range onto whole calendar weeks.
+
+	Returns ``(week_start, week_end)`` datetimes at midnight with ``week_end``
+	exclusive, spanning at least one billing period. ``week_multiple`` is the
+	number of weeks in one UOM unit (e.g. 2 for a fortnight); the span is rounded
+	up to a whole number of those periods so the quantity never comes out
+	fractional. Used to enforce that a "week" UOM booking covers entire weeks.
+	"""
+	week_multiple = max(1, int(week_multiple or 1))
+	week_start = get_start_of_week(start)
+	span_weeks = max(1, ceil((getdate(end) - week_start).days / 7))
+	weeks = ceil(span_weeks / week_multiple) * week_multiple
+	week_end = getdate(add_to_date(week_start, days=7 * weeks))
+	return get_datetime(week_start), get_datetime(week_end)
 
 
 def check_badges(website_item):
@@ -235,14 +264,16 @@ def _format_missing_badges_message(missing: list[str], resource_route: str | Non
 	return _("You need the following badges to book this resource: {0}.").format(badge_list)
 
 
-def _get_quantity_based_on_slot_duration(start, end, uom):
+def _get_uom_conversion(uom):
+	"""Return the UOM conversion info (target type + factor) for ``uom``, or None."""
 	booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
-	uom_infos = booking_settings.get_uom_infos()
-	conversion = None
-	for info in uom_infos.values():
+	for info in booking_settings.get_uom_infos().values():
 		if info.from_uom == uom:
-			conversion = info
-			break
+			return info
+	return None
+
+
+def _get_quantity_based_on_slot_duration(start, end, conversion):
 	n_long_periods = 0
 	delta: timedelta = get_datetime(end) - get_datetime(start)  # type: ignore
 	if conversion:
