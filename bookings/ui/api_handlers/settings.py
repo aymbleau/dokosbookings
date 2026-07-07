@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
+from frappe.utils import get_start_of_week_index
 
 from bookings.ui.utils import pick
 
@@ -102,7 +103,11 @@ def _can_read_doctype(doctype: str):
 
 def get_booking_settings():
 	bs = frappe.get_single("Booking Settings")
-	return pick(bs.as_dict(), {"refund_credit"})
+	out = pick(bs.as_dict(), {"refund_credit"})
+	# Index of the first day of the week (0 = Sunday … 6 = Saturday), matching both
+	# Frappe's Weekday enum and the front-end date picker's `week-start` convention.
+	out["first_day_of_week"] = get_start_of_week_index()
+	return out
 
 
 def get_enabled_features():
