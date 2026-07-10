@@ -178,30 +178,60 @@ async function book() {
 </template>
 
 <style scoped>
-/* autoRange selects the open-day span in one click, but its hover preview is a
-   raw 7-day span from the pointer (crosses closed days and the next week) and
-   restyles whatever it overlaps — including the selected bar. Neutralise that
-   preview, then add a week-aligned subtle hover below. Selected cells
-   (dp__range_*) keep their background so the bar shape stays stable on hover. */
+/* autoRange gives one-click week selection, but vue-datepicker decorates its
+   hover preview cell by cell — dashed borders, squared corners, a raw 7-day
+   span from the pointer — so the hover changed shape with the pointer and
+   deformed the selected bar. Neutralise every preview/hover style, draw our
+   own week-aligned hover, and keep the selected bar immune (last rules). */
 :deep(.dp__cell_auto_range),
 :deep(.dp__cell_auto_range_start),
 :deep(.dp__cell_auto_range_end) {
   border-color: transparent !important;
-}
-:deep(.dp__cell_auto_range:not(.dp__range_start):not(.dp__range_between):not(.dp__range_end)),
-:deep(.dp__cell_auto_range_start:not(.dp__range_start):not(.dp__range_between):not(.dp__range_end)),
-:deep(.dp__cell_auto_range_end:not(.dp__range_start):not(.dp__range_between):not(.dp__range_end)) {
   background-color: transparent !important;
 }
-/* The standard single-cell hover paints over the bar (a hole in the highlight)
-   and gives per-cell feedback we don't want; drop it in favour of the row hover. */
 :deep(.dp__cell_inner.dp__date_hover),
 :deep(.dp__cell_inner.dp__date_hover_start),
 :deep(.dp__cell_inner.dp__date_hover_end) {
   background: transparent !important;
 }
-/* Subtle, week-aligned hover: a calendar row is one week. */
-:deep(.dp__calendar_row:hover .dp__cell_inner:not(.dp__cell_disabled):not(.dp__range_start):not(.dp__range_between):not(.dp__range_end)) {
+/* Subtle, week-aligned hover: a calendar row is one week. A flat bar over the
+   open days with rounded ends, like the selected bar. */
+:deep(.dp__calendar_row:hover .dp__cell_inner:not(.dp__cell_disabled, .dp__range_start, .dp__range_between, .dp__range_end)) {
   background-color: var(--theme-primary-light, #e3f0fc) !important;
+  border-radius: 0 !important;
+}
+/* Left end of the bar: the row's first cell, or the first open day after a
+   closed one. */
+:deep(.dp__calendar_row:hover .dp__calendar_item:first-child .dp__cell_inner:not(.dp__cell_disabled, .dp__range_start, .dp__range_between, .dp__range_end)),
+:deep(.dp__calendar_row:hover .dp__calendar_item:has(.dp__cell_disabled) + .dp__calendar_item .dp__cell_inner:not(.dp__cell_disabled, .dp__range_start, .dp__range_between, .dp__range_end)) {
+  border-start-start-radius: var(--dp-cell-border-radius, 99px) !important;
+  border-end-start-radius: var(--dp-cell-border-radius, 99px) !important;
+}
+/* Right end: the row's last cell, or the last open day before a closed one. */
+:deep(.dp__calendar_row:hover .dp__calendar_item:last-child .dp__cell_inner:not(.dp__cell_disabled, .dp__range_start, .dp__range_between, .dp__range_end)),
+:deep(.dp__calendar_row:hover .dp__calendar_item:has(+ .dp__calendar_item .dp__cell_disabled) .dp__cell_inner:not(.dp__cell_disabled, .dp__range_start, .dp__range_between, .dp__range_end)) {
+  border-start-end-radius: var(--dp-cell-border-radius, 99px) !important;
+  border-end-end-radius: var(--dp-cell-border-radius, 99px) !important;
+}
+/* The selected bar never reacts to hover: reassert its background and radii
+   over whatever preview class (dp__date_hover, dp__cell_auto_range_*) lands
+   on its cells. */
+:deep(.dp__cell_inner.dp__range_start),
+:deep(.dp__cell_inner.dp__range_end) {
+  background: var(--dp-primary-color) !important;
+}
+:deep(.dp__cell_inner.dp__range_between) {
+  background: var(--dp-range-between-dates-background-color, var(--theme-primary-light, #e3f0fc)) !important;
+  border-radius: 0 !important;
+}
+:deep(.dp__cell_inner.dp__range_start) {
+  border-radius: var(--dp-cell-border-radius, 99px) 0 0 var(--dp-cell-border-radius, 99px) !important;
+}
+:deep(.dp__cell_inner.dp__range_end) {
+  border-radius: 0 var(--dp-cell-border-radius, 99px) var(--dp-cell-border-radius, 99px) 0 !important;
+}
+/* Single open day in the week: the bar is one fully rounded cell. */
+:deep(.dp__cell_inner.dp__range_start.dp__range_end) {
+  border-radius: var(--dp-cell-border-radius, 99px) !important;
 }
 </style>
