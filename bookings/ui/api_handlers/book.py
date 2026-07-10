@@ -75,12 +75,13 @@ def book_new_slot(
 
 		check_badges(resource.name)
 
-		# A "week" UOM is billed per fixed calendar week, like a month per calendar
-		# month (issue #182): snap onto whole weeks so the weekly rate can't apply to
-		# a partial range, bill the whole week(s), and span the price's open-hours
-		# window (e.g. Mon 09:00 → Fri 18:00) so the booking doesn't cover the closed
-		# weekend. Other UOMs keep the duration-based quantity.
-		if conversion and conversion.target_type == "Week":
+		# When Fixed Calendar Weeks is enabled, a "week" UOM is billed per fixed
+		# calendar week, like a month per calendar month (issue #182): snap onto
+		# whole weeks so the weekly rate can't apply to a partial range, bill the
+		# whole week(s), and span the price's open-hours window (e.g. Mon 09:00 →
+		# Fri 18:00) so the booking doesn't cover the closed weekend. Other UOMs —
+		# and Week when the option is off — keep the duration-based quantity.
+		if conversion and conversion.target_type == "Week" and _fixed_calendar_weeks_enabled():
 			start, end, quantity, all_day = _resolve_week_booking(resource, uom, start, end, conversion)
 		elif q := _get_quantity_based_on_slot_duration(start, end, conversion):
 			quantity = q
@@ -333,6 +334,10 @@ def _format_missing_badges_message(missing: list[str], resource_route: str | Non
 			"You need the following badges to book this resource: {0}. See {1} for how to obtain them."
 		).format(badge_list, link)
 	return _("You need the following badges to book this resource: {0}.").format(badge_list)
+
+
+def _fixed_calendar_weeks_enabled():
+	return cint(frappe.db.get_single_value("Booking Settings", "fixed_calendar_weeks"))
 
 
 def _get_uom_conversion(uom):

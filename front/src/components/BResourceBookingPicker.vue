@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFixedCalendarWeeks } from "@/composables/settings";
 import { BHeader2 } from "@/dokos-ui";
 import { booking_resource_t } from "@/types";
 import { watchImmediate } from "@vueuse/core";
@@ -29,6 +30,9 @@ const ensureSetToDate = (reff: Ref<Date>) => () => {
 }
 
 watchImmediate(dateRangeStart, ensureSetToDate(dateRangeStart))
+
+// Opt-in: without it, Week UOMs fall through to the default free-range picker.
+const fixedCalendarWeeks = useFixedCalendarWeeks();
 </script>
 
 <template>
@@ -46,7 +50,7 @@ watchImmediate(dateRangeStart, ensureSetToDate(dateRangeStart))
       :resource="resource"
     />
   </template>
-  <template v-else-if="price.target_type == 'Week'">
+  <template v-else-if="price.target_type == 'Week' && fixedCalendarWeeks">
     <BHeader2 class="mb-1"> Sélectionnez votre semaine </BHeader2>
     <BResourceBookingPickerWeek
       v-model:bookingStart="bookingStart"
