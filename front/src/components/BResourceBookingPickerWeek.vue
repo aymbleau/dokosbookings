@@ -76,9 +76,11 @@ const weekRange = computed<Date[] | null>({
   },
 });
 
-// First and last bookable day within the selected week, for display.
+// First and last bookable day within the selected week, for display. Requires
+// both ends so a start seeded from outside can never enable the Book button
+// with a null end.
 const bookableRange = computed(() => {
-  if (!bookingStart.value) return null;
+  if (!bookingStart.value || !bookingEnd.value) return null;
   const days = [];
   for (let i = 0; i < 7; i++) {
     const d = addDays(startOfWeek(bookingStart.value), i);
