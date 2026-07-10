@@ -50,7 +50,7 @@ const fixedCalendarWeeks = useFixedCalendarWeeks();
       :resource="resource"
     />
   </template>
-  <template v-else-if="price.target_type == 'Week'">
+  <template v-else-if="price.target_type == 'Week' && fixedCalendarWeeks">
     <BHeader2 class="mb-1"> Sélectionnez votre semaine </BHeader2>
     <BResourceBookingPickerWeek
       v-model:bookingStart="bookingStart"
