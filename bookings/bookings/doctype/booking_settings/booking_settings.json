@@ -52,6 +52,7 @@
   "month_uom",
   "column_break_uuvm",
   "week_uom",
+  "fixed_calendar_weeks",
   "column_break_jmrs",
   "day_uom",
   "section_break_lnrr",
@@ -359,6 +360,13 @@
    "fieldtype": "Link",
    "label": "Week UOM",
    "options": "UOM"
+  },
+  {
+   "default": "0",
+   "description": "Book Week UOMs as one fixed calendar week (like months), from the first day of the week, instead of a free date range.",
+   "fieldname": "fixed_calendar_weeks",
+   "fieldtype": "Check",
+   "label": "Fixed Calendar Weeks"
   },
   {
    "fieldname": "column_break_jmrs",
