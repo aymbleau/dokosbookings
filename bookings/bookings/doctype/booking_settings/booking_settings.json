@@ -363,7 +363,7 @@
   },
   {
    "default": "0",
-   "description": "Book Week UOMs as one fixed calendar week (like months), from the first day of the week, instead of a free date range.",
+   "description": "Book Week UOMs as one fixed calendar week (like months) instead of a free date range. The booking spans the week's availabilities from the first open day to the last, ignoring closed days in between.",
    "fieldname": "fixed_calendar_weeks",
    "fieldtype": "Check",
    "label": "Fixed Calendar Weeks"

@@ -954,6 +954,12 @@ msgstr "Réserver des ressources"
 msgid "Book Resource·s"
 msgstr "Réserver des ressource(s)"
 
+#. Description of the 'Fixed Calendar Weeks' (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Book Week UOMs as one fixed calendar week (like months) instead of a free date range. The booking spans the week's availabilities from the first open day to the last, ignoring closed days in between."
+msgstr "Réserver les UdM semaine comme une semaine calendaire fixe (à l'image des mois) plutôt que comme une plage de dates libre. La réservation couvre les disponibilités de la semaine du premier jour ouvert au dernier, en ignorant les jours fermés intermédiaires."
+
 #: bookings/public/js/event.js:10
 msgid "Book a resource"
 msgstr "Réserver une ressource"
@@ -2900,6 +2906,11 @@ msgstr "Prénom"
 #: bookings/bookings/doctype/event_registration/event_registration.js:145
 msgid "First name"
 msgstr "Prénom"
+
+#. Label of the fixed_calendar_weeks (Check) field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Fixed Calendar Weeks"
+msgstr "Semaines calendaires fixes"
 
 #. Label of the fixed_duration (Check) field in DocType 'Booking Contract Type'
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
