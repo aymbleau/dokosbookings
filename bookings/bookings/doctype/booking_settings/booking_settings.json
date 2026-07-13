@@ -172,10 +172,9 @@
   },
   {
    "default": "0",
-   "description": "When enabled, the portal planning calendar is hidden from visitors who are not logged in.",
    "fieldname": "planning_login_required",
    "fieldtype": "Check",
-   "label": "Show planning calendar to logged-in users only"
+   "label": "Show bookings planning to logged-in users only"
   },
   {
    "collapsible": 1,
