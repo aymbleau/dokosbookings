@@ -35,11 +35,11 @@ def book_new_slot(
 	start: str,
 	end: str,
 	uom: str,
-	with_credits=False,
-	skip_cart=0,
-	all_day=0,
-	quantity=1,
-	extras=None,
+	with_credits: bool | str | int = False,
+	skip_cart: bool | str | int = 0,
+	all_day: bool | str | int = 0,
+	quantity: int | str = 1,
+	extras: dict | None = None,
 	**kwargs,
 ):
 	# The resource API legitimately returns website_item = None, so the frontend
