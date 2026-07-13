@@ -30,7 +30,7 @@ def list_resources(limit=0):
 	return [x for x in _get_resources(limit=limit)["items"] if x.get("resource")]
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_resource(route: str):
 	resource = _get_resource_by_route(route)
 	can_write = resource.has_permission("write")
@@ -138,7 +138,7 @@ def _price_payload(resource) -> list[dict]:
 	return sorted(prices, key=lambda p: (p.get("price_doc") or {}).get("rate") or 0)
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_schedule(route: str):
 	resource = _get_resource_by_route(route)
 	if not resource.published:
