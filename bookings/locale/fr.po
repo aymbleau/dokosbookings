@@ -2305,13 +2305,6 @@ msgstr "Supprimer ce guide ?"
 msgid "Depleted"
 msgstr "Épuisé"
 
-#. Label of the deposit (Currency) field in DocType 'Booking Contract'
-#. Group in Booking Contract's connections
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:393
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-msgid "Deposit"
-msgstr "Dépôt de garantie"
-
 #. Label of the deposit (Currency) field in DocType 'Booking Contract Type'
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Deposit Amount"
@@ -5012,6 +5005,13 @@ msgstr "Rechercher une ressource…"
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:757
 msgid "Search..."
 msgstr "Rechercher..."
+
+#. Label of the deposit (Currency) field in DocType 'Booking Contract'
+#. Group in Booking Contract's connections
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:393
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Security Deposit"
+msgstr "Dépôt de garantie"
 
 #: front/src/pages/resource/resource.vue:251
 msgid "See all"
