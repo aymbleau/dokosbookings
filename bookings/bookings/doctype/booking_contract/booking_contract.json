@@ -285,7 +285,7 @@
    "depends_on": "eval:!doc.amended_contract",
    "fieldname": "deposit",
    "fieldtype": "Currency",
-   "label": "Deposit"
+   "label": "Security Deposit"
   },
   {
    "fieldname": "column_break_liyj",
@@ -455,7 +455,7 @@
    "link_fieldname": "booking_contract"
   },
   {
-   "group": "Deposit",
+   "group": "Security Deposit",
    "link_doctype": "Booking Deposit",
    "link_fieldname": "booking_contract"
   },

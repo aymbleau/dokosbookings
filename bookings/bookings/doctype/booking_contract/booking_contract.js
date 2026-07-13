@@ -390,7 +390,7 @@ frappe.ui.form.on("Booking Contract", {
 				},
 				{
 					fieldname: "deposit",
-					label: __("Deposit"),
+					label: __("Security Deposit"),
 					fieldtype: "Currency",
 				},
 			],
