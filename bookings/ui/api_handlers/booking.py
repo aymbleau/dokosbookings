@@ -72,8 +72,18 @@ def _get_bookings(
 	return bookings
 
 
+def _planning_hidden_from_guest() -> bool:
+	"""The portal planning calendar can be restricted to logged-in users via Booking Settings."""
+	return frappe.session.user == "Guest" and bool(
+		frappe.db.get_single_value("Booking Settings", "planning_login_required")
+	)
+
+
 @frappe.whitelist(allow_guest=True)
 def get_events_for_portal_calendar(start: str, end: str) -> list[dict]:
+	if _planning_hidden_from_guest():
+		return []
+
 	events = get_events_for_calendar(
 		start=normalize_utc_to_system(start),
 		end=normalize_utc_to_system(end),
@@ -123,6 +133,8 @@ def get_resources(doctype: str, resource: str, filters: str | None = None) -> li
 
 	# For booking resources, query directly to include all active resources (not just those with bookings)
 	if resource == RESOURCE_KEY:
+		if _planning_hidden_from_guest():
+			return []
 		return _get_booking_resources(parsed_filters)
 
 	return get_resource_ids(doctype=doctype, resource=resource, filters=json.dumps(parsed_filters) if parsed_filters else None)

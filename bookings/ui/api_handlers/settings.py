@@ -63,6 +63,7 @@ def get_bookings_portal_settings():
 			"orders_enabled",
 			"invoices_enabled",
 			"contracts_enabled",
+			"planning_login_required",
 		},
 	)
 	out["event_slots_enabled"] = _can_read_doctype("Event Slot")
