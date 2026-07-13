@@ -24,6 +24,7 @@
   "registration_item_code",
   "customer_portal_tab",
   "redirect_old_pages_to_new_portal",
+  "planning_login_required",
   "trombinoscope_section",
   "pubprofiles_enabled",
   "pubprofiles_role",
@@ -155,6 +156,13 @@
    "fieldname": "redirect_old_pages_to_new_portal",
    "fieldtype": "Check",
    "label": "Redirect old pages to new portal"
+  },
+  {
+   "default": "0",
+   "description": "When enabled, the portal planning calendar is hidden from visitors who are not logged in.",
+   "fieldname": "planning_login_required",
+   "fieldtype": "Check",
+   "label": "Show planning calendar to logged-in users only"
   },
   {
    "collapsible": 1,
