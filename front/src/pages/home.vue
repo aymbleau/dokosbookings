@@ -6,7 +6,8 @@ import BSeeAllRichCard from "@/components/BSeeAllRichCard.vue";
 import BBookingCard from "@/components/BBookingCard.vue";
 import BResourcePlanningCalendar from "@/components/BResourcePlanningCalendar.vue";
 import { useCachedResource } from "@/composables/resource";
-import { hasFeature } from "@/composables/settings";
+import { hasFeature, usePortalSettings } from "@/composables/settings";
+import { isGuest } from "@/composables/session";
 import {
   BButtonCard,
   BHeader,
@@ -42,6 +43,12 @@ const registered_events = computed(() => {
 });
 
 const screen = useScreenSize()
+const portalSettings = usePortalSettings();
+
+// The planning calendar can be restricted to logged-in users via Booking Settings.
+const showPlanningCalendar = computed(
+  () => !portalSettings.value.planning_login_required || !isGuest(),
+);
 </script>
 
 <template>
@@ -83,7 +90,7 @@ const screen = useScreenSize()
       </section>
 
       <section>
-        <template v-if="!screen.isMobileView.value">
+        <template v-if="!screen.isMobileView.value && showPlanningCalendar">
           <BHeader2> Calendrier </BHeader2>
           <BResourcePlanningCalendar/>
         </template>
