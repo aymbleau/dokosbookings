@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 import frappe
 from frappe import _
 from webshop.webshop.doctype.override_doctype.quotation import WebshopQuotation
@@ -10,6 +12,33 @@ from bookings.bookings.doctype.booking_deposit.booking_deposit import (
 
 
 class BookingQuotation(WebshopQuotation):
+	def validate(self):
+		with self._ignore_account_permission_for_trusted_cart():
+			super().validate()
+
+	@contextmanager
+	def _ignore_account_permission_for_trusted_cart(self):
+		"""Bypass ERPNext's Account read/select check for trusted server-side cart saves.
+
+		Cart flows save the Quotation with a document-level ``ignore_permissions`` flag
+		while running as an unprivileged portal user. Since upstream ERPNext PR #56745,
+		building the payment schedule during ``super().validate()`` hard-checks Account
+		read/select permission on the party's receivable account
+		(``erpnext.accounts.party.get_party_account``) — which portal users lack.
+		Honour the trusted-save intent through the documented ``ignore_account_permission``
+		escape hatch (see ``erpnext/accounts/party.py``).
+		"""
+		if not (self.flags.ignore_permissions and self.order_type == "Shopping Cart"):
+			yield
+			return
+
+		previous = frappe.flags.get("ignore_account_permission")
+		frappe.flags.ignore_account_permission = True
+		try:
+			yield
+		finally:
+			frappe.flags.ignore_account_permission = previous
+
 	def on_cancel(self):
 		super().on_cancel()
 		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]

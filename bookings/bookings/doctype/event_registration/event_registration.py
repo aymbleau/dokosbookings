@@ -6,7 +6,7 @@ from functools import cached_property
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, is_desk
+from frappe.utils import cint, flt, is_desk
 
 from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
 from erpnext.utilities import webshop_app_import_guard
@@ -272,7 +272,8 @@ class EventRegistration(Document):
 			self.submit()  # Automatically submit when created from a Web Form.
 
 	def get_payment_amount(self) -> float:
-		"""This is a PURE function that returns the amount to be paid (INCLUDING taxes) for the Event Registration.
+		"""This is a PURE function that returns the per-unit amount to be paid (INCLUDING taxes)
+		for the Event Registration.
 		This function should not depend on the value of the `amount` field unless it returns it unchanged.
 
 		In other words, the following code should guarantee `amt1 == amt2`:
@@ -280,13 +281,22 @@ class EventRegistration(Document):
 		amt1 = self.amount = self.get_payment_amount()
 		amt2 = self.amount = self.get_payment_amount()
 		```
-		"""
-		# TODO: Fetch from item instead
-		return self.amount * int(self.qty)
 
-	def get_item_code(self):
+		The price is derived from the Item's selling price-list rate (see `get_item_code`), so the
+		amount charged matches the amount displayed on the portal. When no Item is configured (free
+		or legacy flat-amount events) it falls back to the `amount` field, which is fetched from
+		`Event.registration_amount` (or 0 for free events).
+		"""
+		details = self._item_price_details
+		rate = details.rate if details else None
+		if not rate:
+			rate = self.amount
+		return flt(rate)
+
+	def get_item_code(self, throw: bool = True):
 		"""Returns the item_code of the Item used for the invoicing.
 		The Item is fetched, in order, from the Event Registration, Event, Booking Settings.
+		Returns None (or throws when `throw` is True) when no Item is configured.
 		"""
 		if item_code := self.get("item_code", None):
 			return str(item_code)
@@ -296,10 +306,44 @@ class EventRegistration(Document):
 			"Booking Settings", "Booking Settings", "registration_item_code"
 		):
 			return str(item_code)
-		frappe.throw(_("Item code not specified for Event Registration"))
+		if throw:
+			frappe.throw(_("Item code not specified for Event Registration"))
+		return None
 
-	def get_or_make_customer(self) -> str:
-		"""Returns the Customer associated with the Contact, creating it if needed."""
+	@cached_property
+	def _item_price_details(self):
+		"""Item price-list rate + currency for this registration's Item, or None when no Item is set.
+
+		Memoized per document. Must NOT call `get_invoicing_details` (that would recurse through
+		`get_payment_amount`). Uses `_find_existing_customer` (never creating a Customer) so that
+		pricing stays side-effect-free during `validate`.
+		"""
+		from bookings.bookings.utils.pricing import get_item_price_details
+
+		item_code = self.get_item_code(throw=False)
+		if not item_code:
+			return None
+		return get_item_price_details(
+			item_code,
+			customer=self._find_existing_customer(),
+			company=self._get_company(),
+		)
+
+	def _get_company(self):
+		company = None
+		if self.meta.has_field("company"):
+			# Get company from Registration, useful for multi-company mode
+			company = self.get("company", None)
+		if not company:
+			# Else, get it from Webshop Settings as a last resort
+			company = _get_shopping_cart_settings().company
+		return company
+
+	def _find_existing_customer(self) -> str | None:
+		"""Returns the Customer linked to the Contact, without creating one."""
+		if not self.contact:
+			return None
+
 		contact_name = self.contact
 		D = frappe.qb.DocType("Dynamic Link")
 		res = (
@@ -316,6 +360,13 @@ class EventRegistration(Document):
 		res = (frappe.qb.from_(C).select(C.name).where(C.customer_name == contact_name).limit(1)).run()
 		if res:
 			return res[0][0]
+
+		return None
+
+	def get_or_make_customer(self) -> str:
+		"""Returns the Customer associated with the Contact, creating it if needed."""
+		if customer := self._find_existing_customer():
+			return customer
 
 		customer = self._make_and_link_to_new_customer()
 		return customer.name
@@ -347,16 +398,18 @@ class EventRegistration(Document):
 
 	@cache  # noqa
 	def get_invoicing_details(self):
-		company = None
-		if self.meta.has_field("company"):
-			# Get company from Registration, useful for multi-company mode
-			company = self.get("company", None)
-		if not company:
-			# Else, get it from Webshop Settings as a last resort
-			company = _get_shopping_cart_settings().company
+		company = self._get_company()
 
-		currency = frappe.get_cached_value("Company", company, "default_currency")
+		# `rate` is per-unit (see get_payment_amount). When the price comes from an Item, invoice in
+		# the price-list currency so the charge matches the portal display; otherwise fall back to the
+		# company's default currency.
 		rate = self.get_payment_amount()
+		details = self._item_price_details
+		if details and details.rate and details.currency:
+			currency = details.currency
+		else:
+			currency = frappe.get_cached_value("Company", company, "default_currency")
+
 		return frappe._dict(
 			company=company,
 			currency=currency,
