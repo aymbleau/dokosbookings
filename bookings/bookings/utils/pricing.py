@@ -104,7 +104,7 @@ def get_item_price_details(
 		get_price_list_currency_and_exchange_rate,
 	)
 
-	from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
+	from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 	try:
 		if not price_list:

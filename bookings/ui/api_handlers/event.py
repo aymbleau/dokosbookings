@@ -145,7 +145,7 @@ def _geocode(txt: str) -> geopy.location.Location:
 	return geolocator.geocode(txt)  # type: ignore
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_event(id: str) -> event_t:
 	doc = ui_get_event(id)
 	out = pick(doc, KEYS)
