@@ -58,6 +58,11 @@ class TestEventRegistration(BookingsTestSuite):
 		# Make the cart resolve to this price list / company during pricing.
 		frappe.db.set_single_value("Booking Settings", "cart_price_list", TEST_PRICE_LIST)
 		frappe.db.set_single_value("Booking Settings", "cart_company", TEST_COMPANY)
+		# On this branch pricing resolves the cart price list / company from Webshop Settings
+		# (via get_shopping_cart_settings), not Booking Settings, so configure that singleton too.
+		frappe.db.set_single_value("Webshop Settings", "price_list", TEST_PRICE_LIST)
+		frappe.db.set_single_value("Webshop Settings", "company", TEST_COMPANY)
+		frappe.clear_document_cache("Webshop Settings")
 		# Auto-created customers (get_or_make_customer) inherit the global defaults, which point
 		# at group-type records in a fresh test site and fail Customer validation.
 		frappe.db.set_default("customer_group", "Individual")
