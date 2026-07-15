@@ -91,6 +91,8 @@ export interface booking_resource_price_t {
   from_uom_label?: string
   to_uom: string
   target_type: "Minute" | "Day" | "Week" | "Month" | "Year"
+  // Weekday indices (0 = Sunday … 6 = Saturday) bookable under this price's availability.
+  available_weekdays?: number[]
   conversion_factor: number
   selector: "short" | "long" | null
   formatted_rate: string | null
