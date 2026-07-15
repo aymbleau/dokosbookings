@@ -13,7 +13,11 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	cancel_registration,
 	register_to_event,
 )
+from bookings.bookings.utils.pricing import get_item_price_details
 from bookings.tests.utils import BookingsTestSuite
+
+TEST_COMPANY = "Mappemonde"
+TEST_PRICE_LIST = "Test Event Price List"
 
 
 class TestEventRegistration(BookingsTestSuite):
@@ -40,6 +44,163 @@ class TestEventRegistration(BookingsTestSuite):
 		event = frappe.get_doc(defaults)
 		event.insert(ignore_permissions=True)
 		return event
+
+	def _ensure_price_list(self):
+		if not frappe.db.exists("Price List", TEST_PRICE_LIST):
+			frappe.get_doc(
+				{
+					"doctype": "Price List",
+					"price_list_name": TEST_PRICE_LIST,
+					"selling": 1,
+					"currency": "EUR",
+				}
+			).insert(ignore_permissions=True)
+		# Make the cart resolve to this price list / company during pricing.
+		frappe.db.set_single_value("Booking Settings", "cart_price_list", TEST_PRICE_LIST)
+		frappe.db.set_single_value("Booking Settings", "cart_company", TEST_COMPANY)
+		# Auto-created customers (get_or_make_customer) inherit the global defaults, which point
+		# at group-type records in a fresh test site and fail Customer validation.
+		frappe.db.set_default("customer_group", "Individual")
+		frappe.db.set_default("territory", "France")
+		return TEST_PRICE_LIST
+
+	def _ensure_item_group(self):
+		item_group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+		if item_group:
+			return item_group
+		root = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ""}, "name")
+		item_group = "Test Event Items"
+		frappe.get_doc(
+			{
+				"doctype": "Item Group",
+				"item_group_name": item_group,
+				"parent_item_group": root or "All Item Groups",
+				"is_group": 0,
+			}
+		).insert(ignore_permissions=True)
+		return item_group
+
+	def _create_item_with_price(self, rate, price_list=None):
+		"""Create a sales Item with an Item Price of `rate` in `price_list`. Returns the item_code."""
+		price_list = price_list or self._ensure_price_list()
+		item = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": f"EVT-ITEM-{frappe.generate_hash(length=6)}",
+				"item_group": self._ensure_item_group(),
+				"stock_uom": "Unit",
+				"is_stock_item": 0,
+				"is_sales_item": 1,
+			}
+		).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item.name,
+				"price_list": price_list,
+				"selling": 1,
+				"price_list_rate": rate,
+			}
+		).insert(ignore_permissions=True)
+		return item.name
+
+	def _make_registration(self, event, qty=1, email=None):
+		reg = frappe.get_doc(
+			{
+				"doctype": "Event Registration",
+				"event": event.name,
+				# Pin to the EUR test company so it matches the EUR price list currency
+				# (the global default company in tests is a USD "_Test Company").
+				"company": TEST_COMPANY,
+				"first_name": "Test",
+				"last_name": "User",
+				"email": email or f"reg-{frappe.generate_hash(length=6)}@test.example",
+				"qty": qty,
+			}
+		)
+		reg.flags.ignore_permissions = True
+		reg.insert(ignore_permissions=True)
+		return reg
+
+	def test_item_priced_event_charges_item_price(self):
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(50)
+		event = self._create_test_event(registration_item_code=item_code)
+
+		reg = self._make_registration(event)
+
+		self.assertEqual(reg.get_payment_amount(), 50)
+		self.assertEqual(reg.amount, 50)
+
+		details = reg.get_invoicing_details()
+		self.assertEqual(details.item_code, item_code)
+		self.assertEqual(details.rate, 50)
+		self.assertEqual(details.amount, 50)
+
+	def test_free_event_still_free(self):
+		event = self._create_test_event()
+		reg = self._make_registration(event)
+		self.assertEqual(reg.get_payment_amount(), 0)
+
+	def test_legacy_flat_amount_fallback(self):
+		# No item on the event: the price falls back to `registration_amount`.
+		# `registration_amount` is only kept when a registration Web Form is set
+		# (see DokosEvent.clear_amount_if_no_webform).
+		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
+		reg = self._make_registration(event)
+		self.assertEqual(reg.amount, 30)
+		self.assertEqual(reg.get_payment_amount(), 30)
+
+	def test_item_price_overrides_registration_amount(self):
+		# When both are set, the Item price wins over the flat registration_amount.
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(75)
+		event = self._create_test_event(registration_item_code=item_code, registration_amount=30)
+
+		reg = self._make_registration(event)
+		self.assertEqual(reg.get_payment_amount(), 75)
+
+	def test_display_equals_charge(self):
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(42)
+		event = self._create_test_event(registration_item_code=item_code)
+		reg = self._make_registration(event)
+
+		displayed = get_item_price_details(item_code, company=TEST_COMPANY)
+		self.assertIsNotNone(displayed)
+		self.assertEqual(displayed.rate, reg.get_payment_amount())
+
+	def test_qty_handling_is_per_unit(self):
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(50)
+		event = self._create_test_event(registration_item_code=item_code)
+		reg = self._make_registration(event, qty=3)
+
+		# get_payment_amount is per-unit; the total is qty * rate.
+		self.assertEqual(reg.get_payment_amount(), 50)
+		details = reg.get_invoicing_details()
+		self.assertEqual(details.rate, 50)
+		self.assertEqual(details.amount, 150)
+
+	def test_get_payment_amount_is_idempotent(self):
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(50)
+		event = self._create_test_event(registration_item_code=item_code)
+		reg = self._make_registration(event)
+
+		amt1 = reg.amount = reg.get_payment_amount()
+		amt2 = reg.amount = reg.get_payment_amount()
+		self.assertEqual(amt1, amt2)
+
+		# Fallback path must be idempotent too.
+		free_event = self._create_test_event(
+			registration_form="event-registration-form", registration_amount=20
+		)
+		free_reg = self._make_registration(free_event)
+		amt1 = free_reg.amount = free_reg.get_payment_amount()
+		amt2 = free_reg.amount = free_reg.get_payment_amount()
+		self.assertEqual(amt1, amt2)
+		self.assertEqual(amt2, 20)
 
 	def test_validate_image_is_public(self):
 		file_content = b"test content"
@@ -177,7 +338,9 @@ class TestEventRegistration(BookingsTestSuite):
 
 		register_to_event(
 			event.name,
-			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+			frappe.as_json(
+				{"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}
+			),
 		)
 		register_to_event(
 			event.name,
@@ -207,11 +370,15 @@ class TestEventRegistration(BookingsTestSuite):
 
 		register_to_event(
 			event.name,
-			frappe.as_json({"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}),
+			frappe.as_json(
+				{"first_name": "Alice", "last_name": "Martin", "email": "alice.martin@test.example"}
+			),
 		)
 		register_to_event(
 			event.name,
-			frappe.as_json({"first_name": "Alice", "last_name": "Martin 2", "email": "alice.martin@test.example"}),
+			frappe.as_json(
+				{"first_name": "Alice", "last_name": "Martin 2", "email": "alice.martin@test.example"}
+			),
 		)
 
 		emails = get_registrant_emails(event.name)
