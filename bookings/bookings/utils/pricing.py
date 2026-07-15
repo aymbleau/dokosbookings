@@ -81,6 +81,65 @@ def get_default_price_list() -> str | None:
 	# return None
 
 
+def get_item_price_details(
+	item_code: str,
+	customer: str | None = None,
+	company: str | None = None,
+	price_list: str | None = None,
+	qty: float = 1,
+) -> frappe._dict | None:
+	"""Resolve the selling price-list rate and currency for an Item.
+
+	Pure and session-independent: the caller passes the customer/company explicitly so the
+	same lookup can be used both from the portal (session party) and from server-side
+	invoicing (the registration's own customer), guaranteeing the displayed price and the
+	charged price match. Returns ``None`` on any lookup failure so callers can fall back.
+
+	``qty`` must be > 0: ERPNext's ``get_price_list_rate_for`` discards the resolved Item Price
+	when no quantity is supplied. The returned ``rate`` is per-unit regardless of ``qty``.
+	"""
+	from erpnext.accounts.party import get_default_price_list as get_party_default_price_list
+	from erpnext.stock.get_item_details import (
+		get_item_details,
+		get_price_list_currency_and_exchange_rate,
+	)
+
+	from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+
+	try:
+		if not price_list:
+			if customer:
+				party = frappe.get_cached_doc("Customer", customer)
+				price_list = get_party_default_price_list(party)
+			if not price_list:
+				price_list = get_shopping_cart_settings().price_list
+
+		args = frappe._dict(
+			{
+				"company": company,
+				"customer": customer,
+				"item_code": item_code,
+				"price_list": price_list,
+				"selling_price_list": price_list,
+				"qty": qty or 1,
+				"doctype": "Quotation",
+			}
+		)
+		pl_details = get_price_list_currency_and_exchange_rate(args)  # order matters
+		args.currency = pl_details.price_list_currency
+		it_details = get_item_details(args)
+		it_details.update(pl_details)
+
+		return frappe._dict(
+			item_code=item_code,
+			rate=it_details.price_list_rate,
+			currency=it_details.price_list_currency,
+		)
+	except Exception:
+		frappe.log_error(title="Failed to resolve Item price details")
+		return None
+
+
 def get_defaults(item: str):
 	return {
 		"customer": None,
