@@ -7,8 +7,6 @@ import frappe
 import geopy
 import geopy.geocoders
 import geopy.location
-from erpnext.accounts.party import get_default_price_list
-from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.desk.doctype.event.event import Event
 from frappe.desk.doctype.event.event import get_events as frappe_get_events
@@ -18,6 +16,7 @@ from frappe.utils.data import get_datetime
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 from bookings.bookings.doctype.event_registration.event.event import get_capacity_info
+from bookings.bookings.utils.pricing import get_item_price_details
 from bookings.ui.types import event_t
 from bookings.ui.utils import (
 	normalize_utc_to_system,
@@ -189,26 +188,9 @@ def get_event(id: str) -> event_t:
 		out["grants_badge"] = {"name": grants_badge_type}
 
 	if (party := ui_get_party()) and (item_code := doc.get("registration_item_code")):
-		price_list: str = get_default_price_list(party) or get_shopping_cart_settings().price_list
-		args = frappe._dict(
-			{
-				"company": ui_get_company(),
-				"customer": party.name,
-				"item_code": item_code,
-				"price_list": price_list,
-				"selling_price_list": price_list,
-				"doctype": "Quotation",
-			}
+		out["registration_item"] = get_item_price_details(
+			item_code, customer=party.name, company=ui_get_company()
 		)
-		pl_details = get_price_list_currency_and_exchange_rate(args)  # order matters
-		args.currency = pl_details.price_list_currency  # type: ignore
-		it_details = get_item_details(args)
-		it_details.update(pl_details)
-		out["registration_item"] = {
-			"item_code": item_code,
-			"rate": it_details.price_list_rate,
-			"currency": it_details.price_list_currency,
-		}
 
 	out["capacity_info"] = get_capacity_info(doc)  # type: ignore
 

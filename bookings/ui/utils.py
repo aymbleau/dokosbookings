@@ -151,7 +151,7 @@ def pick(d: "dict | Document", ks: Iterable[str]):
 
 
 def ui_get_item_details(item_code: str, company: str | None = None, price_list: str | None = None):
-	from erpnext.stock.get_item_details import get_item_details, get_price_list_currency_and_exchange_rate
+	from bookings.bookings.utils.pricing import get_item_price_details
 
 	if not company:
 		company = ui_get_company()
@@ -159,31 +159,7 @@ def ui_get_item_details(item_code: str, company: str | None = None, price_list: 
 	if not (party := ui_get_party()):
 		return None
 
-	if not price_list:
-		price_list = str(_get_shopping_cart_settings().price_list)  # type: ignore
-
-	args = frappe._dict(
-		{
-			"company": company,
-			"customer": party.name,
-			"item_code": item_code,
-			"price_list": price_list,
-			"selling_price_list": price_list,
-			"doctype": "Quotation",
-		}
-	)
-
-	pl_details = get_price_list_currency_and_exchange_rate(args)  # order matters
-	args.currency = pl_details.price_list_currency
-
-	it_details = get_item_details(args)
-	it_details.update(pl_details)
-
-	return {
-		"item_code": item_code,
-		"rate": it_details.price_list_rate,
-		"currency": it_details.price_list_currency,
-	}
+	return get_item_price_details(item_code, customer=party.name, company=company, price_list=price_list)
 
 
 @request_cache
