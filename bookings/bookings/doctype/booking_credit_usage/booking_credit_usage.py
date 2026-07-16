@@ -95,26 +95,47 @@ def add_booking_credit_usage(doc, method):
 		used_on_datetime = booking_start
 
 	bct = get_booking_credit_types_for_resource(doc.booking_resource, doc.uom)
-	usage = None
+	credit_type = None
+	quantity = None
+	fallback = None
 	for bc in bct:
-		credits = get_booking_credits_for_customer(doc.party_name, bc)
-		quantity = get_converted_qty(bc, doc.booking_resource, doc.uom)
-		if credits and credits >= quantity:
-			usage = frappe.get_doc(
-				{
-					"doctype": "Booking Credit Usage",
-					"datetime": used_on_datetime,
-					"customer": doc.party_name,
-					"quantity": quantity,
-					"user": doc.user,
-					"booking_credit_type": bc,
-					"resource_booking": doc.name,
-				}
-			).insert(ignore_permissions=True)
+		available = get_booking_credits_for_customer(doc.party_name, bc)
+		converted_qty = get_converted_qty(bc, doc.booking_resource, doc.uom)
+		if available and available >= converted_qty:
+			credit_type, quantity = bc, converted_qty
 			break
+		# Remember the first type that permits over-consumption, in case none has enough.
+		# Over-consumption extends an existing credit account into the negative, so only fall
+		# back when the customer already holds a credit of this type to carry the debt —
+		# otherwise the booking proceeds without a deduction, as it did before.
+		if (
+			fallback is None
+			and frappe.db.get_value("Booking Credit Type", bc, "allow_negative_balance")
+			and frappe.db.exists(
+				"Booking Credit",
+				{"customer": doc.party_name, "booking_credit_type": bc, "status": "Active", "docstatus": 1},
+			)
+		):
+			fallback = (bc, converted_qty)
 
-	if usage:
-		return usage.submit()
+	if credit_type is None and fallback:
+		credit_type, quantity = fallback
+
+	if credit_type is None:
+		return
+
+	usage = frappe.get_doc(
+		{
+			"doctype": "Booking Credit Usage",
+			"datetime": used_on_datetime,
+			"customer": doc.party_name,
+			"quantity": quantity,
+			"user": doc.user,
+			"booking_credit_type": credit_type,
+			"resource_booking": doc.name,
+		}
+	).insert(ignore_permissions=True)
+	return usage.submit()
 
 
 def cancel_booking_credit_usage(doc, method):
