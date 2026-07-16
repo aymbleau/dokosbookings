@@ -16,6 +16,8 @@
   "column_break_3",
   "credits",
   "validity",
+  "allow_negative_balance",
+  "negative_balance_limit",
   "conversions_section",
   "conversion_table_html",
   "new_rule_button",
@@ -90,6 +92,22 @@
    "placeholder": "360j"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.label&&doc.item&&doc.uom",
+   "description": "Allow bookings to consume these credits even when the balance is insufficient. The customer's balance can go below zero (they owe credits) and is settled by future credit grants.",
+   "fieldname": "allow_negative_balance",
+   "fieldtype": "Check",
+   "label": "Allow negative balance"
+  },
+  {
+   "default": "0",
+   "depends_on": "allow_negative_balance",
+   "description": "Maximum amount the balance may go below zero. Leave at 0 for no limit.",
+   "fieldname": "negative_balance_limit",
+   "fieldtype": "Int",
+   "label": "Credit limit"
+  },
+  {
    "depends_on": "eval:doc.label&&doc.item&&doc.uom",
    "fieldname": "conversions_section",
    "fieldtype": "Section Break",
@@ -132,7 +150,7 @@
    "link_fieldname": "booking_credit_type"
   }
  ],
- "modified": "2025-03-25 13:55:18.780111",
+ "modified": "2026-07-16 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Credit Type",
