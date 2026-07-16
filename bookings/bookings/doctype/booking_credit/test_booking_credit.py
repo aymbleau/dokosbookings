@@ -15,7 +15,7 @@ CUSTOMER = "_Test BC Customer"
 ITEM = "_Test BC Item"
 
 
-def _make_credit_type(name, validity=None):
+def _make_credit_type(name, validity=None, allow_negative_balance=0, negative_balance_limit=0):
 	if frappe.db.exists("Booking Credit Type", name):
 		return
 	doc = {
@@ -24,6 +24,8 @@ def _make_credit_type(name, validity=None):
 		"item": ITEM,
 		"uom": "Unit",
 		"credits": 1,
+		"allow_negative_balance": allow_negative_balance,
+		"negative_balance_limit": negative_balance_limit,
 	}
 	if validity:
 		doc["validity"] = validity

@@ -468,6 +468,24 @@ msgstr "Allocation"
 msgid "Allocation Section"
 msgstr "Section d'allocation"
 
+#. Label of the cart_allow_items_not_in_stock (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Allow Items Not In Stock"
+msgstr "Autoriser les articles non en stock"
+
+#. Description of the 'Allow negative balance' (Check) field in DocType
+#. 'Booking Credit Type'
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
+msgid "Allow bookings to consume these credits even when the balance is insufficient. The customer's balance can go below zero (they owe credits) and is settled by future credit grants."
+msgstr "Autorise les réservations à consommer ces crédits même lorsque le solde est insuffisant. Le solde du client peut devenir négatif (crédits dus) et est régularisé par les crédits accordés ultérieurement."
+
+#. Label of the allow_negative_balance (Check) field in DocType 'Booking Credit
+#. Type'
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
+msgid "Allow negative balance"
+msgstr "Autoriser un solde négatif"
+
 #. Label of the allow_event_cancellation (Check) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
@@ -1954,6 +1972,10 @@ msgstr "Créer une ressource"
 msgid "Create a Venue"
 msgstr "Créer un lieu"
 
+#: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:78
+msgid "Create a booking credit for this customer before its balance can go negative"
+msgstr "Veuillez créer un crédit de réservation pour ce client avant que son solde puisse devenir négatif"
+
 #. Title of an Onboarding Step
 #: bookings/bookings/onboarding_step/create_a_contract/create_a_contract.json
 msgid "Create a contract"
@@ -2056,6 +2078,12 @@ msgstr "Consommation de crédits"
 #: bookings/workspace_sidebar/bookings.json
 msgid "Credit Types"
 msgstr "Types de crédits"
+
+#. Label of the negative_balance_limit (Int) field in DocType 'Booking Credit
+#. Type'
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
+msgid "Credit limit"
+msgstr "Limite de crédit"
 
 #. Label of the credits (Int) field in DocType 'Booking Credit Ledger'
 #. Label of the credits (Int) field in DocType 'Booking Credit Type
@@ -3566,6 +3594,12 @@ msgstr "Matériau"
 #: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Maximum Notice"
 msgstr "Préavis maximum"
+
+#. Description of the 'Credit limit' (Int) field in DocType 'Booking Credit
+#. Type'
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
+msgid "Maximum amount the balance may go below zero. Leave at 0 for no limit."
+msgstr "Montant maximum dont le solde peut passer sous zéro. Laisser à 0 pour ne pas appliquer de limite."
 
 #. Description of the 'Maximum Notice' (Duration) field in DocType 'Booking
 #. Availability'
@@ -5670,6 +5704,11 @@ msgstr "Ce résumé hebdomadaire automatisé est envoyé depuis {0}."
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:110
 msgid "This availability schedule will be used to display available slots on the customer portal."
 msgstr "Cette disponibilité sera utilisée pour afficher les créneaux disponibles sur le portail client."
+
+#: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:100
+#, python-brace-format
+msgid "This booking would bring the {0} balance to {1}, below the allowed credit limit of -{2}."
+msgstr "Cette réservation porterait le solde {0} à {1}, en dessous de la limite de crédit autorisée de -{2}."
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:449
 #, python-brace-format
