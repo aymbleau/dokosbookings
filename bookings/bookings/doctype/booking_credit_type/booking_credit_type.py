@@ -19,11 +19,13 @@ class BookingCreditType(Document):
 			BookingCreditTypeConversions,
 		)
 
+		allow_negative_balance: DF.Check
 		conversion_table: DF.Table[BookingCreditTypeConversions]
 		credits: DF.Int
 		disabled: DF.Check
 		item: DF.Link
 		label: DF.Data
+		negative_balance_limit: DF.Int
 		uom: DF.Link
 		validity: DF.Duration | None
 	# end: auto-generated types
