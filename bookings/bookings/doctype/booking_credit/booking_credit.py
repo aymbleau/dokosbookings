@@ -110,6 +110,15 @@ class BookingCredit(StatusUpdater):
 			[a.allocation for a in self.booking_credit_ledger_allocation]
 		)
 
+	def get_status(self):
+		# The shared status_map only recognises Active for balance > 0, so an over-consumed
+		# (negative) balance would fall through to "Draft" and silently drop out of every
+		# "status == Active" query the balance relies on. Keep such a credit Active so its
+		# debt keeps counting until it is repaid or expires.
+		if self.docstatus == 1 and not self.is_expired and cint(self.balance) < 0:
+			return {"status": "Active"}
+		return super().get_status()
+
 
 def add_booking_credits(doc, method):
 	"""Adds booking credits from a validated sales invoice"""
@@ -167,9 +176,11 @@ def get_balance(customer, booking_credit_type=None, user=None, date=None):
 	if not date:
 		date = nowdate()
 
+	# Include non-zero balances rather than only positive ones so that an over-consumed
+	# (negative) balance nets against the customer's other active credits of the same type.
 	filters = {
 		"customer": customer,
-		"balance": (">", 0.0),
+		"balance": ("!=", 0.0),
 		"status": "Active",
 		"docstatus": 1,
 		"date": ("<=", date),
@@ -202,6 +213,10 @@ def process_expired_booking_credits():
 			["expiration_date", "is", "set"],
 			["expiration_date", "<", getdate()],
 			["docstatus", "=", 1],
+			# Keep over-consumed (negative) credits active past their validity: expiring one
+			# would drop its debt out of every balance query and silently forgive it. The
+			# debt stays until it is offset by future credit grants.
+			["balance", ">=", 0],
 		],
 	)
 	for expired_entry in expired_entries:
