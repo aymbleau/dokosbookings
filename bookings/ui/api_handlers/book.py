@@ -325,8 +325,12 @@ def _availability_window(resource, uom, week_start, weeks):
 	)
 
 
-def check_badges(resource_name):
-	if not resource_name or not frappe.db.exists("Booking Resource", resource_name):
+def check_badges(website_item):
+	if not frappe.db.exists("DocType", "Booking Resource"):
+		return
+
+	resource_name = frappe.db.get_value("Booking Resource", {"website_item": website_item})
+	if not resource_name:
 		return
 
 	resource = frappe.get_cached_doc("Booking Resource", resource_name)
