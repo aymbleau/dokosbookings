@@ -197,7 +197,6 @@ useTitle(computed(() => "Réserver - " + title.value));
     <template v-if="vSelectedUom">
       <BResourceBookingPicker
         v-model:dateRangeStart="vFilterStartDate"
-        v-model:bookingStart="vFilterStartDate"
         v-model:uom="vSelectedUom"
         :resource="resource"
       />
