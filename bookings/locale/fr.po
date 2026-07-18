@@ -5285,6 +5285,12 @@ msgstr "Afficher les détails de réservation"
 msgid "Show Price"
 msgstr "Afficher le prix"
 
+#. Label of the planning_login_required (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Show bookings planning to logged-in users only"
+msgstr "Afficher le planning des réservations aux utilisateurs connectés uniquement"
+
 #. Option for the 'Calendar Display' (Select) field in DocType 'Booking
 #. Resource'
 #. Default value of the calendar_display (Select) field in DocType 'Booking
