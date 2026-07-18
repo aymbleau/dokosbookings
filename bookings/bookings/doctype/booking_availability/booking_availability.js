@@ -105,8 +105,7 @@ class SlotsCalendar {
 					start: info.start,
 					end: info.end,
 					display: "block",
-					color: "var(--surface-blue-2, var(--blue-100))",
-					textColor: "var(--ink-blue-8, var(--blue-700))",
+					...SlotsCalendar.event_colors(0),
 					extendedProps: { whole: 0 },
 				});
 				this.sync_to_child_table();
@@ -115,16 +114,16 @@ class SlotsCalendar {
 			eventDrop: () => this.sync_to_child_table(),
 			eventResize: () => this.sync_to_child_table(),
 
-			eventClick: (info) => {
-				info.event.remove();
-				this.sync_to_child_table();
-			},
+			eventClick: (info) => this.show_slot_dialog(info.event),
 
 			eventContent(arg) {
 				if (!arg.event.start || !arg.event.end) return { html: "" };
 				const start = arg.event.start.toTimeString().slice(0, 5);
 				const end = arg.event.end.toTimeString().slice(0, 5);
-				return { html: `<div class="ba-fc-event">${start}–${end}</div>` };
+				const badge = arg.event.extendedProps?.whole
+					? `<span class="ba-fc-badge">${__("Whole")}</span>`
+					: "";
+				return { html: `<div class="ba-fc-event">${start}–${end}${badge}</div>` };
 			},
 		});
 		this.fc.render();
@@ -149,10 +148,60 @@ class SlotsCalendar {
 			day: SlotsCalendar.day_from_fc(ev.start),
 			start_time: ev.start.toTimeString().slice(0, 8),
 			end_time: ev.end.toTimeString().slice(0, 8),
-			whole: ev.extendedProps?.whole || 0,
+			whole: ev.extendedProps?.whole ? 1 : 0,
 		}));
 		this.frm.set_value("slots", slots);
 		if (this.on_change) this.on_change();
+	}
+
+	show_slot_dialog(event) {
+		const start = event.start.toTimeString().slice(0, 5);
+		const end = event.end.toTimeString().slice(0, 5);
+
+		const dialog = new frappe.ui.Dialog({
+			title: `${start} – ${end}`,
+			fields: [
+				{
+					fieldtype: "Check",
+					fieldname: "whole",
+					label: __("Whole slot"),
+					default: event.extendedProps?.whole ? 1 : 0,
+					description: __(
+						"Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
+					),
+				},
+			],
+			primary_action_label: __("Apply"),
+			primary_action: (values) => {
+				const whole = values.whole ? 1 : 0;
+				event.setExtendedProp("whole", whole);
+				const colors = SlotsCalendar.event_colors(whole);
+				event.setProp("backgroundColor", colors.color);
+				event.setProp("borderColor", colors.color);
+				event.setProp("textColor", colors.textColor);
+				dialog.hide();
+				this.sync_to_child_table();
+			},
+			secondary_action_label: __("Remove"),
+			secondary_action: () => {
+				event.remove();
+				dialog.hide();
+				this.sync_to_child_table();
+			},
+		});
+		dialog.show();
+	}
+
+	static event_colors(whole) {
+		return whole
+			? {
+					color: "var(--surface-green-2, var(--green-100))",
+					textColor: "var(--ink-green-8, var(--green-700))",
+				}
+			: {
+					color: "var(--surface-blue-2, var(--blue-100))",
+					textColor: "var(--ink-blue-8, var(--blue-700))",
+				};
 	}
 
 	build_events() {
@@ -169,9 +218,8 @@ class SlotsCalendar {
 				start: `${date_str}T${SlotsCalendar.pad_time(row.start_time)}`,
 				end: `${date_str}T${SlotsCalendar.pad_time(row.end_time)}`,
 				display: "block",
-				color: "var(--surface-blue-2, var(--blue-100))",
-				textColor: "var(--ink-blue-8, var(--blue-700))",
-				extendedProps: { whole: row.whole },
+				...SlotsCalendar.event_colors(row.whole),
+				extendedProps: { whole: row.whole ? 1 : 0 },
 			};
 		}).filter(Boolean);
 	}
@@ -183,6 +231,11 @@ class SlotsCalendar {
 				this.valid_slots.map((r) => [`${r.start_time}|${r.end_time}`, { start_time: r.start_time, end_time: r.end_time }])
 			).values(),
 		];
+
+		// Preserve the "whole" flag for timeslots that survive an edit unchanged, keyed by time range.
+		const whole_by_range = new Map(
+			this.valid_slots.filter((r) => r.whole).map((r) => [`${r.start_time}|${r.end_time}`, 1])
+		);
 
 		const defaults = {
 			days: current_days.length ? current_days : ALL_DAYS.slice(0, 5),
@@ -225,7 +278,12 @@ class SlotsCalendar {
 			primary_action: () => {
 				const values = dialog.get_values();
 				const slots = (values.days || []).flatMap((day) =>
-					(values.slots || []).map((slot) => ({ day, start_time: slot.start_time, end_time: slot.end_time }))
+					(values.slots || []).map((slot) => ({
+						day,
+						start_time: slot.start_time,
+						end_time: slot.end_time,
+						whole: whole_by_range.get(`${slot.start_time}|${slot.end_time}`) || 0,
+					}))
 				);
 				this.frm.set_value("slots", slots);
 				dialog.hide();
