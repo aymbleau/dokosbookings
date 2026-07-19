@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-04 01:40+0000\n"
+"POT-Creation-Date: 2026-07-19 01:42+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -348,7 +348,7 @@ msgstr "Ajouter à une facture de vente existante"
 msgid "Add to an existing sales order"
 msgstr "Ajouter à une commande client existante"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:334
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:392
 msgid "Added"
 msgstr "Ajouté"
 
@@ -430,8 +430,8 @@ msgstr "Image 'après' (optionnel)"
 msgid "Against one"
 msgstr "Contre un"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:468
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:548
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:469
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:549
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
 #: bookings/templates/emails/weekly_events.html:40
 msgid "All Day"
@@ -448,7 +448,7 @@ msgstr "Toute la journée"
 msgid "All resources filtered out"
 msgstr "Toutes les ressources sont filtrées"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:403
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:404
 msgid "All users associated with this customer will be attributed this role profile"
 msgstr "Tous les utilisateurs associés à ce client se verront attribuer ce profil de rôle"
 
@@ -480,12 +480,6 @@ msgstr "Autoriser les articles non en stock"
 msgid "Allow bookings to consume these credits even when the balance is insufficient. The customer's balance can go below zero (they owe credits) and is settled by future credit grants."
 msgstr "Autorise les réservations à consommer ces crédits même lorsque le solde est insuffisant. Le solde du client peut devenir négatif (crédits dus) et est régularisé par les crédits accordés ultérieurement."
 
-#. Label of the allow_negative_balance (Check) field in DocType 'Booking Credit
-#. Type'
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
-msgid "Allow negative balance"
-msgstr "Autoriser un solde négatif"
-
 #. Label of the allow_event_cancellation (Check) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
@@ -496,6 +490,12 @@ msgstr "Autoriser l'annulation des réservations de ressources sur le portail"
 #: bookings/bookings/custom/event.json
 msgid "Allow cancellations"
 msgstr "Autoriser les annulations"
+
+#. Label of the allow_negative_balance (Check) field in DocType 'Booking Credit
+#. Type'
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
+msgid "Allow negative balance"
+msgstr "Autoriser un solde négatif"
 
 #. Label of the allow_registrations (Check) field in DocType 'Event'
 #: bookings/bookings/custom/event.json
@@ -649,7 +649,8 @@ msgstr "Une réservation de ressource ou un abonnement existant pour cet article
 msgid "Applicable for shopping cart bookings"
 msgstr "Applicable pour les réservations de panier d'achat"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:224
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:174
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:277
 #: bookings/public/js/widgets/availability_matrix.js:166
 #: bookings/public/js/widgets/occupancy_gauges.js:98
 msgid "Apply"
@@ -784,7 +785,7 @@ msgstr "Disponibilités"
 msgid "Availability: {0}"
 msgstr "Disponibilité : {0}"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:332
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:390
 #: bookings/templates/generators/item/booking_resource_prices.html:136
 msgid "Available"
 msgstr "Disponible"
@@ -864,7 +865,7 @@ msgstr "Type de badge"
 msgid "Badge Types"
 msgstr "Types de badges"
 
-#: bookings/ui/api_handlers/book.py:216
+#: bookings/ui/api_handlers/book.py:319
 msgid "Badge required"
 msgstr "Badge requis"
 
@@ -965,7 +966,7 @@ msgstr "Biographie"
 msgid "Birth Date"
 msgstr "Date de naissance"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:333
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:391
 msgid "Blocked"
 msgstr "Bloqué"
 
@@ -1347,8 +1348,8 @@ msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle cheva
 msgid "Booking rate"
 msgstr "Taux de réservation"
 
-#: bookings/ui/api_handlers/book.py:21
-#: bookings/ui/api_handlers/book.py:30
+#: bookings/ui/api_handlers/book.py:33
+#: bookings/ui/api_handlers/book.py:42
 msgid "Booking resource not found"
 msgstr "Ressource de réservation introuvable"
 
@@ -1488,7 +1489,7 @@ msgstr "Calendriers"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: bookings/controllers/quotation.py:77
+#: bookings/controllers/quotation.py:103
 #: bookings/controllers/sales_order.py:131
 msgid "Cancel bookings"
 msgstr "Annuler les réservations"
@@ -1544,7 +1545,7 @@ msgstr "Impossible de créer un {0} à partir de documents annulés."
 msgid "Cannot delete paid registration: {0}"
 msgstr "Impossible de supprimer l'inscription payée : {0}"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:578
+#: bookings/bookings/doctype/event_registration/event_registration.py:631
 msgid "Cannot mark attendance: this event has not started yet."
 msgstr "Impossible de marquer la présence : cet événement n'a pas encore commencé."
 
@@ -1680,7 +1681,7 @@ msgstr "Couleur"
 msgid "Company"
 msgstr "Société"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:106
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:107
 #, python-brace-format
 msgid "Company {0} is used more than once in the cart settings overrides"
 msgstr "La société {0} est utilisée plus d'une fois dans les remplacements de paramètres de panier"
@@ -2265,7 +2266,7 @@ msgstr "Jour de la semaine pour l'envoi du récapitulatif"
 msgid "Day of week"
 msgstr "Jour de la semaine"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:203
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:256
 msgid "Days"
 msgstr "Jours"
 
@@ -2599,7 +2600,7 @@ msgstr "Date de fin"
 #. Label of the end_time (Time) field in DocType 'Booking Availability
 #. Exception'
 #. Label of the end_time (Time) field in DocType 'Booking Availability Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:219
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:272
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "End Time"
@@ -2700,7 +2701,7 @@ msgid "Event Subject"
 msgstr "Objet de l'événement"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:98
-#: bookings/bookings/doctype/event_registration/event_registration.py:579
+#: bookings/bookings/doctype/event_registration/event_registration.py:632
 #: bookings/public/js/event.js:199
 msgid "Event has not started"
 msgstr "L'événement n'a pas commencé"
@@ -2955,7 +2956,8 @@ msgstr "Prénom"
 msgid "First name"
 msgstr "Prénom"
 
-#. Label of the fixed_calendar_weeks (Check) field in DocType 'Booking Settings'
+#. Label of the fixed_calendar_weeks (Check) field in DocType 'Booking
+#. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Fixed Calendar Weeks"
 msgstr "Semaines calendaires fixes"
@@ -3010,7 +3012,7 @@ msgstr "Vendredi"
 msgid "From Time"
 msgstr "Heure de début"
 
-#: bookings/ui/api_handlers/resource.py:185
+#: bookings/ui/api_handlers/resource.py:230
 #, python-brace-format
 msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
@@ -3039,6 +3041,7 @@ msgstr "Général - Jours et heures"
 
 #. Description of the 'Whole' (Check) field in DocType 'Booking Availability
 #. Slot'
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:169
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
 msgstr "Générer un créneau de réservation couvrant toute la durée de ce créneau horaire, au lieu de le remplir avec des créneaux de réservation d'une durée déterminée par les facteurs de conversion d'UdM."
@@ -3277,7 +3280,7 @@ msgstr "Inactif"
 msgid "Included Services"
 msgstr "Services inclus"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:54
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:56
 msgid "Inconsistent unit of measure"
 msgstr "Unité de mesure incohérente"
 
@@ -3316,11 +3319,11 @@ msgstr "Intérêts"
 msgid "Intermediate"
 msgstr "Intermédiaire"
 
-#: bookings/ui/api_handlers/book.py:127
+#: bookings/ui/api_handlers/book.py:149
 msgid "Invalid Start Date"
 msgstr "Date de début invalide"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:634
+#: bookings/bookings/doctype/event_registration/event_registration.py:687
 msgid "Invalid registration list"
 msgstr "Liste d'inscriptions invalide"
 
@@ -3384,7 +3387,7 @@ msgstr "Article réservé par l'utilisateur. Cet article sera également utilis�
 msgid "Item bookings with status \"Not confirmed\" still block a slot"
 msgstr "Les réservations d'articles avec le statut \"Non confirmé\" bloquent toujours un créneau"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:298
+#: bookings/bookings/doctype/event_registration/event_registration.py:309
 msgid "Item code not specified for Event Registration"
 msgstr "Code article non spécifié pour l'inscription à l'événement"
 
@@ -3681,7 +3684,7 @@ msgid "Minute UOM"
 msgstr "UdM minute"
 
 #: bookings/bookings/doctype/event_registration/event_registration.py:240
-#: bookings/bookings/doctype/event_registration/event_registration.py:418
+#: bookings/bookings/doctype/event_registration/event_registration.py:471
 msgid "Missing Payment Gateway"
 msgstr "Passerelle de paiement manquante"
 
@@ -3713,7 +3716,7 @@ msgstr "Numéro de mobile"
 msgid "Mode of Payment"
 msgstr "Mode de paiement"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:504
+#: bookings/bookings/doctype/event_registration/event_registration.py:557
 #, python-brace-format
 msgid "Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
 msgstr "Le mode de paiement '{0}' doit avoir un compte de frais et un centre de coûts pour que les frais ({1}) soient correctement attribués."
@@ -3833,7 +3836,7 @@ msgid "New guide"
 msgstr "Nouveau guide"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:872
-#: bookings/ui/api_handlers/book.py:108
+#: bookings/ui/api_handlers/book.py:130
 msgid "New resource booking error"
 msgstr "Erreur de nouvelle réservation de ressource"
 
@@ -3926,7 +3929,7 @@ msgstr "Aucune inscription en attente de marquage."
 msgid "No pending suggestions."
 msgstr "Aucune suggestion en attente."
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:62
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:64
 msgid "No price for this unit of measure"
 msgstr "Aucun prix pour cette unité de mesure"
 
@@ -3986,7 +3989,7 @@ msgstr "Non"
 msgid "None"
 msgstr "Aucun"
 
-#: bookings/ui/api_handlers/book.py:63
+#: bookings/ui/api_handlers/book.py:74
 msgid "Not Published"
 msgstr "Non publié"
 
@@ -4003,8 +4006,8 @@ msgstr "Non disponible"
 msgid "Not confirmed"
 msgstr "Non confirmé"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:441
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:449
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:442
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:450
 #: bookings/ui/api_handlers/creation_guide.py:885
 #: bookings/ui/api_handlers/creation_guide.py:916
 #: bookings/ui/api_handlers/creation_guide.py:939
@@ -4141,7 +4144,7 @@ msgstr "Une seule place restante."
 msgid "Only show calendar to logged in users"
 msgstr "Afficher uniquement aux utilisateurs connectés"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:597
+#: bookings/bookings/doctype/event_registration/event_registration.py:650
 msgid "Only submitted registrations can be marked attended."
 msgstr "Seules les inscriptions confirmées peuvent être marquées comme présentes."
 
@@ -4354,8 +4357,7 @@ msgstr "Veuillez ajouter au moins une étape principale avant de publier."
 msgid "Please add at least one step before publishing."
 msgstr "Veuillez ajouter au moins une étape avant de publier."
 
-#: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:80
-#: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:90
+#: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.py:71
 msgid "Please add some booking credits before making a deduction"
 msgstr "Veuillez ajouter des crédits de réservation avant de faire une déduction"
 
@@ -4737,7 +4739,7 @@ msgstr "Article de facturation"
 msgid "Registration amount"
 msgstr "Montant d'inscription"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:372
+#: bookings/bookings/doctype/event_registration/event_registration.py:425
 msgid "Registration amount is zero but an invoice was requested."
 msgstr "Le montant d'inscription est nul mais une facture a été demandée."
 
@@ -4779,6 +4781,7 @@ msgstr "Rejet..."
 #. Exception'
 #. Default value of the type (Select) field in DocType 'Booking Availability
 #. Exception'
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:185
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/public/js/linked_resources_editor.js:224
 #: front/src/components/BGuideContentPanel.vue:239
@@ -4930,7 +4933,7 @@ msgstr "Note du relecteur"
 msgid "Role"
 msgstr "Rôle"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:404
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:405
 msgid "Role Profile"
 msgstr "Profil de rôle"
 
@@ -5248,7 +5251,7 @@ msgstr "Paramètres"
 
 #. Label of the setup_button (Button) field in DocType 'Booking Availability'
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:49
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:198
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:251
 #: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Setup Schedule"
 msgstr "Configurer le planning"
@@ -5429,7 +5432,7 @@ msgstr "Date de début"
 #. Label of the start_time (Time) field in DocType 'Booking Availability
 #. Exception'
 #. Label of the start_time (Time) field in DocType 'Booking Availability Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:218
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:271
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Start Time"
@@ -5794,11 +5797,11 @@ msgstr "Le nombre maximum de réservations simultanées autorisées pour cet art
 msgid "The shipping method is no longer applicable"
 msgstr "Le mode de livraison n'est plus applicable"
 
-#: bookings/controllers/quotation.py:56
+#: bookings/controllers/quotation.py:82
 msgid "The shopping cart has been emptied because none of the items are available in the selected company."
 msgstr "Le panier a été vidé car aucun des articles n'est disponible dans la société sélectionnée."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:559
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:560
 msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
 msgstr "Le résumé hebdomadaire des événements est activé mais aucun destinataire n'a pu être déterminé. Veuillez vérifier l'onglet Résumé hebdomadaire dans les Paramètres de réservation."
 
@@ -5807,7 +5810,7 @@ msgstr "Le résumé hebdomadaire des événements est activé mais aucun destina
 msgid "The {0} has been updated"
 msgstr "Le/La {0} a été mis(e) à jour"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:60
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:62
 #, python-brace-format
 msgid "There is no Item Price for {0} in {1}. Credits are only attributed for the UOM actually sold, so this credit type may never be triggered."
 msgstr "Aucun prix d'article pour {0} dans {1}. Les crédits ne sont attribués que pour l'UOM effectivement vendue, ce type de crédit ne pourra donc jamais être déclenché."
@@ -5875,7 +5878,7 @@ msgstr "Ce guide n'est pas ouvert aux modifications de la communauté."
 msgid "This guide is not published yet."
 msgstr "Ce guide n'est pas encore publié."
 
-#: bookings/controllers/quotation.py:62
+#: bookings/controllers/quotation.py:88
 msgid "This item cannot be added to this shopping cart. Please select another company."
 msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionner une autre société."
 
@@ -5939,8 +5942,8 @@ msgstr "Jeu"
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:168
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:172
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:169
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:173
 msgid "Time"
 msgstr "Heure"
 
@@ -5948,7 +5951,7 @@ msgstr "Heure"
 msgid "Time interval between the last modification of an resource booking with status 'In Cart' and its automatic deletion."
 msgstr "Intervalle de temps entre la dernière modification d'une réservation de ressource avec le statut 'Dans le panier' et sa suppression automatique."
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:215
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:268
 msgid "Timeslots"
 msgstr "Créneaux horaires"
 
@@ -6064,7 +6067,7 @@ msgstr "Unité de mesure"
 msgid "UOM is not set for resource {0}"
 msgstr "L'UdM n'est pas définie pour la ressource {0}"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:49
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:51
 #, python-brace-format
 msgid "UOM {0} is not configured on item {1}. Allowed UOMs: {2}."
 msgstr "L'UOM {0} n'est pas configurée sur l'article {1}. UOM autorisées : {2}."
@@ -6086,7 +6089,7 @@ msgstr "Identifiant compatible URL, généré automatiquement à partir du nom d
 
 #: bookings/bookings/doctype/resource_booking/resource_booking_calendar.js:111
 #: bookings/templates/generators/item/booking_resource_prices.html:138
-#: bookings/ui/api_handlers/booking.py:230
+#: bookings/ui/api_handlers/booking.py:242
 msgid "Unavailable"
 msgstr "Indisponible"
 
@@ -6142,7 +6145,7 @@ msgstr "Phase sans titre"
 msgid "Untitled step"
 msgstr "Étape sans titre"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:575
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:576
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
@@ -6355,11 +6358,11 @@ msgstr "Résumé hebdomadaire"
 msgid "Weekly Digest Preview"
 msgstr "Aperçu du résumé hebdomadaire"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:557
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:558
 msgid "Weekly Event Digest: no recipients"
 msgstr "Résumé hebdomadaire des événements : pas de destinataires"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:567
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:568
 #: bookings/public/js/event_list.js:31
 #: bookings/templates/emails/weekly_events.html:10
 msgid "Weekly Events Digest"
@@ -6412,11 +6415,16 @@ msgid "Which item will be used for invoicing ?"
 msgstr "Quel article sera utilisé pour la facturation ?"
 
 #. Label of the whole (Check) field in DocType 'Booking Availability Slot'
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:124
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Whole"
 msgstr "Entier"
 
-#: bookings/controllers/quotation.py:70
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:167
+msgid "Whole slot"
+msgstr "Créneau entier"
+
+#: bookings/controllers/quotation.py:96
 #: bookings/controllers/sales_order.py:124
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
@@ -6475,7 +6483,7 @@ msgstr "Vous devez autoriser au moins une réservation par créneau pour cette r
 msgid "You must be logged in to favorite guides."
 msgstr "Vous devez être connecté pour ajouter des guides en favoris."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:113
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:114
 msgid "You must select at least one company in the cart settings overrides"
 msgstr "Vous devez sélectionner au moins une société dans les remplacements de paramètres de panier"
 
@@ -6483,12 +6491,12 @@ msgstr "Vous devez sélectionner au moins une société dans les remplacements d
 msgid "You need the following badges in order to book this resource:"
 msgstr "Pour réserver cette ressource vous devez avoir les badges suivants :"
 
-#: bookings/ui/api_handlers/book.py:233
+#: bookings/ui/api_handlers/book.py:336
 #, python-brace-format
 msgid "You need the following badges to book this resource: {0}."
 msgstr "Vous devez posséder les badges suivants pour réserver cette ressource : {0}."
 
-#: bookings/ui/api_handlers/book.py:231
+#: bookings/ui/api_handlers/book.py:334
 #, python-brace-format
 msgid "You need the following badges to book this resource: {0}. See {1} for how to obtain them."
 msgstr "Vous devez posséder les badges suivants pour réserver cette ressource : {0}. Consultez {1} pour savoir comment les obtenir."
@@ -6594,7 +6602,7 @@ msgstr "label"
 msgid "level"
 msgstr "niveau"
 
-#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:52
+#: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:54
 msgid "none"
 msgstr "aucun"
 
@@ -6616,7 +6624,7 @@ msgstr "créneau disponible"
 msgid "slots available"
 msgstr "créneaux disponibles"
 
-#: bookings/ui/api_handlers/book.py:229
+#: bookings/ui/api_handlers/book.py:332
 msgid "the resource page"
 msgstr "la page de la ressource"
 
@@ -6664,7 +6672,7 @@ msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
 #: bookings/bookings/doctype/event_registration/event/event.py:102
-#: bookings/ui/api_handlers/resource.py:191
+#: bookings/ui/api_handlers/resource.py:236
 #, python-brace-format
 msgid "{0} seats"
 msgstr "{0} places"
@@ -6694,7 +6702,7 @@ msgstr "{0} {1} existe déjà"
 msgid "{0}/{1}"
 msgstr "{0}/{1}"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:512
+#: bookings/bookings/doctype/event_registration/event_registration.py:565
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:100
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:1529
