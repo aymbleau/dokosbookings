@@ -508,8 +508,8 @@ class ExceptionsCalendar {
 			if (row.type !== "Remove" && row.type !== "Add") continue;
 			if (!row.start_date) continue;
 
-			const start = new Date(row.start_date);
-			const end = row.end_date ? new Date(row.end_date) : new Date(row.start_date);
+			const start = parse_date_iso(row.start_date);
+			const end = row.end_date ? parse_date_iso(row.end_date) : parse_date_iso(row.start_date);
 
 			for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
 				const key = format_date_iso(d);
