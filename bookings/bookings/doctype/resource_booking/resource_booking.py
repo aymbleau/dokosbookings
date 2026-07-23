@@ -203,7 +203,7 @@ class ResourceBooking(Document):
 
 		if self.sync_with_google_calendar and not self.google_calendar:
 			self.google_calendar = frappe.db.get_value(
-				"Booking Resource", self.booking_resource, "google_calendar"
+				"Booking Resource", self.get_booking_resource(), "google_calendar"
 			)  # type: ignore
 
 		if self.google_calendar and not self.google_calendar_id:
@@ -220,7 +220,9 @@ class ResourceBooking(Document):
 		self.check_booking_notice()
 
 		if not self.color:
-			self.color = frappe.db.get_value("Booking Resource", self.booking_resource, "calendar_color")  # type: ignore
+			self.color = frappe.db.get_value(
+				"Booking Resource", self.get_booking_resource(), "calendar_color"
+			)  # type: ignore
 
 		if not (self.party_type and self.party_name) and self.user:
 			self.party_type, self.party_name = get_corresponding_party(self.user)
@@ -410,6 +412,16 @@ class ResourceBooking(Document):
 		)
 		return [{"doctype": "Subscription", "name": sub[0]} for sub in query.run()]
 
+	def get_booking_resource(self):
+		# booking_resource is populated by the set_link_to_resource validate hook,
+		# which runs *after* this class-level validate(), so resolve it from item
+		# when it isn't set yet (e.g. portal bookings created with only `item`).
+		if self.booking_resource:
+			return self.booking_resource
+		if self.item:
+			return frappe.db.get_value("Booking Resource", {"item": self.item})
+		return None
+
 	def set_title(self):
 		# Portal bookings never reach the title field, so always auto-generate
 		# even when a site admin has unmasked it via Customize Form.
@@ -428,13 +440,7 @@ class ResourceBooking(Document):
 			elif self.party_name and self.party_type:
 				prefix = frappe.get_doc(self.party_type, self.party_name).get_title() or ""
 
-			# booking_resource is populated by the set_link_to_resource validate
-			# hook, which runs *after* this class-level validate(). Resolve it
-			# from item ourselves so the title doesn't collapse to just the user.
-			resource = self.booking_resource
-			if not resource and self.item:
-				resource = frappe.db.get_value("Booking Resource", {"item": self.item}) or ""
-			resource = resource or ""
+			resource = self.get_booking_resource() or ""
 
 			if prefix and resource:
 				self.title = f"{prefix} - {resource}"
