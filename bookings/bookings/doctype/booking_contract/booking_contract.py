@@ -293,6 +293,17 @@ class BookingContract(WebsiteGenerator):
 		sales_order.insert()
 		sales_order.submit()
 
+		# Amendment subscriptions carry the *original* contract, so the Subscription
+		# after_insert hook cannot match this instance's rules by booking_contract.
+		# Key the link on self.name so the amendment's own rules are wired to it (#186).
+		sales_order.reload()
+		if sales_order.subscription:
+			for rule in link_credit_allocation_rules_to_subscription(self.name, sales_order.subscription):
+				# Recover the first-period grant for recurrences that need the subscription
+				# link at process time (e.g. "Every Billing Period"): an amendment's rule is
+				# linked only now, after the subscription's creation-time processing ran.
+				frappe.get_doc("Booking Credit Allocation Rule", rule).run_method("process")
+
 	def create_deposit(self):
 		deposit: BookingDeposit = frappe.new_doc("Booking Deposit")  # type: ignore
 		deposit.company = self.company
@@ -409,6 +420,7 @@ class BookingContract(WebsiteGenerator):
 			self.terminate_previous_subscriptions()
 			self.terminate_previous_amendments()
 			self.set_amended_contract_status()
+			self.cancel_superseded_credit_allocation_rules()
 			self.create_sales_order()
 
 		if not frappe.db.exists(
@@ -587,9 +599,24 @@ class BookingContract(WebsiteGenerator):
 			bcar.submit()
 
 	def cancel_booking_credit_allocation_rules(self):
+		self._cancel_credit_allocation_rules([self.name])
+
+	def cancel_superseded_credit_allocation_rules(self):
+		"""Cancel the credit rules of the contract(s) this amendment supersedes — the
+		amended contract and any earlier amendment in its lineage. The amendment creates
+		its own rules, so the previous ones must stop granting credits (already-granted
+		credits are kept via ignore_linked_doctypes)."""
+		lineage = frappe.get_all(
+			"Booking Contract", filters={"amended_contract": self.amended_contract}, pluck="name"
+		)
+		superseded = [c for c in [*lineage, self.amended_contract] if c and c != self.name]
+		if superseded:
+			self._cancel_credit_allocation_rules(superseded)
+
+	def _cancel_credit_allocation_rules(self, booking_contracts):
 		for allocation_rule in frappe.get_all(
 			"Booking Credit Allocation Rule",
-			filters={"booking_contract": self.name, "docstatus": 1},
+			filters={"booking_contract": ["in", booking_contracts], "docstatus": 1},
 		):
 			bcar = frappe.get_doc("Booking Credit Allocation Rule", allocation_rule.name)
 			bcar.flags.ignore_permissions = True
@@ -647,6 +674,28 @@ def before_subscription_insert(doc, method):
 		doc.no_automatic_payment = frappe.db.get_value(
 			"Booking Contract", doc.booking_contract, "no_automatic_payment"
 		)
+
+
+def after_subscription_insert(doc, method):
+	# Wire the contract's recurring credit rules to the subscription so
+	# automatic_booking_credit_allocation (Subscription on_process) re-processes them
+	# each billing period instead of only once on submit (#186). Amendment rules are
+	# linked separately from create_sales_order — their subscription references the
+	# original contract, not the amendment that owns the rules.
+	if doc.booking_contract:
+		link_credit_allocation_rules_to_subscription(doc.booking_contract, doc.name)
+
+
+def link_credit_allocation_rules_to_subscription(booking_contract, subscription):
+	rules = frappe.get_all(
+		"Booking Credit Allocation Rule",
+		filters={"booking_contract": booking_contract, "subscription": ["is", "not set"], "docstatus": 1},
+		pluck="name",
+	)
+	for rule in rules:
+		frappe.db.set_value("Booking Credit Allocation Rule", rule, "subscription", subscription)
+
+	return rules
 
 
 def on_subscription_validation(doc, method):
