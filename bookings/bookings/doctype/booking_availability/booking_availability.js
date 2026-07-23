@@ -16,6 +16,14 @@ function format_date_iso(date) {
 	return `${y}-${m}-${d}`;
 }
 
+// Parse a "YYYY-MM-DD" string as a local date. `new Date(str)` would read it as UTC
+// midnight, which shifts the calendar day in negative-offset timezones; the whole
+// calendar keys days locally (see format_date_iso), so parsing must stay local too.
+function parse_date_iso(date_key) {
+	const [year, month, day] = date_key.split("-").map(Number);
+	return new Date(year, month - 1, day);
+}
+
 // ─── Slots calendar (FullCalendar weekly view) ──────────────────────────────────
 
 class SlotsCalendar {
@@ -457,7 +465,7 @@ class ExceptionsCalendar {
 				if (date_key === today_str) {
 					cell.classList.add("ba-day-today");
 				}
-				cell.addEventListener("click", () => this.toggle_exception(date_key, exc, has_slots));
+				cell.addEventListener("click", () => this.toggle_exception(date_key));
 			}
 
 			grid.appendChild(cell);
@@ -467,7 +475,12 @@ class ExceptionsCalendar {
 		return block;
 	}
 
-	toggle_exception(date_key, existing_exception, has_slots) {
+	toggle_exception(date_key) {
+		// Re-derive current state on every click: the cell listeners are bound once and
+		// refresh() only swaps CSS classes, so a captured exception would go stale after
+		// the first toggle and re-clicks would keep stacking exceptions instead of freeing the day.
+		const existing_exception = this.build_exception_map()[date_key];
+
 		if (existing_exception) {
 			const idx = (this.frm.doc.exceptions || []).findIndex((r) => r.name === existing_exception.name);
 			if (idx >= 0) {
@@ -475,6 +488,8 @@ class ExceptionsCalendar {
 				this.frm.doc.exceptions.forEach((r, i) => (r.idx = i + 1));
 			}
 		} else {
+			const weekday = (parse_date_iso(date_key).getDay() + 6) % 7;
+			const has_slots = this.get_available_weekdays().has(weekday);
 			const row = this.frm.add_child("exceptions");
 			row.type = has_slots ? "Remove" : "Add";
 			row.start_date = date_key;
