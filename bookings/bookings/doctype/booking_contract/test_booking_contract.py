@@ -8,6 +8,9 @@ from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, getdate, nowdate
 
 from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
+from bookings.bookings.doctype.booking_credit.booking_credit import (
+	automatic_booking_credit_allocation,
+)
 from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Item", "Customer"]
@@ -343,6 +346,210 @@ class TestBookingContract(BookingsTestSuite):
 		contract.cancel()
 		standalone.reload()
 		self.assertEqual(standalone.docstatus, 0)
+
+	# --- Recurring credit allocation (issue #186) ---
+
+	def _append_monthly_credit_rule(self, contract_type_name, credit_type_label, quantity=4):
+		credit_type = _ensure_booking_credit_type(credit_type_label)
+		contract_type = frappe.get_doc("Booking Contract Type", contract_type_name)
+		contract_type.append(
+			"booking_credit_rules",
+			{"booking_credit_type": credit_type, "recurrence": "Every Month", "quantity": quantity},
+		)
+		contract_type.save()
+		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
+		return credit_type
+
+	def test_recurring_credit_rule_linked_to_subscription(self):
+		"""A credit rule generated from the contract type must be linked to the
+		contract's subscription; otherwise automatic_booking_credit_allocation never
+		re-processes it and recurring credits are granted only once."""
+		self._append_monthly_credit_rule("Monthly Office Booking", "_Test Recurring Pass")
+
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		subscription = frappe.db.get_value(
+			"Sales Order", {"booking_contract": contract.name}, "subscription"
+		)
+		self.assertTrue(subscription)
+
+		rules = frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": contract.name},
+			fields=["name", "subscription"],
+		)
+		self.assertEqual(len(rules), 1)
+		self.assertEqual(rules[0].subscription, subscription)
+
+	def test_recurring_credit_reallocated_on_next_billing_period(self):
+		"""Once linked, the rule grants credits again when the subscription processes a
+		new period — not just once on submit."""
+		self._append_monthly_credit_rule("Monthly Office Booking", "_Test Recurring Renew Pass")
+
+		contract = self._create_contract_directly(
+			contract_start_date=nowdate(),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		rule_name = frappe.db.get_value(
+			"Booking Credit Allocation Rule", {"booking_contract": contract.name}, "name"
+		)
+		credits = frappe.get_all("Booking Credit", filters={"allocation_rule": rule_name}, pluck="name")
+		self.assertEqual(len(credits), 1)
+
+		# Pretend the initial grant happened during the previous period so today is due again.
+		frappe.db.set_value("Booking Credit", credits[0], "date", add_months(nowdate(), -1))
+
+		subscription = frappe.get_doc(
+			"Subscription",
+			frappe.db.get_value("Sales Order", {"booking_contract": contract.name}, "subscription"),
+		)
+		automatic_booking_credit_allocation(subscription)
+
+		credits = frappe.get_all("Booking Credit", filters={"allocation_rule": rule_name})
+		self.assertEqual(len(credits), 2)
+
+	def test_amendment_relinks_and_cancels_previous_credit_rules(self):
+		"""Amending a contract must cancel the previous contract's credit rules and link
+		the amendment's own rules to the new subscription."""
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Amendable Credit Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"amendment_template": "Avenant {{ doc.name }}",
+				"fixed_duration": 0,
+				"minimum_duration": 0,
+				"prior_notice": 1,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+		self._append_monthly_credit_rule("Amendable Credit Booking", "_Test Amendment Pass")
+
+		contract = self._create_contract_directly(
+			contract_type="Amendable Credit Booking",
+			fixed_duration=0,
+			minimum_duration=0,
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		original_rule = frappe.db.get_value(
+			"Booking Credit Allocation Rule", {"booking_contract": contract.name}, "name"
+		)
+		original_subscription = frappe.db.get_value(
+			"Sales Order", {"booking_contract": contract.name}, "subscription"
+		)
+
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = add_days(nowdate(), 30)
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		# The superseded contract's rule is cancelled.
+		self.assertEqual(
+			frappe.db.get_value("Booking Credit Allocation Rule", original_rule, "docstatus"), 2
+		)
+
+		# The amendment's own rule is linked to a live subscription, not the cancelled one.
+		amendment_rules = frappe.get_all(
+			"Booking Credit Allocation Rule",
+			filters={"booking_contract": amendment.name, "docstatus": 1},
+			fields=["name", "subscription"],
+		)
+		self.assertEqual(len(amendment_rules), 1)
+		self.assertTrue(amendment_rules[0].subscription)
+		self.assertNotEqual(amendment_rules[0].subscription, original_subscription)
+
+		# The amendment grants its initial credit exactly once (linking must not double up).
+		amendment_credits = frappe.get_all(
+			"Booking Credit", filters={"allocation_rule": amendment_rules[0].name}
+		)
+		self.assertEqual(len(amendment_credits), 1)
+
+	def test_every_billing_period_rule_granted_in_base_flow(self):
+		"""'Every Billing Period' rules need the subscription link at process time; the base
+		flow links before the subscription's first processing, so the first period is granted."""
+		credit_type = _ensure_booking_credit_type("_Test Billing Period Pass")
+		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+		contract_type.append(
+			"booking_credit_rules",
+			{"booking_credit_type": credit_type, "recurrence": "Every Billing Period", "quantity": 3},
+		)
+		contract_type.save()
+		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
+
+		contract = self._create_contract_directly(contract_start_date=nowdate(), recurring_rate=100)
+		contract.submit()
+		contract.validate_contract()
+
+		rule_name = frappe.db.get_value(
+			"Booking Credit Allocation Rule", {"booking_contract": contract.name}, "name"
+		)
+		credits = frappe.get_all("Booking Credit", filters={"allocation_rule": rule_name})
+		self.assertEqual(len(credits), 1)
+
+	def test_amendment_every_billing_period_grants_first_period(self):
+		"""An immediately-effective amendment with an 'Every Billing Period' rule must grant
+		the first period's credit, even though the rule is linked only after the
+		subscription's creation-time processing has already run."""
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Amendable Billing Period Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"amendment_template": "Avenant {{ doc.name }}",
+				"fixed_duration": 0,
+				"minimum_duration": 0,
+				"prior_notice": 1,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		credit_type = _ensure_booking_credit_type("_Test Amendment Billing Period Pass")
+		contract_type = frappe.get_doc("Booking Contract Type", "Amendable Billing Period Booking")
+		contract_type.append(
+			"booking_credit_rules",
+			{"booking_credit_type": credit_type, "recurrence": "Every Billing Period", "quantity": 2},
+		)
+		contract_type.save()
+		self.addCleanup(_clear_contract_type_credit_rules, contract_type)
+
+		contract = self._create_contract_directly(
+			contract_type="Amendable Billing Period Booking",
+			fixed_duration=0,
+			minimum_duration=0,
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = nowdate()
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		amendment_rule = frappe.db.get_value(
+			"Booking Credit Allocation Rule", {"booking_contract": amendment.name, "docstatus": 1}, "name"
+		)
+		credits = frappe.get_all("Booking Credit", filters={"allocation_rule": amendment_rule})
+		self.assertEqual(len(credits), 1)
 
 	# --- Minimum termination date tests ---
 
