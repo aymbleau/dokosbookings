@@ -937,6 +937,39 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		finally:
 			title_field.hidden = original_hidden
 
+	def test_portal_booking_takes_resource_calendar_color(self):
+		"""Portal bookings created with only `item` must inherit the resource's calendar_color.
+
+		booking_resource is linked by the set_link_to_resource validate hook, which runs
+		*after* the class-level validate() where color is assigned, so the color must be
+		resolved from item too — otherwise portal bookings render with the status color.
+		"""
+		calendar_color = "#ff0000"
+		frappe.db.set_value("Booking Resource", self.RESOURCE_1.name, "calendar_color", calendar_color)
+
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)
+		dt_end = add_to_date(dt_start, hours=1)
+
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"item": self.ITEM_BOOKABLE_1.name,
+				"starts_on": dt_start,
+				"ends_on": dt_end,
+				"user": TEST_USER_1,
+				"uom": "Hour",
+			}
+		)
+		booking.flags.from_portal = True
+		booking.insert(ignore_permissions=True)
+		self.addCleanup(booking.delete)
+
+		self.assertEqual(
+			booking.color,
+			calendar_color,
+			"Portal bookings must inherit the resource's calendar_color",
+		)
+
 	def test_hour_slot_offered_in_non_aligned_free_window(self):
 		"""Regression for dokos/bookings#121: a 14:30-16:00 gap must offer the 15:00-16:00 slot under UOM=Hour."""
 		from bookings.bookings.doctype.resource_booking.resource_booking import (
@@ -1744,6 +1777,42 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 		booking.reload()
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
 		self.assertEqual(booking.title, "Updated meeting title")
+
+	def test_portal_booking_inherits_resource_google_calendar(self):
+		"""Portal bookings created with only `item` must inherit the resource's google_calendar.
+
+		Same root cause as the calendar_color case: booking_resource is linked by the
+		set_link_to_resource validate hook, which runs after the class-level validate()
+		where google_calendar is resolved, so it must be resolved from item too — otherwise
+		portal bookings with sync enabled never sync to the resource's calendar.
+		"""
+		# Keep the outbound push off so insert doesn't call the Google API; we only
+		# assert that validate() resolves google_calendar from item.
+		frappe.db.set_value("Google Calendar", self.GCAL.name, "push_to_google_calendar", 0)
+
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)
+		dt_end = add_to_date(dt_start, hours=1)
+
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"item": self.ITEM_BOOKABLE_1.name,
+				"starts_on": dt_start,
+				"ends_on": dt_end,
+				"user": TEST_USER_1,
+				"uom": "Hour",
+				"sync_with_google_calendar": 1,
+			}
+		)
+		booking.flags.from_portal = True
+		booking.insert(ignore_permissions=True)
+		self.addCleanup(booking.delete)
+
+		self.assertEqual(
+			booking.google_calendar,
+			self.GCAL.name,
+			"Portal bookings must inherit the resource's google_calendar",
+		)
 
 
 def setup_booking_settings():
