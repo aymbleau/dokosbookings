@@ -28,3 +28,14 @@ class TestBookNewSlot(UnitTestCase):
 						uom="Hour",
 					)
 				self.assertIn("Booking resource not found", str(ctx.exception))
+
+	def test_week_picker_endpoint_is_reachable(self):
+		"""The fixed-week picker must reach book_new_slot over HTTP.
+
+		The portal never imports a handler: it posts a dotted path that frappe.handler
+		resolves with override_whitelisted_method -> get_attr -> is_whitelisted. Importing
+		the handler, as the test above does, bypasses all three -- which is how the picker
+		shipped posting a path bookings/ui/api.py did not re-export.
+		"""
+		method = frappe.get_attr(frappe.override_whitelisted_method("bookings.ui.api.book_new_slot"))
+		frappe.is_whitelisted(method)
