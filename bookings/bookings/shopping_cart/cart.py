@@ -658,6 +658,7 @@ def _get_cart_quotation(party=None):
 
 	if quotation:
 		qdoc = frappe.get_doc("Quotation", quotation[0].name)
+		qdoc.flags.ignore_permissions = True
 	else:
 		company = cart_settings.company
 		qdoc = frappe.get_doc(
