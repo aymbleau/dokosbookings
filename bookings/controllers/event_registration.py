@@ -25,6 +25,9 @@ def on_transaction_submit(doc: "Quotation | SalesOrder | SalesInvoice", *args, *
 			er.flags.ignore_permissions = True
 			er.submit()
 
+	if doc.doctype in ["Sales Order", "Sales Invoice", "Quotation"]:
+		doc.modified = frappe.db.get_value(doc.doctype, doc.name, "modified")
+
 
 def on_cart_item_update(quotation, quotation_items, request_args):
 	er_name = request_args.get("event_registration")
