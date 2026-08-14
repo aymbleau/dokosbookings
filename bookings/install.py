@@ -307,10 +307,11 @@ def convert_items_to_resources():
 			if calendar.get("name"):
 				price.calendar = calendar.get("name")
 
-		if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
-			for price in booking_resource.prices:
-				if price.uom not in enabled_uoms:
-					booking_resource.remove(price)
+		if website_item_name:
+			if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
+				for price in booking_resource.prices:
+					if price.uom not in enabled_uoms:
+						booking_resource.remove(price)
 
 		try:
 			frappe.flags.no_uom_validation = True
