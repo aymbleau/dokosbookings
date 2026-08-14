@@ -277,8 +277,9 @@ def convert_items_to_resources():
 	for item in frappe.get_all(
 		"Item",
 		filters={"enable_item_booking": 1, "disabled": 0},
-		fields=["name", "item_name", "item_group", "description", "stock_uom"],
+		fields=["name", "item_name", "item_group", "description", "stock_uom", "simultaneous_bookings_allowed"],
 	):
+		website_item = None
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
