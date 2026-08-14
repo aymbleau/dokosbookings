@@ -25,4 +25,5 @@ bookings.patches.migrate_item_booking_in_quotations
 bookings.patches.rename_gcal_booking_item_code
 bookings.patches.link_portal_contacts_to_customers
 bookings.patches.migrate_booking_credit_allocation_rules_v2
+bookings.patches.backfill_booking_resource
 bookings.patches.backfill_resource_group
