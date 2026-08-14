@@ -3,7 +3,11 @@ from frappe.model.utils.rename_field import rename_field
 
 
 def execute():
-	frappe.rename_doc("DocType", "Item Booking", "Resource Booking", ignore_if_exists=True)
+	# `ignore_if_exists` guards the target, not a missing source: a migrate that failed after
+	# the rename committed leaves no "Item Booking" to rename, and the retry dies here before
+	# reaching the field renames and the Custom Field migration below.
+	if frappe.db.exists("DocType", "Item Booking"):
+		frappe.rename_doc("DocType", "Item Booking", "Resource Booking", ignore_if_exists=True)
 	if frappe.db.exists("Report", "Item Booking Rate"):
 		frappe.db.set_value("Report", "Item Booking Rate", "disabled", True)
 	if frappe.db.exists("Dashboard Chart", "Item Booking Rate") and not frappe.db.exists(
