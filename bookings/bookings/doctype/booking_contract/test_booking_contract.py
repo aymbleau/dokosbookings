@@ -71,6 +71,7 @@ class TestBookingContract(FrappeTestCase):
 			},
 		)
 		sales_order.insert()
+		sales_order.reload()
 		sales_order.submit()
 
 		sales_order.reload()
@@ -99,6 +100,7 @@ class TestBookingContract(FrappeTestCase):
 			},
 		)
 		sales_order.insert()
+		sales_order.reload()
 		sales_order.submit()
 
 		sales_order.reload()

@@ -277,8 +277,9 @@ def convert_items_to_resources():
 	for item in frappe.get_all(
 		"Item",
 		filters={"enable_item_booking": 1, "disabled": 0},
-		fields=["name", "item_name", "item_group", "description", "stock_uom"],
+		fields=["name", "item_name", "item_group", "description", "stock_uom", "simultaneous_bookings_allowed"],
 	):
+		website_item = None
 		booking_resource = frappe.new_doc("Booking Resource")
 		booking_resource.item = item.name
 		booking_resource.item_group = item.item_group
@@ -307,10 +308,11 @@ def convert_items_to_resources():
 			if calendar.get("name"):
 				price.calendar = calendar.get("name")
 
-		if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
-			for price in booking_resource.prices:
-				if price.uom not in enabled_uoms:
-					booking_resource.remove(price)
+		if website_item_name:
+			if enabled_uoms := [ebu.uom for ebu in website_item.enabled_booking_uom]:
+				for price in booking_resource.prices:
+					if price.uom not in enabled_uoms:
+						booking_resource.remove(price)
 
 		try:
 			frappe.flags.no_uom_validation = True

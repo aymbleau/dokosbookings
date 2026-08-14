@@ -8,7 +8,10 @@ stages:
   - Test
 
 variables:
-  DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-develop"
+  # The v4 line runs on dodock v4 (`requires-python = ">=3.10,<3.13"`), while
+  # `ci-develop` is built from python:3.14 for the develop/v5 line. Use the v4
+  # image (python:3.10), like dokos/dokos on v4-fix.
+  DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-master"
 
 unittests:
   image: $DOCLI_IMAGE
