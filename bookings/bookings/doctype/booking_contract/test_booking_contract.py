@@ -508,15 +508,16 @@ class TestBookingContract(BookingsTestSuite):
 		)
 		self.assertEqual(len(original_deposits), 1)
 
-		# Create an amendment the same way the desk "Amend contract" button does
-		amendment = frappe.copy_doc(contract)
+		# Create an amendment the same way the desk "Amend contract" button does:
+		# frm.copy_doc drops no_copy fields, unlike frappe.copy_doc's default
+		amendment = frappe.copy_doc(contract, ignore_no_copy=False)
 		amendment.amended_contract = contract.name
 		amendment.amendment_start_date = add_days(nowdate(), 30)
 		amendment.insert(ignore_permissions=True)
 
 		# The deposit and one_time_fees should NOT have been copied
-		self.assertEqual(amendment.deposit, 0)
-		self.assertEqual(amendment.one_time_fees, 0)
+		self.assertFalse(amendment.deposit)
+		self.assertFalse(amendment.one_time_fees)
 
 		amendment.submit()
 		amendment.validate_contract()
