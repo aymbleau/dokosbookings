@@ -479,6 +479,63 @@ class TestBookingContract(BookingsTestSuite):
 		)
 		self.assertEqual(len(amendment_credits), 1)
 
+	def test_amendment_does_not_create_duplicate_deposit(self):
+		"""
+		Issue #188: Validating an amendment must not create a second security deposit
+		and add it as a fee on the sales order when the deposit from the original
+		contract is already held.
+
+		Regression: deposit and one_time_fees are hidden on amendments by depends_on
+		but lacked no_copy, so frm.copy_doc copied the values into the amendment form,
+		and create_sales_order acted on them without distinguishing the amendment case.
+		"""
+		START = add_months(nowdate(), -2)
+
+		# Create a contract with a deposit
+		contract = self._create_contract_directly(
+			contract_start_date=START,
+			recurring_rate=100,
+			deposit=500,
+			one_time_fees=200,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		# Confirm a deposit was created for the original contract
+		original_deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name, "docstatus": 1},
+		)
+		self.assertEqual(len(original_deposits), 1)
+
+		# Create an amendment the same way the desk "Amend contract" button does:
+		# frm.copy_doc drops no_copy fields, unlike frappe.copy_doc's default
+		amendment = frappe.copy_doc(contract, ignore_no_copy=False)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = add_days(nowdate(), 30)
+		amendment.insert(ignore_permissions=True)
+
+		# The deposit and one_time_fees should NOT have been copied
+		self.assertFalse(amendment.deposit)
+		self.assertFalse(amendment.one_time_fees)
+
+		amendment.submit()
+		amendment.validate_contract()
+
+		# Confirm no new deposit was created for the amendment
+		amendment_deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": amendment.name, "docstatus": 1},
+		)
+		self.assertEqual(len(amendment_deposits), 0)
+
+		# The original contract's deposit should still exist and be untouched
+		original_deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name, "docstatus": 1},
+		)
+		self.assertEqual(len(original_deposits), 1)
+
 	def test_every_billing_period_rule_granted_in_base_flow(self):
 		"""'Every Billing Period' rules need the subscription link at process time; the base
 		flow links before the subscription's first processing, so the first period is granted."""
