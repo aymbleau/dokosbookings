@@ -273,8 +273,8 @@ class BookingContract(WebsiteGenerator):
 				},
 			)
 
-		if self.deposit:
-			sales_order.booking_deposit = self.create_deposit() # type: ignore
+		if self.deposit and not self.amended_contract:
+			sales_order.booking_deposit = self.create_deposit()  # type: ignore
 
 		sales_order.flags.ignore_permissions = True
 		sales_order.flags.trigger_sales_invoice_generation = True

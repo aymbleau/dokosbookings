@@ -124,7 +124,8 @@
    "depends_on": "eval:!doc.amended_contract",
    "fieldname": "one_time_fees",
    "fieldtype": "Currency",
-   "label": "One-time Fees"
+   "label": "One-time Fees",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:doc.customer && !doc.amended_contract",
@@ -285,7 +286,8 @@
    "depends_on": "eval:!doc.amended_contract",
    "fieldname": "deposit",
    "fieldtype": "Currency",
-   "label": "Security Deposit"
+   "label": "Security Deposit",
+   "no_copy": 1
   },
   {
    "fieldname": "column_break_liyj",
