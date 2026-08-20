@@ -72,10 +72,22 @@
   },
   {
    "depends_on": "eval:doc.allow_registrations",
+   "description": "Overrides the global registration cutoff for this event. Leave empty to use the default from Booking Settings.",
+   "dt": "Event",
+   "fieldname": "registration_cutoff",
+   "fieldtype": "Duration",
+   "insert_after": "allow_cancellations",
+   "is_system_generated": 1,
+   "label": "Registration cutoff",
+   "module": "Bookings",
+   "name": "Event-registration_cutoff"
+  },
+  {
+   "depends_on": "eval:doc.allow_registrations",
    "dt": "Event",
    "fieldname": "registration_form",
    "fieldtype": "Link",
-   "insert_after": "allow_cancellations",
+   "insert_after": "registration_cutoff",
    "is_system_generated": 1,
    "label": "Registration Form",
    "module": "Bookings",

@@ -9,12 +9,17 @@ from frappe.desk.doctype.event.event import Event
 from frappe.model import data_fieldtypes
 from frappe.query_builder import Order
 from frappe.query_builder.functions import Coalesce
+from frappe.utils import is_desk
 from frappe.utils.data import now_datetime, sbool
 from frappe.website.doctype.web_form.web_form import WebForm
 from frappe.website.doctype.web_form.web_form import accept as _webform_accept
 from frappe.website.doctype.web_form_field.web_form_field import WebFormField
 from webshop.webshop.shopping_cart.cart import update_cart
 
+from bookings.bookings.doctype.event_registration.event.event import (
+	get_registration_cutoff,
+	is_registration_closed,
+)
 from bookings.bookings.doctype.event_registration.event_registration import (
 	register_to_event as _register_to_event,
 )
@@ -192,6 +197,8 @@ def _get_info(event_id: str) -> _Info:
 		frappe.throw("Does not allow registrations")
 	elif frappe.session.user == "Guest" and event.get("disable_guest_registration"):
 		frappe.throw("Guest cannot register")
+	elif not is_desk() and is_registration_closed(event.get("starts_on"), get_registration_cutoff(event)):
+		frappe.throw(_("Registration for this event is closed."))
 
 	meta = frappe.get_meta("Event Registration")
 	required_fieldnames: list[str] = [df.fieldname for df in meta.fields if df.reqd and df.fieldname]
