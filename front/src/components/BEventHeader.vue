@@ -46,7 +46,11 @@ const event = computed(() => props.res.data);
         variant="soft"
         leading-icon="check-square"
         :to="{ name: 'EventRegister', params: { eventId: event.id } }"
-        v-if="event?.allow_registrations && !event.capacity_info?.is_full"
+        v-if="
+          event?.allow_registrations &&
+          !event.capacity_info?.is_full &&
+          !event.capacity_info?.registration_closed
+        "
       >
         M'inscrire
       </BButton>

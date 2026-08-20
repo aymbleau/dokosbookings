@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe import _
 from frappe.desk.doctype.event.event import Event
+from frappe.model.document import Document
+from frappe.utils import cint, now_datetime, time_diff_in_minutes
 
 if TYPE_CHECKING:
 	from frappe.core.doctype.file.file import File
@@ -30,6 +32,35 @@ class EventIsOverbooked(frappe.ValidationError):
 			),
 			cls,
 		)
+
+
+class RegistrationClosed(frappe.ValidationError):
+	@classmethod
+	def throw(cls, cutoff: int):
+		frappe.throw(
+			_("Registration for this event closes {0} before it starts.").format(
+				frappe.format(cutoff, "Duration")
+			),
+			cls,
+		)
+
+
+def get_registration_cutoff(event: "DokosEvent | dict | str") -> int:
+	"""Registration cutoff in seconds: Event-level override if set, else the Booking Settings default."""
+	if isinstance(event, dict | Document):
+		event_cutoff = event.get("registration_cutoff")
+	else:
+		event_cutoff = frappe.db.get_value("Event", event, "registration_cutoff")
+
+	if event_cutoff not in (None, ""):
+		return cint(event_cutoff)
+	return cint(frappe.get_cached_value("Booking Settings", "Booking Settings", "registration_cutoff"))
+
+
+def is_registration_closed(starts_on, cutoff_seconds: int) -> bool:
+	if not cutoff_seconds or not starts_on:
+		return False
+	return time_diff_in_minutes(starts_on, now_datetime()) < (cutoff_seconds / 60)
 
 
 class DokosEvent(Event):
@@ -152,13 +183,21 @@ class CapacityInfo(TypedDict):
 	overbooking: int
 	free: int | Literal["Infinity"]  # "Infinity" as a string because of JSON parsing
 	limit: int | Literal["Infinity"]
+	registration_closed: bool
 
 
 @frappe.whitelist()
 def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 	from pypika import functions as fn
 
-	fields = ["name", "published", "allow_registrations", "max_number_of_registrations"]
+	fields = [
+		"name",
+		"published",
+		"allow_registrations",
+		"max_number_of_registrations",
+		"starts_on",
+		"registration_cutoff",
+	]
 	if isinstance(event, DokosEvent):
 		event_info = {k: event.get(k) for k in fields}
 	elif isinstance(event, str):
@@ -193,6 +232,8 @@ def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 		free = 0
 		overbooking = count - max_number_of_registrations
 
+	cutoff = get_registration_cutoff(event_info)
+
 	return {
 		"allow_registrations": allow_registrations,
 		"current": count,
@@ -201,6 +242,7 @@ def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 		"is_full": free == 0,
 		"has_limit": max_number_of_registrations > 0,
 		"limit": max_number_of_registrations or infinity,
+		"registration_closed": is_registration_closed(event_info["starts_on"], cutoff),
 	}
 
 

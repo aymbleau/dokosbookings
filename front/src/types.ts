@@ -169,6 +169,7 @@ export interface event_capacity_info_t {
   is_full: boolean;
   has_limit: boolean;
   limit: number | "Infinity";
+  registration_closed: boolean;
 }
 export interface event_registration_t {
   name: string;

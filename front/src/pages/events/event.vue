@@ -78,7 +78,11 @@ const handle = provideEditHandle({ res, doctype: "Event" });
               icon="check-square#shade.text-blue-700"
               title="S'inscrire"
               :to="{ name: 'EventRegister', params: { eventId: event.id } }"
-              v-if="event?.allow_registrations && !event.capacity_info?.is_full"
+              v-if="
+                event?.allow_registrations &&
+                !event.capacity_info?.is_full &&
+                !event.capacity_info?.registration_closed
+              "
             >
               <div class="flex flex-col gap-2">
                 <BBadge

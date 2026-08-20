@@ -205,11 +205,14 @@
 
 	<div class="mt-5 mb-5">
 		{% set event_is_fully_booked = allow_registrations and event_capacity_info.has_limit and not event_capacity_info.free %}
+		{% set event_registration_closed = allow_registrations and event_capacity_info.registration_closed %}
 		{% set event_show_capacity = allow_registrations and event_capacity_info.has_limit %}
-		{% if allow_registrations %}
-			{% set event_state = "full" if event_is_fully_booked else "free" %}
-		{% else %}
+		{% if not allow_registrations or event_registration_closed %}
 			{% set event_state = "closed" %}
+		{% elif event_is_fully_booked %}
+			{% set event_state = "full" %}
+		{% else %}
+			{% set event_state = "free" %}
 		{% endif %}
 
 		<div>
@@ -219,6 +222,12 @@
 		</div>
 
 		<div class="event-info" data-event-state="{{ event_state }}" data-is-registered="{{ 'yes' if is_registered else 'no' }}">
+			{% if event_registration_closed %}
+				<div class="alert alert-warning mt-5 text-center" role="alert">
+					{{ _("Registration for this event is closed.") }}
+				</div>
+			{% endif %}
+
 			{% if event_show_capacity %}
 				{% if event_is_fully_booked %}
 					<div class="alert alert-danger mt-5 text-center" role="alert">
@@ -309,7 +318,7 @@
 
 			{% if allow_registrations %}
 				<div id="registration-button" class="text-right">
-					{% if not event_is_fully_booked %}
+					{% if not event_is_fully_booked and not event_registration_closed %}
 						{% if registration_url %}
 						<div><a class="btn btn-primary register-btn" href="{{ registration_url }}">{{ _("Registration Form") }}</a></div>
 						{% else %}

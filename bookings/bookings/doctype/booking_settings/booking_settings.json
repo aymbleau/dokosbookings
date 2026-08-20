@@ -22,6 +22,7 @@
   "role_allowed_to_skip_cart",
   "event_registration_section",
   "registration_item_code",
+  "registration_cutoff",
   "customer_portal_tab",
   "redirect_old_pages_to_new_portal",
   "planning_login_required",
@@ -145,6 +146,13 @@
    "fieldtype": "Link",
    "label": "Billed Item for registration",
    "options": "Item"
+  },
+  {
+   "default": "86400",
+   "description": "Users will not be able to register later than this delay before the start of the event. Set 0 to disable this functionality.",
+   "fieldname": "registration_cutoff",
+   "fieldtype": "Duration",
+   "label": "Registration cutoff"
   },
   {
    "fieldname": "customer_portal_tab",

@@ -97,6 +97,7 @@ class EventRegistration(Document):
 		self.amount = self.get_payment_amount()
 		self.validate_duplicates()
 		self.validate_available_capacity_of_event()
+		self.validate_registration_cutoff()
 
 		self.create_or_link_with_contact()
 		if not self.contact and self.get_payment_amount() > 0:
@@ -152,6 +153,20 @@ class EventRegistration(Document):
 				from bookings.bookings.doctype.event_registration.event.event import EventIsFull
 
 				EventIsFull.throw()
+
+	def validate_registration_cutoff(self):
+		if self.docstatus != 1 or is_desk():
+			return
+
+		from bookings.bookings.doctype.event_registration.event.event import (
+			RegistrationClosed,
+			get_registration_cutoff,
+			is_registration_closed,
+		)
+
+		cutoff = get_registration_cutoff(self.event_doc)
+		if is_registration_closed(self.event_doc.starts_on, cutoff):
+			RegistrationClosed.throw(cutoff)
 
 	def get_event_remaining_capacity(self):
 		event_info = frappe.db.get_value(
