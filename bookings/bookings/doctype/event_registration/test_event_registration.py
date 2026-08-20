@@ -5,7 +5,7 @@ import os
 import shutil
 
 import frappe
-from frappe.utils import add_days, get_site_path, nowdate
+from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
 
 from bookings.bookings.doctype.event_registration.event.event import get_registrant_emails
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -305,6 +305,89 @@ class TestEventRegistration(BookingsTestSuite):
 					{"first_name": "Frank", "last_name": "Grand", "email": "frank.grand@test.example"}
 				),
 			)
+
+	def test_registration_blocked_within_default_cutoff(self):
+		from bookings.bookings.doctype.event_registration.event.event import RegistrationClosed
+
+		event = self._create_test_event(starts_on=add_to_date(now_datetime(), hours=1, as_string=True))
+
+		with self.assertRaises(RegistrationClosed):
+			register_to_event(
+				event.name,
+				frappe.as_json({"first_name": "Gina", "last_name": "Roy", "email": "gina.roy@test.example"}),
+			)
+
+	def test_registration_allowed_outside_default_cutoff(self):
+		event = self._create_test_event()  # starts 7 days out by default
+
+		reg = register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Hugo", "last_name": "Simon", "email": "hugo.simon@test.example"}),
+		)
+
+		self.assertEqual(reg.docstatus, 1)
+
+	def test_registration_cutoff_disabled_when_zero(self):
+		with BookingsTestSuite.change_settings("Booking Settings", {"registration_cutoff": 0}):
+			event = self._create_test_event(starts_on=add_to_date(now_datetime(), hours=1, as_string=True))
+
+			reg = register_to_event(
+				event.name,
+				frappe.as_json(
+					{"first_name": "Ivy", "last_name": "Blanc", "email": "ivy.blanc@test.example"}
+				),
+			)
+
+			self.assertEqual(reg.docstatus, 1)
+
+	def test_registration_cutoff_event_override_loosens_default(self):
+		# The global default (24h) would normally block an event starting in 2h; a shorter
+		# Event-level override should allow the registration through.
+		event = self._create_test_event(
+			starts_on=add_to_date(now_datetime(), hours=2, as_string=True),
+			registration_cutoff=3600,
+		)
+
+		reg = register_to_event(
+			event.name,
+			frappe.as_json({"first_name": "Jack", "last_name": "Petit", "email": "jack.petit@test.example"}),
+		)
+
+		self.assertEqual(reg.docstatus, 1)
+
+	def test_registration_cutoff_event_override_tightens_default(self):
+		from bookings.bookings.doctype.event_registration.event.event import RegistrationClosed
+
+		with BookingsTestSuite.change_settings("Booking Settings", {"registration_cutoff": 0}):
+			event = self._create_test_event(
+				starts_on=add_to_date(now_datetime(), hours=1, as_string=True),
+				registration_cutoff=7200,
+			)
+
+			with self.assertRaises(RegistrationClosed):
+				register_to_event(
+					event.name,
+					frappe.as_json(
+						{"first_name": "Kim", "last_name": "Roux", "email": "kim.roux@test.example"}
+					),
+				)
+
+	def test_desk_registration_bypasses_cutoff(self):
+		from unittest.mock import patch
+
+		event = self._create_test_event(starts_on=add_to_date(now_datetime(), hours=1, as_string=True))
+
+		with patch(
+			"bookings.bookings.doctype.event_registration.event_registration.is_desk", return_value=True
+		):
+			reg = register_to_event(
+				event.name,
+				frappe.as_json(
+					{"first_name": "Leo", "last_name": "Faure", "email": "leo.faure@test.example"}
+				),
+			)
+
+		self.assertEqual(reg.docstatus, 1)
 
 	def test_cancel_registration_cancels_document(self):
 		event = self._create_test_event()

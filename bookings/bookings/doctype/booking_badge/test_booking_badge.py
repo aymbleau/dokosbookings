@@ -39,7 +39,7 @@ def _create_event(subject: str, grants_badge_type: str, starts_on=None):
 			"doctype": "Event",
 			"subject": subject,
 			"event_type": "Public",
-			"starts_on": starts_on or add_to_date(nowdate(), days=1),
+			"starts_on": starts_on or add_to_date(nowdate(), days=2),
 			"published": 1,
 			"allow_registrations": 1,
 			"grants_badge_type": grants_badge_type,

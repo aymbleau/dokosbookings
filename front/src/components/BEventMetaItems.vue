@@ -30,6 +30,9 @@ const addressLink = computed(() => {
     <BBadge class="self-start" size="md" theme="red" v-if="event?.allow_registrations && event.capacity_info?.is_full">
         Cet événement est complet
       </BBadge>
+    <BBadge class="self-start" size="md" theme="red" v-if="event?.allow_registrations && event.capacity_info?.registration_closed">
+        Les inscriptions sont closes
+      </BBadge>
     <div class="mb-2 font-semibold" v-if="event.venue">
       <span class="pb-1 border-b-2">
         <span class="opacity-75"> Organisé par </span>
