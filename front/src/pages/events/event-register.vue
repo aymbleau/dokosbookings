@@ -81,7 +81,17 @@ const registrationCount = computed(() => ({
         </div>
       </section>
 
-      <BFeatureWall as="section" :enabled="isGuest() && (event.registration_item_code || event.registration_item)">
+      <section v-if="event.capacity_info?.registration_closed">
+        <div class="p-4 rounded border border-orange-400 bg-orange-100 text-orange-900">
+          Les inscriptions pour cet événement sont closes.
+        </div>
+      </section>
+
+      <BFeatureWall
+        v-else
+        as="section"
+        :enabled="isGuest() && (event.registration_item_code || event.registration_item)"
+      >
         <template #warning>
           <span><u>Connectez-vous</u> pour vous inscrire</span>
         </template>
