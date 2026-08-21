@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-19 01:42+0000\n"
+"POT-Creation-Date: 2026-08-21 03:14+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -111,6 +111,8 @@ msgstr "8"
 
 #. Default value of the cancellation_delay (Duration) field in DocType 'Booking
 #. Settings'
+#. Default value of the registration_cutoff (Duration) field in DocType
+#. 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "86400"
 msgstr "86400"
@@ -332,7 +334,7 @@ msgstr "Ajouter ce prix"
 msgid "Add this rule"
 msgstr "Ajouter cette règle"
 
-#: bookings/ui/api_handlers/event_registration.py:222
+#: bookings/ui/api_handlers/event_registration.py:229
 msgid "Add to Cart"
 msgstr "Ajouter au panier"
 
@@ -348,7 +350,7 @@ msgstr "Ajouter à une facture de vente existante"
 msgid "Add to an existing sales order"
 msgstr "Ajouter à une commande client existante"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:392
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:400
 msgid "Added"
 msgstr "Ajouté"
 
@@ -624,7 +626,7 @@ msgstr "Avenants"
 msgid "Amount"
 msgstr "Montant"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:497
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:506
 msgid "An error prevented your registration. Please try again or contact us."
 msgstr "Une erreur a empêché votre inscription. Veuillez réessayer ou nous contacter."
 
@@ -638,8 +640,8 @@ msgstr "Une réservation de ressource ou un abonnement existant pour cet article
 msgid "Applicable for shopping cart bookings"
 msgstr "Applicable pour les réservations de panier d'achat"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:174
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:277
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:182
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:285
 #: bookings/public/js/widgets/availability_matrix.js:166
 #: bookings/public/js/widgets/occupancy_gauges.js:98
 msgid "Apply"
@@ -679,7 +681,7 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréve
 msgid "Array of Guide Step row names"
 msgstr "Liste des noms de lignes d'étapes de guide"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2070
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2076
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
@@ -774,7 +776,7 @@ msgstr "Disponibilités"
 msgid "Availability: {0}"
 msgstr "Disponibilité : {0}"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:390
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:398
 #: bookings/templates/generators/item/booking_resource_prices.html:136
 msgid "Available"
 msgstr "Disponible"
@@ -955,11 +957,11 @@ msgstr "Biographie"
 msgid "Birth Date"
 msgstr "Date de naissance"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:391
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:399
 msgid "Blocked"
 msgstr "Bloqué"
 
-#: bookings/templates/includes/item_booking/item_booking_list_action.html:3
+#: bookings/templates/includes/resource_booking/resource_booking_list_action.html:3
 msgid "Book Resources"
 msgstr "Réserver des ressources"
 
@@ -1282,7 +1284,7 @@ msgstr "Ressource réservable liée"
 msgid "Booking Resource Pricing"
 msgstr "Tarif de la ressource"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1992
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1998
 #, python-brace-format
 msgid "Booking Resource not found for Google Calendar {0}"
 msgstr "Ressource de réservation introuvable pour Google Calendar {0}"
@@ -1328,7 +1330,7 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2102
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2108
 #, python-brace-format
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
@@ -1351,7 +1353,7 @@ msgstr "Ressource de réservation introuvable"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.py:200
 #: bookings/bookings/doctype/event_slot/event_slot.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:645
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:651
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/desktop_icon/bookings.json
 #: bookings/install.py:384
@@ -1456,8 +1458,8 @@ msgstr "Couleur du calendrier"
 msgid "Calendar Display"
 msgstr "Affichage du calendrier"
 
-#: bookings/templates/includes/item_booking/item_booking_list_action.html:6
-#: bookings/templates/includes/item_booking/item_booking_list_action.html:39
+#: bookings/templates/includes/resource_booking/resource_booking_list_action.html:6
+#: bookings/templates/includes/resource_booking/resource_booking_list_action.html:39
 msgid "Calendar view"
 msgstr "Vue calendrier"
 
@@ -1466,9 +1468,9 @@ msgstr "Vue calendrier"
 msgid "Calendars"
 msgstr "Calendriers"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:275
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:278
-#: bookings/templates/includes/item_booking/item_booking_row.html:46
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:284
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:287
+#: bookings/templates/includes/resource_booking/resource_booking_row.html:46
 #: bookings/ui/api_handlers/account.py:96
 #: bookings/ui/api_handlers/customer.py:172
 #: bookings/ui/api_handlers/issue.py:96
@@ -1492,7 +1494,7 @@ msgstr "Annuler votre inscription"
 msgid "Cancellation delay"
 msgstr "Délai d'annulation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:589
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:595
 #, python-brace-format
 msgid "Cancellation is only possible up to {0} before the start of the booking"
 msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la réservation"
@@ -1508,8 +1510,8 @@ msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la rése
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:285
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:289
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:294
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:298
 #: bookings/bookings/doctype/event_registration/event_registration.json
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:28
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
@@ -1533,7 +1535,7 @@ msgstr "Impossible de créer un {0} à partir de documents annulés."
 msgid "Cannot delete paid registration: {0}"
 msgstr "Impossible de supprimer l'inscription payée : {0}"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:633
+#: bookings/bookings/doctype/event_registration/event_registration.py:648
 msgid "Cannot mark attendance: this event has not started yet."
 msgstr "Impossible de marquer la présence : cet événement n'a pas encore commencé."
 
@@ -1705,11 +1707,11 @@ msgstr "Configuration"
 msgid "Configure Weekly Digest"
 msgstr "Configurer le résumé hebdomadaire"
 
-#: bookings/templates/includes/item_booking/item_booking_list_footer.html:43
+#: bookings/templates/includes/resource_booking/resource_booking_list_footer.html:43
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: bookings/templates/includes/item_booking/item_booking_list_footer.html:30
+#: bookings/templates/includes/resource_booking/resource_booking_list_footer.html:30
 msgid "Confirm cancellation ?"
 msgstr "Confirmer l'annulation ?"
 
@@ -1905,7 +1907,7 @@ msgstr "Table de conversion HTML"
 msgid "Copy list"
 msgstr "Copier la liste"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:921
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:927
 #, python-brace-format
 msgid "Could not remove booking {0} due to a concurrent modification. Please try again."
 msgstr "Impossible de supprimer la réservation {0} en raison d'une modification simultanée. Veuillez réessayer."
@@ -2211,7 +2213,7 @@ msgstr "Date"
 msgid "Date Range"
 msgstr "Plage de dates"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:619
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:625
 #, python-brace-format
 msgid "Date must be between {0} and {1}"
 msgstr "La date doit être entre {0} et {1}"
@@ -2252,7 +2254,7 @@ msgstr "Jour de la semaine pour l'envoi du digest"
 msgid "Day of week"
 msgstr "Jour de la semaine"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:256
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:264
 msgid "Days"
 msgstr "Jours"
 
@@ -2446,7 +2448,7 @@ msgstr "Documents"
 msgid "Draft"
 msgstr "Brouillon"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:44
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:52
 msgid "Drag to add slots, click to remove"
 msgstr "Glisser pour ajouter des créneaux, cliquer pour supprimer"
 
@@ -2567,7 +2569,7 @@ msgstr "Date de fin"
 #. Label of the end_time (Time) field in DocType 'Booking Availability
 #. Exception'
 #. Label of the end_time (Time) field in DocType 'Booking Availability Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:272
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:280
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "End Time"
@@ -2638,7 +2640,7 @@ msgstr "Inscription à un événement"
 msgid "Event Registration Form"
 msgstr "Formulaire d'inscription à l'événement"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:260
+#: bookings/bookings/doctype/event_registration/event_registration.py:275
 msgid "Event Registration Payment Error"
 msgstr "Erreur de paiement d'inscription à l'événement"
 
@@ -2668,7 +2670,7 @@ msgid "Event Subject"
 msgstr "Objet de l'événement"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:98
-#: bookings/bookings/doctype/event_registration/event_registration.py:634
+#: bookings/bookings/doctype/event_registration/event_registration.py:649
 #: bookings/public/js/event.js:199
 msgid "Event has not started"
 msgstr "L'événement n'a pas commencé"
@@ -3007,7 +3009,7 @@ msgstr "Général - Jours et heures"
 
 #. Description of the 'Whole' (Check) field in DocType 'Booking Availability
 #. Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:169
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:177
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
 msgstr "Générer un créneau de réservation couvrant toute la durée de ce créneau horaire, au lieu de le remplir avec des créneaux de réservation d'une durée déterminée par les facteurs de conversion d'UdM."
@@ -3040,7 +3042,7 @@ msgstr "Bonjour"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1983
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1989
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Calendar - Événement ignoré {0} : heure de début ou de fin manquante"
@@ -3289,7 +3291,7 @@ msgstr "Intermédiaire"
 msgid "Invalid Start Date"
 msgstr "Date de début invalide"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:689
+#: bookings/bookings/doctype/event_registration/event_registration.py:704
 msgid "Invalid registration list"
 msgstr "Liste d'inscription invalide"
 
@@ -3352,7 +3354,7 @@ msgstr "Article réservé par l'utilisateur. Cet article sera également utilis�
 msgid "Item bookings with status \"Not confirmed\" still block a slot"
 msgstr "Les réservations d'articles avec le statut \"Non confirmé\" bloquent toujours un créneau"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:310
+#: bookings/bookings/doctype/event_registration/event_registration.py:325
 msgid "Item code not specified for Event Registration"
 msgstr "Code article non spécifié pour l'inscription à l'événement"
 
@@ -3496,7 +3498,7 @@ msgstr "La quantité d'une ressource liée doit être d'au moins 1."
 msgid "Links"
 msgstr "Liens"
 
-#: bookings/templates/includes/item_booking/item_booking_list_action.html:27
+#: bookings/templates/includes/resource_booking/resource_booking_list_action.html:27
 msgid "List view"
 msgstr "Vue liste"
 
@@ -3648,12 +3650,12 @@ msgstr "Délai minimum entre maintenant et le début de la réservation. Laissez
 msgid "Minute UOM"
 msgstr "UdM minute"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:241
-#: bookings/bookings/doctype/event_registration/event_registration.py:473
+#: bookings/bookings/doctype/event_registration/event_registration.py:256
+#: bookings/bookings/doctype/event_registration/event_registration.py:488
 msgid "Missing Payment Gateway"
 msgstr "Passerelle de paiement manquante"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:243
+#: bookings/bookings/doctype/event_registration/event_registration.py:258
 msgid "Missing Reference Number"
 msgstr "Numéro de référence manquant"
 
@@ -3676,7 +3678,7 @@ msgstr "Numéro de mobile"
 msgid "Mode of Payment"
 msgstr "Mode de paiement"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:559
+#: bookings/bookings/doctype/event_registration/event_registration.py:574
 #, python-brace-format
 msgid "Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
 msgstr "Le mode de paiement '{0}' doit avoir un compte de frais et un centre de coûts pour que les frais ({1}) soient correctement attribués."
@@ -3727,7 +3729,7 @@ msgstr "Mode multi-lieux"
 msgid "My Favorites"
 msgstr "Mes favoris"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:262
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:271
 #: front/src/components/BEventMyRegistrations.vue:62
 msgid "My registrations"
 msgstr "Mes inscriptions"
@@ -3795,7 +3797,7 @@ msgstr "Nouvelle proposition de modification pour '{0}'"
 msgid "New guide"
 msgstr "Nouveau guide"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:874
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:880
 #: bookings/ui/api_handlers/book.py:127
 msgid "New resource booking error"
 msgstr "Erreur de nouvelle réservation de ressource"
@@ -4016,7 +4018,7 @@ msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 msgid "October"
 msgstr "Octobre"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2075
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2081
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
@@ -4088,7 +4090,7 @@ msgstr "Article de facturation à la signature"
 msgid "One-time Fees"
 msgstr "Frais à la signature"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:230
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:239
 msgid "Only one seat remaining."
 msgstr "Une seule place restante."
 
@@ -4098,7 +4100,7 @@ msgstr "Une seule place restante."
 msgid "Only show calendar to logged in users"
 msgstr "Afficher uniquement aux utilisateurs connectés"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:652
+#: bookings/bookings/doctype/event_registration/event_registration.py:667
 msgid "Only submitted registrations can be marked attended."
 msgstr "Seules les inscriptions soumises peuvent être marquées comme présentes."
 
@@ -4146,6 +4148,11 @@ msgstr "Ouvert aux modifications communautaires"
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
 msgid "Optional"
 msgstr "Facultatif"
+
+#. Description of the 'Registration cutoff' (Duration) field in DocType 'Event'
+#: bookings/bookings/custom/event.json
+msgid "Overrides the global registration cutoff for this event. Leave empty to use the default from Booking Settings."
+msgstr "Remplace la date limite d'inscription globale pour cet événement. Laissez vide pour utiliser la valeur par défaut définie dans les Paramètres de réservation."
 
 #. Label of the bookings_tab (Tab Break) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -4204,7 +4211,7 @@ msgstr "Type de tiers"
 msgid "Password"
 msgstr "Mot de passe"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:281
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:290
 msgid "Pay"
 msgstr "Payer"
 
@@ -4272,7 +4279,7 @@ msgstr "Planning"
 msgid "Please add a booking deposit account in company {0}"
 msgstr "Veuillez configurer un compte de dépôt de garantie dans la société {0}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:415
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:427
 msgid "Please add a contact person to your contract first"
 msgstr "Veuillez d'abord ajouter une personne de contact dans votre contrat"
 
@@ -4339,7 +4346,7 @@ msgstr "Veuillez d'abord sélectionner un élément."
 msgid "Please select at least one resource"
 msgstr "Veuillez sélectionner au moins une ressource"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:423
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:435
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
@@ -4607,7 +4614,7 @@ msgstr "Rembourser les crédits en cas d'annulation"
 #. Option for the 'Payment Status' (Select) field in DocType 'Event
 #. Registration'
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:287
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:296
 #: bookings/bookings/doctype/event_registration/event_registration.json
 #: front/src/components/BEventMyRegistrations.vue:118
 msgid "Refunded"
@@ -4619,10 +4626,10 @@ msgid "Refunded"
 msgstr "Remboursé"
 
 #. Button label of the event-registration-form Web Form
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:326
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:335
 #: bookings/bookings/web_form/event_registration_form/event_registration_form.json
 #: bookings/public/js/calendar_pages/event_slots_calendar.js:75
-#: bookings/ui/api_handlers/event_registration.py:222
+#: bookings/ui/api_handlers/event_registration.py:229
 msgid "Register"
 msgstr "S'inscrire"
 
@@ -4639,8 +4646,8 @@ msgstr "Utilisateurs enregistrés"
 
 #. Label of the registration_form (Link) field in DocType 'Event'
 #: bookings/bookings/custom/event.json
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:314
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:316
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:323
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:325
 msgid "Registration Form"
 msgstr "Formulaire d'inscription"
 
@@ -4655,15 +4662,33 @@ msgstr "Article de facturation"
 msgid "Registration amount"
 msgstr "Montant d'inscription"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:426
+#: bookings/bookings/doctype/event_registration/event_registration.py:441
 msgid "Registration amount is zero but an invoice was requested."
 msgstr "Le montant d'inscription est nul mais une facture a été demandée."
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:490
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:493
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:497
+#. Label of the registration_cutoff (Duration) field in DocType 'Event'
+#. Label of the registration_cutoff (Duration) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/custom/event.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Registration cutoff"
+msgstr "Date limite d'inscription"
+
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:499
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:502
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:506
 msgid "Registration failed"
 msgstr "Inscription échouée"
+
+#: bookings/bookings/doctype/event_registration/event/event.py:41
+#, python-brace-format
+msgid "Registration for this event closes {0} before it starts."
+msgstr "Les inscriptions pour cet événement ferment {0} avant son début."
+
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:227
+#: bookings/ui/api_handlers/event_registration.py:201
+msgid "Registration for this event is closed."
+msgstr "Les inscriptions pour cet événement sont closes."
 
 #. Label of the success_message (HTML) field in DocType 'Event'
 #: bookings/bookings/custom/event.json
@@ -4697,7 +4722,7 @@ msgstr "Rejet en cours..."
 #. Exception'
 #. Default value of the type (Select) field in DocType 'Booking Availability
 #. Exception'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:185
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:193
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/public/js/linked_resources_editor.js:224
 #: front/src/components/BGuideContentPanel.vue:239
@@ -4726,7 +4751,7 @@ msgid "Repeat this event"
 msgstr "Répéter cet événement"
 
 #: bookings/bookings/web_template/event_card/event_card.html:90
-#: bookings/templates/includes/item_booking/item_booking_row.html:33
+#: bookings/templates/includes/resource_booking/resource_booking_row.html:33
 msgid "Repeated event"
 msgstr "Événement répété"
 
@@ -5127,7 +5152,7 @@ msgid "Set as Paid"
 msgstr "Marquer comme payé"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:238
-#: bookings/templates/includes/item_booking/item_booking_row.html:42
+#: bookings/templates/includes/resource_booking/resource_booking_row.html:42
 msgctxt "Resource Booking"
 msgid "Set as completed"
 msgstr "Marquer comme terminé"
@@ -5156,8 +5181,8 @@ msgid "Settings"
 msgstr "Paramètres"
 
 #. Label of the setup_button (Button) field in DocType 'Booking Availability'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:49
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:251
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:57
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:259
 #: bookings/bookings/doctype/booking_availability/booking_availability.json
 msgid "Setup Schedule"
 msgstr "Configurer le planning"
@@ -5324,7 +5349,7 @@ msgstr "Date de début"
 #. Label of the start_time (Time) field in DocType 'Booking Availability
 #. Exception'
 #. Label of the start_time (Time) field in DocType 'Booking Availability Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:271
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:279
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Start Time"
@@ -5441,7 +5466,7 @@ msgstr "Abonné.e"
 #. Rule'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1529
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1535
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -5624,7 +5649,7 @@ msgstr "Texte"
 msgid "Thank you"
 msgstr "Merci"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:474
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:483
 msgid "Thank you! You have been successfully registered."
 msgstr "Merci ! Vous avez été inscrit avec succès."
 
@@ -5672,7 +5697,7 @@ msgstr "La première ligne du tableau est utilisée comme unité de mesure par d
 msgid "The following resources have been booked by"
 msgstr "Les ressources suivantes ont été réservées par"
 
-#: bookings/bookings/doctype/event_registration/event/event.py:50
+#: bookings/bookings/doctype/event_registration/event/event.py:81
 msgid "The image of this event was made public to be displayed correctly on the website."
 msgstr "L'image de cet événement a été rendue publique pour être affichée correctement sur le site web."
 
@@ -5733,20 +5758,20 @@ msgstr "Ce document sera automatiquement supprimé dans {0} minutes s'il n'est p
 msgid "This event does not grant a badge — attendance will be recorded only."
 msgstr "Cet événement ne permet pas d'obtenir un badge — seule la présence sera enregistrée."
 
-#: bookings/bookings/doctype/event_registration/event/event.py:17
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:225
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:490
+#: bookings/bookings/doctype/event_registration/event/event.py:19
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:234
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:499
 #: bookings/public/js/event.js:178
 msgid "This event is fully booked."
 msgstr "Cet événement est complet."
 
-#: bookings/bookings/doctype/event_registration/event/event.py:23
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:493
+#: bookings/bookings/doctype/event_registration/event/event.py:25
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:502
 #: bookings/public/js/event.js:175
 msgid "This event is overbooked."
 msgstr "Cet événement est surréservé."
 
-#: bookings/bookings/doctype/event_registration/event/event.py:29
+#: bookings/bookings/doctype/event_registration/event/event.py:31
 msgid "This event is overbooked. Either increase the number of maximum registrations, or cancel some registrations."
 msgstr "Cet événement est surréservé. Augmentez le nombre d'inscriptions maximum ou annulez certaines inscriptions."
 
@@ -5774,12 +5799,12 @@ msgstr "Cette réservation de ressource chevauche une autre réservation pour la
 msgid "This resource booking is overlapping with another resource booking for the same item"
 msgstr "Cette réservation de ressource chevauche une autre réservation de ressource pour le même article"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:255
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:257
 #, python-brace-format
 msgid "This resource cannot be booked more than {0} in advance."
 msgstr "Cette ressource ne peut pas être réservée plus de {0} à l'avance."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:249
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:251
 #, python-brace-format
 msgid "This resource requires a minimum notice of {0} before booking."
 msgstr "Cette ressource nécessite un préavis minimum de {0} avant réservation."
@@ -5798,7 +5823,7 @@ msgstr "Ce créneau est en dehors des heures de l'événement ({0} - {1})"
 msgid "This step"
 msgstr "Cette étape"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:657
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:706
 #, python-brace-format
 msgid "This subscription cannot be cancelled before the {0}"
 msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
@@ -5807,7 +5832,7 @@ msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
 msgid "This user is already linked to a valid version of this badge."
 msgstr "Cet utilisateur est déjà lié avec une version active de ce badge."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:324
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:335
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
@@ -5831,7 +5856,7 @@ msgstr "Heure"
 msgid "Time interval between the last modification of an resource booking with status 'In Cart' and its automatic deletion."
 msgstr "Intervalle de temps entre la dernière modification d'une réservation de ressource avec le statut 'Dans le panier' et sa suppression automatique."
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:268
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:276
 msgid "Timeslots"
 msgstr "Créneaux horaires"
 
@@ -5942,7 +5967,7 @@ msgstr "Type"
 msgid "UOM"
 msgstr "Unité de mesure"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:982
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:988
 #, python-brace-format
 msgid "UOM is not set for resource {0}"
 msgstr "L'UdM n'est pas définie pour la ressource {0}"
@@ -5952,7 +5977,7 @@ msgstr "L'UdM n'est pas définie pour la ressource {0}"
 msgid "UOM {0} is not configured on item {1}. Allowed UOMs: {2}."
 msgstr "L'UOM {0} n'est pas configurée sur l'article {1}. UOM autorisées : {2}."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:988
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:994
 #, python-brace-format
 msgid "UOM {0} is not supported"
 msgstr "L'UdM {0} n'est pas prise en charge"
@@ -6100,6 +6125,12 @@ msgstr "Les utilisateurs qui terminent ce cours LMS se voient automatiquement at
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Users will not be able to cancel later than this delay before the appointment"
 msgstr "Les utilisateurs ne pourront pas annuler plus tard que ce délai avant le rendez-vous"
+
+#. Description of the 'Registration cutoff' (Duration) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Users will not be able to register later than this delay before the start of the event. Set 0 to disable this functionality."
+msgstr "Les utilisateurs ne pourront pas s'inscrire après ce délai avant le début de l'événement. Définissez 0 pour désactiver cette fonctionnalité."
 
 #. Description of the 'Role allowed to skip shopping cart' (Link) field in
 #. DocType 'Booking Settings'
@@ -6306,12 +6337,12 @@ msgid "Which item will be used for invoicing ?"
 msgstr "Quel article sera utilisé pour la facturation ?"
 
 #. Label of the whole (Check) field in DocType 'Booking Availability Slot'
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:124
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:132
 #: bookings/bookings/doctype/booking_availability_slot/booking_availability_slot.json
 msgid "Whole"
 msgstr "Entier"
 
-#: bookings/bookings/doctype/booking_availability/booking_availability.js:167
+#: bookings/bookings/doctype/booking_availability/booking_availability.js:175
 msgid "Whole slot"
 msgstr "Créneau complet"
 
@@ -6320,7 +6351,7 @@ msgstr "Créneau complet"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2069
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2075
 #, python-brace-format
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
@@ -6333,7 +6364,7 @@ msgstr "Vous êtes déjà inscrit"
 msgid "You are registered"
 msgstr "Vous êtes inscrit"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:241
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:250
 msgid "You are registered for this event"
 msgstr "Vous êtes inscrit pour cet événement"
 
@@ -6402,7 +6433,7 @@ msgstr "Vous devez être connecté pour accéder à cette page"
 msgid "You were not logged in when you registered, so we are sending you this message to remind you of the details of the event you wish to attend. For your next registration, create an account on <a href='{0}'>our website</a> to manage your registrations more easily."
 msgstr "Vous n'étiez pas connecté lors de votre inscription, nous vous envoyons donc ce message pour vous rappeler les détails de l'événement auquel vous souhaitez assister. Pour votre prochaine inscription, créez un compte sur <a href='{0}'>notre site web</a> pour gérer plus facilement vos inscriptions."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:381
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:392
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
 
@@ -6411,7 +6442,7 @@ msgstr "Votre contrat est prêt à être signé"
 msgid "Your contract is ready to be signed at {0}."
 msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:666
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:715
 msgid "Your contracts"
 msgstr "Vos contrats"
 
@@ -6523,7 +6554,7 @@ msgstr "la page de la ressource"
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:354
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:365
 msgid "user"
 msgstr "utilisateur"
 
@@ -6557,13 +6588,13 @@ msgstr "{0} doit être unique"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
-#: bookings/bookings/doctype/event_registration/event/event.py:102
+#: bookings/bookings/doctype/event_registration/event/event.py:133
 #: bookings/ui/api_handlers/resource.py:223
 #, python-brace-format
 msgid "{0} seats"
 msgstr "{0} places"
 
-#: bookings/bookings/doctype/event_registration/event/templates/event.html:232
+#: bookings/bookings/doctype/event_registration/event/templates/event.html:241
 #, python-brace-format
 msgid "{0} seats remaining"
 msgstr "{0} places restantes"
@@ -6588,10 +6619,10 @@ msgstr "{0} {1} existe déjà"
 msgid "{0}/{1}"
 msgstr "{0}/{1}"
 
-#: bookings/bookings/doctype/event_registration/event_registration.py:567
+#: bookings/bookings/doctype/event_registration/event_registration.py:582
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:100
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1528
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1534
 #: bookings/public/js/event.js:188
 #, python-brace-format
 msgid "{0}: {1}"
