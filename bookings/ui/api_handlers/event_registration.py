@@ -55,7 +55,7 @@ def register_to_event(**data):
 	info = _get_info(data.pop("event", None))
 
 	if web_form_name := info.event.get("registration_form"):
-		doc = _webform_accept(web_form_name, data)
+		doc = _webform_accept(web_form_name, {**data, "event": info.event.name})
 	else:
 		user = frappe.session.user
 		if user == "Guest":
