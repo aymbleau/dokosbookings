@@ -438,7 +438,11 @@ class TestBookingContract(BookingsTestSuite):
 			contract_type="Amendable Credit Booking",
 			fixed_duration=0,
 			minimum_duration=0,
-			contract_start_date=add_months(nowdate(), -2),
+			# Anchor the monthly credit rule on today: a start date derived with
+			# add_months() can clip to a shorter month (e.g. day 30) and then never
+			# match a longer current month's last day (e.g. the 31st), so the rule
+			# would never come due.
+			contract_start_date=nowdate(),
 			recurring_rate=100,
 		)
 		contract.submit()

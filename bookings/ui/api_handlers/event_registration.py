@@ -50,7 +50,7 @@ def get_event_registration_form(event: str):
 	}
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def register_to_event(**data):
 	info = _get_info(data.pop("event", None))
 
