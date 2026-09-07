@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, add_to_date, nowdate
@@ -15,7 +16,7 @@ from bookings.bookings.doctype.booking_badge.booking_badge import (
 	set_status_for_badges,
 )
 from bookings.tests.utils import BookingsTestSuite
-from bookings.ui.api_handlers.book import check_badges
+from bookings.ui.api_handlers.book import book_new_slot, check_badges
 
 
 def _fresh_badge_type(default_validity_days: int = 0, lms_course: str | None = None) -> str:
@@ -228,6 +229,30 @@ class TestBadgeEnforcement(BookingsTestSuite):
 	def test_no_enforcement_without_requirement(self):
 		self._act_as_test_user()
 		check_badges(self.open_resource.name)
+
+	def test_book_new_slot_keeps_the_missing_badge_message(self):
+		"""Booking a gated resource must surface why it was refused, not a generic error.
+
+		Regression: `book_new_slot` caught every exception and replaced it with
+		"New resource booking error", hiding the badge, capacity and notice messages.
+		Developer mode re-raises, so the loss only showed in production.
+		"""
+		self.resource.db_set("published", 1)
+		self._act_as_test_user()
+
+		start = add_to_date(nowdate(), days=1, as_string=False)
+		with patch.dict(frappe.local.conf, {"developer_mode": 0}):
+			with self.assertRaises(frappe.ValidationError) as cm:
+				book_new_slot(
+					web_item=self.resource.name,
+					start=f"{start} 10:00:00",
+					end=f"{start} 11:00:00",
+					uom="Hour",
+				)
+
+		exc = str(cm.exception)
+		self.assertIn(self.badge_type_name, exc)
+		self.assertNotIn("New resource booking error", exc)
 
 	def test_missing_badge_message_points_to_resource_page(self):
 		self._act_as_test_user()
