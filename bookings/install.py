@@ -343,7 +343,7 @@ def get_custom_fields():
 
 		if dt_fields:
 			if dt in custom_fields:
-				custom_fields[dt].extends(dt_fields)
+				custom_fields[dt].extend(dt_fields)
 			else:
 				custom_fields[dt] = dt_fields
 

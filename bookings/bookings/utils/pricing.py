@@ -103,7 +103,6 @@ def get_item_price_details(
 		get_item_details,
 		get_price_list_currency_and_exchange_rate,
 	)
-
 	from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 	try:
@@ -136,7 +135,11 @@ def get_item_price_details(
 			currency=it_details.price_list_currency,
 		)
 	except Exception:
-		frappe.log_error(title="Failed to resolve Item price details")
+		frappe.log_error(
+			title="Failed to resolve Item price details",
+			reference_doctype="Item",
+			reference_name=item_code,
+		)
 		return None
 
 

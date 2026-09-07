@@ -373,9 +373,7 @@ class TestBookingContract(BookingsTestSuite):
 		contract.submit()
 		contract.validate_contract()
 
-		subscription = frappe.db.get_value(
-			"Sales Order", {"booking_contract": contract.name}, "subscription"
-		)
+		subscription = frappe.db.get_value("Sales Order", {"booking_contract": contract.name}, "subscription")
 		self.assertTrue(subscription)
 
 		rules = frappe.get_all(
@@ -463,9 +461,7 @@ class TestBookingContract(BookingsTestSuite):
 		amendment.validate_contract()
 
 		# The superseded contract's rule is cancelled.
-		self.assertEqual(
-			frappe.db.get_value("Booking Credit Allocation Rule", original_rule, "docstatus"), 2
-		)
+		self.assertEqual(frappe.db.get_value("Booking Credit Allocation Rule", original_rule, "docstatus"), 2)
 
 		# The amendment's own rule is linked to a live subscription, not the cancelled one.
 		amendment_rules = frappe.get_all(
@@ -613,6 +609,36 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(len(credits), 1)
 
 	# --- Minimum termination date tests ---
+
+	def test_credit_rule_stops_allocating_after_contract_end_date(self):
+		"""A rule bound to a contract must stop allocating once that contract has ended.
+
+		Regression: the contract's end date was read from a field the query never fetched,
+		so contract-bound rules always fell back to a rolling two-year horizon and kept
+		granting credits for fixed-duration and terminated contracts alike.
+		"""
+		credit_type = _ensure_booking_credit_type("_Test Ended Contract Credit")
+
+		def make_rule(contract):
+			rule = frappe.get_doc(
+				{
+					"doctype": "Booking Credit Allocation Rule",
+					"customer": contract.customer,
+					"booking_credit_type": credit_type,
+					"recurrence": "Every Day",
+					"quantity": 1,
+					"start_date": add_months(nowdate(), -1),
+					"booking_contract": contract.name,
+				}
+			)
+			rule.insert(ignore_permissions=True)
+			return rule
+
+		ended = self._create_contract_directly(contract_end_date=add_days(nowdate(), -10))
+		self.assertFalse(make_rule(ended).credits_are_due())
+
+		open_ended = self._create_contract_directly(fixed_duration=0, minimum_duration=0)
+		self.assertTrue(make_rule(open_ended).credits_are_due())
 
 	def test_min_termination_date_within_minimum_duration(self):
 		start = add_months(nowdate(), -3)

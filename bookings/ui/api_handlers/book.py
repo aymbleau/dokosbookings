@@ -119,14 +119,16 @@ def book_new_slot(
 		if add_to_cart:
 			update_cart(website_item.item_code, quantity or 1, uom=uom, booking=doc.name)
 		return doc.name
+	except frappe.ValidationError:
+		# Deliberate, user-facing errors (missing badge, unpublished resource, full slot,
+		# notice window...) already carry an actionable message: let them through.
+		raise
 	except Exception:
 		if frappe.conf.developer_mode:
 			raise
 
-		frappe.log_error()
+		frappe.log_error(title="New resource booking error")
 		frappe.throw(frappe._("New resource booking error"))
-
-
 
 
 @frappe.whitelist()
