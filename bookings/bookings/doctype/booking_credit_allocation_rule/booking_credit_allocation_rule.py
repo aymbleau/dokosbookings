@@ -11,8 +11,6 @@ from frappe.utils import add_days, add_years, cint, get_datetime, getdate, nowda
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
 
-	from bookings.bookings.doctype.booking_contract.booking_contract import BookingContract
-
 class BookingCreditAllocationRule(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -105,8 +103,11 @@ class BookingCreditAllocationRule(Document):
 			subscription_details: Subscription = frappe.db.get_value("Subscription", self.subscription, ["start", "cancellation_date", "current_invoice_end"], as_dict=True) # type: ignore
 			end_date = getdate(subscription_details.cancellation_date or subscription_details.current_invoice_end)
 		elif self.booking_contract:
-			booking_contract_details: BookingContract = frappe.db.get_value("Booking Contract", self.booking_contract, ["contract_start_date", "fixed_duration", "contract_end_date"], as_dict=True) # type: ignore
-			end_date = getdate(booking_contract_details.contract_end_date) if booking_contract_details.termination_requested else add_years(getdate(), 2) # type: ignore
+			# `contract_end_date` is set both for fixed-duration contracts (computed on validate)
+			# and for terminated ones (set to the termination date), so its presence is what bounds
+			# the recurrence. Open-ended contracts have none and fall back to a rolling horizon.
+			contract_end_date = frappe.db.get_value("Booking Contract", self.booking_contract, "contract_end_date")
+			end_date = getdate(contract_end_date) if contract_end_date else add_years(getdate(), 2)
 		else:
 			end_date = add_years(getdate(), 2) # type: ignore
 

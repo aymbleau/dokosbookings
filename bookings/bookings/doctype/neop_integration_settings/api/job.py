@@ -46,7 +46,11 @@ def sync():
 		try:
 			delete_reservation(doc, api)
 		except Exception:
-			frappe.log_error()
+			frappe.log_error(
+				title="Neop sync: could not delete reservation",
+				reference_doctype="Resource Booking",
+				reference_name=doc.name,
+			)
 
 	# 2. Collect codes (please keep this task here)
 	# This is done at the beginning in order to collect codes from the
@@ -66,7 +70,11 @@ def sync():
 		try:
 			code_reservation(doc, api)
 		except Exception:
-			frappe.log_error()
+			frappe.log_error(
+				title="Neop sync: could not collect access code",
+				reference_doctype="Resource Booking",
+				reference_name=doc.name,
+			)
 
 	# 3. Insert new slots
 	slots_to_insert = frappe.get_all(
@@ -85,7 +93,11 @@ def sync():
 		try:
 			new_reservation(doc, api)
 		except Exception:
-			frappe.log_error()
+			frappe.log_error(
+				title="Neop sync: could not create reservation",
+				reference_doctype="Resource Booking",
+				reference_name=doc.name,
+			)
 
 	# 4. Update changed slots
 	slots_to_update = frappe.get_all(
@@ -101,7 +113,11 @@ def sync():
 		try:
 			edit_reservation(doc, api)
 		except Exception:
-			frappe.log_error()
+			frappe.log_error(
+				title="Neop sync: could not update reservation",
+				reference_doctype="Resource Booking",
+				reference_name=doc.name,
+			)
 
 	if not any([slots_to_remove, slots_to_code, slots_to_insert, slots_to_update]):
 		return api._log("nothing to do")

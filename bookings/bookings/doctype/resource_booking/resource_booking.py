@@ -65,7 +65,6 @@ if TYPE_CHECKING:
 		type: str
 		calendar: list[schedule_line_t]
 		name: str | None
-		minimum_duration_in_seconds: int | None  # Minimal duration of a slot in seconds.
 		minimum_notice_in_seconds: int  # Minimum delay between now and the booking start.
 		maximum_notice_in_seconds: int  # Maximum delay between now and the booking start. 0 = unlimited.
 
@@ -91,6 +90,13 @@ def util_split_list(items: "list[T]", condition: "Callable[[T], bool]") -> "tupl
 	for item in items:
 		(items_yes if condition(item) else items_no).append(item)
 	return items_no, items_yes
+
+
+# Smallest usable slice of a schedule line, in seconds. This is a floor used to discard
+# empty schedule lines and to decide whether the slot we are currently inside is still
+# worth offering: it is deliberately not configurable, `Booking Availability` carries no
+# such field. Booking durations are set by the UOM, not by this constant.
+MINIMUM_SLOT_DURATION_IN_SECONDS = 1
 
 
 class BookingException(frappe.ValidationError):
@@ -1043,8 +1049,11 @@ class ResourceBookingAvailabilities:
 		# day iteration and its _min_allowed_start-shifted dt_now.
 		if self.minimum_notice_in_seconds or self._max_allowed_start:
 			output = [
-				s for s in output
-				if self._min_allowed_start <= get_datetime(s.get("start")) <= (self._max_allowed_start or get_datetime(s.get("start")))
+				s
+				for s in output
+				if self._min_allowed_start
+				<= get_datetime(s.get("start"))
+				<= (self._max_allowed_start or get_datetime(s.get("start")))
 			]
 
 		if self.limit:
@@ -1054,10 +1063,6 @@ class ResourceBookingAvailabilities:
 	@cached_property
 	def item_calendar(self):
 		return get_availability(self.resource, self.uom)
-
-	@cached_property
-	def minimum_duration_in_seconds(self):
-		return frappe.cint(self.item_calendar.get("minimum_duration_in_seconds") or 1)
 
 	@cached_property
 	def minimum_notice_in_seconds(self) -> int:
@@ -1144,11 +1149,10 @@ class ResourceBookingAvailabilities:
 		offset = dt - slot_start  # How far into the slot is the current time?
 		offset_in_minutes = offset.total_seconds() / 60
 
-		if self.minimum_duration_in_seconds:
-			rounded_offset_in_minutes = interval_in_minutes * floor(offset_in_minutes / interval_in_minutes)
-			new_dt = slot_start + datetime.timedelta(minutes=rounded_offset_in_minutes)
-			if (dt - new_dt).total_seconds() > self.minimum_duration_in_seconds:
-				return new_dt  # There is enough time in this slot
+		rounded_offset_in_minutes = interval_in_minutes * floor(offset_in_minutes / interval_in_minutes)
+		new_dt = slot_start + datetime.timedelta(minutes=rounded_offset_in_minutes)
+		if (dt - new_dt).total_seconds() > MINIMUM_SLOT_DURATION_IN_SECONDS:
+			return new_dt  # There is enough time in this slot
 
 		# Round the offset to the nearest interval
 		rounded_offset_in_minutes = interval_in_minutes * ceil(offset_in_minutes / interval_in_minutes)
@@ -1298,7 +1302,7 @@ class ResourceBookingAvailabilities:
 
 		if line.get("whole"):
 			# Too small to fit a slot
-			if (line_end - line_start).total_seconds() < self.minimum_duration_in_seconds:
+			if (line_end - line_start).total_seconds() < MINIMUM_SLOT_DURATION_IN_SECONDS:
 				return []
 
 			if self._has_whole_slot_overlap(line_start, line_end, current_schedule):
@@ -1660,7 +1664,6 @@ def get_availability(resource: str | None = None, uom: str | None = None) -> "av
 				"type": str(calendar.get("type")),
 				"calendar": lines,  # type: ignore
 				"name": str(calendar.name),
-				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
 				"minimum_notice_in_seconds": cint(calendar.get("minimum_notice")),
 				"maximum_notice_in_seconds": cint(calendar.get("maximum_notice")),
 			}
@@ -2075,7 +2078,7 @@ def move_booking_with_event(doc, method):
 			msg=_("Would you like to move the associated resource bookings from {0} days ?").format(days),
 			title=_("Associated bookings"),
 			primary_action={
-				"server_action": "erpnext.venue.doctype.resource_booking.resource_booking.offset_linked_bookings",
+				"server_action": "bookings.bookings.doctype.resource_booking.resource_booking.offset_linked_bookings",
 				"args": {"event": doc.name, "offset": days},
 				"hide_on_success": True,
 				"label": _("Offset bookings"),
@@ -2083,11 +2086,16 @@ def move_booking_with_event(doc, method):
 		)
 
 
-def offset_linked_bookings(args):
-	parsed_args: dict = frappe.parse_json(args)  # type: ignore
-	event = parsed_args.get("event")
-	offset = parsed_args.get("offset") or 0
+@frappe.whitelist()
+def offset_linked_bookings(event: str | None = None, offset: int | str = 0):
+	"""Shift every booking linked to an event by `offset` days.
 
+	Called from the "Offset bookings" action of the message raised in `move_booking_with_event`,
+	so the arguments are the keys of that action's `args` dict.
+	"""
+	frappe.has_permission("Resource Booking", "write", throw=True)
+
+	offset = cint(offset)
 	if not event:
 		return
 
