@@ -136,7 +136,11 @@ def get_item_price_details(
 			currency=it_details.price_list_currency,
 		)
 	except Exception:
-		frappe.log_error(title="Failed to resolve Item price details")
+		frappe.log_error(
+			title="Failed to resolve Item price details",
+			reference_doctype="Item",
+			reference_name=item_code,
+		)
 		return None
 
 

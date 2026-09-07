@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from operator import itemgetter
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import frappe
 from erpnext import get_default_company
@@ -18,6 +19,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import (
 	get_booking_count,
 	get_calendar_resource,
 	get_resource_ids_for_planning,
+	offset_linked_bookings,
 )
 from bookings.tests.utils import BookingsTestSuite
 
@@ -1589,6 +1591,75 @@ class TestAvailability(BookingsTestSuite):
 		check("cal2", self.res.name, "Half-day")
 		check("cal3", self.res.name, "Day")
 		check("cal4", self.res.name, "Month")
+
+
+class TestOffsetLinkedBookings(BaseTestWithBookableItem):
+	"""The "Offset bookings" action raised when an Event is moved.
+
+	Regression: the action pointed at `erpnext.venue...`, a module path that no longer
+	exists, and the target was neither whitelisted nor callable with the arguments the
+	action sends — so the button could never do anything.
+	"""
+
+	def _make_event(self, starts_on):
+		return frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": f"_Test Offset Event {frappe.generate_hash(length=6)}",
+				"starts_on": starts_on,
+				"event_type": "Private",
+			}
+		).insert(ignore_permissions=True)
+
+	def test_action_target_is_whitelisted_and_resolvable(self):
+		method = "bookings.bookings.doctype.resource_booking.resource_booking.offset_linked_bookings"
+		self.assertIs(frappe.get_attr(method), offset_linked_bookings)
+		self.assertIn(offset_linked_bookings, frappe.whitelisted)
+
+	def test_action_declared_by_move_booking_with_event_matches_the_signature(self):
+		"""The `args` the action sends must be the parameters the method accepts."""
+		import inspect
+
+		dt_start = get_datetime("2026-06-24 09:00:00")
+		event = self._make_event(dt_start)
+		booking = self.makeBookingWithAutocleanup(
+			self.RESOURCE_1.name, dt_start, add_to_date(dt_start, hours=1)
+		)
+		booking.db_set("event", event.name)
+
+		# Go through a real save: `move_booking_with_event` compares against
+		# `get_doc_before_save()`, which only exists inside the save cycle.
+		messages = []
+		with patch.object(frappe, "msgprint", side_effect=lambda *a, **kw: messages.append(kw)):
+			event.starts_on = add_to_date(dt_start, days=3)
+			event.save()
+
+		actions = [m["primary_action"] for m in messages if m.get("primary_action")]
+		self.assertEqual(len(actions), 1, f"expected one offset prompt, got messages: {messages}")
+		action = actions[0]
+		self.assertEqual(
+			action["server_action"],
+			"bookings.bookings.doctype.resource_booking.resource_booking.offset_linked_bookings",
+		)
+		parameters = inspect.signature(offset_linked_bookings).parameters
+		for arg in action["args"]:
+			self.assertIn(arg, parameters)
+
+	def test_bookings_are_shifted_by_the_offset(self):
+		dt_start = get_datetime("2026-06-24 09:00:00")
+		dt_end = add_to_date(dt_start, hours=1)
+		event = self._make_event(dt_start)
+		booking = self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end)
+		booking.db_set("event", event.name)
+
+		offset_linked_bookings(event=event.name, offset=3)
+
+		booking.reload()
+		self.assertEqual(booking.starts_on, add_to_date(dt_start, days=3))
+		self.assertEqual(booking.ends_on, add_to_date(dt_end, days=3))
+
+	def test_unknown_event_is_a_no_op(self):
+		self.assertIsNone(offset_linked_bookings(event=None, offset=3))
 
 
 class TestMakeTransactions(BaseTestWithBookableItem):

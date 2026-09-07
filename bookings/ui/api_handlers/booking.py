@@ -222,7 +222,12 @@ def _iter_custom_fields(doc: ResourceBooking) -> Iterable[dict]:
 	except Exception:
 		if frappe.conf.developer_mode:
 			raise
-		frappe.log_error()
+		# A failing hook must not break the booking page, but it has to be traceable.
+		frappe.log_error(
+			title="bookings_ui_get_extra_fields hook failed",
+			reference_doctype=doc.doctype,
+			reference_name=doc.name,
+		)
 
 
 @frappe.whitelist(allow_guest=True)
