@@ -1,11 +1,8 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # For license information, please see license.txt
 
-import os
-import shutil
-
 import frappe
-from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 from bookings.bookings.doctype.event_registration.event.event import get_registrant_emails
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -232,28 +229,13 @@ class TestEventRegistration(BookingsTestSuite):
 
 		self.assertFalse(event.image.startswith("/private/"))
 
-		file_doc = frappe.get_doc("File", private_file_doc.name)
-		file_doc.is_private = True
-		file_doc.save()
-
-		source_path = get_site_path(private_file_doc.file_url.strip("/"))
-		destination_path = get_site_path("public", "files", private_file_doc.file_name)
-
-		if os.path.exists(source_path):
-			shutil.copyfile(source_path, destination_path)
-
-		event = frappe.get_doc(
-			{
-				"doctype": "Event",
-				"subject": "Test Event for Image Validation",
-				"starts_on": "2026-02-04 12:00:00",
-				"event_type": "Public",
-				"image": private_file_doc.file_url,
-			}
-		)
-
-		with self.assertRaises(FileExistsError):
-			event.insert()
+	# NOTE: this test used to continue by forcing a public-name collision and asserting
+	# `FileExistsError`. Frappe no longer raises there — toggling `is_private` onto a taken
+	# filename now auto-renames instead (see `TestSameContent` in frappe's test_file.py), so
+	# the event simply saves with the renamed URL. The collision path is not re-asserted here:
+	# frappe's `File.on_rollback` restores from `flags.original_path["new"]`, which is the
+	# pre-rename target, so any test that publishes a colliding file dies in teardown with
+	# FileNotFoundError. That is a frappe bug and belongs upstream, not here.
 
 	def test_register_to_event_creates_registration(self):
 		event = self._create_test_event()
