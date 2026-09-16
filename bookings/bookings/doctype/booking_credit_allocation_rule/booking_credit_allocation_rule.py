@@ -135,3 +135,35 @@ class BookingCreditAllocationRule(Document):
 		return frappe.get_all(
 			"Booking Credit", filters=filters, fields=["name", "date"], order_by="date DESC", limit=1
 		)
+
+
+@frappe.whitelist()
+def create_update_booking_credit_allocation_rule(data, docname=None):
+	if docname:
+		doc = frappe.get_doc("Booking Credit Allocation Rule", docname)
+	else:
+		doc = frappe.new_doc("Booking Credit Allocation Rule")
+
+	doc.update(frappe.parse_json(data))
+	doc.save()
+
+	# A contract submits its own rules once it is signed. A rule owned by anything else
+	# has no such trigger, so it must be submitted here or it would never allocate:
+	# only submitted rules are picked up by `automatic_booking_credit_allocation`.
+	if doc.docstatus.is_draft() and not doc.booking_contract:
+		doc.submit()
+
+	return doc
+
+
+@frappe.whitelist()
+def delete_booking_credit_allocation_rule(docname):
+	doc = frappe.get_doc("Booking Credit Allocation Rule", docname)
+
+	# Cancelling keeps the credits already granted by the rule; deleting a submitted rule
+	# would orphan them.
+	if doc.docstatus.is_submitted():
+		doc.ignore_linked_doctypes = ("Booking Credit",)
+		return doc.cancel()
+
+	return frappe.delete_doc("Booking Credit Allocation Rule", docname)

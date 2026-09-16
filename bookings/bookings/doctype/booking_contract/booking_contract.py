@@ -769,22 +769,3 @@ def update_contracts_status():
 			"Booking Contract", filters={"amended_contract": contract.name, "docstatus": 1}
 		):
 			frappe.db.set_value("Booking Contract", amemdment.name, "status", "Terminated")
-
-
-@frappe.whitelist()
-def create_update_booking_credit_allocation_rule(data, docname=None):
-	if docname:
-		doc = frappe.get_doc("Booking Credit Allocation Rule", docname)
-	else:
-		doc = frappe.new_doc("Booking Credit Allocation Rule")
-
-	parsed_data = frappe.parse_json(data)
-	doc.update(parsed_data)
-	doc.save()
-
-	return doc
-
-
-@frappe.whitelist()
-def delete_booking_credit_allocation_rule(docname):
-	return frappe.delete_doc("Booking Credit Allocation Rule", docname)
