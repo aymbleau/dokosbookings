@@ -96,9 +96,7 @@ bookings.BookingCreditAllocationRuleTable = class {
 				</div>
 			`;
 
-			if (this.frm.doc.docstatus == 0) {
-				card.appendChild(this.get_row_buttons(row));
-			}
+			card.appendChild(this.get_row_footer(row));
 
 			container.appendChild(card);
 		});
@@ -121,9 +119,19 @@ bookings.BookingCreditAllocationRuleTable = class {
 		this.content = outerContainer;
 	}
 
-	get_row_buttons(row) {
-		const buttons = document.createElement("div");
-		buttons.classList.add("flex", "p-1");
+	get_row_footer(row) {
+		const footer = document.createElement("div");
+		footer.classList.add("flex", "align-items-center", "p-1");
+
+		const rule_link = document.createElement("a");
+		rule_link.classList.add("text-muted", "small");
+		rule_link.href = frappe.utils.get_form_link("Booking Credit Allocation Rule", row.name);
+		rule_link.textContent = row.name;
+		footer.appendChild(rule_link);
+
+		if (this.frm.doc.docstatus != 0) {
+			return footer;
+		}
 
 		// A submitted rule is immutable: it can only be cancelled, not edited in place.
 		if (row.docstatus == 0) {
@@ -131,13 +139,30 @@ bookings.BookingCreditAllocationRuleTable = class {
 			edit_button.classList.add("ml-auto", "pricing-table-row-edit");
 			edit_button.innerHTML = frappe.utils.icon("es-line-edit");
 			edit_button.addEventListener("click", () => this.add_edit_row(row));
-			buttons.appendChild(edit_button);
+			footer.appendChild(edit_button);
 		}
 
 		const delete_button = document.createElement("div");
 		delete_button.classList.add("ml-auto", "ml-2", "pricing-table-row-delete");
 		delete_button.innerHTML = frappe.utils.icon("es-line-delete");
-		delete_button.addEventListener("click", () => {
+		delete_button.addEventListener("click", () => this.confirm_removal(row));
+		footer.appendChild(delete_button);
+
+		return footer;
+	}
+
+	// A submitted rule is cancelled rather than deleted, so say so: the credits it already
+	// granted are kept, and the rule itself stays on record.
+	confirm_removal(row) {
+		const message =
+			row.docstatus == 0
+				? __("Delete the allocation rule {0}?", [row.name])
+				: __(
+						"Cancel the allocation rule {0}? It will stop allocating credits. The credits already granted are kept.",
+						[row.name]
+				  );
+
+		frappe.confirm(message, () => {
 			frappe
 				.call({
 					method: "bookings.bookings.doctype.booking_credit_allocation_rule.booking_credit_allocation_rule.delete_booking_credit_allocation_rule",
@@ -145,9 +170,6 @@ bookings.BookingCreditAllocationRuleTable = class {
 				})
 				.then(() => this.refresh());
 		});
-		buttons.appendChild(delete_button);
-
-		return buttons;
 	}
 
 	get_primary_action() {
