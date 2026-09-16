@@ -247,6 +247,20 @@ async function setupContractTypeLinks(frm) {
 	}
 }
 
+const renderBoldTemplate = (template, values) => {
+	const element = document.createElement("div");
+	element.textContent = template;
+	values.forEach((_value, index) => {
+		element.innerHTML = element.innerHTML.replace(`{${index}}`, `<template class="t${index}"></template>`);
+	});
+	values.forEach((value, index) => {
+		const strong = document.createElement("strong");
+		strong.textContent = value;
+		element.querySelector(`template.t${index}`)?.replaceWith(strong);
+	});
+	return element;
+};
+
 class ResourcePricingTable {
 	constructor(opts) {
 		Object.assign(this, opts)
@@ -292,42 +306,21 @@ class ResourcePricingTable {
 			mainElement.classList.add("pricing-row-main");
 			container.appendChild(mainElement);
 
-			const titleTemplate = __("1 × {0} costs {1}");
-			const titleElement = document.createElement("div");
+			const rate = format_currency(row.rate, row.currency || frappe.boot.sysdefaults.currency);
+			const titleElement = renderBoldTemplate(__("1 × {0} costs {1}"), [__(row.uom), rate]);
 			titleElement.classList.add("pricing-row-title");
 			mainElement.append(titleElement);
-			titleElement.textContent = titleTemplate;
-			titleElement.innerHTML = titleElement.innerHTML.replace(
-				"{0}",
-				'<template class="t0"></template>'
-			);
-			titleElement.innerHTML = titleElement.innerHTML.replace(
-				"{1}",
-				'<template class="t1"></template>'
-			);
-			const uomEl = document.createElement("strong");
-			uomEl.textContent = __(row.uom);
-			titleElement.querySelector("template.t0")?.replaceWith(uomEl);
-			const priceEl = document.createElement("strong");
-			priceEl.textContent = format_currency(
-				row.rate,
-				row.currency || frappe.boot.sysdefaults.currency
-			);
-			titleElement.querySelector("template.t1")?.replaceWith(priceEl);
 
 			if (row.availability) {
-				const bodyTemplate = __("Availability: {0}");
-				const bodyElement = document.createElement("div");
-				bodyElement.classList.add("pricing-row-subtitle");
-				mainElement.append(bodyElement);
-				bodyElement.textContent = bodyTemplate;
-				bodyElement.innerHTML = bodyElement.innerHTML.replace(
-					"{0}",
-					"<template></template>"
-				);
-				const strong = document.createElement("strong");
-				strong.textContent = row.availability;
-				bodyElement.querySelector("template")?.replaceWith(strong);
+				const availabilityElement = renderBoldTemplate(__("Availability: {0}"), [row.availability]);
+				availabilityElement.classList.add("pricing-row-subtitle");
+				mainElement.append(availabilityElement);
+			}
+
+			if (row.price_list) {
+				const priceListElement = renderBoldTemplate(__("Price list: {0}"), [row.price_list]);
+				priceListElement.classList.add("pricing-row-subtitle");
+				mainElement.append(priceListElement);
 			}
 
 			const actionsElement = document.createElement("div");

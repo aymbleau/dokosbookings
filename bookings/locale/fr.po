@@ -4332,6 +4332,11 @@ msgstr "Prix"
 msgid "Price List"
 msgstr "Liste de prix"
 
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:321
+#, python-brace-format
+msgid "Price list: {0}"
+msgstr "Liste de prix : {0}"
+
 #. Label of the prices (Table) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/templates/generators/item/booking_resource_prices.html:89
