@@ -123,11 +123,12 @@ bookings.BookingCreditAllocationRuleTable = class {
 		const footer = document.createElement("div");
 		footer.classList.add("flex", "align-items-center", "p-1");
 
-		const rule_link = document.createElement("a");
-		rule_link.classList.add("text-muted", "small");
-		rule_link.href = frappe.utils.get_form_link("Booking Credit Allocation Rule", row.name);
-		rule_link.textContent = row.name;
-		footer.appendChild(rule_link);
+		const open_link = document.createElement("a");
+		open_link.classList.add("ml-auto", "btn-open", "no-decoration");
+		open_link.href = frappe.utils.get_form_link("Booking Credit Allocation Rule", row.name);
+		open_link.title = __("Open Link");
+		open_link.innerHTML = frappe.utils.icon("arrow-up-right", "sm");
+		footer.appendChild(open_link);
 
 		if (this.frm.doc.docstatus != 0) {
 			return footer;
@@ -136,14 +137,14 @@ bookings.BookingCreditAllocationRuleTable = class {
 		// A submitted rule is immutable: it can only be cancelled, not edited in place.
 		if (row.docstatus == 0) {
 			const edit_button = document.createElement("div");
-			edit_button.classList.add("ml-auto", "pricing-table-row-edit");
+			edit_button.classList.add("ml-2", "pricing-table-row-edit");
 			edit_button.innerHTML = frappe.utils.icon("es-line-edit");
 			edit_button.addEventListener("click", () => this.add_edit_row(row));
 			footer.appendChild(edit_button);
 		}
 
 		const delete_button = document.createElement("div");
-		delete_button.classList.add("ml-auto", "ml-2", "pricing-table-row-delete");
+		delete_button.classList.add("ml-2", "pricing-table-row-delete");
 		delete_button.innerHTML = frappe.utils.icon("es-line-delete");
 		delete_button.addEventListener("click", () => this.confirm_removal(row));
 		footer.appendChild(delete_button);
