@@ -57,7 +57,7 @@ bookings.BookingCreditAllocationRuleTable = class {
 					${frappe.utils.icon("calendar", "sm")}
 					<div>
 						<div class="info-label">${__("Booking Credit Type")}</div>
-						<div class="info-value">${row.booking_credit_type}</div>
+						<div class="info-value">${frappe.utils.escape_html(row.booking_credit_type)}</div>
 					</div>
 				</div>
 
