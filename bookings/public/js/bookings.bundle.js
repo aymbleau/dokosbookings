@@ -1,6 +1,7 @@
 import "./resources_editor";
 import "./services_editor";
 import "./linked_resources_editor";
+import "./booking_credit_allocation_rules";
 import "./sales_common";
 import "./calendar_pages/workspace_calendar";
 import "./widgets/booking_heatmap";
