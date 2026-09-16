@@ -43,6 +43,7 @@ doctype_js = {
 	"Google Calendar": "public/js/google_calendar.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Customer": "public/js/customer.js",
+	"Subscription": "public/js/subscription.js",
 }
 doctype_list_js = {
 	"Event": "public/js/event_list.js",
