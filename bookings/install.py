@@ -73,6 +73,7 @@ def get_custom_fields():
 	__ = _("Venue")
 	__ = _("Category")
 	__ = _("Grants Badge Type")
+	__ = _("Booking Credits")
 
 	custom_fields = {
 		"Quotation": [
@@ -153,6 +154,20 @@ def get_custom_fields():
 				"options": "Booking Contract",
 				"print_hide": 1,
 				"insert_after": "terms_and_conditions",
+			},
+			{
+				# The tab must land last: anchoring it to a named field splits whichever tab
+				# that field belongs to as soon as erpnext appends another one after it.
+				"fieldname": "booking_credits_tab",
+				"fieldtype": "Tab Break",
+				"label": "Booking Credits",
+				"insert_after": "append",
+			},
+			{
+				"fieldname": "booking_credits_html",
+				"fieldtype": "HTML",
+				"label": "Booking Credits",
+				"insert_after": "booking_credits_tab",
 			},
 		],
 		"Subscription Plan Detail": [
