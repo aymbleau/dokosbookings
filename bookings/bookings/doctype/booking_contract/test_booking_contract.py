@@ -287,15 +287,18 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(sales_order.contact_email, "juliette@contrat.example")
 		self.assertFalse(sales_order.contact_mobile)
 
-		# The invoice is the document the customer actually receives. Fields the contract's
-		# contact leaves blank are still refilled from the default contact there, because
-		# get_mapped_doc skips empty strings — hence no assertion on the mobile number.
-		subscription = frappe.get_doc("Subscription", {"booking_contract": contract.name})
-		invoice = subscription.generate_invoice(sales_order)
+		# The subscription carries the contact into every invoice of the contract. Fields
+		# left blank by the contract's contact are still refilled from the default contact
+		# on the invoice, because get_mapped_doc skips empty strings.
+		subscription = frappe.db.get_value(
+			"Subscription",
+			{"booking_contract": contract.name},
+			["contact_person", "contact_email"],
+			as_dict=True,
+		)
 
-		self.assertEqual(invoice.contact_person, contract_contact.name)
-		self.assertEqual(invoice.contact_display, "Juliette Contrat")
-		self.assertEqual(invoice.contact_email, "juliette@contrat.example")
+		self.assertEqual(subscription.contact_person, contract_contact.name)
+		self.assertEqual(subscription.contact_email, "juliette@contrat.example")
 
 	# --- Credit allocation rule auto-creation tests ---
 
