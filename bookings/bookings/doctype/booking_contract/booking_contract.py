@@ -4,6 +4,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
+from erpnext.accounts.party import complete_contact_details
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from frappe import _
 from frappe.model.docstatus import DocStatus
@@ -244,6 +245,21 @@ class BookingContract(WebsiteGenerator):
 		elif self.contract_end_date and getdate(self.contract_end_date) <= getdate(nowdate()):  # type: ignore
 			self.db_set("status", "Terminated")
 
+	def get_order_contact_details(self) -> dict[str, str]:
+		"""Contact fields for the orders generated from this contract.
+
+		Blank fields are returned as empty strings rather than left out: `set_missing_values`
+		completes the ones still unset from the customer's default contact, who is often
+		another person (#99). Contracts without a contact keep that fallback.
+		"""
+		if not self.contact_person:
+			return {}
+
+		contact_details = frappe._dict(contact_person=self.contact_person)
+		complete_contact_details(contact_details)
+
+		return {field: value or "" for field, value in contact_details.items()}
+
 	def create_sales_order(self):
 		if getdate(self.contract_end_date) < getdate(nowdate()):  # type: ignore
 			return
@@ -252,7 +268,7 @@ class BookingContract(WebsiteGenerator):
 
 		sales_order: SalesOrder = frappe.new_doc("Sales Order")  # type: ignore
 		sales_order.customer = self.customer
-		sales_order.contact_person = self.contact_person
+		sales_order.update(self.get_order_contact_details())
 		sales_order.delivery_date = self.amendment_start_date or self.contract_start_date
 		sales_order.recurrence_period = contract_type.billing_recurrence
 		sales_order.skip_delivery_note = True
