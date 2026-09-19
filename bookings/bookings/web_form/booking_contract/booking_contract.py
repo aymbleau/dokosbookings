@@ -28,6 +28,6 @@ def terminate_contract(contract, at_date: str | None = None):
 		if at_date >= min_termination_date:
 			termination_date = at_date
 
-	doc.terminate_contract(termination_date)
+	doc.terminate_contract(termination_date.isoformat())
 
 	return termination_date
