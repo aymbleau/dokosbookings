@@ -1,6 +1,8 @@
 # Copyright (c) 2024, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import erpnext
 import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
@@ -11,7 +13,9 @@ from bookings.bookings.doctype.booking_contract.booking_contract import update_c
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	automatic_booking_credit_allocation,
 )
+from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.tests.utils import BookingsTestSuite
+from bookings.ui.api_handlers.contract import get_minimum_termination_date
 
 test_dependencies = ["Item", "Customer"]
 
@@ -697,29 +701,112 @@ class TestBookingContract(BookingsTestSuite):
 		open_ended = self._create_contract_directly(fixed_duration=0, minimum_duration=0)
 		self.assertTrue(make_rule(open_ended).credits_are_due())
 
-	def test_min_termination_date_within_minimum_duration(self):
-		start = add_months(nowdate(), -3)
-		contract = self._create_contract_directly(
-			contract_start_date=start,
-			contract_end_date=None,
-			fixed_duration=0,
+	def test_minimum_termination_date_boundaries(self):
+		# Start, minimum months, notice months, request date, inclusive termination date.
+		cases = [
+			("2025-09-28", 3, 1, "2025-10-10", "2025-12-27"),
+			("2025-09-28", 3, 1, "2025-12-10", "2026-01-10"),
+			("2025-09-28", 3, 1, "2026-01-10", "2026-02-10"),
+			("2025-09-28", 0, 1, "2025-10-10", "2025-11-10"),
+			("2025-09-28", 3, 0, "2025-10-10", "2025-12-27"),
+			("2025-09-28", 0, 0, "2025-10-10", "2025-10-10"),
+			("2025-09-28", 3, 0, "2026-01-10", "2026-01-10"),
+			("2025-09-28", 3, 1, "2025-11-27", "2025-12-27"),
+			("2025-09-28", 3, 0, "2025-12-27", "2025-12-27"),
+			("2025-01-31", 1, 0, "2025-02-01", "2025-02-27"),
+			("2024-01-31", 1, 0, "2024-02-01", "2024-02-28"),
+			("2024-02-29", 12, 0, "2024-03-01", "2025-02-27"),
+			("2023-09-28", 0, 1, "2024-01-31", "2024-02-29"),
+			("2024-09-28", 0, 1, "2025-01-31", "2025-02-28"),
+		]
+		for start, minimum, notice, request_date, expected in cases:
+			with self.subTest(start=start, minimum=minimum, notice=notice, request_date=request_date):
+				contract = frappe.new_doc("Booking Contract")
+				contract.update(
+					dict(
+						contract_start_date=start,
+						minimum_duration=minimum,
+						prior_notice=notice,
+						fixed_duration=0,
+					)
+				)
+				with patch.dict(frappe.flags, current_date=request_date):
+					self.assertEqual(contract.get_minimum_termination_date(), getdate(expected))
+					self.assertEqual(contract.get_termination_date(), getdate(expected))
+
+	def test_fixed_duration_termination_date_preserved(self):
+		contract = frappe.new_doc("Booking Contract")
+		contract.update(
+			dict(
+				fixed_duration=1,
+				contract_start_date="2025-09-28",
+				contract_end_date="2026-09-27",
+				minimum_duration=3,
+				prior_notice=1,
+			)
 		)
+		with patch.dict(frappe.flags, current_date="2025-10-10"):
+			self.assertEqual(getdate(contract.get_termination_date()), getdate("2026-09-27"))
 
-		min_date = contract.get_minimum_termination_date()
-		# minimum_duration=6, so min date >= start + 6 months
-		self.assertGreaterEqual(getdate(min_date), getdate(add_months(start, 6)))
-
-	def test_min_termination_date_notice_applies_after_minimum(self):
-		start = add_months(nowdate(), -7)
+	def _create_monthly_termination_contract(self):
+		frappe.db.set_value("Customer", "_Test Customer", "default_currency", "EUR")
+		period = frappe.get_doc("Recurrence Period", "Monthly")
+		period.generate_invoice_at_period_start = 1
+		period.save()
+		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+		contract_type.update(dict(fixed_duration=0, minimum_duration=3, prior_notice=1))
+		contract_type.save()
 		contract = self._create_contract_directly(
-			contract_start_date=start,
-			contract_end_date=None,
-			fixed_duration=0,
+			contract_start_date="2025-09-28", fixed_duration=0, minimum_duration=3, recurring_rate=300
 		)
+		contract.submit()
+		contract.validate_contract()
+		return contract
 
-		min_date = contract.get_minimum_termination_date()
-		# We're past minimum_duration (7 > 6), so prior_notice (1 month) applies from today
-		self.assertGreaterEqual(getdate(min_date), getdate(add_months(nowdate(), 1)))
+	def test_portal_termination_cancels_subscription_at_calculated_date(self):
+		with patch.dict(frappe.flags, current_date="2025-09-28"):
+			contract = self._create_monthly_termination_contract()
+		with patch.dict(frappe.flags, current_date="2025-10-10"):
+			with patch(
+				"bookings.ui.utils.get_party",
+				return_value=frappe.get_doc("Customer", contract.customer),
+			):
+				self.assertEqual(get_minimum_termination_date(contract.name), getdate("2025-12-27"))
+			# The portal clamps an earlier requested date to the shared minimum.
+			self.assertEqual(terminate_contract(contract.name, "2025-12-01"), getdate("2025-12-27"))
+		contract.reload()
+		self.assertEqual(contract.contract_end_date, getdate("2025-12-27"))
+		self.assertTrue(contract.termination_requested)
+		subscription = frappe.get_doc("Subscription", {"booking_contract": contract.name})
+		self.assertEqual(subscription.cancellation_date, getdate("2025-12-27"))
+		self._assert_final_monthly_order(subscription)
+
+	def _assert_final_monthly_order(self, subscription):
+		for billing_date in ("2025-10-28", "2025-11-28"):
+			with patch.dict(frappe.flags, current_date=billing_date):
+				subscription.process()
+		orders = frappe.get_all(
+			"Sales Order",
+			filters={"subscription": subscription.name},
+			fields=["name", "from_date", "to_date", "currency", "net_total"],
+			order_by="from_date",
+		)
+		self.assertEqual(len(orders), 3)
+		self.assertEqual(orders[-1].from_date, getdate("2025-11-28"))
+		self.assertEqual(orders[-1].to_date, getdate("2025-12-27"))
+		self.assertEqual(orders[-1].currency, "EUR")
+		self.assertEqual(orders[-1].net_total, 300)
+		with patch.dict(frappe.flags, current_date="2025-12-28"):
+			subscription.process()
+		self.assertEqual(
+			frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name},
+				fields=["name", "from_date", "to_date", "currency", "net_total"],
+				order_by="from_date",
+			),
+			orders,
+		)
 
 	# --- Additional recurring items (issue #144) ---
 
