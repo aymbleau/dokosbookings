@@ -243,6 +243,63 @@ class TestBookingContract(BookingsTestSuite):
 		)
 		self.assertEqual(contact_person, secondary_contact.name)
 
+	def test_contract_contact_details_propagated_to_sales_order(self):
+		"""
+		Follow-up to #99: keeping contact_person is not enough. set_missing_values
+		completes every contact field left blank from the customer's default contact,
+		so the order ends up showing another person's name, email and mobile number.
+		"""
+		# The customer's default contact — give it a mobile number, so a leak shows up on
+		# the order instead of being hidden by an empty field.
+		default_contact = frappe.db.get_value("Contact", {"email_id": "jean@dupond.com"}, "name")
+		self.assertTrue(default_contact, "the default contact fixture is missing")
+		frappe.db.set_value("Contact", default_contact, "mobile_no", "+32470000000")
+
+		contract_contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Juliette",
+				"last_name": "Contrat",
+				"email_ids": [
+					{"email_id": "juliette@contrat.example", "is_primary": 1, "doctype": "Contact Email"}
+				],
+				"is_primary_contact": 0,
+				"links": [
+					{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
+				],
+			}
+		)
+		contract_contact.insert(ignore_if_duplicate=True)
+
+		contract = self._create_contract_directly(
+			contact_person=contract_contact.name,
+			email="juliette@contrat.example",
+			recurring_rate=100,
+			contract_start_date=nowdate(),
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		sales_order = frappe.get_doc("Sales Order", {"booking_contract": contract.name})
+
+		self.assertEqual(sales_order.contact_person, contract_contact.name)
+		self.assertEqual(sales_order.contact_display, "Juliette Contrat")
+		self.assertEqual(sales_order.contact_email, "juliette@contrat.example")
+		self.assertFalse(sales_order.contact_mobile)
+
+		# The subscription carries the contact into every invoice of the contract. Fields
+		# left blank by the contract's contact are still refilled from the default contact
+		# on the invoice, because get_mapped_doc skips empty strings.
+		subscription = frappe.db.get_value(
+			"Subscription",
+			{"booking_contract": contract.name},
+			["contact_person", "contact_email"],
+			as_dict=True,
+		)
+
+		self.assertEqual(subscription.contact_person, contract_contact.name)
+		self.assertEqual(subscription.contact_email, "juliette@contrat.example")
+
 	# --- Credit allocation rule auto-creation tests ---
 
 	def test_credit_rules_created_from_contract_type(self):
