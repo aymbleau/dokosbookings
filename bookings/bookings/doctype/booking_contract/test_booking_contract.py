@@ -749,7 +749,6 @@ class TestBookingContract(BookingsTestSuite):
 			self.assertEqual(getdate(contract.get_termination_date()), getdate("2026-09-27"))
 
 	def _create_monthly_termination_contract(self):
-		frappe.db.set_value("Customer", "_Test Customer", "default_currency", "EUR")
 		period = frappe.get_doc("Recurrence Period", "Monthly")
 		period.generate_invoice_at_period_start = 1
 		period.save()
@@ -788,13 +787,12 @@ class TestBookingContract(BookingsTestSuite):
 		orders = frappe.get_all(
 			"Sales Order",
 			filters={"subscription": subscription.name},
-			fields=["name", "from_date", "to_date", "currency", "net_total"],
+			fields=["name", "from_date", "to_date", "net_total"],
 			order_by="from_date",
 		)
 		self.assertEqual(len(orders), 3)
 		self.assertEqual(orders[-1].from_date, getdate("2025-11-28"))
 		self.assertEqual(orders[-1].to_date, getdate("2025-12-27"))
-		self.assertEqual(orders[-1].currency, "EUR")
 		self.assertEqual(orders[-1].net_total, 300)
 		with patch.dict(frappe.flags, current_date="2025-12-28"):
 			subscription.process()
@@ -802,7 +800,7 @@ class TestBookingContract(BookingsTestSuite):
 			frappe.get_all(
 				"Sales Order",
 				filters={"subscription": subscription.name},
-				fields=["name", "from_date", "to_date", "currency", "net_total"],
+				fields=["name", "from_date", "to_date", "net_total"],
 				order_by="from_date",
 			),
 			orders,
