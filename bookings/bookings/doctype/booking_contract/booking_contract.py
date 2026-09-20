@@ -489,15 +489,13 @@ class BookingContract(WebsiteGenerator):
 		return self.get_minimum_termination_date()
 
 	def get_minimum_termination_date(self):
-		minimum_termination_date = max(
-			add_months(getdate(self.contract_start_date), self.minimum_duration), getdate(nowdate())
+		"""Return the inclusive end date, allowing notice during the minimum duration."""
+		today = getdate(nowdate())
+		return max(
+			add_days(add_months(getdate(self.contract_start_date), self.minimum_duration), -1),
+			add_months(today, self.prior_notice),
+			today,
 		)
-		if self.prior_notice:
-			if minimum_termination_date >= add_months(getdate(nowdate()), self.prior_notice):
-				return minimum_termination_date
-			return add_months(minimum_termination_date, self.prior_notice)
-
-		return minimum_termination_date
 
 	@frappe.whitelist()
 	def terminate_contract(self, termination_date: str):

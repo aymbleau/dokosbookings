@@ -17,7 +17,7 @@ def get_context(context):
 
 
 @frappe.whitelist()
-def terminate_contract(contract, at_date: str | None = None):
+def terminate_contract(contract: str, at_date: str | None = None):
 	doc = frappe.get_doc("Booking Contract", contract)
 
 	min_termination_date = doc.get_minimum_termination_date()
@@ -28,6 +28,6 @@ def terminate_contract(contract, at_date: str | None = None):
 		if at_date >= min_termination_date:
 			termination_date = at_date
 
-	doc.terminate_contract(termination_date)
+	doc.terminate_contract(termination_date.isoformat())
 
 	return termination_date
