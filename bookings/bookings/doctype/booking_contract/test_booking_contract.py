@@ -68,11 +68,13 @@ class TestBookingContract(BookingsTestSuite):
 
 		super().setUp()
 
-	def _create_booking_sales_order(self, rate=None):
+	def _create_booking_sales_order(self, rate=None, delivery_date=None):
 		"""Create and submit a sales order with a recurring booking item."""
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.delivery_date = delivery_date or add_days(nowdate(), 10)
+		if delivery_date:
+			sales_order.transaction_date = delivery_date
 		sales_order.append(
 			"items",
 			{
@@ -106,6 +108,54 @@ class TestBookingContract(BookingsTestSuite):
 		contract = frappe.get_doc(defaults)
 		contract.insert(ignore_permissions=True)
 		return contract
+
+	def _amend_open_ended_contract(self):
+		"""Open-ended contract amended in 30 days: returns (contract, original subscription, amendment start)."""
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Non-Fixed Amendable Booking",
+				"contract_template": "Lorem Ipsum {{ doc.name }}",
+				"amendment_template": "Avenant {{ doc.name }}",
+				"fixed_duration": 0,
+				"minimum_duration": 0,
+				"prior_notice": 1,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		contract = self._create_contract_directly(
+			contract_type="Non-Fixed Amendable Booking",
+			fixed_duration=0,
+			minimum_duration=0,
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		original_so = frappe.db.get_value("Sales Order", {"booking_contract": contract.name})
+		original_subscription = frappe.get_doc(
+			"Subscription", frappe.db.get_value("Sales Order", original_so, "subscription")
+		)
+		# Precondition: open-ended subscription has no cancellation_date
+		self.assertIsNone(original_subscription.cancellation_date)
+
+		# Build the amendment the way the desk "Amend" button does (copy_doc with
+		# amended_contract set), changing the additional items. before_insert resets the
+		# signature/status/contract fields, so only the amendment fields need setting here.
+		amendment_start = add_days(nowdate(), 30)
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = amendment_start
+		amendment.additional_items = []
+		amendment.append("additional_items", {"item_code": "_Test Annex Parking", "qty": 1, "rate": 50})
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		return contract, original_subscription, amendment_start
 
 	def test_contract_creation_from_sales_order(self):
 		sales_order = self._create_booking_sales_order()
@@ -168,20 +218,7 @@ class TestBookingContract(BookingsTestSuite):
 		Issue #100: Terminating a non-fixed-duration contract should cancel
 		linked subscriptions even when subscription.cancellation_date is None.
 		"""
-		# Must be created here, not in setUp: validate_subscription_creation picks
-		# the first matching contract type, and this would shadow "Monthly Office Booking"
-		frappe.get_doc(
-			{
-				"doctype": "Booking Contract Type",
-				"contract_type": "Non-Fixed Duration Booking",
-				"contract_template": "Lorem Ipsum {{ doc.name }}",
-				"fixed_duration": 0,
-				"minimum_duration": 3,
-				"prior_notice": 1,
-				"recurring_billing_item": "_Test Booking Item",
-				"billing_recurrence": "Monthly",
-			}
-		).insert(ignore_if_duplicate=True)
+		_ensure_non_fixed_duration_contract_type()
 
 		sales_order = self._create_booking_sales_order()
 
@@ -198,6 +235,115 @@ class TestBookingContract(BookingsTestSuite):
 
 		subscription.reload()
 		self.assertEqual(getdate(subscription.cancellation_date), getdate(termination_date))
+
+	# --- Termination cancellation tests ---
+
+	def test_cancel_termination_restores_end_date_and_allows_new_termination(self):
+		sales_order = self._create_booking_sales_order()
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		original_end_date = getdate(contract.contract_end_date)
+
+		contract.terminate_contract(add_months(nowdate(), 4))
+		contract.reload()
+		contract.cancel_termination()
+
+		contract.reload()
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertFalse(contract.termination_requested)
+		self.assertEqual(getdate(contract.contract_end_date), original_end_date)
+		self.assertEqual(getdate(subscription.cancellation_date), original_end_date)
+
+		new_termination_date = add_months(nowdate(), 5)
+		contract.terminate_contract(new_termination_date)
+
+		subscription.reload()
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(new_termination_date))
+
+	def test_cancel_termination_of_open_ended_contract(self):
+		_ensure_non_fixed_duration_contract_type()
+		sales_order = self._create_booking_sales_order()
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+
+		contract.terminate_contract(add_months(nowdate(), 4))
+		contract.reload()
+		contract.cancel_termination()
+
+		contract.reload()
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertIsNone(contract.contract_end_date)
+		self.assertIsNone(subscription.cancellation_date)
+
+	def test_cancel_termination_keeps_subscription_ended_by_amendment(self):
+		contract, original_subscription, amendment_start = self._amend_open_ended_contract()
+		amendment_subscription = frappe.get_value(
+			"Subscription",
+			{"booking_contract": contract.name, "name": ("!=", original_subscription.name)},
+			"name",
+		)
+
+		contract.reload()
+		contract.terminate_contract(add_months(nowdate(), 5))
+		contract.reload()
+		contract.cancel_termination()
+
+		original_subscription.reload()
+		self.assertEqual(
+			getdate(original_subscription.cancellation_date), getdate(add_days(amendment_start, -1))
+		)
+		self.assertIsNone(frappe.db.get_value("Subscription", amendment_subscription, "cancellation_date"))
+
+	def test_cancel_termination_on_the_day_an_amendment_ended_the_original_subscription(self):
+		contract, original_subscription, amendment_start = self._amend_open_ended_contract()
+		original_end = add_days(amendment_start, -1)
+
+		contract.reload()
+		contract.terminate_contract(original_end)
+		contract.reload()
+		contract.cancel_termination()
+
+		original_subscription.reload()
+		self.assertEqual(getdate(original_subscription.cancellation_date), getdate(original_end))
+
+	def test_cancel_termination_within_ongoing_period_ordered_in_full(self):
+		# The originating sales order bills the whole period before the termination shortens it
+		sales_order = self._create_booking_sales_order(delivery_date=add_days(nowdate(), -10))
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		original_end_date = getdate(contract.contract_end_date)
+
+		contract.terminate_contract(add_days(nowdate(), 5))
+		contract.reload()
+		contract.cancel_termination()
+
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertEqual(getdate(subscription.cancellation_date), original_end_date)
+
+	def test_cancel_termination_refused_when_period_ordered_up_to_termination(self):
+		sales_order = self._create_booking_sales_order()
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+
+		# The originating order bills the first period, so move on to the second one, which is
+		# only ordered once the termination has shortened it
+		self.addCleanup(setattr, frappe.flags, "current_date", None)
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, 3)
+		termination_date = str(add_days(frappe.flags.current_date, 5))
+		contract.terminate_contract(termination_date)
+		subscription.reload()
+		subscription.process()
+		self.assertEqual(
+			frappe.db.get_value("Sales Order", subscription.get_state_value("sales_order"), "to_date"),
+			getdate(termination_date),
+		)
+
+		contract.reload()
+		self.assertRaisesRegex(
+			frappe.ValidationError, subscription.get_state_value("sales_order"), contract.cancel_termination
+		)
+		self.assertTrue(frappe.db.get_value("Booking Contract", contract.name, "termination_requested"))
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
+			getdate(termination_date),
+		)
 
 	# --- Contract status scheduler tests ---
 
@@ -903,49 +1049,7 @@ class TestBookingContract(BookingsTestSuite):
 		which silently excludes the NULL cancellation_date of open-ended
 		subscriptions.
 		"""
-		frappe.get_doc(
-			{
-				"doctype": "Booking Contract Type",
-				"contract_type": "Non-Fixed Amendable Booking",
-				"contract_template": "Lorem Ipsum {{ doc.name }}",
-				"amendment_template": "Avenant {{ doc.name }}",
-				"fixed_duration": 0,
-				"minimum_duration": 0,
-				"prior_notice": 1,
-				"recurring_billing_item": "_Test Booking Item",
-				"billing_recurrence": "Monthly",
-			}
-		).insert(ignore_if_duplicate=True)
-
-		contract = self._create_contract_directly(
-			contract_type="Non-Fixed Amendable Booking",
-			fixed_duration=0,
-			minimum_duration=0,
-			contract_start_date=add_months(nowdate(), -2),
-			recurring_rate=100,
-		)
-		contract.submit()
-		contract.validate_contract()
-
-		original_so = frappe.db.get_value("Sales Order", {"booking_contract": contract.name})
-		original_subscription = frappe.get_doc(
-			"Subscription", frappe.db.get_value("Sales Order", original_so, "subscription")
-		)
-		# Precondition: open-ended subscription has no cancellation_date
-		self.assertIsNone(original_subscription.cancellation_date)
-
-		# Build the amendment the way the desk "Amend" button does (copy_doc with
-		# amended_contract set), changing the additional items. before_insert resets the
-		# signature/status/contract fields, so only the amendment fields need setting here.
-		amendment_start = add_days(nowdate(), 30)
-		amendment = frappe.copy_doc(contract)
-		amendment.amended_contract = contract.name
-		amendment.amendment_start_date = amendment_start
-		amendment.additional_items = []
-		amendment.append("additional_items", {"item_code": "_Test Annex Parking", "qty": 1, "rate": 50})
-		amendment.insert(ignore_permissions=True)
-		amendment.submit()
-		amendment.validate_contract()
+		contract, original_subscription, amendment_start = self._amend_open_ended_contract()
 
 		# The original subscription must now be cancelled the day before the amendment starts.
 		original_subscription.reload()
@@ -1079,6 +1183,23 @@ def _clear_contract_type_credit_rules(contract_type):
 		contract_type.save()
 	except frappe.DoesNotExistError:
 		pass
+
+
+def _ensure_non_fixed_duration_contract_type():
+	# Must be created in the test, not in setUp: validate_subscription_creation picks
+	# the first matching contract type, and this would shadow "Monthly Office Booking"
+	frappe.get_doc(
+		{
+			"doctype": "Booking Contract Type",
+			"contract_type": "Non-Fixed Duration Booking",
+			"contract_template": "Lorem Ipsum {{ doc.name }}",
+			"fixed_duration": 0,
+			"minimum_duration": 3,
+			"prior_notice": 1,
+			"recurring_billing_item": "_Test Booking Item",
+			"billing_recurrence": "Monthly",
+		}
+	).insert(ignore_if_duplicate=True)
 
 
 def _ensure_booking_credit_type(label):
