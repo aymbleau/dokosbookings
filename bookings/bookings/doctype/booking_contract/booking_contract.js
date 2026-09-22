@@ -212,6 +212,11 @@ frappe.ui.form.on("Booking Contract", {
 					fieldtype: 'Date',
 					reqd: 1,
 					default: res.message
+				},
+				{
+					fieldname: 'prorate_last_invoice',
+					label: __('Prorate last invoice'),
+					fieldtype: 'Check'
 				}
 			],
 			function(data) {
@@ -219,7 +224,8 @@ frappe.ui.form.on("Booking Contract", {
 					method: "terminate_contract",
 					doc: frm.doc,
 					args: {
-						termination_date: data.termination_date
+						termination_date: data.termination_date,
+						prorate_last_invoice: data.prorate_last_invoice
 					}
 				}).then(r => {
 					if (!r.exc) {
