@@ -491,7 +491,7 @@ class BookingContract(WebsiteGenerator):
 		return minimum_termination_date
 
 	@frappe.whitelist()
-	def terminate_contract(self, termination_date: str):
+	def terminate_contract(self, termination_date: str, prorate_last_invoice: bool = False):
 		if not termination_date:
 			return
 
@@ -514,7 +514,9 @@ class BookingContract(WebsiteGenerator):
 			if not subscription.cancellation_date or getdate(subscription.cancellation_date) > getdate(termination_date):
 				subscription_doc = frappe.get_doc("Subscription", subscription.name)
 				subscription_doc.cancel_subscription(
-					**{"cancellation_date": termination_date, "ignore_permissions": True}
+					cancellation_date=termination_date,
+					prorate_last_invoice=prorate_last_invoice,
+					ignore_permissions=True,
 				)
 
 		self.set_status()
