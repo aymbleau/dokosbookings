@@ -5,7 +5,7 @@ import erpnext
 import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.tests.utils import make_test_objects
-from frappe.utils import add_days, add_months, getdate, nowdate
+from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
 from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
 from bookings.bookings.doctype.booking_credit.booking_credit import (
@@ -63,7 +63,7 @@ class TestBookingContract(BookingsTestSuite):
 
 		super().setUp()
 
-	def _create_booking_sales_order(self):
+	def _create_booking_sales_order(self, rate=None):
 		"""Create and submit a sales order with a recurring booking item."""
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
@@ -75,6 +75,7 @@ class TestBookingContract(BookingsTestSuite):
 				"qty": 1,
 				"uom": "Unit",
 				"description": "Test Item",
+				"rate": rate,
 			},
 		)
 		sales_order.insert()
@@ -129,6 +130,34 @@ class TestBookingContract(BookingsTestSuite):
 
 		subscription.reload()
 		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15)))
+		self.assertFalse(subscription.prorate_last_invoice)
+
+	def test_prorated_contract_termination(self):
+		"""The period cut short by the termination is billed only for the days it covers."""
+		sales_order = self._create_booking_sales_order(rate=300)
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		last_period_start = add_months(sales_order.from_date, 1)
+		last_period_days = date_diff(add_months(last_period_start, 1), last_period_start)
+		termination_date = str(add_days(last_period_start, 14))
+
+		contract.terminate_contract(termination_date, prorate_last_invoice=True)
+
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		day = getdate(nowdate())
+		while subscription.status != "Cancelled" and day <= getdate(termination_date):
+			with patch.dict(frappe.flags, current_date=day):
+				subscription.reload()
+				subscription.process()
+			day = add_days(day, 1)
+
+		last_order = frappe.get_all(
+			"Sales Order",
+			filters={"subscription": subscription.name, "from_date": last_period_start},
+			fields=["to_date", "net_total"],
+		)
+		self.assertEqual(len(last_order), 1)
+		self.assertEqual(getdate(last_order[0].to_date), getdate(termination_date))
+		self.assertAlmostEqual(last_order[0].net_total, 300 * 15 / last_period_days, delta=0.01)
 
 	def test_non_fixed_duration_contract_termination(self):
 		"""
