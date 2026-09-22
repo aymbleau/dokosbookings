@@ -522,6 +522,43 @@ class BookingContract(WebsiteGenerator):
 		self.set_status()
 		self.terminate_amendments()
 
+	@frappe.whitelist()
+	def cancel_termination(self):
+		self.check_permission("write")
+		if not self.termination_requested or getdate(self.contract_end_date) < getdate(nowdate()):
+			frappe.throw(_("This contract has no pending termination"))
+
+		# Each amendment ends the previous subscription and creates the next one, so only the newest
+		# is still running: the others were ended by an amendment, not by the termination
+		live_subscription = frappe.get_all(
+			"Subscription",
+			filters={"booking_contract": self.name},
+			fields=["name", "cancellation_date"],
+			order_by="creation desc",
+			limit=1,
+		)
+		terminated_subscriptions = [
+			s.name
+			for s in live_subscription
+			if s.cancellation_date and getdate(s.cancellation_date) == getdate(self.contract_end_date)
+		]
+
+		# The subscription refuses to resume a period already ordered up to the termination date:
+		# the contract must then stay terminated too, whoever the caller is
+		frappe.db.savepoint("cancel_termination")
+		try:
+			# Restored first: a fixed-duration subscription takes its cancellation date from the contract
+			self.db_set({"contract_end_date": self.initial_contract_end_date, "termination_requested": False})
+			for subscription in terminated_subscriptions:
+				subscription_doc: Subscription = frappe.get_doc("Subscription", subscription)
+				subscription_doc.flags.ignore_permissions = True
+				subscription_doc.restart_subscription()
+		except Exception:
+			frappe.db.rollback(save_point="cancel_termination")
+			raise
+
+		self.terminate_amendments()
+
 	def link_customer_and_user(self, user):
 		if not frappe.db.exists("User", user):
 			return
