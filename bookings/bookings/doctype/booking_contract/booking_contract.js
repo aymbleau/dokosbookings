@@ -240,6 +240,26 @@ frappe.ui.form.on("Booking Contract", {
 		})
 	},
 
+	cancel_termination(frm) {
+		frappe.confirm(
+			__("Cancel the termination scheduled on {0}? The contract will resume its original term.", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]),
+			() => {
+				frappe.call({
+					method: "cancel_termination",
+					doc: frm.doc
+				}).then(r => {
+					if (!r.exc) {
+						frappe.show_alert({
+							message: __("Termination cancelled"),
+							indicator: "green"
+						})
+						frm.reload_doc()
+					}
+				})
+			}
+		)
+	},
+
 	amend_contract(frm) {
 		const onload = (doc) => {
 			doc.amended_contract = frm.doc.name;
@@ -291,9 +311,15 @@ frappe.ui.form.on("Booking Contract", {
 				frm.trigger("amend_contract")
 			})
 
-			frm.page.add_action_item(__('Terminate contract'), () => {
-				frm.trigger("terminate_contract")
-			})
+			if (frm.doc.termination_requested) {
+				frm.page.add_action_item(__('Cancel termination'), () => {
+					frm.trigger("cancel_termination")
+				})
+			} else {
+				frm.page.add_action_item(__('Terminate contract'), () => {
+					frm.trigger("terminate_contract")
+				})
+			}
 		}
 
 		if (["Pending", "Pending Signature"].includes(frm.doc.status)){
