@@ -513,6 +513,7 @@ class BookingContract(WebsiteGenerator):
 			# Non-fixed-duration subscriptions have no cancellation_date and must also be cancelled
 			if not subscription.cancellation_date or getdate(subscription.cancellation_date) > getdate(termination_date):
 				subscription_doc = frappe.get_doc("Subscription", subscription.name)
+				subscription_doc.flags.booking_contract_termination = True
 				subscription_doc.cancel_subscription(
 					cancellation_date=termination_date,
 					prorate_last_invoice=prorate_last_invoice,
@@ -552,6 +553,7 @@ class BookingContract(WebsiteGenerator):
 			for subscription in terminated_subscriptions:
 				subscription_doc: Subscription = frappe.get_doc("Subscription", subscription)
 				subscription_doc.flags.ignore_permissions = True
+				subscription_doc.flags.booking_contract_termination = True
 				subscription_doc.restart_subscription()
 		except Exception:
 			frappe.db.rollback(save_point="cancel_termination")
@@ -741,12 +743,38 @@ def link_credit_allocation_rules_to_subscription(booking_contract, subscription)
 
 
 def on_subscription_validation(doc, method):
+	validate_cancellation_set_by_contract(doc)
+
 	if not doc.flags.booking_contract_amendment:
 		if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
 			end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
 			doc.cancellation_date = end_date
 	else:
 		validate_subscription_cancellation(doc)
+
+
+def validate_cancellation_set_by_contract(doc):
+	# A submitted contract and its subscription must end together: stopping or resuming the
+	# subscription on its own bills a terminated contract, or ends a running one. Subscriptions
+	# without a contract, or whose contract was cancelled, stay free to stop and resume.
+	if doc.is_new() or doc.flags.booking_contract_amendment or doc.flags.booking_contract_termination:
+		return
+
+	if (
+		not doc.booking_contract
+		or frappe.db.get_value("Booking Contract", doc.booking_contract, "docstatus") != 1
+	):
+		return
+
+	previous = doc.get_doc_before_save()
+	previous_date = getdate(previous.cancellation_date) if previous and previous.cancellation_date else None
+	new_date = getdate(doc.cancellation_date) if doc.cancellation_date else None
+	if previous_date != new_date:
+		frappe.throw(
+			_(
+				"Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
+			).format(doc.name, doc.booking_contract)
+		)
 
 
 def validate_subscription_cancellation(doc):
