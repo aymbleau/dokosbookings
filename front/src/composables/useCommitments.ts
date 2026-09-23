@@ -20,8 +20,8 @@ export function useCommitmentsLabel() {
   const res = useCommitmentsSummary();
   return computed(() => {
     const { contracts, subscriptions } = res.data || {};
-    if (contracts && subscriptions) return "Contrats et abonnements";
-    if (subscriptions) return "Abonnements";
-    return "Contrats";
+    if (contracts && subscriptions) return __("Contracts and subscriptions");
+    if (subscriptions) return __("Subscriptions");
+    return __("Contracts");
   });
 }

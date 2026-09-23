@@ -30,19 +30,18 @@ const contracts = computed(() =>
 );
 
 function getNotice(doc: any) {
-  if (isSignable(doc)) return { label: "À signer", tone: "orange" as const };
-  if (doc.termination_requested) return { label: "Résilié", tone: "gray" as const };
+  if (isSignable(doc)) return { label: __("To sign"), tone: "orange" as const };
+  if (doc.termination_requested) {
+    return { label: __("Terminated", null, "Contract or subscription badge"), tone: "gray" as const };
+  }
 }
 
 function getDescription(doc: any) {
-  if (isSignable(doc)) return "En attente de votre signature.";
-  if (doc.termination_requested) {
-    return `Se termine le ${formatDateWithYear(doc.contract_end_date)}.`;
-  }
-  const since = `Depuis le ${formatDateWithYear(doc.contract_start_date)}`;
-  return doc.contract_end_date
-    ? `${since}, jusqu'au ${formatDateWithYear(doc.contract_end_date)}.`
-    : `${since}.`;
+  const start = formatDateWithYear(doc.contract_start_date);
+  const end = formatDateWithYear(doc.contract_end_date);
+  if (isSignable(doc)) return __("Awaiting your signature.");
+  if (doc.termination_requested) return __("Ends on {0}.", [end]);
+  return end ? __("Since {0}, until {1}.", [start, end]) : __("Since {0}.", [start]);
 }
 
 watch(useSelectedCustomer(), () => resource.reload());
@@ -68,7 +67,7 @@ watch(useSelectedCustomer(), () => resource.reload());
       :to="{ name: 'Contract', params: { id: doc.name } }"
       leading-icon="pen-tool.-rotate-90"
     >
-      Signer
+      {{ __("Sign") }}
     </BButton>
     <CancelContractButton v-if="isCancellable(doc)" :name="doc.name" @done="resource.reload()" />
   </BCommitmentCard>
