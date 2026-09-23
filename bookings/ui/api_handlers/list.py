@@ -149,6 +149,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"fields": [
 				"contract_end_date",
 				"contract_start_date",
+				"contract_type",
 				"customer",
 				"name",
 				"print_format",
@@ -164,7 +165,33 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 				**extra_tx_filters,
 			},
 			"order_by": "name desc",
-			"postprocess": [_postprocess_add_print_url, _postprocess_add_sign_url],
+			"postprocess": [
+				_postprocess_add_print_url,
+				_postprocess_add_sign_url,
+				_postprocess_add_contract_billing,
+				_postprocess_add_contract_type_icon,
+			],
+		}
+	elif doctype == "Subscription":
+		return {
+			"fields": [
+				"cancellation_date",
+				"currency",
+				"current_invoice_end",
+				"grand_total",
+				"name",
+				"recurrence_period",
+				"status",
+			],
+			"filters": {
+				"customer": customer_name,
+				# Contract subscriptions are shown and terminated through their contract
+				"booking_contract": ("is", "not set"),
+				"status": ("not in", ("Cancelled", "Cancelled and billable")),
+				**extra_tx_filters,
+			},
+			"order_by": "creation desc",
+			"postprocess": _postprocess_add_subscription_details,
 		}
 	elif doctype == "Issue":
 		return {
@@ -215,6 +242,58 @@ def _postprocess_add_sign_url(doctype: str, docs: list[dict]):
 		doc["sign_url"] = redirect_url
 
 
+def _postprocess_add_contract_billing(doctype: str, docs: list[dict]):
+	contract_names = [doc["name"] for doc in docs]
+	if not contract_names:
+		return
+
+	billing_by_contract = {}
+	for subscription in frappe.get_all(
+		"Subscription",
+		filters={
+			"booking_contract": ("in", contract_names),
+			"status": ("not in", ("Cancelled", "Cancelled and billable")),
+		},
+		fields=["booking_contract", "grand_total", "currency", "recurrence_period"],
+		order_by="creation asc",
+	):
+		billing_by_contract[subscription.booking_contract] = subscription
+
+	for doc in docs:
+		if billing := billing_by_contract.get(doc["name"]):
+			doc.update(billing)
+
+
+def _postprocess_add_contract_type_icon(doctype: str, docs: list[dict]):
+	contract_types = {doc["contract_type"] for doc in docs if doc.get("contract_type")}
+	if not contract_types:
+		return
+
+	icons = dict(
+		frappe.get_all(
+			"Booking Contract Type",
+			filters={"name": ("in", list(contract_types))},
+			fields=["name", "icon"],
+			as_list=True,
+		)
+	)
+	# Every type starts on the field default, so only a deliberately chosen icon is shown
+	default_icon = frappe.get_meta("Booking Contract Type").get_field("icon").default
+	for doc in docs:
+		icon = icons.get(doc.get("contract_type"))
+		doc["icon"] = icon if icon != default_icon else None
+
+
+def _postprocess_add_subscription_details(doctype: str, docs: list[dict]):
+	for doc in docs:
+		subscription = frappe.get_doc("Subscription", doc["name"])
+		doc["title"] = ", ".join(
+			plan.item_name or plan.item for plan in subscription.plans if plan.status != "Inactive"
+		)
+		if not subscription.cancellation_date:
+			doc["next_invoice_date"] = subscription.get_next_invoice_date()
+
+
 def _postprocess_add_resource_label(doctype: str, docs: list[dict]):
 	resource_names = {doc.get("booking_resource") for doc in docs if doc.get("booking_resource")}
 	if not resource_names:
@@ -238,4 +317,3 @@ def _postprocess_add_status_and_due_date(doctype: str, docs: list[dict]):
 		doc["expiration_date"] = last_document.get("expiration_date")
 		doc["document_date"] = last_document.get("document_date")
 		doc["document_name"] = last_document.get("name")
-
