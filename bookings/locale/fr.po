@@ -6639,3 +6639,8 @@ msgstr "Résiliation annulée"
 #: bookings/bookings/doctype/booking_contract/booking_contract.py
 msgid "This contract has no pending termination"
 msgstr "Ce contrat n'a pas de résiliation en attente"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.py
+#, python-brace-format
+msgid "Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
+msgstr "L'abonnement {0} est facturé au titre du contrat de réservation {1}. Résiliez le contrat, ou annulez sa résiliation, depuis le contrat."
