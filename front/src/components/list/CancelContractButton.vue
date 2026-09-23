@@ -59,7 +59,7 @@ async function terminate() {
 </script>
 
 <template>
-  <BButton @click="modal = true">Résilier…</BButton>
+  <BButton variant="soft" theme="red" @click="modal = true">Résilier…</BButton>
   <FDialog v-model="modal" :options="{ title: 'Résilier le contrat ?' }">
     <template #body-content>
       <p class="mb-4">

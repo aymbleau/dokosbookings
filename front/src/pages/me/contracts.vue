@@ -1,14 +1,30 @@
 <script setup lang="ts">
 import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import BListOfContracts from "@/components/list/BListOfContracts.vue";
+import BListOfSubscriptions from "@/components/list/BListOfSubscriptions.vue";
+import { useCommitmentsLabel, useCommitmentsSummary } from "@/composables/useCommitments";
+import { usePortalSettings } from "@/composables/settings";
+
+const bps = usePortalSettings();
+const summary = useCommitmentsSummary();
+const title = useCommitmentsLabel();
 </script>
 
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes contrats" />
+      <BHeader :title="title" />
       <main>
-        <BListOfContracts />
+        <p
+          v-if="summary.data && !summary.data.contracts && !summary.data.subscriptions"
+          class="text-base text-gray-600"
+        >
+          Vous n'avez aucun contrat ni abonnement en cours.
+        </p>
+        <div class="flex flex-col gap-3">
+          <BListOfContracts v-if="bps?.contracts_enabled" />
+          <BListOfSubscriptions />
+        </div>
       </main>
     </BLayoutPage>
   </BLayout>
