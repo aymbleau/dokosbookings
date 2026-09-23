@@ -25,20 +25,22 @@ const isCancellable = (doc: any) =>
   doc.current_invoice_end >= ymd(new Date());
 
 function getNotice(doc: any) {
-  if (doc.status == "Unpaid") return { label: "Impayé", tone: "red" as const };
-  if (doc.cancellation_date) return { label: "Résilié", tone: "gray" as const };
-  if (doc.status == "Trial") return { label: "Période d'essai", tone: "orange" as const };
+  if (doc.status == "Unpaid") return { label: __("Unpaid"), tone: "red" as const };
+  if (doc.cancellation_date) {
+    return { label: __("Terminated", null, "Contract or subscription badge"), tone: "gray" as const };
+  }
+  if (doc.status == "Trial") return { label: __("Trial period"), tone: "orange" as const };
 }
 
 function getDescription(doc: any) {
   if (doc.cancellation_date) {
-    return `Se termine le ${formatDateWithYear(doc.cancellation_date)}.`;
+    return __("Ends on {0}.", [formatDateWithYear(doc.cancellation_date)]);
   }
   if (doc.next_invoice_date) {
-    return `Prochaine facture le ${formatDateWithYear(doc.next_invoice_date)}.`;
+    return __("Next invoice on {0}.", [formatDateWithYear(doc.next_invoice_date)]);
   }
   if (doc.current_invoice_end) {
-    return `Période en cours jusqu'au ${formatDateWithYear(doc.current_invoice_end)}.`;
+    return __("Current period ends on {0}.", [formatDateWithYear(doc.current_invoice_end)]);
   }
 }
 

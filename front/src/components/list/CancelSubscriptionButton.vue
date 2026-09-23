@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate } from "@/composables/datetime";
+import { formatDateWithYear } from "@/composables/datetime";
 import { BButton } from "@/dokos-ui";
 import { Dialog as FDialog, createResource } from "frappe-ui";
 import { ref } from "vue";
@@ -23,21 +23,24 @@ async function cancel() {
 </script>
 
 <template>
-  <BButton variant="soft" theme="red" @click="modal = true">Résilier…</BButton>
-  <FDialog v-model="modal" :options="{ title: 'Résilier l\'abonnement ?' }">
+  <BButton variant="soft" theme="red" @click="modal = true">{{ __("Terminate…") }}</BButton>
+  <FDialog v-model="modal" :options="{ title: __('Terminate subscription?') }">
     <template #body-content>
       <p class="mb-4">
-        Votre abonnement prendra fin le
-        <em>{{ formatDate(new Date(endDate), { refDate: new Date("0001-01-01") }) }}</em>,
-        à la fin de la période en cours. Aucune nouvelle facture ne sera émise après cette date.
+        {{
+          __(
+            "Your subscription will end on {0}, at the end of the current period. No new invoice will be issued after that date.",
+            [formatDateWithYear(endDate)],
+          )
+        }}
       </p>
 
       <div class="flex justify-end gap-2">
         <BButton :disabled="res.loading" variant="soft" @click="modal = false">
-          Ne rien faire
+          {{ __("Do nothing") }}
         </BButton>
         <BButton :loading="res.loading" leading-icon="file-minus" theme="red" @click="cancel">
-          Résilier
+          {{ __("Terminate") }}
         </BButton>
       </div>
     </template>
