@@ -3,6 +3,7 @@
 
 import erpnext
 import frappe
+from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
@@ -136,19 +137,18 @@ class TestBookingContract(BookingsTestSuite):
 		"""The period cut short by the termination is billed only for the days it covers."""
 		sales_order = self._create_booking_sales_order(rate=300)
 		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
-		last_period_start = add_months(sales_order.from_date, 1)
-		last_period_days = date_diff(add_months(last_period_start, 1), last_period_start)
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		period = SubscriptionPeriod(subscription)
+		last_period_start = add_days(period.get_next_period_end(subscription.start), 1)
+		last_period_days = date_diff(period.get_next_period_end(last_period_start), last_period_start) + 1
 		termination_date = str(add_days(last_period_start, 14))
 
 		contract.terminate_contract(termination_date, prorate_last_invoice=True)
 
-		subscription = frappe.get_doc("Subscription", sales_order.subscription)
-		day = getdate(nowdate())
-		while subscription.status != "Cancelled" and day <= getdate(termination_date):
-			with patch.dict(frappe.flags, current_date=day):
+		for billing_date in (subscription.start, last_period_start):
+			with patch.dict(frappe.flags, current_date=billing_date):
 				subscription.reload()
 				subscription.process()
-			day = add_days(day, 1)
 
 		last_order = frappe.get_all(
 			"Sales Order",
