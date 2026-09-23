@@ -40,6 +40,7 @@ class BookingSettings(Document):
 		)
 
 		allow_event_cancellation: DF.Check
+		allow_subscription_cancellation: DF.Check
 		cancellation_delay: DF.Duration | None
 		cart_settings_overrides: DF.Table[BookingCartSettings]
 		check_credits_valid_at_booking_date: DF.Check

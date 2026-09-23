@@ -31,6 +31,13 @@ export function formatDateShort(date?: Date) {
   })
 }
 
+export function formatDateWithYear(value?: string) {
+  if (!value) return ""
+  // A bare "YYYY-MM-DD" parses as UTC midnight, which is the previous day west of UTC
+  const date = new Date(`${value}T00:00`)
+  return new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date)
+}
+
 export function formatDate(date?: Date, overrides = {}) {
   if (!date) return "";
 

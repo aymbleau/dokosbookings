@@ -6695,3 +6695,44 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#. Label of the allow_subscription_cancellation (Check) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Allow customers to cancel their subscriptions"
+msgstr "Autoriser les clients à résilier leurs abonnements"
+
+#. Description of the allow_subscription_cancellation (Check) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Subscriptions that are not linked to a contract end at the end of their current billing period."
+msgstr "Les abonnements qui ne sont pas liés à un contrat prennent fin à la fin de leur période de facturation en cours."
+
+#: bookings/ui/api_handlers/subscription.py
+msgid "Subscriptions cannot be cancelled from the portal"
+msgstr "Les abonnements ne peuvent pas être résiliés depuis le portail"
+
+#: bookings/ui/api_handlers/subscription.py
+#, python-brace-format
+msgid "Subscription {0} is already cancelled"
+msgstr "L'abonnement {0} est déjà résilié"
+
+#: bookings/ui/api_handlers/subscription.py
+#, python-brace-format
+msgid "Subscription {0} has no billing period in progress, please contact us to cancel it"
+msgstr "L'abonnement {0} n'a pas de période de facturation en cours, contactez-nous pour le résilier"
+
+#: bookings/ui/api_handlers/subscription.py
+#, python-brace-format
+msgid "Subscription {0} not found"
+msgstr "Abonnement {0} introuvable"
+
+#: bookings/ui/api_handlers/subscription.py
+#, python-brace-format
+msgid "Cancelled by the customer from the portal, ends on {0}"
+msgstr "Résilié par le client depuis le portail, fin le {0}"
+
+#: bookings/bookings/web_form/booking_contract/booking_contract.py
+#, python-brace-format
+msgid "Terminated by the customer from the portal, ends on {0}"
+msgstr "Résilié par le client depuis le portail, fin le {0}"
