@@ -3,6 +3,7 @@ import { formatCurrency } from "@/composables/format";
 import { isGuest, getSessionUserInfo } from "@/composables/session";
 import { hasFeature, usePortalSettings, useWebsiteSettings } from "@/composables/settings";
 import { useCart } from "@/composables/useCart";
+import { useCommitmentsLabel, useCommitmentsSummary } from "@/composables/useCommitments";
 import { hasPermission } from "@/composables/usePermissions";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
 import { computed } from "vue";
@@ -10,6 +11,8 @@ import { computed } from "vue";
 const ws = useWebsiteSettings();
 const bps = usePortalSettings();
 const cart = useCart();
+const commitments = useCommitmentsSummary();
+const commitmentsLabel = useCommitmentsLabel();
 const userInfo = getSessionUserInfo();
 
 const custom_links = computed(() => {
@@ -85,7 +88,7 @@ const normalizeUrl = (url: string) => {
     </BSidebarLink>
     <BSidebarLink to="/orders" icon="package" label="Commandes" v-if="!isGuest() && bps?.orders_enabled"/>
     <BSidebarLink to="/invoices" icon="file-text" label="Factures" v-if="!isGuest() && bps?.invoices_enabled"/>
-    <BSidebarLink to="/contracts" icon="pen-tool" label="Contrats" v-if="!isGuest() && bps?.contracts_enabled"/>
+    <BSidebarLink to="/contracts" icon="pen-tool" :label="commitmentsLabel" v-if="bps?.contracts_enabled || commitments.data?.subscriptions"/>
     <BSidebarLink :to="{ name: 'Documents' }" icon="file" label="Documents" v-if="bps?.documents_enabled"/>
     <BSidebarLink to="/members" icon="users" label="Organisation" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
   </template>
