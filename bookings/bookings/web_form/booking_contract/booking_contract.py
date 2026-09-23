@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import getdate, global_date_format
+from frappe.utils import format_date, getdate, global_date_format
 
 from bookings.ui.utils import get_print_url
 
@@ -28,6 +28,10 @@ def terminate_contract(contract, at_date: str | None = None):
 		if at_date >= min_termination_date:
 			termination_date = at_date
 
-	doc.terminate_contract(termination_date)
+	doc.terminate_contract(termination_date.isoformat())
+	doc.add_comment(
+		"Info",
+		_("Terminated by the customer from the portal, ends on {0}").format(format_date(termination_date)),
+	)
 
 	return termination_date
