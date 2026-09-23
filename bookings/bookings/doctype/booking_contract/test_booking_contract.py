@@ -6,6 +6,7 @@ from unittest.mock import patch
 import erpnext
 import frappe
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
+from erpnext.accounts.doctype.subscription.test_subscription import create_subscription
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
@@ -301,6 +302,60 @@ class TestBookingContract(BookingsTestSuite):
 
 		original_subscription.reload()
 		self.assertEqual(getdate(original_subscription.cancellation_date), getdate(original_end))
+
+	def test_contract_subscription_cannot_be_resumed_directly(self):
+		_ensure_non_fixed_duration_contract_type()
+		sales_order = self._create_booking_sales_order()
+		contract = frappe.get_doc("Booking Contract", sales_order.booking_contract)
+		termination_date = add_months(nowdate(), 4)
+		contract.terminate_contract(termination_date)
+
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertRaisesRegex(frappe.ValidationError, contract.name, subscription.restart_subscription)
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
+			getdate(termination_date),
+		)
+
+	def test_contract_subscription_cannot_be_stopped_directly(self):
+		_ensure_non_fixed_duration_contract_type()
+		sales_order = self._create_booking_sales_order()
+
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			sales_order.booking_contract,
+			subscription.cancel_subscription,
+			cancellation_date=add_months(nowdate(), 4),
+		)
+		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
+
+	def test_subscription_of_cancelled_contract_can_be_stopped(self):
+		_ensure_non_fixed_duration_contract_type()
+		sales_order = self._create_booking_sales_order()
+		frappe.get_doc("Booking Contract", sales_order.booking_contract).cancel()
+
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		subscription.cancel_subscription(cancellation_date=add_months(nowdate(), 4))
+
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
+			getdate(add_months(nowdate(), 4)),
+		)
+
+	def test_subscription_without_contract_can_be_stopped_and_resumed(self):
+		subscription = create_subscription(start=nowdate())
+		cancellation_date = add_months(nowdate(), 4)
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date)
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
+			getdate(cancellation_date),
+		)
+
+		subscription.reload()
+		subscription.restart_subscription()
+		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
 
 	def test_cancel_termination_within_ongoing_period_ordered_in_full(self):
 		# The originating sales order bills the whole period before the termination shortens it
