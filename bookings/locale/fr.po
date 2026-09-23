@@ -6644,3 +6644,27 @@ msgstr "Ce contrat n'a pas de résiliation en attente"
 #, python-brace-format
 msgid "Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
 msgstr "L'abonnement {0} est facturé au titre du contrat de réservation {1}. Résiliez le contrat, ou annulez sa résiliation, depuis le contrat."
+
+#: bookings/public/js/subscription.js
+msgid "Terminate"
+msgstr "Résilier"
+
+#: bookings/public/js/subscription.js
+#, python-brace-format
+msgid "Terminate booking contract {0}"
+msgstr "Résilier le contrat de réservation {0}"
+
+#: bookings/public/js/subscription.js
+#, python-brace-format
+msgid "This subscription is billed under booking contract {0}, which will be terminated on the same date."
+msgstr "Cet abonnement est facturé au titre du contrat de réservation {0}, qui sera résilié à la même date."
+
+#: bookings/public/js/subscription.js
+#, python-brace-format
+msgid "This subscription ends with booking contract {0}. Amend the contract to change its end date."
+msgstr "Cet abonnement se termine avec le contrat de réservation {0}. Modifiez le contrat par un avenant pour changer sa date de fin."
+
+#: bookings/public/js/subscription.js
+#, python-brace-format
+msgid "Resuming this subscription cancels the termination of booking contract {0}, scheduled on {1}. The contract will resume its original term."
+msgstr "Reprendre cet abonnement annule la résiliation du contrat de réservation {0}, prévue le {1}. Le contrat reprendra sa durée initiale."
