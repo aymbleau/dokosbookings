@@ -64,6 +64,7 @@ def get_bookings_portal_settings():
 			"orders_enabled",
 			"invoices_enabled",
 			"contracts_enabled",
+			"allow_subscription_cancellation",
 			"planning_login_required",
 		},
 	)
