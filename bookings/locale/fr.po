@@ -6582,89 +6582,75 @@ msgstr "{0} : {1}"
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
 
-#. Label of the allow_subscription_cancellation (Check) field in DocType
-#. 'Booking Settings'
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Allow customers to cancel their subscriptions"
-msgstr "Autoriser les clients à résilier leurs abonnements"
+#: front/src/composables/useCommitments.ts
+msgid "Contracts and subscriptions"
+msgstr "Contrats et abonnements"
 
-#. Description of the allow_subscription_cancellation (Check) field in DocType
-#. 'Booking Settings'
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Subscriptions that are not linked to a contract end at the end of their current billing period."
-msgstr "Les abonnements qui ne sont pas liés à un contrat prennent fin à la fin de leur période de facturation en cours."
+#: front/src/pages/me/contracts.vue
+msgid "You have no contracts or subscriptions in progress."
+msgstr "Vous n'avez aucun contrat ni abonnement en cours."
 
-#: bookings/ui/api_handlers/subscription.py
-msgid "Subscriptions cannot be cancelled from the portal"
-msgstr "Les abonnements ne peuvent pas être résiliés depuis le portail"
+#: front/src/components/list/BCommitmentCard.vue
+msgid "incl. tax"
+msgstr "TTC"
 
-#: bookings/ui/api_handlers/subscription.py
+#: front/src/components/list/BListOfContracts.vue
+msgid "To sign"
+msgstr "À signer"
+
+#: front/src/components/list/BListOfContracts.vue
+#: front/src/components/list/BListOfSubscriptions.vue
+msgctxt "Contract or subscription badge"
+msgid "Terminated"
+msgstr "Résilié"
+
+#: front/src/components/list/BListOfContracts.vue
+msgid "Awaiting your signature."
+msgstr "En attente de votre signature."
+
+#: front/src/components/list/BListOfContracts.vue
+#: front/src/components/list/BListOfSubscriptions.vue
 #, python-brace-format
-msgid "Subscription {0} is already cancelled"
-msgstr "L'abonnement {0} est déjà résilié"
+msgid "Ends on {0}."
+msgstr "Se termine le {0}."
 
-#: bookings/ui/api_handlers/subscription.py
+#: front/src/components/list/BListOfContracts.vue
 #, python-brace-format
-msgid "Subscription {0} has no billing period in progress, please contact us to cancel it"
-msgstr "L'abonnement {0} n'a pas de période de facturation en cours, contactez-nous pour le résilier"
+msgid "Since {0}, until {1}."
+msgstr "Depuis le {0}, jusqu'au {1}."
 
-#: bookings/ui/api_handlers/subscription.py
+#: front/src/components/list/BListOfContracts.vue
 #, python-brace-format
-msgid "Subscription {0} not found"
-msgstr "Abonnement {0} introuvable"
+msgid "Since {0}."
+msgstr "Depuis le {0}."
 
-#: bookings/ui/api_handlers/subscription.py
+#: front/src/components/list/BListOfSubscriptions.vue
+msgid "Trial period"
+msgstr "Période d'essai"
+
+#: front/src/components/list/BListOfSubscriptions.vue
 #, python-brace-format
-msgid "Cancelled by the customer from the portal, ends on {0}"
-msgstr "Résilié par le client depuis le portail, fin le {0}"
+msgid "Next invoice on {0}."
+msgstr "Prochaine facture le {0}."
 
-#: bookings/bookings/web_form/booking_contract/booking_contract.py
+#: front/src/components/list/BListOfSubscriptions.vue
 #, python-brace-format
-msgid "Terminated by the customer from the portal, ends on {0}"
-msgstr "Résilié par le client depuis le portail, fin le {0}"
+msgid "Current period ends on {0}."
+msgstr "Période en cours jusqu'au {0}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Cancel termination"
-msgstr "Annuler la résiliation"
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Terminate…"
+msgstr "Résilier…"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Terminate subscription?"
+msgstr "Résilier l'abonnement ?"
+
+#: front/src/components/list/CancelSubscriptionButton.vue
 #, python-brace-format
-msgid "Cancel the termination scheduled on {0}? The contract will resume its original term."
-msgstr "Annuler la résiliation prévue le {0} ? Le contrat reprendra sa durée initiale."
+msgid "Your subscription will end on {0}, at the end of the current period. No new invoice will be issued after that date."
+msgstr "Votre abonnement prendra fin le {0}, à la fin de la période en cours. Aucune nouvelle facture ne sera émise après cette date."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Termination cancelled"
-msgstr "Résiliation annulée"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.py
-msgid "This contract has no pending termination"
-msgstr "Ce contrat n'a pas de résiliation en attente"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.py
-#, python-brace-format
-msgid "Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
-msgstr "L'abonnement {0} est facturé au titre du contrat de réservation {1}. Résiliez le contrat, ou annulez sa résiliation, depuis le contrat."
-
-#: bookings/public/js/subscription.js
-msgid "Terminate"
-msgstr "Résilier"
-
-#: bookings/public/js/subscription.js
-#, python-brace-format
-msgid "Terminate booking contract {0}"
-msgstr "Résilier le contrat de réservation {0}"
-
-#: bookings/public/js/subscription.js
-#, python-brace-format
-msgid "This subscription is billed under booking contract {0}, which will be terminated on the same date."
-msgstr "Cet abonnement est facturé au titre du contrat de réservation {0}, qui sera résilié à la même date."
-
-#: bookings/public/js/subscription.js
-#, python-brace-format
-msgid "This subscription ends with booking contract {0}. Amend the contract to change its end date."
-msgstr "Cet abonnement se termine avec le contrat de réservation {0}. Modifiez le contrat par un avenant pour changer sa date de fin."
-
-#: bookings/public/js/subscription.js
-#, python-brace-format
-msgid "Resuming this subscription cancels the termination of booking contract {0}, scheduled on {1}. The contract will resume its original term."
-msgstr "Reprendre cet abonnement annule la résiliation du contrat de réservation {0}, prévue le {1}. Le contrat reprendra sa durée initiale."
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Do nothing"
+msgstr "Ne rien faire"

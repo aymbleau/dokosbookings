@@ -47,7 +47,7 @@ const NOTICE_TONES = {
         </span>
       </div>
       <p v-if="amount" class="mt-0.5 text-base text-gray-900 tabular-nums">
-        {{ amount }} <span class="text-gray-500">TTC<template v-if="period"> · {{ period }}</template></span>
+        {{ amount }} <span class="text-gray-500">{{ __("incl. tax") }}<template v-if="period"> · {{ period }}</template></span>
       </p>
       <p v-if="description" class="mt-0.5 text-sm text-gray-500">{{ description }}</p>
     </div>

@@ -19,7 +19,7 @@ const title = useCommitmentsLabel();
           v-if="summary.data && !summary.data.contracts && !summary.data.subscriptions"
           class="text-base text-gray-600"
         >
-          Vous n'avez aucun contrat ni abonnement en cours.
+          {{ __("You have no contracts or subscriptions in progress.") }}
         </p>
         <div class="flex flex-col gap-3">
           <BListOfContracts v-if="bps?.contracts_enabled" />
