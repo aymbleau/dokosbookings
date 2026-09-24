@@ -6789,3 +6789,76 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#: front/src/composables/useCommitments.ts
+msgid "Contracts and subscriptions"
+msgstr "Contrats et abonnements"
+
+#: front/src/pages/me/contracts.vue
+msgid "You have no contracts or subscriptions in progress."
+msgstr "Vous n'avez aucun contrat ni abonnement en cours."
+
+#: front/src/components/list/BCommitmentCard.vue
+msgid "incl. tax"
+msgstr "TTC"
+
+#: front/src/components/list/BListOfContracts.vue
+msgid "To sign"
+msgstr "À signer"
+
+#: front/src/components/list/BListOfContracts.vue
+#: front/src/components/list/BListOfSubscriptions.vue
+msgctxt "Contract or subscription badge"
+msgid "Terminated"
+msgstr "Résilié"
+
+#: front/src/components/list/BListOfContracts.vue
+msgid "Awaiting your signature."
+msgstr "En attente de votre signature."
+
+#: front/src/components/list/BListOfContracts.vue
+#: front/src/components/list/BListOfSubscriptions.vue
+#, python-brace-format
+msgid "Ends on {0}."
+msgstr "Se termine le {0}."
+
+#: front/src/components/list/BListOfContracts.vue
+#, python-brace-format
+msgid "Since {0}, until {1}."
+msgstr "Depuis le {0}, jusqu'au {1}."
+
+#: front/src/components/list/BListOfContracts.vue
+#, python-brace-format
+msgid "Since {0}."
+msgstr "Depuis le {0}."
+
+#: front/src/components/list/BListOfSubscriptions.vue
+msgid "Trial period"
+msgstr "Période d'essai"
+
+#: front/src/components/list/BListOfSubscriptions.vue
+#, python-brace-format
+msgid "Next invoice on {0}."
+msgstr "Prochaine facture le {0}."
+
+#: front/src/components/list/BListOfSubscriptions.vue
+#, python-brace-format
+msgid "Current period ends on {0}."
+msgstr "Période en cours jusqu'au {0}."
+
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Terminate…"
+msgstr "Résilier…"
+
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Terminate subscription?"
+msgstr "Résilier l'abonnement ?"
+
+#: front/src/components/list/CancelSubscriptionButton.vue
+#, python-brace-format
+msgid "Your subscription will end on {0}, at the end of the current period. No new invoice will be issued after that date."
+msgstr "Votre abonnement prendra fin le {0}, à la fin de la période en cours. Aucune nouvelle facture ne sera émise après cette date."
+
+#: front/src/components/list/CancelSubscriptionButton.vue
+msgid "Do nothing"
+msgstr "Ne rien faire"

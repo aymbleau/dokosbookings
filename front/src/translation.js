@@ -16,7 +16,7 @@ function translate(message, replace, context = null) {
   let translatedMessage = ''
 
   if (context) {
-    let key = `${message}:${context}`
+    let key = `${message}:::${context}`
     if (translatedMessages[key]) {
       translatedMessage = translatedMessages[key]
     }
