@@ -1,6 +1,8 @@
 # Copyright (c) 2024, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import erpnext
 import frappe
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
