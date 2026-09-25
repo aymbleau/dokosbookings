@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-17 03:13+0000\n"
+"POT-Creation-Date: 2026-09-25 03:13+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -346,12 +346,12 @@ msgstr "Ajouté à"
 msgid "Additional Billable Items"
 msgstr "Articles facturables supplémentaires"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:133
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:134
 #, python-brace-format
 msgid "Additional item {0} is not available for the {1} billing recurrence."
 msgstr "L'article complémentaire {0} n'est pas disponible pour la récurrence de facturation {1}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:125
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:126
 #, python-brace-format
 msgid "Additional item {0} must be a recurring item."
 msgstr "L'article complémentaire {0} doit être un article récurrent."
@@ -414,8 +414,8 @@ msgstr "Image 'après' (optionnel)"
 msgid "Against one"
 msgstr "Contre un"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:457
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:536
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:458
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:537
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
 #: bookings/templates/emails/weekly_events.html:40
 msgid "All Day"
@@ -432,7 +432,7 @@ msgstr "Toute la journée"
 msgid "All resources filtered out"
 msgstr "Toutes les ressources sont filtrées"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:392
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:393
 msgid "All users associated with this customer will be attributed this role profile"
 msgstr "Tous les utilisateurs associés à ce client se verront attribuer ce profil de rôle"
 
@@ -468,6 +468,12 @@ msgstr "Autoriser l'annulation des réservations de ressources sur le portail"
 #: bookings/bookings/custom/event.json
 msgid "Allow cancellations"
 msgstr "Autoriser les annulations"
+
+#. Label of the allow_subscription_cancellation (Check) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Allow customers to cancel their subscriptions"
+msgstr "Autoriser les clients à annuler leurs abonnements"
 
 #. Label of the allow_negative_balance (Check) field in DocType 'Booking Credit
 #. Type'
@@ -527,7 +533,7 @@ msgstr "Alphabétique"
 msgid "Already booked"
 msgstr "Déjà réservé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:284
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:310
 msgid "Amend contract"
 msgstr "Créer un avenant"
 
@@ -786,6 +792,10 @@ msgstr "Taux moyen de réservations (3 derniers mois)"
 msgid "Average Price / Hour"
 msgstr "Prix moyen / Heure"
 
+#: front/src/components/list/BListOfContracts.vue:42
+msgid "Awaiting your signature."
+msgstr "En attente de votre signature."
+
 #. Default value of the naming_series (Select) field in DocType 'Booking Credit
 #. Allocation Rule'
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -914,7 +924,7 @@ msgid "Billing"
 msgstr "Facturation"
 
 #. Label of the recurring_rate (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:387
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:419
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Billing Rate"
 msgstr "Prix de facturation"
@@ -1461,10 +1471,19 @@ msgstr "Annuler"
 msgid "Cancel bookings"
 msgstr "Annuler les réservations"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:315
+msgid "Cancel termination"
+msgstr "Annuler la résiliation"
+
 #: bookings/public/js/booking_credit_allocation_rules.js:161
 #, python-brace-format
 msgid "Cancel the allocation rule {0}? It will stop allocating credits. The credits already granted are kept."
 msgstr "Annuler la règle d'allocation {0} ? Cela arrêtera l'allocation de crédits. Les crédits déjà accordés sont conservés."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:245
+#, python-brace-format
+msgid "Cancel the termination scheduled on {0}? The contract will resume its original term."
+msgstr "Annuler la résiliation programmée le {0} ? Le contrat reprendra sa durée initiale."
 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:25
 msgid "Cancel your registration"
@@ -1502,6 +1521,11 @@ msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la rése
 #: front/src/components/BEventMyRegistrations.vue:121
 msgid "Cancelled"
 msgstr "Annulé"
+
+#: bookings/ui/api_handlers/subscription.py:39
+#, python-brace-format
+msgid "Cancelled by the customer from the portal, ends on {0}"
+msgstr "Annulé par le client depuis le portail, se termine le {0}"
 
 #: bookings/bookings/notification/cancelled_event_registration_needs_reimbursement/cancelled_event_registration_needs_reimbursement.html:1
 msgid "Cancelled event registration needs reimbursement"
@@ -1651,7 +1675,7 @@ msgstr "Couleur"
 msgid "Company"
 msgstr "Société"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:99
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:100
 #, python-brace-format
 msgid "Company {0} is used more than once in the cart settings overrides"
 msgstr "La société {0} est utilisée plus d'une fois dans les remplacements de paramètres de panier"
@@ -1762,7 +1786,7 @@ msgstr "Contenu"
 msgid "Contract"
 msgstr "Contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:435
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:467
 msgid "Contract Creation Assistant"
 msgstr "Assistant de création de contrat"
 
@@ -1828,8 +1852,8 @@ msgstr "Contrat terminé le"
 msgid "Contract ends on"
 msgstr "Fin de contrat le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:261
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:276
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:287
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:302
 msgid "Contract sent to customer"
 msgstr "Contrat envoyé au client"
 
@@ -1837,11 +1861,12 @@ msgstr "Contrat envoyé au client"
 msgid "Contract started on"
 msgstr "Contrat démarré le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:227
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:233
+#: bookings/public/js/subscription.js:75
 msgid "Contract terminated"
 msgstr "Contrat résilié"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:301
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:333
 msgid "Contract validated"
 msgstr "Contrat validé"
 
@@ -1926,7 +1951,7 @@ msgid "Create a Contract"
 msgstr "Créer un contrat"
 
 #. Label of an action in the Onboarding Step 'Create a contract type'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:333
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:365
 #: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
 msgid "Create a Contract Type"
 msgstr "Créer un type de contrat"
@@ -2088,6 +2113,11 @@ msgstr "Devise"
 msgid "Current Bookings"
 msgstr "Réservations en cours"
 
+#: front/src/components/list/BListOfSubscriptions.vue:43
+#, python-brace-format
+msgid "Current period ends on {0}."
+msgstr "Période en cours jusqu'au {0}."
+
 #. Label of the custom_field (Link) field in DocType 'Booking Resource Custom
 #. Form Field'
 #: bookings/bookings/doctype/booking_resource_custom_form_field/booking_resource_custom_form_field.json
@@ -2126,7 +2156,7 @@ msgstr "Libellé personnalisé"
 #. Default value of the reference_doctype (Link) field in DocType 'Bookings
 #. Portal Permission'
 #. Label of the customer (Link) field in DocType 'Event Registration'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:371
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:403
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -2396,6 +2426,10 @@ msgstr "Ne pas traiter le paiement automatiquement"
 msgid "Do not show calendar"
 msgstr "Ne pas afficher le calendrier"
 
+#: front/src/components/list/CancelSubscriptionButton.vue:40
+msgid "Do nothing"
+msgstr "Ne rien faire"
+
 #: bookings/public/js/calendar_pages/availability_calendar.js:70
 msgid "Do you want to cancel this booking ?"
 msgstr "Voulez-vous annuler cette réservation ?"
@@ -2574,6 +2608,12 @@ msgstr "Se termine le"
 #: bookings/bookings/notification/confirmed_registration_email/confirmed_registration_email.html:12
 msgid "Ends on"
 msgstr "Se termine le"
+
+#: front/src/components/list/BListOfContracts.vue:43
+#: front/src/components/list/BListOfSubscriptions.vue:37
+#, python-brace-format
+msgid "Ends on {0}."
+msgstr "Se termine le {0}."
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:156
 msgid "Enter the email of the person registering for the event."
@@ -3771,10 +3811,15 @@ msgstr "Erreur de nouvelle réservation de ressource"
 msgid "New rule"
 msgstr "Nouvelle règle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:606
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:638
 #: front/src/components/BGuideSlideshow.vue:265
 msgid "Next"
 msgstr "Suivant"
+
+#: front/src/components/list/BListOfSubscriptions.vue:40
+#, python-brace-format
+msgid "Next invoice on {0}."
+msgstr "Prochaine facture le {0}."
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Document
 #. Template'
@@ -3797,7 +3842,7 @@ msgstr "Aucun changement"
 msgid "No confirmed registrants for this event."
 msgstr "Aucun inscrit confirmé pour cet évènement."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:329
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:361
 msgid "No contract type found"
 msgstr "Aucun type de contrat trouvé"
 
@@ -3853,7 +3898,7 @@ msgstr "Aucune suggestion en attente."
 msgid "No price for this unit of measure"
 msgstr "Aucun prix pour cette unité de mesure"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:493
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:525
 #, python-brace-format
 msgid "No price list rate found for {0}. Please enter a rate manually."
 msgstr "Aucun prix trouvé dans la liste de prix pour {0}. Veuillez saisir un prix manuellement."
@@ -3874,7 +3919,7 @@ msgstr "Aucune ressource configurée"
 msgid "No resources found"
 msgstr "Aucune ressource trouvée"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:550
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:582
 msgid "No results"
 msgstr "Aucun résultat"
 
@@ -3921,8 +3966,8 @@ msgstr "Non disponible"
 msgid "Not confirmed"
 msgstr "Non confirmé"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:430
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:438
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:431
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:439
 #: bookings/ui/api_handlers/creation_guide.py:885
 #: bookings/ui/api_handlers/creation_guide.py:916
 #: bookings/ui/api_handlers/creation_guide.py:939
@@ -4044,7 +4089,7 @@ msgid "One-time Billing Item"
 msgstr "Article de facturation à la signature"
 
 #. Label of the one_time_fees (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:392
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:424
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "One-time Fees"
 msgstr "Frais à la signature"
@@ -4122,7 +4167,7 @@ msgstr "Remplace la date limite d'inscription globale pour cet événement. Lais
 msgid "Overview"
 msgstr "Vue d'ensemble"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:602
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:634
 #, python-brace-format
 msgid "Page {0} of {1}"
 msgstr "Page {0} sur {1}"
@@ -4242,7 +4287,7 @@ msgstr "Planning"
 msgid "Please add a booking deposit account in company {0}"
 msgstr "Veuillez configurer un compte de dépôt de garantie dans la société {0}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:427
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:443
 msgid "Please add a contact person to your contract first"
 msgstr "Veuillez d'abord ajouter une personne de contact dans votre contrat"
 
@@ -4256,7 +4301,7 @@ msgstr "Veuillez configurer un compte client pour le client {0} et la société 
 msgid "Please add a default account for company {0} in mode of payment {1}"
 msgstr "Veuillez configurer un compte pour la société {0} dans le mode de paiement {1}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:186
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:187
 msgid "Please add a default email address in the contact associated with this contract"
 msgstr "Veuillez ajouter une adresse email par défaut dans le contact associé avec ce contrat"
 
@@ -4309,7 +4354,7 @@ msgstr "Veuillez d'abord sélectionner un élément."
 msgid "Please select at least one resource"
 msgstr "Veuillez sélectionner au moins une ressource"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:435
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:451
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
@@ -4331,7 +4376,7 @@ msgstr "Aperçu"
 msgid "Preview in Portal"
 msgstr "Prévisualiser dans le portail"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:591
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:623
 msgid "Previous"
 msgstr "Précédent"
 
@@ -4360,7 +4405,7 @@ msgstr "Prix"
 
 #. Label of the pricing_section (Section Break) field in DocType 'Booking
 #. Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:382
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:414
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Pricing"
 msgstr "Tarification"
@@ -4409,6 +4454,10 @@ msgstr "Proposé par"
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json
 msgid "Proposed Content"
 msgstr "Contenu proposé"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:218
+msgid "Prorate last invoice"
+msgstr "Proratiser la dernière facture"
 
 #. Label of the trombinoscope_section (Section Break) field in DocType 'Booking
 #. Settings'
@@ -4734,7 +4783,7 @@ msgstr "Demandé"
 msgid "Required Resources"
 msgstr "Ressources requises"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:269
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:295
 msgid "Resend to customer"
 msgstr "Renvoyer au client"
 
@@ -4812,6 +4861,11 @@ msgstr "HTML Ressources"
 msgid "Resources needed"
 msgstr "Ressources nécessaires"
 
+#: bookings/public/js/subscription.js:95
+#, python-brace-format
+msgid "Resuming this subscription cancels the termination of booking contract {0}, scheduled on {1}. The contract will resume its original term."
+msgstr "La reprise de cet abonnement annule la résiliation du contrat de réservation {0}, programmée le {1}. Le contrat reprendra sa durée initiale."
+
 #. Label of an action in the Onboarding Step 'Review booking settings'
 #: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json
 msgid "Review Booking Settings"
@@ -4842,7 +4896,7 @@ msgstr "Note du relecteur"
 msgid "Role"
 msgstr "Rôle"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:393
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:394
 msgid "Role Profile"
 msgstr "Profil de rôle"
 
@@ -4992,13 +5046,13 @@ msgstr "Rechercher des guides…"
 msgid "Search resource…"
 msgstr "Rechercher une ressource…"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:527
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:559
 msgid "Search..."
 msgstr "Rechercher..."
 
 #. Label of the deposit (Currency) field in DocType 'Booking Contract'
 #. Group in Booking Contract's connections
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:397
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:429
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Security Deposit"
 msgstr "Dépôt de garantie"
@@ -5017,15 +5071,15 @@ msgstr "Sélectionner"
 msgid "Select a Contract Template"
 msgstr "Sélectionnez un modèle de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:355
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:387
 msgid "Select a contract type"
 msgstr "Sélectionnez un type de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:366
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:398
 msgid "Select a customer"
 msgstr "Sélectionnez un client"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:375
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:407
 msgid "Select a customer..."
 msgstr "Sélectionnez un client..."
 
@@ -5072,7 +5126,7 @@ msgstr "Envoyer à"
 msgid "Send the weekly digest email now to all configured recipients?"
 msgstr "Envoyer l'e-mail de résumé hebdomadaire maintenant à tous les destinataires configurés ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:254
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:280
 msgid "Send to customer"
 msgstr "Envoyer au client"
 
@@ -5195,6 +5249,7 @@ msgstr "Affiché sur les factures, devis et commandes"
 
 #. Button label of the booking-contract Web Form
 #: bookings/bookings/web_form/booking_contract/booking_contract.json
+#: front/src/components/list/BListOfContracts.vue:70
 msgid "Sign"
 msgstr "Signer"
 
@@ -5223,6 +5278,16 @@ msgstr "Date / Heure de signature"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 msgid "Simultaneous bookings allowed"
 msgstr "Réservations simultanées autorisées"
+
+#: front/src/components/list/BListOfContracts.vue:44
+#, python-brace-format
+msgid "Since {0}, until {1}."
+msgstr "Depuis le {0}, jusqu'au {1}."
+
+#: front/src/components/list/BListOfContracts.vue:44
+#, python-brace-format
+msgid "Since {0}."
+msgstr "Depuis le {0}."
 
 #. Label of the slideshow (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -5438,10 +5503,40 @@ msgstr "Abonné.e"
 msgid "Subscription"
 msgstr "Abonnement"
 
+#: bookings/ui/api_handlers/subscription.py:31
+#, python-brace-format
+msgid "Subscription {0} has no billing period in progress, please contact us to cancel it"
+msgstr "L'abonnement {0} n'a pas de période de facturation en cours, veuillez nous contacter pour l'annuler"
+
+#: bookings/ui/api_handlers/subscription.py:27
+#, python-brace-format
+msgid "Subscription {0} is already cancelled"
+msgstr "L'abonnement {0} est déjà annulé"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:775
+#, python-brace-format
+msgid "Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
+msgstr "L'abonnement {0} est facturé dans le cadre du contrat de réservation {1}. Résiliez le contrat ou annulez sa résiliation depuis le contrat."
+
+#: bookings/ui/api_handlers/subscription.py:23
+#, python-brace-format
+msgid "Subscription {0} not found"
+msgstr "Abonnement {0} introuvable"
+
 #. Group in Booking Contract's connections
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Subscriptions"
 msgstr "Abonnements"
+
+#: bookings/ui/api_handlers/subscription.py:20
+msgid "Subscriptions cannot be cancelled from the portal"
+msgstr "Les abonnements ne peuvent pas être annulés depuis le portail"
+
+#. Description of the 'Allow customers to cancel their subscriptions' (Check)
+#. field in DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Subscriptions that are not linked to a contract end at the end of their current billing period."
+msgstr "Les abonnements qui ne sont pas liés à un contrat prennent fin à la fin de leur période de facturation en cours."
 
 #: front/src/pages/creation-guides/creation-guide.vue:424
 msgid "Suggest a change"
@@ -5583,11 +5678,25 @@ msgstr "Modèle"
 msgid "Template Title"
 msgstr "Titre du modèle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:288
+#: bookings/public/js/subscription.js:78
+#: front/src/components/list/CancelSubscriptionButton.vue:43
+msgid "Terminate"
+msgstr "Résilier"
+
+#: bookings/public/js/subscription.js:77
+#, python-brace-format
+msgid "Terminate booking contract {0}"
+msgstr "Résilier le contrat de réservation {0}"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:319
 msgid "Terminate contract"
 msgstr "Résilier le contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:233
+#: front/src/components/list/CancelSubscriptionButton.vue:27
+msgid "Terminate subscription?"
+msgstr "Résilier l'abonnement ?"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:239
 msgid "Terminate this contract"
 msgstr "Résilier ce contrat"
 
@@ -5596,9 +5705,30 @@ msgstr "Résilier ce contrat"
 msgid "Terminated"
 msgstr "Terminé"
 
+#: front/src/components/list/BListOfContracts.vue:35
+#: front/src/components/list/BListOfSubscriptions.vue:30
+msgctxt "Contract or subscription badge"
+msgid "Terminated"
+msgstr "Résilié"
+
+#: bookings/bookings/web_form/booking_contract/booking_contract.py:34
+#, python-brace-format
+msgid "Terminated by the customer from the portal, ends on {0}"
+msgstr "Résilié par le client depuis le portail, se termine le {0}"
+
+#: front/src/components/list/CancelSubscriptionButton.vue:26
+msgid "Terminate…"
+msgstr "Résilier…"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:211
+#: bookings/public/js/subscription.js:60
 msgid "Termination Date"
 msgstr "Date de résiliation"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:253
+#: bookings/public/js/subscription.js:103
+msgid "Termination cancelled"
+msgstr "Résiliation annulée"
 
 #. Label of the termination_requested (Check) field in DocType 'Booking
 #. Contract'
@@ -5628,11 +5758,11 @@ msgstr "Merci"
 msgid "The allocation starts on ?"
 msgstr "L'allocation commence le ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:170
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:171
 msgid "The amendment start date should be after the original contract start date"
 msgstr "La date de début de l'avenant doit être après la date de début du contrat original"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:165
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:166
 msgid "The amendment start date should be before the original contract end date"
 msgstr "La date de début de l'avenant doit être avant la date de fin du contrat original"
 
@@ -5677,7 +5807,7 @@ msgstr "Cette image sera remplacée par ce diaporama."
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
 msgstr "Le nombre maximum de réservations simultanées autorisées pour cet article a été atteint."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:547
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:548
 msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
 msgstr "Le résumé hebdomadaire des événements est activé mais aucun destinataire n'a pu être déterminé. Veuillez vérifier l'onglet Résumé hebdomadaire dans les Paramètres de réservation."
 
@@ -5705,7 +5835,11 @@ msgstr "Cette disponibilité sera utilisée pour afficher les créneaux disponib
 msgid "This booking would bring the {0} balance to {1}, below the allowed credit limit of -{2}."
 msgstr "Cette réservation porterait le solde {0} à {1}, en dessous de la limite de crédit autorisée de -{2}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:453
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:530
+msgid "This contract has no pending termination"
+msgstr "Ce contrat n'a pas de résiliation en attente"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:485
 #, python-brace-format
 msgid "This contract is set to be terminated on {0}"
 msgstr "Ce contrat sera résilié le {0}"
@@ -5790,16 +5924,26 @@ msgstr "Ce créneau est en dehors des heures de l'événement ({0} - {1})"
 msgid "This step"
 msgstr "Cette étape"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:706
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:789
 #, python-brace-format
 msgid "This subscription cannot be cancelled before the {0}"
 msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
+
+#: bookings/public/js/subscription.js:85
+#, python-brace-format
+msgid "This subscription ends with booking contract {0}. Amend the contract to change its end date."
+msgstr "Cet abonnement se termine avec le contrat de réservation {0}. Modifiez le contrat pour changer sa date de fin."
+
+#: bookings/public/js/subscription.js:64
+#, python-brace-format
+msgid "This subscription is billed under booking contract {0}, which will be terminated on the same date."
+msgstr "Cet abonnement est facturé dans le cadre du contrat de réservation {0}, qui sera résilié à la même date."
 
 #: bookings/bookings/doctype/booking_badge/booking_badge.py:55
 msgid "This user is already linked to a valid version of this badge."
 msgstr "Cet utilisateur est déjà lié avec une version active de ce badge."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:335
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:351
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
@@ -5814,8 +5958,8 @@ msgstr "Jeu"
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:161
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:165
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:162
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:166
 msgid "Time"
 msgstr "Heure"
 
@@ -5864,6 +6008,10 @@ msgctxt "Event Registration"
 msgid "To refund"
 msgstr "À rembourser"
 
+#: front/src/components/list/BListOfContracts.vue:33
+msgid "To sign"
+msgstr "À signer"
+
 #. Label of a quick_list in the Bookings Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Today's Bookings"
@@ -5899,6 +6047,10 @@ msgstr "Montant total récurrent"
 #: bookings/bookings/number_card/total_resources/total_resources.json
 msgid "Total Resources"
 msgstr "Total des ressources"
+
+#: front/src/components/list/BListOfSubscriptions.vue:32
+msgid "Trial period"
+msgstr "Période d'essai"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Tue"
@@ -5990,6 +6142,7 @@ msgstr "Unités de mesure"
 #. Option for the 'Payment Status' (Select) field in DocType 'Event
 #. Registration'
 #: bookings/bookings/doctype/event_registration/event_registration.json
+#: front/src/components/list/BListOfSubscriptions.vue:28
 msgid "Unpaid"
 msgstr "Impayé"
 
@@ -6010,7 +6163,7 @@ msgstr "Étape sans titre"
 msgid "Untitled step"
 msgstr "Étape sans titre"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:563
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:564
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
@@ -6098,15 +6251,15 @@ msgstr "Les utilisateurs ne pourront pas s'inscrire après ce délai avant le d�
 msgid "Users with this role will be able to make bookings without having to validate a shopping cart and create a sales order"
 msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations sans avoir à valider un panier d'achat et créer une commande client"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:233
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:239
 msgid "Validate"
 msgstr "Valider"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:294
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:326
 msgid "Validate amendment"
 msgstr "Valider l'avenant"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:294
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:326
 msgid "Validate contract"
 msgstr "Valider le contrat"
 
@@ -6240,11 +6393,11 @@ msgstr "Résumé hebdomadaire"
 msgid "Weekly Digest Preview"
 msgstr "Aperçu du résumé hebdomadaire"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:545
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:546
 msgid "Weekly Event Digest: no recipients"
 msgstr "Résumé hebdomadaire des événements : pas de destinataires"
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:555
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:556
 #: bookings/public/js/event_list.js:31
 #: bookings/templates/emails/weekly_events.html:10
 msgid "Weekly Events Digest"
@@ -6357,6 +6510,10 @@ msgstr "Vous n'avez pas la permission de modifier ce guide."
 msgid "You have already registered for this event. You can cancel your registration on the event page: {0}"
 msgstr "Vous êtes déjà inscrit pour cet événement. Vous pouvez annuler votre inscription sur la page de l'événement : {0}"
 
+#: front/src/pages/me/contracts.vue:22
+msgid "You have no contracts or subscriptions in progress."
+msgstr "Vous n'avez aucun contrat ni abonnement en cours."
+
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:75
 msgid "You must allow at least one booking per slot for this resource."
 msgstr "Vous devez autoriser au moins une réservation par créneau pour cette ressource."
@@ -6365,7 +6522,7 @@ msgstr "Vous devez autoriser au moins une réservation par créneau pour cette r
 msgid "You must be logged in to favorite guides."
 msgstr "Vous devez être connecté pour mettre en favori des guides."
 
-#: bookings/bookings/doctype/booking_settings/booking_settings.py:106
+#: bookings/bookings/doctype/booking_settings/booking_settings.py:107
 msgid "You must select at least one company in the cart settings overrides"
 msgstr "Vous devez sélectionner au moins une société dans les remplacements de paramètres de panier"
 
@@ -6393,7 +6550,7 @@ msgstr "Vous devez être connecté pour accéder à cette page"
 msgid "You were not logged in when you registered, so we are sending you this message to remind you of the details of the event you wish to attend. For your next registration, create an account on <a href='{0}'>our website</a> to manage your registrations more easily."
 msgstr "Vous n'étiez pas connecté lors de votre inscription, nous vous envoyons donc ce message pour vous rappeler les détails de l'événement auquel vous souhaitez assister. Pour votre prochaine inscription, créez un compte sur <a href='{0}'>notre site web</a> pour gérer plus facilement vos inscriptions."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:392
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:408
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
 
@@ -6402,7 +6559,7 @@ msgstr "Votre contrat est prêt à être signé"
 msgid "Your contract is ready to be signed at {0}."
 msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:715
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:798
 msgid "Your contracts"
 msgstr "Vos contrats"
 
@@ -6413,6 +6570,11 @@ msgstr "Votre id de connexion est"
 #: bookings/bookings/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:3
 msgid "Your request to book the following resources has been registered."
 msgstr "Votre demande de réservation des ressources suivantes a été enregistrée."
+
+#: front/src/components/list/CancelSubscriptionButton.vue:31
+#, python-brace-format
+msgid "Your subscription will end on {0}, at the end of the current period. No new invoice will be issued after that date."
+msgstr "Votre abonnement prendra fin le {0}, à la fin de la période en cours. Aucune nouvelle facture ne sera émise après cette date."
 
 #: bookings/public/js/widgets/booking_heatmap.js:57
 msgid "bookings"
@@ -6464,6 +6626,10 @@ msgstr "expire après {0} jours"
 msgid "file"
 msgstr "fichier"
 
+#: front/src/components/list/BCommitmentCard.vue:50
+msgid "incl. tax"
+msgstr "TTC"
+
 #: bookings/ui/utils.py:100
 msgid "label"
 msgstr "label"
@@ -6502,7 +6668,7 @@ msgstr "la page de la ressource"
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:365
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:381
 msgid "user"
 msgstr "utilisateur"
 
@@ -6581,76 +6747,3 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
-
-#: front/src/composables/useCommitments.ts
-msgid "Contracts and subscriptions"
-msgstr "Contrats et abonnements"
-
-#: front/src/pages/me/contracts.vue
-msgid "You have no contracts or subscriptions in progress."
-msgstr "Vous n'avez aucun contrat ni abonnement en cours."
-
-#: front/src/components/list/BCommitmentCard.vue
-msgid "incl. tax"
-msgstr "TTC"
-
-#: front/src/components/list/BListOfContracts.vue
-msgid "To sign"
-msgstr "À signer"
-
-#: front/src/components/list/BListOfContracts.vue
-#: front/src/components/list/BListOfSubscriptions.vue
-msgctxt "Contract or subscription badge"
-msgid "Terminated"
-msgstr "Résilié"
-
-#: front/src/components/list/BListOfContracts.vue
-msgid "Awaiting your signature."
-msgstr "En attente de votre signature."
-
-#: front/src/components/list/BListOfContracts.vue
-#: front/src/components/list/BListOfSubscriptions.vue
-#, python-brace-format
-msgid "Ends on {0}."
-msgstr "Se termine le {0}."
-
-#: front/src/components/list/BListOfContracts.vue
-#, python-brace-format
-msgid "Since {0}, until {1}."
-msgstr "Depuis le {0}, jusqu'au {1}."
-
-#: front/src/components/list/BListOfContracts.vue
-#, python-brace-format
-msgid "Since {0}."
-msgstr "Depuis le {0}."
-
-#: front/src/components/list/BListOfSubscriptions.vue
-msgid "Trial period"
-msgstr "Période d'essai"
-
-#: front/src/components/list/BListOfSubscriptions.vue
-#, python-brace-format
-msgid "Next invoice on {0}."
-msgstr "Prochaine facture le {0}."
-
-#: front/src/components/list/BListOfSubscriptions.vue
-#, python-brace-format
-msgid "Current period ends on {0}."
-msgstr "Période en cours jusqu'au {0}."
-
-#: front/src/components/list/CancelSubscriptionButton.vue
-msgid "Terminate…"
-msgstr "Résilier…"
-
-#: front/src/components/list/CancelSubscriptionButton.vue
-msgid "Terminate subscription?"
-msgstr "Résilier l'abonnement ?"
-
-#: front/src/components/list/CancelSubscriptionButton.vue
-#, python-brace-format
-msgid "Your subscription will end on {0}, at the end of the current period. No new invoice will be issued after that date."
-msgstr "Votre abonnement prendra fin le {0}, à la fin de la période en cours. Aucune nouvelle facture ne sera émise après cette date."
-
-#: front/src/components/list/CancelSubscriptionButton.vue
-msgid "Do nothing"
-msgstr "Ne rien faire"
