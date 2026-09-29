@@ -6,6 +6,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
+from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import UnitTestCase
 from frappe.utils import add_days, getdate, nowdate
 
@@ -168,13 +169,7 @@ class IntegrationTestBookingSettings(BookingsTestSuite):
 		return doc
 
 	def _make_email_group(self, *emails):
-		group = frappe.get_doc(
-			{
-				"doctype": "Email Group",
-				"title": f"Digest Test {frappe.generate_hash(length=8)}",
-			}
-		)
-		group.insert(ignore_permissions=True)
+		group = make_email_group(f"Digest Test {frappe.generate_hash(length=8)}")
 		self.addCleanup(frappe.delete_doc, "Email Group", group.name, force=True)
 		for email in emails:
 			member = frappe.get_doc(
