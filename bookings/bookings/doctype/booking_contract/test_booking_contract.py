@@ -7,6 +7,7 @@ import erpnext
 import frappe
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.accounts.doctype.subscription.test_subscription import create_subscription
+from erpnext.selling.doctype.quotation.mapper import _make_sales_order
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
@@ -826,6 +827,55 @@ class TestBookingContract(BookingsTestSuite):
 			filters={"booking_contract": contract.name, "docstatus": 1},
 		)
 		self.assertEqual(len(original_deposits), 1)
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_portal_order_contract_holds_the_charged_deposit(self):
+		"""The cart charges the contract type's deposit on the order: the contract it creates
+		must hold that deposit as a Booking Deposit linked to the order, as the desk flow does,
+		or it can never be refunded."""
+		company = erpnext.get_default_company()
+		deposit_account = frappe.db.get_value(
+			"Account",
+			{"company": company, "root_type": "Liability", "is_group": 0, "account_type": ["is", "not set"]},
+		)
+		self.assertTrue(deposit_account, f"{company} has no untyped liability account to hold deposits")
+		frappe.db.set_value("Company", company, "booking_deposit_account", deposit_account)
+		frappe.db.set_value("Booking Contract Type", "Monthly Office Booking", "deposit", 500)
+
+		quotation = frappe.get_doc(
+			{
+				"doctype": "Quotation",
+				"quotation_to": "Customer",
+				"party_name": "_Test Customer",
+				"company": company,
+				"order_type": "Shopping Cart",
+				"recurrence_period": "Monthly",
+				"items": [{"item_code": "_Test Booking Item", "qty": 1, "rate": 100}],
+			}
+		)
+		quotation.insert(ignore_permissions=True)
+		quotation.submit()
+
+		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.insert(ignore_permissions=True)
+		sales_order.submit()
+		sales_order.reload()
+
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": sales_order.booking_contract, "docstatus": 1},
+			fields=["name", "amount"],
+		)
+		self.assertEqual(len(deposits), 1)
+		self.assertEqual(deposits[0].amount, 500)
+		self.assertEqual(sales_order.booking_deposit, deposits[0].name)
+		self.assertEqual(
+			frappe.db.get_value("Booking Contract", sales_order.booking_contract, "deposit"), 500
+		)
+
+		deposit_rows = [tax for tax in sales_order.taxes if tax.account_head == deposit_account]
+		self.assertEqual([tax.tax_amount for tax in deposit_rows], [500])
 
 	def test_every_billing_period_rule_granted_in_base_flow(self):
 		"""'Every Billing Period' rules need the subscription link at process time; the base
