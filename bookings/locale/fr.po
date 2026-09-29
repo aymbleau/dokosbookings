@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-25 03:13+0000\n"
+"POT-Creation-Date: 2026-09-29 03:20+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -837,6 +837,7 @@ msgstr "Image"
 #. Label of the badge_type (Link) field in DocType 'Booking Resource Badges'
 #: bookings/bookings/doctype/booking_badge/booking_badge.json
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:509
 #: bookings/bookings/doctype/booking_resource_badges/booking_resource_badges.json
 msgid "Badge Type"
 msgstr "Type de badge"
@@ -1669,6 +1670,7 @@ msgstr "Couleur"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/booking_selected_company/booking_selected_company.json
+#: bookings/bookings/doctype/booking_settings/booking_settings.js:175
 #: bookings/bookings/doctype/booking_venue/booking_venue.json
 #: bookings/bookings/doctype/event_registration/event_registration.json
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.js:9
@@ -2464,6 +2466,7 @@ msgstr "Documents"
 #: bookings/bookings/doctype/booking_credit/booking_credit_list.js:4
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json
+#: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:35
 #: front/src/pages/creation-guides/creation-guide-edit.vue:371
 msgid "Draft"
@@ -3766,6 +3769,10 @@ msgstr "Masque de numérotation"
 msgid "Necessary Badges"
 msgstr "Badges Requis"
 
+#: bookings/bookings/doctype/resource_booking/resource_booking.js:100
+msgid "Neop Access Code"
+msgstr "Code d'accès Neop"
+
 #. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json
 msgid "Neop Integration"
@@ -4637,6 +4644,7 @@ msgstr "Rembourser les crédits en cas d'annulation"
 msgid "Refunded"
 msgstr "Remboursé"
 
+#: bookings/bookings/doctype/event_registration/event_registration.js:29
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:22
 msgctxt "Event Registration"
 msgid "Refunded"
@@ -4718,6 +4726,11 @@ msgstr "Message de réussite d'inscription"
 msgid "Registrations"
 msgstr "Inscriptions"
 
+#: bookings/public/js/event.js:188
+msgctxt "Event"
+msgid "Registrations"
+msgstr "Inscriptions"
+
 #: front/src/components/BGuideSuggestionsModal.vue:165
 msgid "Reject"
 msgstr "Rejeter"
@@ -4794,6 +4807,7 @@ msgstr "Réservations"
 
 #. Label of the resource (Link) field in DocType 'Bookings Guide Resource'
 #: bookings/bookings/doctype/bookings_guide_resource/bookings_guide_resource.json
+#: bookings/public/js/resources_editor.js:53
 msgid "Resource"
 msgstr "Ressource"
 
@@ -5149,6 +5163,7 @@ msgstr "Série"
 #. Label of the service (Link) field in DocType 'Booking Services'
 #: bookings/bookings/doctype/booking_contract_services/booking_contract_services.json
 #: bookings/bookings/doctype/booking_services/booking_services.json
+#: bookings/public/js/services_editor.js:53
 msgid "Service"
 msgstr "Service"
 
@@ -6074,6 +6089,8 @@ msgstr "Type"
 #. Label of the uom (Link) field in DocType 'Booking Resource Pricing'
 #. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract_additional_item/booking_contract_additional_item.json
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:161
+#: bookings/bookings/doctype/booking_resource/booking_resource.js:419
 #: bookings/bookings/doctype/booking_resource_pricing/booking_resource_pricing.json
 #: bookings/workspace_sidebar/bookings.json
 msgid "UOM"
@@ -6736,7 +6753,7 @@ msgstr "{0}/{1}"
 
 #: bookings/bookings/doctype/event_registration/event_registration.py:582
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
-#: bookings/bookings/doctype/resource_booking/resource_booking.js:100
+#: bookings/bookings/doctype/resource_booking/resource_booking.js:99
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:1538
 #: bookings/public/js/event.js:188
 #, python-brace-format
