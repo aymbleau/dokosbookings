@@ -1,13 +1,15 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # See license.txt
 
-from datetime import datetime
+from collections import defaultdict
+from datetime import date, datetime
 
 import frappe
 from frappe.query_builder.functions import Coalesce, Count, Date, Sum
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
 
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+UNSIGNED_CONTRACT_STATUSES = ("Pending", "Pending Signature")
 
 
 @frappe.whitelist()
@@ -254,3 +256,133 @@ def get_availability_matrix_data(start):
 		"days": days,
 		"matrix": matrix,
 	}
+
+
+@frappe.whitelist()
+def get_contract_occupancy_data(start, end):
+	"""Return contractable resources and the contracts holding them between start and end."""
+	start_date, end_date = getdate(start), getdate(end)
+	holdings = [
+		holding
+		for holding in _get_contract_holdings(start_date, end_date)
+		if max(holding.start, start_date) <= min(holding.end or end_date, end_date)
+	]
+	# The widgets stack the contracts of a shared resource in this order.
+	holdings.sort(key=lambda holding: (holding.start, holding.end or date.max, holding.name))
+	return {
+		"resources": _get_contractable_resources({holding.resource for holding in holdings}),
+		"contracts": holdings,
+	}
+
+
+def _get_contract_holdings(start_date, end_date):
+	"""Return one row per contract and resource, with the period the contract really holds it."""
+	rows = frappe.get_list(
+		"Booking Contract",
+		filters={"docstatus": 1, "contract_start_date": ("<=", end_date)},
+		or_filters=[["contract_end_date", "is", "not set"], ["contract_end_date", ">=", start_date]],
+		fields=[
+			"name",
+			"status",
+			"amended_contract",
+			"amendment_start_date",
+			"signature_datetime",
+			"contract_start_date as start",
+			"contract_end_date as end",
+			"customer",
+			"customer.customer_name",
+			"resources.booking_resource as resource",
+		],
+		order_by="contract_start_date asc",
+	)
+	periods = _get_effective_periods({row.name: row for row in rows}.values())
+
+	holdings = []
+	# The resources table does not prevent listing the same resource twice.
+	for row in {(row.name, row.resource): row for row in rows}.values():
+		row.start, row.end = periods[row.name]
+		is_pending = row.status in UNSIGNED_CONTRACT_STATUSES
+		# Signing an amendment sets every other amendment of the contract to Terminated,
+		# including unsigned ones that never took effect.
+		is_dropped_amendment = row.amended_contract and not row.signature_datetime and not is_pending
+		# Terminations always set an end date, but scripts that db_set the status do not:
+		# trust the status rather than show the contract as never ending.
+		is_undated_termination = not row.amended_contract and row.status == "Terminated" and not row.end
+		if (
+			not row.resource
+			or is_dropped_amendment
+			or is_undated_termination
+			or (row.end and row.end < row.start)
+		):
+			continue
+		# Users without read access on Customer get no customer_name through the link.
+		row.customer = row.customer_name or row.customer
+		row.state = "pending" if is_pending else "occupied"
+		holdings.append(row)
+	return _merge_continued_holdings(holdings)
+
+
+def _get_effective_periods(contracts):
+	"""Return {contract: (start, end)} once signed amendments have taken over.
+
+	An amendment copies its original's dates but only applies from its amendment start date,
+	and only once signed: it then ends the original and any amendment signed before it.
+	"""
+	periods = {}
+	signed_chains = defaultdict(list)
+	for contract in contracts:
+		start = contract.start
+		if contract.amended_contract:
+			start = max(start, getdate(contract.amendment_start_date))
+		periods[contract.name] = (start, contract.end)
+		if not contract.amended_contract or contract.signature_datetime:
+			signed_chains[contract.amended_contract or contract.name].append(contract)
+
+	for chain in signed_chains.values():
+		chain.sort(key=lambda contract: contract.signature_datetime or datetime.min)
+		takeover = None
+		for contract in reversed(chain):
+			start, end = periods[contract.name]
+			if takeover:
+				periods[contract.name] = (start, min(end or takeover, add_days(takeover, -1)))
+			if contract.amended_contract:
+				takeover = min(takeover or start, start)
+	return periods
+
+
+def _merge_continued_holdings(holdings):
+	"""Join back-to-back periods of one contract and its amendments on the same resource."""
+	latest = {}
+	merged = []
+	for holding in sorted(holdings, key=lambda holding: holding.start):
+		key = (holding.amended_contract or holding.name, holding.resource, holding.state)
+		previous = latest.get(key)
+		if previous and previous.end and add_days(previous.end, 1) == holding.start:
+			previous.update(name=holding.name, end=holding.end)
+			continue
+		latest[key] = holding
+		merged.append(holding)
+	return merged
+
+
+def _get_contractable_resources(contracted_resources):
+	offered_resources = frappe.get_all(
+		"Booking Contract Type",
+		filters={"disabled": 0},
+		fields=["resources.booking_resource as resource"],
+	)
+	candidates = contracted_resources | {row.resource for row in offered_resources if row.resource}
+	if not candidates:
+		return []
+
+	resources = frappe.get_list(
+		"Booking Resource",
+		filters={"name": ("in", list(candidates))},
+		fields=["name", "label", "venue", "disabled"],
+		order_by="venue asc, label asc",
+	)
+	return [
+		{"name": resource.name, "label": resource.label, "venue": resource.venue}
+		for resource in resources
+		if not resource.disabled or resource.name in contracted_resources
+	]
