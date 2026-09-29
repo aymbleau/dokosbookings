@@ -11,6 +11,7 @@ from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_orde
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
+from bookings.bookings.api.widgets import get_contract_occupancy_data
 from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	automatic_booking_credit_allocation,
@@ -1122,6 +1123,88 @@ class TestBookingContract(BookingsTestSuite):
 			contract_start_date=start,
 		)
 		self.assertEqual(getdate(contract.contract_end_date), getdate(add_days(add_months(start, 12), -1)))
+
+	def test_occupancy_follows_signed_amendments_of_a_fixed_term_contract(self):
+		"""Amendments copy the fixed end date of the contract they amend, so each office must
+		be released when the next signed amendment moves the customer, and termination must
+		not bring the released offices back."""
+		office_a, office_b, office_c = (self._make_office() for _ in range(3))
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+			resources=[{"booking_resource": office_a}],
+		)
+		contract.submit()
+		contract.validate_contract()
+		first_move, second_move = add_days(nowdate(), 10), add_days(nowdate(), 20)
+		self._sign_amendment(contract, first_move, office_b)
+		self._sign_amendment(contract, second_move, office_c)
+
+		expected = {
+			office_a: (getdate(contract.contract_start_date), getdate(add_days(first_move, -1))),
+			office_b: (getdate(first_move), getdate(add_days(second_move, -1))),
+			office_c: (getdate(second_move), getdate(contract.contract_end_date)),
+		}
+		self.assertEqual(self._get_occupancy_periods(expected), expected)
+
+		termination_date = add_days(nowdate(), 40)
+		contract.reload()
+		contract.terminate_contract(termination_date)
+
+		expected[office_c] = (getdate(second_move), getdate(termination_date))
+		self.assertEqual(self._get_occupancy_periods(expected), expected)
+
+	def test_occupancy_continues_through_an_amendment_keeping_the_office(self):
+		"""An amendment that keeps the office must not make it look free the day before it starts."""
+		office = self._make_office()
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -2),
+			recurring_rate=100,
+			resources=[{"booking_resource": office}],
+		)
+		contract.submit()
+		contract.validate_contract()
+		amendment = self._sign_amendment(contract, add_days(nowdate(), 10), office)
+
+		result = get_contract_occupancy_data(nowdate(), nowdate())
+
+		holdings = [holding for holding in result["contracts"] if holding.resource == office]
+		self.assertEqual(len(holdings), 1)
+		self.assertEqual(holdings[0].name, amendment.name)
+		self.assertEqual(holdings[0].end, getdate(contract.contract_end_date))
+
+	def _make_office(self):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Booking Resource",
+					"label": f"_Test Occupancy Office {frappe.generate_hash(length=8)}",
+					"item_group": frappe.db.get_value("Item Group", {"is_group": 0}),
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+
+	def _sign_amendment(self, contract, amendment_start_date, office):
+		"""Amend the contract the way the desk "Amend contract" button does, moving it to `office`."""
+		amendment = frappe.copy_doc(contract, ignore_no_copy=False)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = amendment_start_date
+		amendment.resources = []
+		amendment.append("resources", {"booking_resource": office})
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+		return amendment
+
+	def _get_occupancy_periods(self, offices):
+		result = get_contract_occupancy_data(nowdate(), add_months(nowdate(), 12))
+		return {
+			holding.resource: (holding.start, holding.end)
+			for holding in result["contracts"]
+			if holding.resource in offices
+		}
 
 
 ADDRESS_RECORDS = [
