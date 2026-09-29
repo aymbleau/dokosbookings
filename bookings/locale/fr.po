@@ -41,6 +41,10 @@ msgstr "09:00:00"
 msgid "1"
 msgstr "1"
 
+#: bookings/public/js/widgets/contract_occupancy.js:435
+msgid "1 contract"
+msgstr "1 contrat"
+
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:310
 #, python-brace-format
 msgid "1 × {0} costs {1}"
@@ -1829,6 +1833,14 @@ msgstr "Date de fin du contrat"
 msgid "Contract Notification Template"
 msgstr "Modèle de notification de création de contrat"
 
+#: bookings/public/js/widgets/contract_occupancy.js:103
+msgid "Contract Occupancy"
+msgstr "Occupation par contrat"
+
+#: bookings/public/js/widgets/contract_occupancy.js:237
+msgid "Contract Occupancy Timeline"
+msgstr "Planning d'occupation par contrat"
+
 #. Label of the signature_checkbox (Check) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Contract Signed"
@@ -1929,6 +1941,10 @@ msgstr "Table de conversion HTML"
 #: front/src/components/BGuideSupplyWidget.vue:52
 msgid "Copy list"
 msgstr "Copier la liste"
+
+#: bookings/public/js/widgets/contract_occupancy.js:36
+msgid "Could not load contract occupancy"
+msgstr "Impossible de charger l'occupation par contrat"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:925
 #, python-brace-format
@@ -3038,6 +3054,10 @@ msgstr "Vendredi"
 msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
 
+#: bookings/public/js/widgets/contract_occupancy.js:456
+msgid "From {0}, open-ended"
+msgstr "À partir du {0}, sans date de fin"
+
 #: bookings/public/js/widgets/availability_matrix.js:129
 msgid "Full"
 msgstr "Complet"
@@ -3964,6 +3984,10 @@ msgstr "Aucun prix ajouté"
 msgid "No registered user"
 msgstr "Aucun utilisateur enregistré"
 
+#: bookings/public/js/widgets/contract_occupancy.js:52
+msgid "No resource is offered in a booking contract type"
+msgstr "Aucune ressource n'est proposée dans un type de contrat de réservation"
+
 #: bookings/public/js/widgets/occupancy_gauges.js:53
 msgid "No resources configured"
 msgstr "Aucune ressource configurée"
@@ -3991,6 +4015,10 @@ msgstr "Aucun événement à venir pour cette période."
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:113
 msgid "No upcoming public events to preview."
 msgstr "Aucun événement public à venir pour l'aperçu."
+
+#: bookings/public/js/widgets/contract_occupancy.js:66
+msgid "No venue"
+msgstr "Sans lieu"
 
 #: bookings/ui/api_handlers/customer.py:110
 msgid "Nom complet"
@@ -4070,6 +4098,10 @@ msgstr "Nombre de semaines à venir à inclure dans chaque résumé"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Number of weeks ahead to include in the digest"
 msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
+
+#: bookings/public/js/widgets/contract_occupancy.js:414
+msgid "Occupied"
+msgstr "Occupée"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:9
 msgid "October"
@@ -4209,6 +4241,10 @@ msgstr "Ouvert aux modifications communautaires"
 #: front/src/components/BGuideContentPanel.vue:272
 msgid "Open to community edits"
 msgstr "Ouvert aux modifications de la communauté"
+
+#: bookings/public/js/widgets/contract_occupancy.js:441
+msgid "Open-ended"
+msgstr "Sans date de fin"
 
 #. Label of the optional (Check) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json
@@ -5364,6 +5400,10 @@ msgstr "Afficher le planning des réservations aux utilisateurs connectés uniqu
 msgid "Show calendar"
 msgstr "Afficher le calendrier"
 
+#: bookings/public/js/widgets/contract_occupancy.js:316
+msgid "Show each contract"
+msgstr "Afficher chaque contrat"
+
 #. Description of the 'Description' (Text Editor) field in DocType 'Booking
 #. Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
@@ -6292,6 +6332,10 @@ msgstr "Factures impayées"
 msgid "Unpublish"
 msgstr "Dépublier"
 
+#: bookings/public/js/widgets/contract_occupancy.js:447
+msgid "Until {0}"
+msgstr "Jusqu'au {0}"
+
 #: front/src/components/BGuideOutlinePanel.vue:73
 msgid "Untitled stage"
 msgstr "Phase sans titre"
@@ -6387,6 +6431,11 @@ msgstr "Les utilisateurs ne pourront pas s'inscrire après ce délai avant le d�
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Users with this role will be able to make bookings without having to validate a shopping cart and create a sales order"
 msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations sans avoir à valider un panier d'achat et créer une commande client"
+
+#: bookings/public/js/widgets/contract_occupancy.js:167
+#: bookings/public/js/widgets/contract_occupancy.js:416
+msgid "Vacant"
+msgstr "Vacante"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:239
 msgid "Validate"
@@ -6808,6 +6857,10 @@ msgstr "{0} / {1} étapes"
 msgid "{0} Not in Stock"
 msgstr "{0} non en stock"
 
+#: bookings/public/js/widgets/contract_occupancy.js:435
+msgid "{0} contracts"
+msgstr "{0} contrats"
+
 #: bookings/public/js/booking_credit_allocation_rules.js:83
 #: bookings/public/js/widgets/credit_burndown.js:36
 #, python-brace-format
@@ -6833,6 +6886,14 @@ msgstr "{0} doit être unique"
 #, python-brace-format
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
+
+#: bookings/public/js/widgets/contract_occupancy.js:125
+msgid "{0} of {1} resources occupied"
+msgstr "{0} ressources occupées sur {1}"
+
+#: bookings/public/js/widgets/contract_occupancy.js:436
+msgid "{0} pending"
+msgstr "{0} en attente"
 
 #: bookings/bookings/doctype/event_registration/event/event.py:133
 #: bookings/ui/api_handlers/resource.py:236
