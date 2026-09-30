@@ -50,7 +50,7 @@ class BookingSalesOrder(SalesOrder):
 				contract.recurring_rate = item.rate
 				break
 
-		# Quotations charge the contract type's deposit as a tax row: hold exactly what this order collects
+		# The deposit row came over from the quotation; the contract must record that amount to hold it
 		deposit_account = frappe.db.get_value("Company", self.company, "booking_deposit_account")
 		charged_deposit = sum(tax.tax_amount for tax in self.taxes if tax.account_head == deposit_account)
 		contract.deposit = charged_deposit
@@ -74,7 +74,7 @@ class BookingSalesOrder(SalesOrder):
 		contract.insert()
 		contract.submit()
 		self.db_set("booking_contract", contract.name)
-		# Not contract.deposit: get_template_pricing replaces it with the type's deposit when the rate is 0
+		# Check the charged amount: insert() refills a contract with no recurring rate from its type, deposit included
 		if charged_deposit and not self.booking_deposit:
 			self.db_set("booking_deposit", contract.create_deposit())
 
