@@ -62,9 +62,9 @@ class ContractOccupancyWidget {
 				([venue, resources]) => `
 					${
 						venues.size > 1
-							? `<div class="contract-occupancy-venue">${frappe.utils.escape_html(
+							? `<div class="contract-occupancy-venue"><span>${frappe.utils.escape_html(
 									venue || __("No venue")
-							  )}</div>`
+							  )}</span></div>`
 							: ""
 					}
 					${render_resources(resources)}
