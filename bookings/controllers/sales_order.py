@@ -50,6 +50,11 @@ class BookingSalesOrder(SalesOrder):
 				contract.recurring_rate = item.rate
 				break
 
+		# The deposit row came over from the quotation; the contract must record that amount to hold it
+		deposit_account = frappe.db.get_value("Company", self.company, "booking_deposit_account")
+		charged_deposit = sum(tax.tax_amount for tax in self.taxes if tax.account_head == deposit_account)
+		contract.deposit = charged_deposit
+
 		for resource in contract_type_doc.resources:
 			contract.append("resources", {"booking_resource": resource.booking_resource})
 
@@ -69,6 +74,9 @@ class BookingSalesOrder(SalesOrder):
 		contract.insert()
 		contract.submit()
 		self.db_set("booking_contract", contract.name)
+		# Check the charged amount: insert() refills a contract with no recurring rate from its type, deposit included
+		if charged_deposit and not self.booking_deposit:
+			self.db_set("booking_deposit", contract.create_deposit())
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link=False):
 		if (
