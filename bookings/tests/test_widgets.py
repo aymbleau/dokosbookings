@@ -12,6 +12,7 @@ from bookings.bookings.api.widgets import (
 	_get_daily_available_hours,
 	get_availability_matrix_data,
 	get_booking_heatmap_data,
+	get_contract_occupancy_data,
 	get_occupancy_data,
 )
 
@@ -275,6 +276,136 @@ class TestWidgetAvailabilityCalculations(BookingsTestSuite):
 
 		result = get_booking_heatmap_data(start=str(monday), end=end_of_day)
 		self.assertEqual(result.get(str(monday), 0), baseline)
+
+
+class TestContractOccupancyWidget(BookingsTestSuite):
+	"""Tests for the contract occupancy blocks, which read submitted Booking Contracts."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		create_widget_test_data()
+
+	def setUp(self):
+		super().setUp()
+		self.today = getdate(today())
+		self.resources = {
+			key: frappe.db.get_value("Booking Resource", {"label": f"_Test Widget Resource {key}"})
+			for key in ("A", "B", "C", "D")
+		}
+
+	def test_contract_states_and_listed_resources(self):
+		self._offer_in_contract_type(self.resources["D"])
+		self._make_contract(self.resources["A"], add_days(self.today, -30), copies=2)
+		self._make_contract(self.resources["B"], add_days(self.today, -5), status="Pending Signature")
+		self._make_contract(
+			self.resources["C"], add_days(self.today, -60), add_days(self.today, -1), status="Terminated"
+		)
+		self._make_contract(self.resources["C"], add_days(self.today, -60), status="Cancelled", docstatus=2)
+		self._make_contract(self.resources["C"], add_days(self.today, -60), status="Terminated")
+
+		result = get_contract_occupancy_data(self.today, self.today)
+
+		test_resources = set(self.resources.values())
+		self.assertEqual(
+			sorted(
+				(contract.resource, contract.state)
+				for contract in result["contracts"]
+				if contract.resource in test_resources
+			),
+			[(self.resources["A"], "occupied"), (self.resources["B"], "pending")],
+		)
+		listed = {resource["name"] for resource in result["resources"]}
+		self.assertEqual(
+			listed & test_resources,
+			{self.resources["A"], self.resources["B"], self.resources["D"]},
+		)
+
+	def test_contracts_sharing_a_resource_are_ordered_by_period(self):
+		start = add_days(self.today, -10)
+		self._make_contract(self.resources["A"], start)
+		self._make_contract(self.resources["A"], start, add_days(self.today, 90))
+		self._make_contract(self.resources["A"], add_days(self.today, -20), add_days(self.today, 5))
+		self._make_contract(self.resources["A"], start, add_days(self.today, 30), status="Pending Signature")
+
+		result = get_contract_occupancy_data(self.today, add_days(self.today, 365))
+
+		self.assertEqual(
+			[
+				(contract.start, contract.end, contract.state)
+				for contract in result["contracts"]
+				if contract.resource == self.resources["A"]
+			],
+			[
+				(add_days(self.today, -20), add_days(self.today, 5), "occupied"),
+				(start, add_days(self.today, 30), "pending"),
+				(start, add_days(self.today, 90), "occupied"),
+				(start, None, "occupied"),
+			],
+		)
+
+	def test_occupancy_periods_weigh_contracts_against_simultaneous_bookings(self):
+		# Resource A allows one simultaneous booking, resource B two.
+		self._make_contract(self.resources["A"], self.today, add_days(self.today, 3), status="Pending Signature")
+		self._make_contract(self.resources["B"], add_days(self.today, -10))
+		self._make_contract(self.resources["B"], add_days(self.today, 10), add_days(self.today, 20))
+		self._make_contract(
+			self.resources["B"], add_days(self.today, -5), add_days(self.today, 5), status="Pending Signature"
+		)
+
+		result = get_contract_occupancy_data(self.today, add_days(self.today, 30))
+
+		periods = [
+			(period.resource, period.start, period.end, period.taken, period.state)
+			for period in result["periods"]
+			if period.resource in (self.resources["A"], self.resources["B"])
+		]
+		self.assertEqual(
+			sorted(periods),
+			sorted(
+				[
+					(self.resources["A"], self.today, add_days(self.today, 3), 0, "pending"),
+					(self.resources["B"], self.today, add_days(self.today, 9), 1, "partial"),
+					(self.resources["B"], add_days(self.today, 10), add_days(self.today, 20), 2, "full"),
+					(self.resources["B"], add_days(self.today, 21), add_days(self.today, 30), 1, "partial"),
+				]
+			),
+		)
+
+	def _make_contract(self, resource, start, end=None, status="Active", docstatus=1, copies=1):
+		# Written straight to the database: the endpoint only reads contracts, and the signature
+		# chain would need items, addresses and contacts that play no part in occupancy.
+		contract = frappe.get_doc(
+			{
+				"doctype": "Booking Contract",
+				"customer": "_Test Customer",
+				"contract_start_date": start,
+				"contract_end_date": end,
+				"status": status,
+				"docstatus": docstatus,
+				"resources": [{"booking_resource": resource} for _ in range(copies)],
+			}
+		)
+		self._insert_with_children(contract)
+
+	def _offer_in_contract_type(self, resource):
+		contract_type = frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "_Test Occupancy Contract Type",
+				"resources": [{"booking_resource": resource}],
+			}
+		)
+		self._insert_with_children(contract_type)
+
+	def _insert_with_children(self, doc):
+		doc.set_new_name()
+		doc.set_parent_in_children()
+		doc.db_insert()
+		for row in doc.resources:
+			row.db_insert()
+		self.addCleanup(frappe.db.delete, "Booking Contract Resources", {"parent": doc.name})
+		self.addCleanup(frappe.db.delete, doc.doctype, doc.name)
 
 
 def create_widget_test_data():
