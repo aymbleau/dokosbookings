@@ -26,9 +26,10 @@ class ContractOccupancyWidget {
 				start: this.today,
 				end: this.get_end_date(),
 			})
-			.then(({ resources, contracts }) => {
+			.then(({ resources, contracts, periods }) => {
 				this.resources = resources;
 				this.contracts_by_resource = group_by(contracts, (contract) => contract.resource);
+				this.periods_by_resource = group_by(periods, (period) => period.resource);
 				this.render();
 			})
 			.catch((error) => {
@@ -79,6 +80,10 @@ class ContractOccupancyWidget {
 		);
 	}
 
+	get_periods(resource) {
+		return this.periods_by_resource.get(resource.name) || [];
+	}
+
 	follow_link(event) {
 		const link = event.target.closest("a[href]");
 		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -96,13 +101,10 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 	}
 
 	render() {
-		const states = this.resources.map((resource) =>
-			get_state(this.get_contracts(resource, this.today))
-		);
 		this.render_frame(
 			__("Contract Occupancy"),
 			`
-				${this.render_summary(states)}
+				${this.render_summary()}
 				${this.render_by_venue(
 					(resources) =>
 						`<div class="contract-occupancy-tiles">${resources
@@ -113,10 +115,16 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 		);
 	}
 
-	render_summary(states) {
-		const counts = { occupied: 0, pending: 0, vacant: 0 };
-		states.forEach((state) => counts[state]++);
-		const { taken, capacity } = this.count_places();
+	render_summary() {
+		const counts = { full: 0, partial: 0, pending: 0, vacant: 0 };
+		let taken = 0;
+		let capacity = 0;
+		for (const resource of this.resources) {
+			const period = this.get_today_period(resource);
+			counts[period?.state || "vacant"]++;
+			taken += period?.taken || 0;
+			capacity += resource.capacity;
+		}
 		const rate = Math.round((taken / capacity) * 100);
 		const explanation = frappe.utils.escape_html(
 			__(
@@ -128,12 +136,11 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 			<div class="contract-occupancy-summary">
 				<div class="contract-occupancy-rate">
 					<span class="contract-occupancy-rate-value">${rate}%</span>
-					<span class="contract-occupancy-rate-caption">${__("{0} of {1} places occupied", [
-						taken,
-						capacity,
-					])}</span>
-					<span class="contract-occupancy-info" tabindex="0" role="img"
-						title="${explanation}" aria-label="${explanation}">i</span>
+					<span class="contract-occupancy-rate-caption">
+						${__("{0} of {1} places occupied", [taken, capacity])}
+						<span class="contract-occupancy-info" tabindex="0" role="img"
+							title="${explanation}" aria-label="${explanation}">i</span>
+					</span>
 				</div>
 				<div class="contract-occupancy-bar">
 					${Object.entries(counts)
@@ -160,23 +167,14 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 		`;
 	}
 
-	count_places() {
-		let taken = 0;
-		let capacity = 0;
-		for (const resource of this.resources) {
-			const signed = this.get_contracts(resource, this.today).filter(
-				(contract) => contract.state === "occupied"
-			);
-			// One contract is assumed to hold one booking of the resource.
-			taken += Math.min(signed.length, resource.capacity);
-			capacity += resource.capacity;
-		}
-		return { taken, capacity };
+	// The snapshot only loads today, so a resource has at most one period.
+	get_today_period(resource) {
+		return this.get_periods(resource)[0];
 	}
 
 	render_tile(resource) {
 		const contracts = this.get_contracts(resource, this.today);
-		const state = get_state(contracts);
+		const state = this.get_today_period(resource)?.state || "vacant";
 		const label = frappe.utils.escape_html(resource.label);
 
 		if (state === "vacant") {
@@ -193,7 +191,7 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 
 		const until = describe_furthest_end(contracts);
 		if (contracts.length > 1) {
-			return this.render_shared_tile(this.resources.indexOf(resource), contracts, label, until);
+			return this.render_shared_tile(this.resources.indexOf(resource), state, contracts, label, until);
 		}
 
 		const [contract] = contracts;
@@ -210,11 +208,11 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 		`;
 	}
 
-	render_shared_tile(index, contracts, label, until) {
+	render_shared_tile(index, state, contracts, label, until) {
 		const popover = `contract-occupancy-popover-${index}`;
 
 		return `
-			<button type="button" class="contract-occupancy-tile is-${get_state(contracts)}"
+			<button type="button" class="contract-occupancy-tile is-${state}"
 				popovertarget="${popover}" style="anchor-name: --${popover}">
 				<span class="contract-occupancy-tile-label">${label}</span>
 				<span class="contract-occupancy-tile-customer">${describe_count(contracts)}${CHEVRON}</span>
@@ -267,7 +265,7 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 					</div>
 				</div>
 			`,
-			["occupied", "pending"]
+			["full", "partial", "pending"]
 		);
 		this.fit_quarter_in_view();
 	}
@@ -331,6 +329,10 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 			.join("");
 
 		const groups = group_overlapping(this.get_spans(resource));
+		const periods = this.get_periods(resource).map((period) => ({
+			...this.get_offsets(period),
+			state: period.state,
+		}));
 		const lane_count = Math.max(0, ...groups.map((group) => group.spans.length));
 		const toggle =
 			lane_count > 1
@@ -351,46 +353,53 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 				</div>
 				<div class="contract-timeline-track">
 					${month_lines}
-					${groups.map((group) => this.render_group(group)).join("")}
+					${groups.map((group) => this.render_group(group, periods)).join("")}
 				</div>
 			</div>
 		`;
 	}
 
-	render_group({ offset, end, spans }) {
-		if (spans.length === 1) return this.render_contract_bar(spans[0]);
+	// Folded bars show the resource's occupancy; unfolded lanes show each contract's state.
+	render_group({ offset, end, spans }, periods) {
+		const segments = periods.filter((period) => period.offset <= end && period.end >= offset);
+		const fill = render_fill(segments, offset, end);
+		const state = segments[0].state;
+
+		if (spans.length === 1) return this.render_contract_bar(spans[0], state, fill);
 
 		const contracts = spans.map((span) => span.contract);
 		return `
 			<button type="button" data-toggle-row aria-expanded="false"
-				${this.get_bar_attributes({ offset, end }, contracts, "is-group")}>
+				${this.get_bar_attributes({ offset, end }, state, contracts, "is-group")}>
+				${fill}
 				<span>${describe_count(contracts)}${CHEVRON}</span>
 			</button>
 			${spans
-				.map((span, lane) => this.render_contract_bar({ ...span, lane }, "is-lane"))
+				.map((span, lane) =>
+					this.render_contract_bar({ ...span, lane }, span.contract.state, "", "is-lane")
+				)
 				.join("")}
 		`;
 	}
 
-	render_contract_bar(span, classes = "") {
+	render_contract_bar(span, state, fill, classes = "") {
 		return `
 			<a href="${frappe.utils.get_form_link("Booking Contract", span.contract.name)}"
-				${this.get_bar_attributes(span, [span.contract], classes)}>
+				${this.get_bar_attributes(span, state, [span.contract], classes)}>
+				${fill}
 				<span>${frappe.utils.escape_html(span.contract.customer)}</span>
 			</a>
 		`;
 	}
 
-	get_bar_attributes({ offset, end, lane = 0 }, contracts, classes = "") {
+	get_bar_attributes({ offset, end, lane = 0 }, state, contracts, classes = "") {
 		const length = end - offset + 1;
 		const continues_after =
 			end === this.days.length - 1 &&
 			contracts.some((contract) => !contract.end || contract.end > this.days[end]);
 
 		return `
-			class="contract-timeline-bar is-${get_state(contracts)} ${
-			continues_after ? "continues-after" : ""
-		} ${classes}"
+			class="contract-timeline-bar is-${state} ${continues_after ? "continues-after" : ""} ${classes}"
 			data-days="${length}"
 			style="left: calc(var(--day) * ${offset}); width: calc(var(--day) * ${length}); --lane: ${lane}"
 			title="${frappe.utils.escape_html(describe_contracts(contracts))}"
@@ -399,14 +408,18 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 
 	// Overlap groups rely on contracts arriving sorted by start date.
 	get_spans(resource) {
-		const last_offset = this.days.length - 1;
 		return (this.contracts_by_resource.get(resource.name) || []).map((contract) => ({
 			contract,
-			offset: Math.max(0, moment(contract.start).diff(this.today, "days")),
-			end: contract.end
-				? Math.min(last_offset, moment(contract.end).diff(this.today, "days"))
-				: last_offset,
+			...this.get_offsets(contract),
 		}));
+	}
+
+	get_offsets({ start, end }) {
+		const last_offset = this.days.length - 1;
+		return {
+			offset: Math.max(0, moment(start).diff(this.today, "days")),
+			end: end ? Math.min(last_offset, moment(end).diff(this.today, "days")) : last_offset,
+		};
 	}
 
 	toggle_row(event) {
@@ -425,15 +438,11 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 	}
 };
 
-function get_state(contracts) {
-	if (contracts.some((contract) => contract.state === "occupied")) return "occupied";
-	if (contracts.length) return "pending";
-	return "vacant";
-}
-
 function get_state_label(state) {
 	return {
 		occupied: __("Occupied"),
+		full: __("Full"),
+		partial: __("Partially occupied"),
 		pending: __("Pending Signature"),
 		vacant: __("Vacant"),
 	}[state];
@@ -448,6 +457,17 @@ function render_legend(states) {
 				)}</span>`
 		)
 		.join("")}</div>`;
+}
+
+function render_fill(segments, offset, end) {
+	return `<span class="contract-timeline-fill">${segments
+		.map((segment) => {
+			const start = Math.max(segment.offset, offset);
+			const length = Math.min(segment.end, end) - start + 1;
+			return `<i class="is-${segment.state}"
+				style="left: calc(var(--day) * ${start - offset}); width: calc(var(--day) * ${length})"></i>`;
+		})
+		.join("")}</span>`;
 }
 
 function describe_count(contracts) {

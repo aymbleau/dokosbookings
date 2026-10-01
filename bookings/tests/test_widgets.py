@@ -355,6 +355,34 @@ class TestContractOccupancyWidget(BookingsTestSuite):
 			],
 		)
 
+	def test_occupancy_periods_weigh_contracts_against_simultaneous_bookings(self):
+		# Resource A allows one simultaneous booking, resource B two.
+		self._make_contract(self.resources["A"], self.today, add_days(self.today, 3), status="Pending Signature")
+		self._make_contract(self.resources["B"], add_days(self.today, -10))
+		self._make_contract(self.resources["B"], add_days(self.today, 10), add_days(self.today, 20))
+		self._make_contract(
+			self.resources["B"], add_days(self.today, -5), add_days(self.today, 5), status="Pending Signature"
+		)
+
+		result = get_contract_occupancy_data(self.today, add_days(self.today, 30))
+
+		periods = [
+			(period.resource, period.start, period.end, period.taken, period.state)
+			for period in result["periods"]
+			if period.resource in (self.resources["A"], self.resources["B"])
+		]
+		self.assertEqual(
+			sorted(periods),
+			sorted(
+				[
+					(self.resources["A"], self.today, add_days(self.today, 3), 0, "pending"),
+					(self.resources["B"], self.today, add_days(self.today, 9), 1, "partial"),
+					(self.resources["B"], add_days(self.today, 10), add_days(self.today, 20), 2, "full"),
+					(self.resources["B"], add_days(self.today, 21), add_days(self.today, 30), 1, "partial"),
+				]
+			),
+		)
+
 	def _make_contract(self, resource, start, end=None, status="Active", docstatus=1, copies=1):
 		# Written straight to the database: the endpoint only reads contracts, and the signature
 		# chain would need items, addresses and contacts that play no part in occupancy.
