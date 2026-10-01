@@ -378,11 +378,16 @@ def _get_contractable_resources(contracted_resources):
 	resources = frappe.get_list(
 		"Booking Resource",
 		filters={"name": ("in", list(candidates))},
-		fields=["name", "label", "venue", "disabled"],
+		fields=["name", "label", "venue", "disabled", "simultaneous_bookings_allowed"],
 		order_by="venue asc, label asc",
 	)
 	return [
-		{"name": resource.name, "label": resource.label, "venue": resource.venue}
+		{
+			"name": resource.name,
+			"label": resource.label,
+			"venue": resource.venue,
+			"capacity": cint(resource.simultaneous_bookings_allowed) or 1,
+		}
 		for resource in resources
 		if not resource.disabled or resource.name in contracted_resources
 	]

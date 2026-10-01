@@ -116,16 +116,24 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 	render_summary(states) {
 		const counts = { occupied: 0, pending: 0, vacant: 0 };
 		states.forEach((state) => counts[state]++);
-		const rate = Math.round((counts.occupied / states.length) * 100);
+		const { taken, capacity } = this.count_places();
+		const rate = Math.round((taken / capacity) * 100);
+		const explanation = frappe.utils.escape_html(
+			__(
+				'Each resource offers as many places as its "Simultaneous bookings allowed". Each signed contract in force today takes one place, up to that limit. Contracts pending signature take none.'
+			)
+		);
 
 		return `
 			<div class="contract-occupancy-summary">
 				<div class="contract-occupancy-rate">
 					<span class="contract-occupancy-rate-value">${rate}%</span>
-					<span class="contract-occupancy-rate-caption">${__(
-						"{0} of {1} resources occupied",
-						[counts.occupied, states.length]
-					)}</span>
+					<span class="contract-occupancy-rate-caption">${__("{0} of {1} places occupied", [
+						taken,
+						capacity,
+					])}</span>
+					<span class="contract-occupancy-info" tabindex="0" role="img"
+						title="${explanation}" aria-label="${explanation}">i</span>
 				</div>
 				<div class="contract-occupancy-bar">
 					${Object.entries(counts)
@@ -150,6 +158,20 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 				</div>
 			</div>
 		`;
+	}
+
+	count_places() {
+		let taken = 0;
+		let capacity = 0;
+		for (const resource of this.resources) {
+			const signed = this.get_contracts(resource, this.today).filter(
+				(contract) => contract.state === "occupied"
+			);
+			// One contract is assumed to hold one booking of the resource.
+			taken += Math.min(signed.length, resource.capacity);
+			capacity += resource.capacity;
+		}
+		return { taken, capacity };
 	}
 
 	render_tile(resource) {
