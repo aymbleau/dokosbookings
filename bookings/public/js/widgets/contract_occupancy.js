@@ -175,7 +175,13 @@ bookings.ui.ContractOccupancySnapshot = class ContractOccupancySnapshot extends 
 	render_tile(resource) {
 		const contracts = this.get_contracts(resource, this.today);
 		const state = this.get_today_period(resource)?.state || "vacant";
-		const label = frappe.utils.escape_html(resource.label);
+		const signed = contracts.filter((contract) => contract.state === "occupied").length;
+		const label = `
+			<span class="contract-occupancy-tile-name">${frappe.utils.escape_html(resource.label)}</span>
+			<span class="contract-occupancy-tile-places" title="${frappe.utils.escape_html(
+				__("Signed contracts / simultaneous bookings allowed")
+			)}">${signed}/${resource.capacity}</span>
+		`;
 
 		if (state === "vacant") {
 			return `
