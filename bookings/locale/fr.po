@@ -41,7 +41,7 @@ msgstr "09:00:00"
 msgid "1"
 msgstr "1"
 
-#: bookings/public/js/widgets/contract_occupancy.js:478
+#: bookings/public/js/widgets/contract_occupancy.js:483
 msgid "1 contract"
 msgstr "1 contrat"
 
@@ -1823,7 +1823,7 @@ msgstr "Modèle de notification de création de contrat"
 msgid "Contract Occupancy"
 msgstr "Occupation par contrat"
 
-#: bookings/public/js/widgets/contract_occupancy.js:258
+#: bookings/public/js/widgets/contract_occupancy.js:263
 msgid "Contract Occupancy Timeline"
 msgstr "Planning d'occupation par contrat"
 
@@ -3024,12 +3024,12 @@ msgstr "Vendredi"
 msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
 
-#: bookings/public/js/widgets/contract_occupancy.js:499
+#: bookings/public/js/widgets/contract_occupancy.js:504
 msgid "From {0}, open-ended"
 msgstr "À partir du {0}, sans date de fin"
 
 #: bookings/public/js/widgets/availability_matrix.js:129
-#: bookings/public/js/widgets/contract_occupancy.js:445
+#: bookings/public/js/widgets/contract_occupancy.js:450
 msgid "Full"
 msgstr "Complet"
 
@@ -4058,7 +4058,7 @@ msgstr "Nombre de semaines à venir à inclure dans chaque résumé"
 msgid "Number of weeks ahead to include in the digest"
 msgstr "Nombre de semaines à l'avance à inclure dans le résumé"
 
-#: bookings/public/js/widgets/contract_occupancy.js:444
+#: bookings/public/js/widgets/contract_occupancy.js:449
 msgid "Occupied"
 msgstr "Occupée"
 
@@ -4196,7 +4196,7 @@ msgstr "Ouvert aux modifications communautaires"
 msgid "Open to community edits"
 msgstr "Ouvert aux modifications communautaires"
 
-#: bookings/public/js/widgets/contract_occupancy.js:484
+#: bookings/public/js/widgets/contract_occupancy.js:489
 msgid "Open-ended"
 msgstr "Sans date de fin"
 
@@ -4243,7 +4243,7 @@ msgstr "Réservation de ressource parente"
 msgid "Partial"
 msgstr "Partiel"
 
-#: bookings/public/js/widgets/contract_occupancy.js:446
+#: bookings/public/js/widgets/contract_occupancy.js:451
 msgid "Partially occupied"
 msgstr "Partiellement occupé"
 
@@ -5301,7 +5301,7 @@ msgstr "Afficher le planning des réservations aux utilisateurs connectés uniqu
 msgid "Show calendar"
 msgstr "Afficher le calendrier"
 
-#: bookings/public/js/widgets/contract_occupancy.js:341
+#: bookings/public/js/widgets/contract_occupancy.js:346
 msgid "Show each contract"
 msgstr "Afficher chaque contrat"
 
@@ -5336,6 +5336,10 @@ msgstr "Signature"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Signature Date / Time"
 msgstr "Date / Heure de signature"
+
+#: bookings/public/js/widgets/contract_occupancy.js:182
+msgid "Signed contracts / simultaneous bookings allowed"
+msgstr "Contrats signés / réservations simultanées autorisées"
 
 #. Label of the simultaneous_bookings_allowed (Int) field in DocType 'Booking
 #. Resource'
@@ -6221,7 +6225,7 @@ msgstr "Factures impayées"
 msgid "Unpublish"
 msgstr "Dépublier"
 
-#: bookings/public/js/widgets/contract_occupancy.js:490
+#: bookings/public/js/widgets/contract_occupancy.js:495
 msgid "Until {0}"
 msgstr "Jusqu'au {0}"
 
@@ -6321,8 +6325,8 @@ msgstr "Les utilisateurs ne pourront pas s'inscrire après ce délai avant le d�
 msgid "Users with this role will be able to make bookings without having to validate a shopping cart and create a sales order"
 msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations sans avoir à valider un panier d'achat et créer une commande client"
 
-#: bookings/public/js/widgets/contract_occupancy.js:188
-#: bookings/public/js/widgets/contract_occupancy.js:448
+#: bookings/public/js/widgets/contract_occupancy.js:193
+#: bookings/public/js/widgets/contract_occupancy.js:453
 msgid "Vacant"
 msgstr "Vacante"
 
@@ -6757,7 +6761,7 @@ msgstr "{0} / {1} étapes"
 msgid "{0} Not in Stock"
 msgstr "{0} non en stock"
 
-#: bookings/public/js/widgets/contract_occupancy.js:478
+#: bookings/public/js/widgets/contract_occupancy.js:483
 msgid "{0} contracts"
 msgstr "{0} contrats"
 
@@ -6787,11 +6791,11 @@ msgstr "{0} doit être unique"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
-#: bookings/public/js/widgets/contract_occupancy.js:139
+#: bookings/public/js/widgets/contract_occupancy.js:140
 msgid "{0} of {1} places occupied"
 msgstr "{0} places occupées sur {1}"
 
-#: bookings/public/js/widgets/contract_occupancy.js:479
+#: bookings/public/js/widgets/contract_occupancy.js:484
 msgid "{0} pending"
 msgstr "{0} en attente"
 
