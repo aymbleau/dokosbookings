@@ -57,11 +57,11 @@ frappe.ui.form.on("Booking Contract Type", {
 			return
 		}
 
-		frappe.db.get_value("Webshop Settings", "Webshop Settings", "company", (settings) => {
-			if (settings.company) {
-				frappe.db.get_value("Company", settings.company, "booking_deposit_account", (company) => {
+		frappe.db.get_value("Booking Settings", "Booking Settings", "cart_company", (settings) => {
+			if (settings.cart_company) {
+				frappe.db.get_value("Company", settings.cart_company, "booking_deposit_account", (company) => {
 					if (!company.booking_deposit_account) {
-						frm.dashboard.set_headline(__("No booking deposit account is configured for company {0}", [settings.company]), "orange")
+						frm.dashboard.set_headline(__("No booking deposit account is configured for company {0}", [settings.cart_company]), "orange")
 					}
 				})
 			}
