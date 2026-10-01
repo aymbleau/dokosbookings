@@ -8,3 +8,4 @@ import "./widgets/booking_heatmap";
 import "./widgets/occupancy_gauges";
 import "./widgets/credit_burndown";
 import "./widgets/availability_matrix";
+import "./widgets/contract_occupancy";
