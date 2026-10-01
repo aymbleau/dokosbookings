@@ -269,10 +269,66 @@ def get_contract_occupancy_data(start, end):
 	]
 	# The widgets stack the contracts of a shared resource in this order.
 	holdings.sort(key=lambda holding: (holding.start, holding.end or date.max, holding.name))
+	resources = _get_contractable_resources({holding.resource for holding in holdings})
+	capacities = {resource["name"]: resource["capacity"] for resource in resources}
 	return {
-		"resources": _get_contractable_resources({holding.resource for holding in holdings}),
+		"resources": resources,
 		"contracts": holdings,
+		"periods": _get_occupancy_periods(holdings, capacities, start_date, end_date),
 	}
+
+
+def _get_occupancy_periods(holdings, capacities, start_date, end_date):
+	"""Split each held resource's window into periods of constant occupancy.
+
+	One signed contract is assumed to take one of the resource's simultaneous bookings.
+	"""
+	holdings_by_resource = defaultdict(list)
+	for holding in holdings:
+		holdings_by_resource[holding.resource].append(holding)
+
+	periods = []
+	for resource, resource_holdings in holdings_by_resource.items():
+		capacity = capacities.get(resource, 1)
+		boundaries = sorted(
+			{start_date, add_days(end_date, 1)}
+			| {max(holding.start, start_date) for holding in resource_holdings}
+			| {add_days(holding.end, 1) for holding in resource_holdings if holding.end and holding.end < end_date}
+		)
+		for start, next_start in zip(boundaries, boundaries[1:]):
+			present = [
+				holding
+				for holding in resource_holdings
+				if holding.start <= start and (not holding.end or holding.end >= start)
+			]
+			if not present:
+				continue
+			signed = sum(holding.state == "occupied" for holding in present)
+			taken = min(signed, capacity)
+			state = _get_occupancy_state(signed, capacity)
+			previous = periods[-1] if periods else None
+			if (
+				previous
+				and (previous.resource, previous.taken, previous.state) == (resource, taken, state)
+				and add_days(previous.end, 1) == start
+			):
+				previous.end = add_days(next_start, -1)
+				continue
+			periods.append(
+				frappe._dict(
+					resource=resource, start=start, end=add_days(next_start, -1), taken=taken, state=state
+				)
+			)
+	return periods
+
+
+def _get_occupancy_state(signed, capacity):
+	"""Pending contracts only colour a resource that no signed contract holds."""
+	if signed >= capacity:
+		return "full"
+	if signed:
+		return "partial"
+	return "pending"
 
 
 def _get_contract_holdings(start_date, end_date):
