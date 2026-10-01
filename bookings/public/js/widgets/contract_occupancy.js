@@ -342,12 +342,12 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 		const lane_count = Math.max(0, ...groups.map((group) => group.spans.length));
 		const toggle =
 			lane_count > 1
-				? `<button type="button" class="contract-timeline-toggle" data-toggle-row
+				? `<button type="button" class="contract-timeline-toggle"
 						aria-expanded="false" aria-label="${__("Show each contract")}">${CHEVRON}</button>`
 				: "";
 
 		return `
-			<div class="contract-timeline-row" style="--lanes: ${lane_count}">
+			<div class="contract-timeline-row ${toggle ? "is-foldable" : ""}" style="--lanes: ${lane_count}">
 				<div class="contract-timeline-label">
 					<a class="contract-timeline-name" href="${frappe.utils.get_form_link(
 						"Booking Resource",
@@ -375,7 +375,7 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 
 		const contracts = spans.map((span) => span.contract);
 		return `
-			<button type="button" data-toggle-row aria-expanded="false"
+			<button type="button" aria-expanded="false"
 				${this.get_bar_attributes({ offset, end }, state, contracts, "is-group")}>
 				${fill}
 				<span>${describe_count(contracts)}${CHEVRON}</span>
@@ -429,10 +429,10 @@ bookings.ui.ContractOccupancyTimeline = class ContractOccupancyTimeline extends 
 	}
 
 	toggle_row(event) {
-		const toggle = event.target.closest("[data-toggle-row]");
-		if (!toggle) return;
+		// Anywhere in a foldable row toggles it, except the links to a resource or contract.
+		const row = event.target.closest(".contract-timeline-row.is-foldable");
+		if (!row || event.target.closest("a")) return;
 
-		const row = toggle.closest(".contract-timeline-row");
 		const label_toggle = row.querySelector(".contract-timeline-toggle");
 		label_toggle.setAttribute("aria-expanded", row.classList.toggle("is-unfolded"));
 		// The folded bar disappears once its row unfolds: keep keyboard focus in the row.
