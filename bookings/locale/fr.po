@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-29 03:20+0000\n"
+"POT-Creation-Date: 2026-10-02 03:13+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1314,7 +1314,7 @@ msgstr "Services liés à une ressource réservable"
 msgid "Booking Settings"
 msgstr "Paramètres de réservation de ressources"
 
-#: bookings/overrides/event.py:9
+#: bookings/overrides/event.py:8
 msgid "Booking Slots"
 msgstr "Créneaux de réservation"
 
@@ -1484,7 +1484,7 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #: bookings/controllers/quotation.py:103
-#: bookings/controllers/sales_order.py:131
+#: bookings/controllers/sales_order.py:139
 msgid "Cancel bookings"
 msgstr "Annuler les réservations"
 
@@ -2714,7 +2714,6 @@ msgstr "Carte d'événement"
 #: bookings/bookings/notification/cancelled_event_registration_needs_reimbursement/cancelled_event_registration_needs_reimbursement.html:8
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/install.py:69
-#: bookings/overrides/event.py:7
 msgid "Event Registration"
 msgstr "Inscription à un événement"
 
@@ -3059,6 +3058,7 @@ msgid "From {0} {1} / {2}"
 msgstr "A partir de {0} {1} / {2}"
 
 #: bookings/public/js/widgets/contract_occupancy.js:504
+#, python-brace-format
 msgid "From {0}, open-ended"
 msgstr "À partir du {0}, sans date de fin"
 
@@ -3580,6 +3580,7 @@ msgstr "Charger plus"
 
 #: bookings/public/js/widgets/availability_matrix.js:15
 #: bookings/public/js/widgets/booking_heatmap.js:14
+#: bookings/public/js/widgets/contract_occupancy.js:23
 #: bookings/public/js/widgets/credit_burndown.js:14
 #: bookings/public/js/widgets/occupancy_gauges.js:15
 msgid "Loading"
@@ -4370,6 +4371,7 @@ msgstr "Suggestions de modifications en attente"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/public/js/widgets/contract_occupancy.js:452
 msgid "Pending Signature"
 msgstr "Signature en attente"
 
@@ -6346,6 +6348,7 @@ msgid "Unpublish"
 msgstr "Dépublier"
 
 #: bookings/public/js/widgets/contract_occupancy.js:495
+#, python-brace-format
 msgid "Until {0}"
 msgstr "Jusqu'au {0}"
 
@@ -6475,7 +6478,7 @@ msgstr "Valeur"
 #. Label of the venue (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/install.py:73
-#: bookings/overrides/event.py:8
+#: bookings/overrides/event.py:7
 msgid "Venue"
 msgstr "Lieu"
 
@@ -6648,7 +6651,7 @@ msgid "Whole slot"
 msgstr "Créneau entier"
 
 #: bookings/controllers/quotation.py:96
-#: bookings/controllers/sales_order.py:124
+#: bookings/controllers/sales_order.py:132
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
@@ -6871,6 +6874,7 @@ msgid "{0} Not in Stock"
 msgstr "{0} non en stock"
 
 #: bookings/public/js/widgets/contract_occupancy.js:483
+#, python-brace-format
 msgid "{0} contracts"
 msgstr "{0} contrats"
 
@@ -6901,10 +6905,12 @@ msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
 #: bookings/public/js/widgets/contract_occupancy.js:140
+#, python-brace-format
 msgid "{0} of {1} places occupied"
 msgstr "{0} places occupées sur {1}"
 
 #: bookings/public/js/widgets/contract_occupancy.js:484
+#, python-brace-format
 msgid "{0} pending"
 msgstr "{0} en attente"
 
@@ -6928,6 +6934,11 @@ msgstr "{0} créneau encore disponible pour cet article et ce créneau horaire."
 #, python-brace-format
 msgid "{0} slots are still available for this item and this time slot."
 msgstr "{0} créneaux sont encore disponibles pour cet article et ce créneau horaire."
+
+#: bookings/public/js/widgets/contract_occupancy.js:502
+#, python-brace-format
+msgid "{0} to {1}"
+msgstr "{0} à {1}"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:175
 #, python-brace-format
