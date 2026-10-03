@@ -61,6 +61,16 @@ class BookingDeposit(Document):
 				).format(self.name, self.refund_entry)
 			)
 
+		if (
+			self.sales_order
+			and frappe.db.get_value("Sales Order", self.sales_order, "docstatus") == DocStatus.submitted()
+		):
+			frappe.throw(
+				_("Deposit {0} is charged on sales order {1}. Cancel the order first.").format(
+					self.name, self.sales_order
+				)
+			)
+
 	def on_cancel(self):
 		if self.payment_journal_entry:
 			frappe.get_doc("Journal Entry", self.payment_journal_entry).cancel()

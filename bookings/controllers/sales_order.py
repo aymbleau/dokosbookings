@@ -120,6 +120,8 @@ class BookingSalesOrder(SalesOrder):
 
 	def on_cancel(self):
 		super().on_cancel()
+		# The deposits outlive the order: an amendment takes them over on submit
+		self.ignore_linked_doctypes = (*self.ignore_linked_doctypes, "Booking Deposit")
 		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]
 		if item_bookings:
 			frappe.msgprint(
@@ -153,6 +155,12 @@ class BookingSalesOrder(SalesOrder):
 		self.update_item_bookings()
 
 	def on_submit(self):
+		if self.amended_from:
+			# The amendment charges the deposits its cancelled original held
+			for deposit in frappe.get_all(
+				"Booking Deposit", filters={"sales_order": self.amended_from, "docstatus": 1}, pluck="name"
+			):
+				frappe.db.set_value("Booking Deposit", deposit, "sales_order", self.name)
 		self.update_item_bookings()
 		super().on_submit()
 
