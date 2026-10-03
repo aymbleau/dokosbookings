@@ -391,7 +391,7 @@ class BookingContract(WebsiteGenerator):
 				# linked only now, after the subscription's creation-time processing ran.
 				frappe.get_doc("Booking Credit Allocation Rule", rule).run_method("process")
 
-	def make_deposit(self, deposit_type, amount, sales_order=None) -> "BookingDeposit":
+	def make_deposit(self, deposit_type, amount, posting_date=None, sales_order=None) -> "BookingDeposit":
 		return frappe.get_doc(
 			{
 				"doctype": "Booking Deposit",
@@ -401,7 +401,7 @@ class BookingContract(WebsiteGenerator):
 				"amount": amount,
 				"booking_contract": self.name,
 				"sales_order": sales_order,
-				"posting_date": self.contract_start_date,
+				"posting_date": posting_date or self.contract_start_date,
 			}
 		)  # type: ignore
 
@@ -411,6 +411,28 @@ class BookingContract(WebsiteGenerator):
 			deposit.docstatus = DocStatus.submitted()
 			deposit.flags.ignore_permissions = True
 			deposit.insert()
+
+	@frappe.whitelist()
+	def add_deposits(
+		self,
+		deposit_type: str,
+		amount: float,
+		count: int = 1,
+		mode_of_payment: str | None = None,
+		posting_date: str | None = None,
+	):
+		self.check_permission("write")
+		for _index in range(count):
+			# A draft contract charges its deposits on the first invoice; a submitted one has them paid apart
+			if self.docstatus == DocStatus.draft():
+				self.make_deposit(deposit_type, amount).insert()
+				continue
+
+			deposit = self.make_deposit(deposit_type, amount, posting_date or nowdate())
+			deposit.docstatus = DocStatus.submitted()
+			deposit.insert()
+			if mode_of_payment:
+				deposit.record_payment(mode_of_payment, posting_date)
 
 	def on_webform_save(self, webform):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
