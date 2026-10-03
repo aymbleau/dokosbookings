@@ -3,7 +3,11 @@ from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, getdate, squoted
 from webshop.controllers.sales_order import WebshopSalesOrder
 
-from bookings.bookings.doctype.booking_deposit.booking_deposit import mark_deposits_paid, set_deposit_taxes
+from bookings.bookings.doctype.booking_deposit.booking_deposit import (
+	get_charged_deposits,
+	mark_deposits_paid,
+	set_deposit_taxes,
+)
 
 
 class BookingSalesOrder(WebshopSalesOrder):
@@ -53,6 +57,17 @@ class BookingSalesOrder(WebshopSalesOrder):
 		for resource in contract_type_doc.resources:
 			contract.append("resources", {"booking_resource": resource.booking_resource})
 
+		self.copy_quotation_signature(contract)
+
+		contract.flags.ignore_permissions = True
+		contract.flags.deposits_charged_on_order = True
+		contract.insert()
+		# Before submit, which renders the contract text with these deposits
+		contract.create_deposits(get_charged_deposits(self), sales_order=self.name)
+		contract.submit()
+		self.db_set("booking_contract", contract.name)
+
+	def copy_quotation_signature(self, contract):
 		quotations = {item.prevdoc_docname for item in self.items}
 		quotations_are_signed = frappe.get_all(
 			"Quotation",
@@ -64,11 +79,6 @@ class BookingSalesOrder(WebshopSalesOrder):
 		if len(signatories) == 1 and signatories[0] is not None:
 			contract.signatory = signatories[0]
 			contract.signature_datetime = quotations_are_signed[0].booking_contract_accepted_datetime
-
-		contract.flags.ignore_permissions = True
-		contract.insert()
-		contract.submit()
-		self.db_set("booking_contract", contract.name)
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link=False):
 		if (

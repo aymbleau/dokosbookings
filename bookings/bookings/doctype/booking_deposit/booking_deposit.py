@@ -152,6 +152,20 @@ class BookingDeposit(Document):
 		frappe.throw(_("Please add a booking deposit account in company {0}").format(self.company))
 
 
+def get_charged_deposits(doc):
+	deposit_account = frappe.db.get_value("Company", doc.company, "booking_deposit_account")
+	# Each row names its deposit's type: a type renamed since the order was placed leaves it untyped.
+	# A row set to zero by hand waives its deposit.
+	deposit_types = {
+		get_deposit_description(name): name for name in frappe.get_all("Booking Deposit Type", pluck="name")
+	}
+	return [
+		frappe._dict(deposit_type=deposit_types.get(row.description), amount=row.tax_amount)
+		for row in doc.taxes
+		if row.account_head == deposit_account and flt(row.tax_amount) > 0
+	]
+
+
 def get_deposit_description(deposit_type):
 	return _("Booking Deposit - {0}").format(deposit_type) if deposit_type else _("Booking Deposit")
 

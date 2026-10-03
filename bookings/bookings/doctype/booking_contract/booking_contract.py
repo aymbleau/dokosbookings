@@ -134,7 +134,8 @@ class BookingContract(WebsiteGenerator):
 		self.create_draft_deposits_from_type()
 
 	def create_draft_deposits_from_type(self):
-		if self.amended_contract or not self.contract_type:
+		# A contract made from an order holds the deposits that order already charged
+		if self.amended_contract or self.flags.deposits_charged_on_order or not self.contract_type:
 			return
 
 		for row in frappe.get_doc("Booking Contract Type", self.contract_type).deposits:
@@ -390,7 +391,7 @@ class BookingContract(WebsiteGenerator):
 				# linked only now, after the subscription's creation-time processing ran.
 				frappe.get_doc("Booking Credit Allocation Rule", rule).run_method("process")
 
-	def make_deposit(self, deposit_type, amount) -> "BookingDeposit":
+	def make_deposit(self, deposit_type, amount, sales_order=None) -> "BookingDeposit":
 		return frappe.get_doc(
 			{
 				"doctype": "Booking Deposit",
@@ -399,9 +400,17 @@ class BookingContract(WebsiteGenerator):
 				"deposit_type": deposit_type,
 				"amount": amount,
 				"booking_contract": self.name,
+				"sales_order": sales_order,
 				"posting_date": self.contract_start_date,
 			}
 		)  # type: ignore
+
+	def create_deposits(self, deposits, sales_order):
+		for row in deposits:
+			deposit = self.make_deposit(row.deposit_type, row.amount, sales_order=sales_order)
+			deposit.docstatus = DocStatus.submitted()
+			deposit.flags.ignore_permissions = True
+			deposit.insert()
 
 	def on_webform_save(self, webform):
 		from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
