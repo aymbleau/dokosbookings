@@ -2353,6 +2353,138 @@ msgstr "Montant du dépôt de garantie"
 msgid "Deposit Date"
 msgstr "Date de dépôt"
 
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Deposit Type"
+msgstr "Type de dépôt de garantie"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Deposit added"
+msgstr "Dépôt de garantie ajouté"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Deposit {0} is paid with the invoice of sales order {1}"
+msgstr "Le dépôt de garantie {0} est réglé avec la facture de la commande client {1}"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Deposits"
+msgstr "Dépôts de garantie"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Contract {0} is submitted: add the deposit from the contract, it will be paid on its own."
+msgstr "Le contrat {0} est validé : ajoutez le dépôt de garantie depuis le contrat, il sera réglé à part."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Save the contract to add deposits"
+msgstr "Enregistrez le contrat pour ajouter des dépôts de garantie"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "{0} deposit(s) of {1} will be submitted and marked as paid on {2}. Each one posts a journal entry from {3} to the booking deposit account."
+msgstr "{0} dépôt(s) de garantie de {1} vont être validés et marqués comme payés le {2}. Chacun passe une écriture comptable de {3} vers le compte de dépôt de garantie."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Charged on {0}"
+msgstr "Facturé sur {0}"
+
+#. Label of the deposit (Currency) field in DocType 'Booking Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Deposit Held"
+msgstr "Dépôt de garantie détenu"
+
+#. Description of the 'Deposit Held' (Currency) field in DocType 'Booking
+#. Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Deposits not refunded, whether paid or still due"
+msgstr "Dépôts de garantie non remboursés, qu'ils soient payés ou encore dus"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Delete this deposit?"
+msgstr "Supprimer ce dépôt de garantie ?"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "No deposits added yet"
+msgstr "Aucun dépôt de garantie pour le moment"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Please save the contract before adding a deposit"
+msgstr "Veuillez enregistrer le contrat avant d'ajouter un dépôt de garantie"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
+msgstr "Le dépôt de garantie {0} a été remboursé par {1}. Passez une écriture de correction au lieu de l'annuler."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "The deposit amount must be greater than 0"
+msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
+
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.py
+msgid "Row {0}: the deposit amount must be greater than 0"
+msgstr "Ligne {0} : le montant du dépôt de garantie doit être supérieur à 0"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Deposit {0} is charged on sales order {1}. Cancel the order first."
+msgstr "Le dépôt de garantie {0} est facturé sur la commande client {1}. Annulez d'abord la commande."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Add deposit"
+msgstr "Ajouter un dépôt de garantie"
+
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
+msgid "Booking Contract Deposit"
+msgstr "Dépôt de garantie du contrat"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Booking Deposit - {0}"
+msgstr "Dépôt de garantie - {0}"
+
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
+msgid "Booking Deposit Type"
+msgstr "Type de dépôt de garantie"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Charged on the first invoice when the contract is signed. One row per unit: three keys are three rows."
+msgstr "Facturé sur la première facture à la signature du contrat. Une ligne par unité : trois clés font trois lignes."
+
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
+msgid "Default Amount"
+msgstr "Montant par défaut"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Leave empty to record the payment later from each deposit"
+msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépôt de garantie"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js
+msgid "Number of Deposits"
+msgstr "Nombre de dépôts de garantie"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Only a paid deposit can be refunded. Deposit {0} is {1}."
+msgstr "Seul un dépôt de garantie payé peut être remboursé. Le dépôt de garantie {0} est au statut {1}."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+msgid "Only a requested deposit can be paid. Deposit {0} is {1}."
+msgstr "Seul un dépôt de garantie demandé peut être payé. Le dépôt de garantie {0} est au statut {1}."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+msgid "Payment Journal Entry"
+msgstr "Écriture de paiement"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Security Deposits"
+msgstr "Dépôts de garantie"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+msgid "Set when the deposit is charged on the contract's first invoice"
+msgstr "Renseigné quand le dépôt de garantie est facturé sur la première facture du contrat"
+
 #. Label of the description (Small Text) field in DocType 'Booking Contract
 #. Additional Item'
 #. Label of the description (Text Editor) field in DocType 'Booking Document
@@ -5277,10 +5409,6 @@ msgstr "HTML des services"
 #: bookings/bookings/shopping_cart/cart.py:272
 msgid "Set Shipping Address or Billing Address"
 msgstr "Définir l'adresse de livraison ou l'adresse de facturation"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:13
-msgid "Set as Paid"
-msgstr "Marquer comme payé"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:238
 #: bookings/templates/includes/item_booking/item_booking_row.html:42
