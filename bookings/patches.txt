@@ -28,3 +28,4 @@ bookings.patches.migrate_booking_credit_allocation_rules_v2
 bookings.patches.backfill_booking_resource
 bookings.patches.backfill_resource_group
 execute:frappe.delete_doc_if_exists("DocType", "Booking Calendar Long")
+bookings.patches.migrate_booking_deposits_to_types
