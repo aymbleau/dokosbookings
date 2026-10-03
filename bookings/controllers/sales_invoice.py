@@ -1,22 +1,19 @@
 import frappe
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 
+from bookings.bookings.doctype.booking_deposit.booking_deposit import mark_deposits_paid
+
 
 class BookingSalesInvoice(SalesInvoice):
 	def set_status(self, update=False, status=None, update_modified=True):
 		previous_status = self.status
 		super().set_status(update, status, update_modified)
 
-		if self.status == "Paid":
-			if self.booking_deposit:
-				bd_status = frappe.db.get_value("Booking Deposit", self.booking_deposit, "status")
-				if bd_status != "Refunded":
-					frappe.db.set_value("Booking Deposit", self.booking_deposit, "status", "Paid")
-
-			# Only on the actual transition: set_status runs repeatedly on the payment
-			# posting path, and re-confirming on every call would rewrite bookings needlessly.
-			if previous_status != "Paid":
-				self.confirm_linked_bookings_on_payment()
+		# Only on the actual transition: set_status runs repeatedly on the payment
+		# posting path, and re-confirming on every call would rewrite bookings needlessly.
+		if self.status == "Paid" and previous_status != "Paid":
+			mark_deposits_paid({item.sales_order for item in self.get("items") if item.get("sales_order")})
+			self.confirm_linked_bookings_on_payment()
 
 	def confirm_linked_bookings_on_payment(self):
 		"""Trigger the Sales Order's booking-confirmation logic on invoice payment.

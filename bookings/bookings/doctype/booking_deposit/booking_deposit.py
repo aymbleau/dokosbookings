@@ -5,6 +5,7 @@ from itertools import zip_longest
 
 import frappe
 from frappe import _
+from frappe.model.docstatus import DocStatus
 from frappe.model.document import Document
 from frappe.utils import flt, nowdate
 
@@ -35,6 +36,19 @@ class BookingDeposit(Document):
 	def validate(self):
 		if flt(self.amount) <= 0:
 			frappe.throw(_("The deposit amount must be greater than 0"))
+
+		# A draft deposit is charged at signature, but a submitted contract's text no longer changes
+		if (
+			self.docstatus == DocStatus.draft()
+			and self.booking_contract
+			and frappe.db.get_value("Booking Contract", self.booking_contract, "docstatus")
+			== DocStatus.submitted()
+		):
+			frappe.throw(
+				_(
+					"Contract {0} is submitted: add the deposit from the contract, it will be paid on its own."
+				).format(self.booking_contract)
+			)
 
 	def on_submit(self):
 		self.set_status("Requested")
@@ -138,25 +152,6 @@ class BookingDeposit(Document):
 		frappe.throw(_("Please add a booking deposit account in company {0}").format(self.company))
 
 
-def add_deposit_to_transaction(doc, amount=None):
-	if booking_deposit_account := frappe.db.get_value("Company", doc.company, "booking_deposit_account"):
-		deposit_amount = frappe.db.get_value("Booking Deposit", doc.booking_deposit, "amount") if hasattr(doc, "booking_deposit") and not amount else amount
-		if not [row for row in doc.taxes if row.account_head == booking_deposit_account]:
-			doc.append("taxes", {
-				"charge_type": "Actual",
-				"account_head": booking_deposit_account,
-				"description": _("Booking Deposit"),
-				"tax_amount": deposit_amount
-			})
-
-		else:
-			for row in doc.taxes:
-				if row.account_head == booking_deposit_account:
-					row.tax_amount = deposit_amount
-
-		doc.run_method("calculate_taxes_and_totals")
-
-
 def get_deposit_description(deposit_type):
 	return _("Booking Deposit - {0}").format(deposit_type) if deposit_type else _("Booking Deposit")
 
@@ -185,3 +180,16 @@ def set_deposit_taxes(doc, deposits):
 			doc.append("taxes", values)
 
 	doc.run_method("calculate_taxes_and_totals")
+
+
+def mark_deposits_paid(sales_orders):
+	if not sales_orders:
+		return
+
+	# By name: a set_value on filters clears the whole doctype's document cache, on every invoice payment
+	for deposit in frappe.get_all(
+		"Booking Deposit",
+		filters={"sales_order": ("in", list(sales_orders)), "docstatus": 1, "status": "Requested"},
+		pluck="name",
+	):
+		frappe.db.set_value("Booking Deposit", deposit, "status", "Paid")

@@ -5,9 +5,9 @@ frappe.provide("bookings")
 
 // Pricing fields the contract creation assistant collects itself. When the assistant drives
 // creation it writes these onto the form directly, so the contract type's own defaults must
-// not overwrite them — issue #175: a deposit entered in the assistant was wiped because the
-// contract type has no deposit and the async field copy below reset it to 0.
-const WIZARD_PRICING_FIELDS = ["recurring_rate", "one_time_fees", "deposit"];
+// not overwrite them — issue #175: a value entered in the assistant was wiped because the
+// contract type had none and the async field copy below reset it to 0.
+const WIZARD_PRICING_FIELDS = ["recurring_rate", "one_time_fees"];
 
 frappe.ui.form.on("Booking Contract", {
 	onload(frm) {
@@ -113,7 +113,6 @@ frappe.ui.form.on("Booking Contract", {
 		if (!r?.exc) {
 			frm.set_value("recurring_rate", r.recurring_fee);
 			frm.set_value("one_time_fees", r.one_time_fee);
-			frm.set_value("deposit", r.deposit);
 		}
 	},
 
@@ -344,7 +343,7 @@ frappe.ui.form.on("Booking Contract", {
 		const contract_types = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Booking Contract Type",
 			filters: { disabled: 0 },
-			fields: ["name", "contract_type", "icon", "deposit"],
+			fields: ["name", "contract_type", "icon"],
 			order_by: "contract_type asc",
 			limit_page_length: 0,
 		});
@@ -379,7 +378,6 @@ frappe.ui.form.on("Booking Contract", {
 			label: ct.contract_type,
 			value: ct.name,
 			icon: ct.icon || "file",
-			deposit: ct.deposit,
 		}));
 
 		const steps = [
@@ -424,17 +422,11 @@ frappe.ui.form.on("Booking Contract", {
 					label: __("One-time Fees"),
 					fieldtype: "Currency",
 				},
-				{
-					fieldname: "deposit",
-					label: __("Security Deposit"),
-					fieldtype: "Currency",
-				},
 			],
 			onShow: async (stepData, controls) => {
 				// Only pre-fill on first visit (values are all 0)
 				const already_filled = flt(controls.recurring_rate.get_value())
-					|| flt(controls.one_time_fees.get_value())
-					|| flt(controls.deposit.get_value());
+					|| flt(controls.one_time_fees.get_value());
 				if (already_filled) return;
 
 				const customer = stepData.customer || frm.doc.customer;
@@ -450,15 +442,7 @@ frappe.ui.form.on("Booking Contract", {
 					if (pricing && !pricing.exc) {
 						controls.recurring_rate.set_value(pricing.recurring_fee);
 						controls.one_time_fees.set_value(pricing.one_time_fee);
-						controls.deposit.set_value(pricing.deposit);
-						return;
 					}
-				}
-
-				// Fallback: use deposit from contract type if pricing API unavailable
-				const selected = contract_types.find((ct) => ct.name === stepData.contract_type);
-				if (selected?.deposit) {
-					controls.deposit.set_value(selected.deposit);
 				}
 			},
 		});
@@ -472,7 +456,7 @@ frappe.ui.form.on("Booking Contract", {
 				// the contract_type handler from refetching pricing or overwriting these fields
 				// with the contract type's own defaults (issue #175).
 				frm._skip_pricing_fetch = true;
-				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees", "deposit"]) {
+				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees"]) {
 					if (data[field] != null) frm.set_value(field, data[field]);
 				}
 			},
