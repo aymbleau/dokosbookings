@@ -31,7 +31,8 @@
   "no_automatic_payment",
   "column_break_azoq",
   "one_time_billing_item",
-  "deposit",
+  "deposits_section",
+  "deposits",
   "booking_credits_tab",
   "booking_credits_section",
   "booking_credit_rules_html",
@@ -158,9 +159,16 @@
    "label": "Prior Notice (Months)"
   },
   {
-   "fieldname": "deposit",
-   "fieldtype": "Currency",
-   "label": "Deposit Amount"
+   "fieldname": "deposits_section",
+   "fieldtype": "Section Break",
+   "label": "Security Deposits"
+  },
+  {
+   "description": "Charged on the first invoice when the contract is signed. One row per unit: three keys are three rows.",
+   "fieldname": "deposits",
+   "fieldtype": "Table",
+   "label": "Deposits",
+   "options": "Booking Contract Deposit"
   },
   {
    "depends_on": "eval:!doc.disabled",
@@ -247,7 +255,7 @@
    "link_fieldname": "contract_type"
   }
  ],
- "modified": "2026-04-22 16:40:59.903441",
+ "modified": "2026-09-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract Type",
