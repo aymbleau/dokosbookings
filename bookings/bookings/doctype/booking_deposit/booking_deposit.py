@@ -1,6 +1,8 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
+from itertools import zip_longest
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -154,13 +156,32 @@ def add_deposit_to_transaction(doc, amount=None):
 
 		doc.run_method("calculate_taxes_and_totals")
 
-def remove_deposit_from_transaction(doc, amount):
-	if booking_deposit_account := frappe.db.get_value("Company", doc.company, "booking_deposit_account"):
-		for row in doc.taxes:
-			if row.account_head == booking_deposit_account:
-				if row.tax_amount > amount:
-					row.tax_amount = row.tax_amount - amount
-				else:
-					doc.remove(row)
 
-		doc.run_method("calculate_taxes_and_totals")
+def get_deposit_description(deposit_type):
+	return _("Booking Deposit - {0}").format(deposit_type) if deposit_type else _("Booking Deposit")
+
+
+def set_deposit_taxes(doc, deposits):
+	booking_deposit_account = frappe.db.get_value("Company", doc.company, "booking_deposit_account")
+	if not booking_deposit_account:
+		return
+
+	# Update the rows in place: a row taxed "On Previous Row Total" points at its neighbour by position
+	deposit_rows = [row for row in doc.taxes if row.account_head == booking_deposit_account]
+	for row, deposit in zip_longest(deposit_rows, deposits):
+		if not deposit:
+			doc.remove(row)
+			continue
+
+		values = {
+			"charge_type": "Actual",
+			"account_head": booking_deposit_account,
+			"description": get_deposit_description(deposit.deposit_type),
+			"tax_amount": deposit.amount,
+		}
+		if row:
+			row.update(values)
+		else:
+			doc.append("taxes", values)
+
+	doc.run_method("calculate_taxes_and_totals")

@@ -4,10 +4,7 @@ import frappe
 from erpnext.selling.doctype.quotation.quotation import Quotation
 from frappe import _
 
-from bookings.bookings.doctype.booking_deposit.booking_deposit import (
-	add_deposit_to_transaction,
-	remove_deposit_from_transaction,
-)
+from bookings.bookings.doctype.booking_deposit.booking_deposit import set_deposit_taxes
 from bookings.bookings.shopping_cart.product_info import get_product_info_for_website
 
 
@@ -148,8 +145,8 @@ def add_contract_fees(quotation, contract_type):
 def remove_contract_fees(quotation, quotation_items: list, contract_type):
 	contract_type_doc = frappe.get_doc("Booking Contract Type", contract_type)
 
-	if contract_type_doc.deposit:
-		remove_deposit_from_transaction(quotation, contract_type_doc.get("deposit"))
+	if contract_type_doc.deposits:
+		set_deposit_taxes(quotation, [])
 
 	items_to_keep = []
 	if contract_type_doc.one_time_billing_item:
@@ -164,8 +161,8 @@ def remove_contract_fees(quotation, quotation_items: list, contract_type):
 def on_transaction_validation(doc, method):
 	items = [item.item_code for item in doc.get("items")]
 	if contract_types := get_contract_types(items):
-		if deposit := frappe.get_cached_value("Booking Contract Type", contract_types[0], "deposit"):
-			add_deposit_to_transaction(doc, deposit)
+		if deposits := frappe.get_cached_doc("Booking Contract Type", contract_types[0].name).deposits:
+			set_deposit_taxes(doc, deposits)
 
 
 def update_item_bookings(doc, method=None):
