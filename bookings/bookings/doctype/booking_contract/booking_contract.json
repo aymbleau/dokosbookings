@@ -49,6 +49,8 @@
   "section_break_cgdj",
   "amended_from",
   "route",
+  "deposits_tab",
+  "deposits_html",
   "contract_tab",
   "contract",
   "section_break_qlml",
@@ -281,6 +283,17 @@
    "hidden": 1,
    "label": "Resources",
    "options": "Booking Contract Resources"
+  },
+  {
+   "depends_on": "eval:doc.customer",
+   "fieldname": "deposits_tab",
+   "fieldtype": "Tab Break",
+   "label": "Security Deposits"
+  },
+  {
+   "fieldname": "deposits_html",
+   "fieldtype": "HTML",
+   "label": "Deposits"
   },
   {
    "description": "Deposits not refunded, whether paid or still due",
