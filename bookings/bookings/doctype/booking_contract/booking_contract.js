@@ -692,7 +692,7 @@ const add_deposit_dialog = (frm) => {
 						cint(values.count),
 						format_currency(values.amount, erpnext.get_currency(frm.doc.company)),
 						frappe.datetime.str_to_user(values.posting_date),
-						frappe.utils.escape_html(values.mode_of_payment),
+						frappe.utils.escape_html(__(values.mode_of_payment)),
 					]
 				),
 				add
