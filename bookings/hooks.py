@@ -279,7 +279,8 @@ on_cart_item_update = [
 
 # exempt linked doctypes from being automatically cancelled
 #
-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
+# A deposit outlives its order and contract: an amended order takes it over, and money held is refunded, not cancelled
+auto_cancel_exempted_doctypes = ["Booking Deposit"]
 
 # Ignore links to specified DocTypes when deleting documents
 # -----------------------------------------------------------
