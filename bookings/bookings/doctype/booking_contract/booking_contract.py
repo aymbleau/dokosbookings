@@ -120,6 +120,26 @@ class BookingContract(WebsiteGenerator):
 			order_by="creation",
 		)
 
+	def onload(self):
+		super().onload()
+		deposits = self.get_deposits()
+		if sales_orders := {deposit.sales_order for deposit in deposits if deposit.sales_order}:
+			# A deposit charged on an order is settled when the order's first invoice is paid.
+			# Newest first, so the dict keeps each order's oldest invoice.
+			invoice_by_order = dict(
+				frappe.get_all(
+					"Sales Invoice Item",
+					filters={"sales_order": ("in", list(sales_orders)), "docstatus": 1},
+					fields=["sales_order", "parent"],
+					order_by="creation desc",
+					as_list=True,
+				)
+			)
+			for deposit in deposits:
+				deposit.sales_invoice = invoice_by_order.get(deposit.sales_order)
+
+		self.set_onload("deposits", deposits)
+
 	def before_insert(self):
 		self.route = None
 		self.signature_datetime = None
