@@ -12,6 +12,7 @@ from frappe.model.naming import append_number_if_name_exists
 from frappe.utils import (
 	add_days,
 	add_months,
+	flt,
 	format_date,
 	getdate,
 	month_diff,
@@ -92,6 +93,42 @@ class BookingContract(WebsiteGenerator):
 		condition_field="status",
 	)
 
+	@property
+	def deposit(self) -> float:
+		# Virtual field: templates written for the former single `deposit` field still print it.
+		# It is the amount held, so a refunded deposit no longer counts.
+		return sum(flt(deposit.amount) for deposit in self.get_deposits() if deposit.status != "Refunded")
+
+	def get_deposits(self):
+		if self.is_new():
+			return []
+
+		# A deposit stays held across amendments, so every contract of the lineage shows them all
+		root_contract = self.amended_contract or self.name
+		amendments = frappe.get_all(
+			"Booking Contract", filters={"amended_contract": root_contract}, pluck="name"
+		)
+		return frappe.get_all(
+			"Booking Deposit",
+			filters={
+				"booking_contract": ("in", [root_contract, *amendments]),
+				"docstatus": ("!=", DocStatus.cancelled()),
+			},
+			# Another contract's drafts wait for its own signature: they are neither held nor printed here
+			or_filters={"docstatus": DocStatus.submitted(), "booking_contract": self.name},
+			fields=[
+				"name",
+				"deposit_type",
+				"deposit_type.icon as icon",
+				"amount",
+				"status",
+				"posting_date",
+				"docstatus",
+				"sales_order",
+			],
+			order_by="creation",
+		)
+
 	def before_insert(self):
 		self.route = None
 		self.signature_datetime = None
@@ -103,6 +140,29 @@ class BookingContract(WebsiteGenerator):
 
 	def after_insert(self):
 		self.create_credit_allocation_rules_from_type()
+		self.create_draft_deposits_from_type()
+
+	def create_draft_deposits_from_type(self):
+		if self.amended_contract or not self.contract_type:
+			return
+
+		for row in frappe.get_doc("Booking Contract Type", self.contract_type).deposits:
+			deposit = self.make_deposit(row.deposit_type, row.amount)
+			deposit.flags.ignore_permissions = True
+			deposit.insert()
+
+	def get_draft_deposits(self):
+		return frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": self.name, "docstatus": DocStatus.draft()},
+			pluck="name",
+			# The order lists them as added
+			order_by="creation",
+		)
+
+	def delete_draft_deposits(self):
+		for deposit in self.get_draft_deposits():
+			frappe.delete_doc("Booking Deposit", deposit, ignore_permissions=True)
 
 	def validate(self):
 		super().validate()
@@ -197,6 +257,11 @@ class BookingContract(WebsiteGenerator):
 
 		self.link_customer_and_user(self.email)
 
+		if self.get_draft_deposits() and not frappe.db.get_value(
+			"Company", self.company, "booking_deposit_account"
+		):
+			frappe.throw(_("Please add a booking deposit account in company {0}").format(self.company))
+
 		if not self.initial_contract_end_date:
 			self.initial_contract_end_date = self.contract_end_date
 
@@ -238,6 +303,13 @@ class BookingContract(WebsiteGenerator):
 		self.db_set("status", "Cancelled")
 		self.ignore_linked_doctypes = ("Booking Deposit", "Sales Order")
 		self.cancel_booking_credit_allocation_rules()
+		self.delete_draft_deposits()
+
+	def on_trash(self):
+		self.delete_draft_deposits()
+
+	def on_discard(self):
+		self.delete_draft_deposits()
 
 	def set_status(self):
 		if self.docstatus == 2:
@@ -262,6 +334,8 @@ class BookingContract(WebsiteGenerator):
 
 	def create_sales_order(self):
 		if getdate(self.contract_end_date) < getdate(nowdate()):  # type: ignore
+			# Signed after its end, the contract has no order to charge its drafts on
+			self.delete_draft_deposits()
 			return
 
 		contract_type: BookingContractType = frappe.get_doc("Booking Contract Type", self.contract_type)  # type: ignore
@@ -298,8 +372,9 @@ class BookingContract(WebsiteGenerator):
 				},
 			)
 
-		if self.deposit and not self.amended_contract:
-			sales_order.booking_deposit = self.create_deposit()  # type: ignore
+		# The deposits added while the contract was a draft are charged on its first order
+		draft_deposits = [frappe.get_doc("Booking Deposit", name) for name in self.get_draft_deposits()]
+		sales_order.flags.booking_deposits = draft_deposits
 
 		sales_order.flags.ignore_permissions = True
 		sales_order.flags.trigger_sales_invoice_generation = True
@@ -307,6 +382,10 @@ class BookingContract(WebsiteGenerator):
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
 		sales_order.insert()
+		for deposit in draft_deposits:
+			deposit.sales_order = sales_order.name
+			deposit.flags.ignore_permissions = True
+			deposit.submit()
 		sales_order.submit()
 
 		# Amendment subscriptions carry the *original* contract, so the Subscription
@@ -320,18 +399,18 @@ class BookingContract(WebsiteGenerator):
 				# linked only now, after the subscription's creation-time processing ran.
 				frappe.get_doc("Booking Credit Allocation Rule", rule).run_method("process")
 
-	def create_deposit(self):
-		deposit: BookingDeposit = frappe.new_doc("Booking Deposit")  # type: ignore
-		deposit.company = self.company
-		deposit.customer = self.customer
-		deposit.amount = self.deposit
-		deposit.booking_contract = self.name
-		deposit.posting_date = self.contract_start_date
-		deposit.flags.ignore_permissions = True
-		deposit.insert()
-		deposit.submit()
-
-		return deposit.name
+	def make_deposit(self, deposit_type, amount) -> "BookingDeposit":
+		return frappe.get_doc(
+			{
+				"doctype": "Booking Deposit",
+				"company": self.company,
+				"customer": self.customer,
+				"deposit_type": deposit_type,
+				"amount": amount,
+				"booking_contract": self.name,
+				"posting_date": self.contract_start_date,
+			}
+		)  # type: ignore
 
 	def on_webform_save(self, webform):
 		from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
@@ -620,7 +699,6 @@ class BookingContract(WebsiteGenerator):
 			contract_pricing = get_contract_pricing(self)
 			self.recurring_rate = contract_pricing.get("recurring_fee", 0.0)
 			self.one_time_fees = contract_pricing.get("one_time_fee", 0.0)
-			self.deposit = contract_pricing.get("deposit", 0.0)
 
 	def create_credit_allocation_rules_from_type(self):
 		if not self.contract_type:
@@ -688,7 +766,7 @@ def get_contract_pricing(doc):
 			"get_contract_pricing", company=parsed_doc.company, customer=parsed_doc.customer
 		)
 
-	return {"recurring_fee": 0.0, "one_time_fee": 0.0, "deposit": 0.0}
+	return {"recurring_fee": 0.0, "one_time_fee": 0.0}
 
 
 @frappe.whitelist()

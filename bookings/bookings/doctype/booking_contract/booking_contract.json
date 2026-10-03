@@ -283,11 +283,12 @@
    "options": "Booking Contract Resources"
   },
   {
-   "depends_on": "eval:!doc.amended_contract",
+   "description": "Deposits not refunded, whether paid or still due",
    "fieldname": "deposit",
    "fieldtype": "Currency",
-   "label": "Security Deposit",
-   "no_copy": 1
+   "is_virtual": 1,
+   "label": "Deposit Held",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_liyj",
@@ -467,7 +468,7 @@
    "link_fieldname": "amended_contract"
   }
  ],
- "modified": "2025-07-08 18:20:36.374485",
+ "modified": "2026-10-03 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Contract",
