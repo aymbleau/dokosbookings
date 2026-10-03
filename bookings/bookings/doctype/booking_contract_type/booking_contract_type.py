@@ -5,8 +5,9 @@ import frappe
 from erpnext.accounts.doctype.pricing_rule.pricing_rule import get_pricing_rule_for_item
 from erpnext.accounts.party import get_default_price_list
 from erpnext.stock.get_item_details import get_price_list_rate_for
+from frappe import _
 from frappe.model.document import Document
-from frappe.utils import nowdate
+from frappe.utils import flt, nowdate
 
 
 class BookingContractType(Document):
@@ -16,9 +17,17 @@ class BookingContractType(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import BookingContractResources
-		from bookings.bookings.doctype.booking_contract_type_credit_rule.booking_contract_type_credit_rule import BookingContractTypeCreditRule
 		from frappe.types import DF
+
+		from bookings.bookings.doctype.booking_contract_deposit.booking_contract_deposit import (
+			BookingContractDeposit,
+		)
+		from bookings.bookings.doctype.booking_contract_resources.booking_contract_resources import (
+			BookingContractResources,
+		)
+		from bookings.bookings.doctype.booking_contract_type_credit_rule.booking_contract_type_credit_rule import (
+			BookingContractTypeCreditRule,
+		)
 
 		amendment_template: DF.TextEditor | None
 		amendment_template_selector: DF.Link | None
@@ -28,7 +37,7 @@ class BookingContractType(Document):
 		contract_template: DF.TextEditor | None
 		contract_template_selector: DF.Link | None
 		contract_type: DF.Data
-		deposit: DF.Currency
+		deposits: DF.Table[BookingContractDeposit]
 		disabled: DF.Check
 		fixed_duration: DF.Check
 		minimum_duration: DF.Int
@@ -47,8 +56,14 @@ class BookingContractType(Document):
 		if not self.fixed_duration:
 			self.contract_duration = 0
 
+		for row in self.deposits:
+			if flt(row.amount) <= 0:
+				frappe.throw(_("Row {0}: the deposit amount must be greater than 0").format(row.idx))
+
 		if self.contract_template_selector and not self.contract_template:
-			template = frappe.db.get_value("Contract Template", self.contract_template_selector, "contract_terms")
+			template = frappe.db.get_value(
+				"Contract Template", self.contract_template_selector, "contract_terms"
+			)
 			self.contract_template = template
 
 		if self.recurring_billing_item and self.billing_recurrence:
@@ -63,11 +78,19 @@ class BookingContractType(Document):
 
 	def get_contract_pricing(self, company, customer):
 		recurring_uom = frappe.db.get_value("Recurrence Period", self.billing_recurrence, "billing_interval")
-		one_time_uoms = frappe.db.get_value("Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True)
+		one_time_uoms = frappe.db.get_value(
+			"Item", self.one_time_billing_item, ["stock_uom", "sales_uom"], as_dict=True
+		)
 		return {
 			"recurring_fee": get_item_price(company, self.recurring_billing_item, customer, recurring_uom),
-			"one_time_fee": get_item_price(company, self.one_time_billing_item, customer, one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom")) if self.one_time_billing_item else 0.0,
-			"deposit": self.deposit
+			"one_time_fee": get_item_price(
+				company,
+				self.one_time_billing_item,
+				customer,
+				one_time_uoms.get("sales_uom") or one_time_uoms.get("stock_uom"),
+			)
+			if self.one_time_billing_item
+			else 0.0,
 		}
 
 
