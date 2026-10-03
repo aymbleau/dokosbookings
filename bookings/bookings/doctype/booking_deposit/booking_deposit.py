@@ -22,9 +22,12 @@ class BookingDeposit(Document):
 		booking_contract: DF.Link | None
 		company: DF.Link
 		customer: DF.Link
+		deposit_type: DF.Link | None
 		naming_series: DF.Literal["BOOK-DEPOSIT-.YYYY.-"]
+		payment_journal_entry: DF.Link | None
 		posting_date: DF.Date | None
 		refund_entry: DF.Link | None
+		sales_order: DF.Link | None
 		status: DF.Literal["Draft", "Requested", "Paid", "Refunded", "Cancelled"]
 	# end: auto-generated types
 
