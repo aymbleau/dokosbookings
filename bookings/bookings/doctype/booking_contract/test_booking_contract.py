@@ -7,7 +7,10 @@ import erpnext
 import frappe
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.accounts.doctype.subscription.test_subscription import create_subscription
+from erpnext.selling.doctype.quotation.mapper import _make_sales_order
+from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from frappe.desk.form.load import run_onload
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
@@ -16,6 +19,11 @@ from bookings.bookings.doctype.booking_contract.booking_contract import update_c
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	automatic_booking_credit_allocation,
 )
+from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
+	make_deposit_type,
+	setup_deposit_accounting,
+)
+from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Item", "Customer"]
@@ -65,12 +73,16 @@ class TestBookingContract(BookingsTestSuite):
 		)
 
 		contract_type.insert(ignore_if_duplicate=True)
+		# Every new contract drafts its type's deposits: start each test without any
+		frappe.db.delete("Booking Contract Deposit", {"parent": "Monthly Office Booking"})
 
 		super().setUp()
 
-	def _create_booking_sales_order(self, rate=None, delivery_date=None):
+	def _create_booking_sales_order(self, rate=None, delivery_date=None, taxes=()):
 		"""Create and submit a sales order with a recurring booking item."""
 		sales_order = make_sales_order(do_not_save=True)
+		for tax in taxes:
+			sales_order.append("taxes", tax)
 		sales_order.recurrence_period = "Monthly"
 		sales_order.delivery_date = delivery_date or add_days(nowdate(), 10)
 		if delivery_date:
@@ -780,14 +792,16 @@ class TestBookingContract(BookingsTestSuite):
 		and create_sales_order acted on them without distinguishing the amendment case.
 		"""
 		START = add_months(nowdate(), -2)
+		setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
 
 		# Create a contract with a deposit
 		contract = self._create_contract_directly(
 			contract_start_date=START,
 			recurring_rate=100,
-			deposit=500,
 			one_time_fees=200,
 		)
+		contract.add_deposits(deposit_type="Office", amount=500)
 		contract.submit()
 		contract.validate_contract()
 
@@ -805,8 +819,7 @@ class TestBookingContract(BookingsTestSuite):
 		amendment.amendment_start_date = add_days(nowdate(), 30)
 		amendment.insert(ignore_permissions=True)
 
-		# The deposit and one_time_fees should NOT have been copied
-		self.assertFalse(amendment.deposit)
+		# The one_time_fees should NOT have been copied
 		self.assertFalse(amendment.one_time_fees)
 
 		amendment.submit()
@@ -825,6 +838,362 @@ class TestBookingContract(BookingsTestSuite):
 			filters={"booking_contract": contract.name, "docstatus": 1},
 		)
 		self.assertEqual(len(original_deposits), 1)
+
+		# A key handed over mid-contract is added on the signed amendment and held with the original's
+		amendment.add_deposits(deposit_type="Office", amount=50)
+		self.assertEqual(sorted(d.amount for d in contract.get_deposits()), [50, 500])
+		self.assertEqual(amendment.deposit, 550)
+
+	def test_amendment_charges_the_deposits_added_before_its_signature(self):
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Key")
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -2), recurring_rate=100
+		)
+		contract.submit()
+		contract.validate_contract()
+
+		amendment, other_amendment = (self._draft_amendment(contract, days) for days in (30, 40))
+		amendment.add_deposits(deposit_type="Key", amount=50)
+		# Until it is signed, the draft is only the amendment's: no other contract prints or holds it
+		self.assertEqual([(d.amount, d.docstatus) for d in amendment.get_deposits()], [(50, 0)])
+		self.assertEqual((contract.get_deposits(), other_amendment.deposit), ([], 0))
+
+		amendment.submit()
+		amendment.validate_contract()
+
+		deposit = frappe.get_doc("Booking Deposit", {"booking_contract": amendment.name})
+		self.assertEqual(deposit.docstatus, 1)
+		amendment_order = frappe.get_doc("Sales Order", deposit.sales_order)
+		self.assertEqual(
+			[tax.tax_amount for tax in amendment_order.taxes if tax.account_head == deposit_account], [50]
+		)
+		self.assertEqual(contract.deposit, 50)
+
+	def _draft_amendment(self, contract, days_from_now):
+		amendment = frappe.copy_doc(contract, ignore_no_copy=False)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = add_days(nowdate(), days_from_now)
+		amendment.docstatus = 0
+		amendment.insert(ignore_permissions=True)
+		return amendment
+
+	def test_type_deposits_are_drafts_charged_on_the_first_order(self):
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		make_deposit_type("Key")
+		_set_contract_type_deposits(
+			[{"deposit_type": "Office", "amount": 500}, {"deposit_type": "Key", "amount": 50}]
+		)
+
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -1), recurring_rate=100
+		)
+		self.assertEqual(
+			sorted(
+				(d.deposit_type, d.amount, d.docstatus)
+				for d in frappe.get_all(
+					"Booking Deposit",
+					filters={"booking_contract": contract.name},
+					fields=["deposit_type", "amount", "docstatus"],
+				)
+			),
+			[("Key", 50, 0), ("Office", 500, 0)],
+		)
+
+		contract.submit()
+		contract.validate_contract()
+
+		sales_order = frappe.get_doc("Sales Order", {"booking_contract": contract.name})
+		self.assertEqual(
+			sorted(tax.tax_amount for tax in sales_order.taxes if tax.account_head == deposit_account),
+			[50, 500],
+		)
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name, "docstatus": 1},
+			fields=["deposit_type", "amount", "sales_order", "status"],
+		)
+		self.assertEqual(sorted((d.deposit_type, d.amount) for d in deposits), [("Key", 50), ("Office", 500)])
+		self.assertEqual({(d.sales_order, d.status) for d in deposits}, {(sales_order.name, "Requested")})
+
+	def test_contract_template_prints_the_total_deposit(self):
+		make_deposit_type("Office")
+		make_deposit_type("Key")
+		frappe.get_doc(
+			{
+				"doctype": "Booking Contract Type",
+				"contract_type": "Booking With Legacy Deposit Template",
+				"contract_template": "Deposit: {{ doc.deposit }}",
+				"fixed_duration": 1,
+				"contract_duration": 12,
+				"recurring_billing_item": "_Test Booking Item",
+				"billing_recurrence": "Monthly",
+			}
+		).insert(ignore_if_duplicate=True)
+
+		contract = self._create_contract_directly(
+			contract_type="Booking With Legacy Deposit Template", recurring_rate=100
+		)
+		contract.add_deposits(deposit_type="Office", amount=500)
+		contract.add_deposits(deposit_type="Key", amount=50)
+		contract.save()
+
+		self.assertEqual(contract.contract, "Deposit: 550.0")
+		# The notification email template is rendered with the contract as a dict
+		self.assertEqual(contract.as_dict()["deposit"], 550)
+
+	def test_deposits_need_a_positive_amount(self):
+		make_deposit_type("Office")
+		contract = self._create_contract_directly()
+
+		with self.assertRaises(frappe.ValidationError):
+			contract.add_deposits(deposit_type="Office", amount=0)
+
+		with self.assertRaises(frappe.ValidationError):
+			_set_contract_type_deposits([{"deposit_type": "Office", "amount": 0}])
+
+	def test_deposits_added_after_submit_are_not_charged_on_the_order(self):
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		make_deposit_type("Key", 50)
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -1), recurring_rate=100
+		)
+		contract.add_deposits(deposit_type="Office", amount=500)
+		contract.submit()
+
+		# The submitted contract text no longer changes: a deposit added before signature is paid on its own
+		contract.add_deposits(deposit_type="Key", amount=50)
+		with self.assertRaises(frappe.ValidationError):
+			contract.make_deposit("Key", 50).insert()
+
+		contract.validate_contract()
+
+		sales_order = frappe.get_doc("Sales Order", {"booking_contract": contract.name})
+		self.assertEqual(
+			[tax.tax_amount for tax in sales_order.taxes if tax.account_head == deposit_account], [500]
+		)
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name},
+			fields=["deposit_type", "docstatus", "sales_order"],
+		)
+		self.assertEqual(
+			sorted((d.deposit_type, d.docstatus, d.sales_order) for d in deposits),
+			[("Key", 1, None), ("Office", 1, sales_order.name)],
+		)
+
+	def test_draft_deposits_go_with_their_unsigned_contract(self):
+		setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		submitted = self._create_contract_directly()
+		submitted.add_deposits(deposit_type="Office", amount=500)
+		submitted.submit()
+		draft = self._create_contract_directly()
+		draft.add_deposits(deposit_type="Office", amount=500)
+		discarded = self._create_contract_directly()
+		discarded.add_deposits(deposit_type="Office", amount=500)
+
+		submitted.cancel()
+		draft.delete()
+		discarded.discard()
+
+		self.assertFalse(
+			frappe.get_all(
+				"Booking Deposit",
+				filters={"booking_contract": ("in", [submitted.name, draft.name, discarded.name])},
+			)
+		)
+		with self.assertRaises(frappe.ValidationError):
+			discarded.add_deposits(deposit_type="Office", amount=500)
+
+	def test_signing_deposits_need_a_deposit_account(self):
+		company = erpnext.get_default_company()
+		make_deposit_type("Office")
+		frappe.db.set_value("Company", company, "booking_deposit_account", None)
+
+		contract = self._create_contract_directly()
+		contract.add_deposits(deposit_type="Office", amount=500)
+
+		with self.assertRaises(frappe.ValidationError):
+			contract.submit()
+
+	def test_deposits_added_after_signature_are_paid_through_journal_entries(self):
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Key", 50)
+		contract = self._create_contract_directly(
+			contract_start_date=add_months(nowdate(), -1), recurring_rate=100
+		)
+		contract.submit()
+		contract.validate_contract()
+		sales_order_total = frappe.db.get_value(
+			"Sales Order", {"booking_contract": contract.name}, "grand_total"
+		)
+
+		contract.add_deposits(deposit_type="Key", amount=50, count=2, mode_of_payment="Cash")
+		contract.add_deposits(deposit_type="Key", amount=50)
+
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name, "docstatus": 1},
+			fields=["name", "status", "sales_order", "payment_journal_entry"],
+		)
+		self.assertEqual(sorted(d.status for d in deposits), ["Paid", "Paid", "Requested"])
+		self.assertFalse(any(d.sales_order for d in deposits))
+
+		paid_entries = [d.payment_journal_entry for d in deposits if d.payment_journal_entry]
+		credited = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": ("in", paid_entries), "account": deposit_account, "is_cancelled": 0},
+			pluck="credit",
+		)
+		self.assertEqual(sum(credited), 100)
+
+		# A returned key is no longer held, and a deposit cancelled by mistake can be deleted
+		frappe.get_doc(
+			"Booking Deposit", next(d.name for d in deposits if d.status == "Paid")
+		).trigger_refund("Cash")
+		mistake = frappe.get_doc("Booking Deposit", next(d.name for d in deposits if d.status == "Requested"))
+		mistake.cancel()
+		mistake.delete()
+		self.assertEqual(contract.deposit, 50)
+
+		# Nothing is added to the order already billed
+		self.assertEqual(
+			frappe.db.get_value("Sales Order", {"booking_contract": contract.name}, "grand_total"),
+			sales_order_total,
+		)
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_portal_order_contract_holds_the_charged_deposits(self):
+		"""The cart charges the contract type's deposits on the order: the contract it creates
+		must hold them as Booking Deposits linked to the order, as the desk flow does,
+		or they can never be refunded."""
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		make_deposit_type("Key")
+		_set_contract_type_deposits(
+			[{"deposit_type": "Office", "amount": 500}, {"deposit_type": "Key", "amount": 50}]
+		)
+
+		sales_order = self._order_from_cart()
+
+		self.assertEqual(
+			[tax.tax_amount for tax in sales_order.taxes if tax.account_head == deposit_account], [500, 50]
+		)
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": sales_order.booking_contract, "docstatus": 1},
+			fields=["deposit_type", "amount", "sales_order"],
+			order_by="amount desc",
+		)
+		self.assertEqual(
+			[(d.deposit_type, d.amount, d.sales_order) for d in deposits],
+			[("Office", 500, sales_order.name), ("Key", 50, sales_order.name)],
+		)
+		# The contract text the customer signs prints the deposit it was charged
+		self.assertEqual(frappe.get_doc("Booking Contract", sales_order.booking_contract).deposit, 550)
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_portal_order_holds_what_it_charged_after_the_type_changed(self):
+		setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		_set_contract_type_deposits([{"deposit_type": "Office", "amount": 500}])
+
+		sales_order = self._order_from_cart(
+			before_checkout=lambda: _set_contract_type_deposits([{"deposit_type": "Office", "amount": 700}])
+		)
+
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": sales_order.booking_contract, "docstatus": 1},
+			fields=["deposit_type", "amount"],
+		)
+		self.assertEqual([(d.deposit_type, d.amount) for d in deposits], [("Office", 500)])
+
+	def test_order_without_deposit_charge_holds_no_deposit(self):
+		# make_sales_order's company, which the contract made from the order inherits
+		setup_deposit_accounting("_Test Company")
+		make_deposit_type("Office")
+		_set_contract_type_deposits([{"deposit_type": "Office", "amount": 500}])
+
+		sales_order = self._create_booking_sales_order(rate=100)
+
+		self.assertFalse(
+			frappe.get_all("Booking Deposit", filters={"booking_contract": sales_order.booking_contract})
+		)
+
+	def test_deposit_cards_name_the_invoice_settling_a_charged_deposit(self):
+		make_deposit_type("Key")
+		contract = self._create_contract_directly()
+		# Contract orders are billed in the wrong currency on this test company: bill a plain order
+		sales_order = make_sales_order(qty=2)
+		deposit = contract.make_deposit("Key", 50, sales_order=sales_order.name)
+		deposit.docstatus = 1
+		deposit.insert()
+
+		run_onload(contract)
+		self.assertEqual(contract.get_onload().deposits[0].sales_invoice, None)
+
+		invoices = []
+		for _invoice in range(2):
+			invoice = make_sales_invoice(sales_order.name)
+			invoice.items[0].qty = 1
+			invoice.insert()
+			invoice.submit()
+			invoices.append(invoice.name)
+
+		run_onload(contract)
+		self.assertEqual(contract.get_onload().deposits[0].sales_invoice, invoices[0])
+
+	def test_order_waiving_a_deposit_by_hand_holds_only_the_charged_ones(self):
+		deposit_account = setup_deposit_accounting("_Test Company")
+
+		sales_order = self._create_booking_sales_order(
+			rate=100,
+			taxes=[
+				{
+					"charge_type": "Actual",
+					"account_head": deposit_account,
+					"description": "Deposit",
+					"tax_amount": amount,
+				}
+				for amount in (500, 0, -50)
+			],
+		)
+
+		self.assertEqual(
+			frappe.get_all(
+				"Booking Deposit",
+				filters={"booking_contract": sales_order.booking_contract, "docstatus": 1},
+				pluck="amount",
+			),
+			[500],
+		)
+
+	def _order_from_cart(self, before_checkout=None):
+		quotation = frappe.get_doc(
+			{
+				"doctype": "Quotation",
+				"quotation_to": "Customer",
+				"party_name": "_Test Customer",
+				"company": erpnext.get_default_company(),
+				"order_type": "Shopping Cart",
+				"recurrence_period": "Monthly",
+				"items": [{"item_code": "_Test Booking Item", "qty": 1, "rate": 100}],
+			}
+		).insert(ignore_permissions=True)
+		quotation.submit()
+		if before_checkout:
+			before_checkout()
+
+		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.insert(ignore_permissions=True)
+		sales_order.submit()
+		sales_order.reload()
+		return sales_order
 
 	def test_every_billing_period_rule_granted_in_base_flow(self):
 		"""'Every Billing Period' rules need the subscription link at process time; the base
@@ -1238,6 +1607,12 @@ def _clear_contract_type_credit_rules(contract_type):
 		contract_type.save()
 	except frappe.DoesNotExistError:
 		pass
+
+
+def _set_contract_type_deposits(deposits):
+	contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+	contract_type.set("deposits", deposits)
+	contract_type.save()
 
 
 def _ensure_non_fixed_duration_contract_type():
