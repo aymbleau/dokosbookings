@@ -6,7 +6,6 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
-from frappe.email.doctype.email_group.test_utils import make_email_group
 from frappe.tests import UnitTestCase
 from frappe.utils import add_days, getdate, nowdate
 
@@ -15,6 +14,13 @@ from bookings.bookings.doctype.booking_settings.booking_settings import (
 	send_weekly_event_digest,
 )
 from bookings.tests.utils import BookingsTestSuite
+
+try:
+	from frappe.email.doctype.email_group.test_utils import make_email_group
+except ImportError:
+	# Dodock versions where an Email Group has no mandatory type and legal basis
+	def make_email_group(title):
+		return frappe.get_doc({"doctype": "Email Group", "title": title}).insert()
 
 
 class UnitTestBookingSettings(UnitTestCase):
