@@ -5,11 +5,13 @@ from unittest.mock import patch
 
 import erpnext
 import frappe
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.accounts.doctype.subscription.test_subscription import create_subscription
 from erpnext.selling.doctype.quotation.mapper import _make_sales_order
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from frappe.database.schema import add_column
 from frappe.desk.form.load import run_onload
 from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
@@ -24,12 +26,28 @@ from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
 	setup_deposit_accounting,
 )
 from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
+from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Item", "Customer"]
 
+LEGACY_DEPOSIT_COLUMNS = (
+	("Booking Contract Type", "deposit", "Currency"),
+	("Booking Contract", "deposit", "Currency"),
+	("Sales Order", "booking_deposit", "Data"),
+)
+
 
 class TestBookingContract(BookingsTestSuite):
+	@classmethod
+	def setUpClass(cls) -> None:
+		super().setUpClass()
+		# The migration patch reads columns that only sites older than the deposits table still have.
+		# Added here, before any test data: a schema change commits the transaction.
+		for doctype, column, fieldtype in LEGACY_DEPOSIT_COLUMNS:
+			add_column(doctype, column, fieldtype)
+			frappe.client_cache.delete_value(f"table_columns::tab{doctype}")
+
 	def setUp(cls) -> None:
 		make_test_objects("Item", ITEM_RECORDS)
 		make_test_objects("Address", ADDRESS_RECORDS)
@@ -1008,6 +1026,57 @@ class TestBookingContract(BookingsTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			discarded.add_deposits(deposit_type="Office", amount=500)
 
+	def test_legacy_single_deposits_are_migrated_to_typed_deposits(self):
+		contract = self._create_contract_directly(recurring_rate=100)
+		contract.submit()
+		_set_legacy_column("Booking Contract Type", "Monthly Office Booking", "deposit", 500)
+		_set_legacy_column("Booking Contract", contract.name, "deposit", 300)
+
+		cancelled_order = make_sales_order()
+		cancelled_order.cancel()
+		sales_order = make_sales_order()
+		deposit = frappe.get_doc(
+			{
+				"doctype": "Booking Deposit",
+				"customer": "_Test Customer",
+				"company": sales_order.company,
+				"amount": 300,
+				"posting_date": nowdate(),
+			}
+		).insert(ignore_permissions=True)
+		deposit.submit()
+		for order in (cancelled_order, sales_order):
+			_set_legacy_column("Sales Order", order.name, "booking_deposit", deposit.name)
+		# Paid before the upgrade, but the former sync left the deposit requested
+		invoice = make_sales_invoice(sales_order.name)
+		invoice.insert()
+		invoice.submit()
+		get_payment_entry("Sales Invoice", invoice.name).submit()
+
+		migrate_booking_deposits_to_types.execute()
+
+		default_type = migrate_booking_deposits_to_types.get_default_deposit_type()
+		contract_type = frappe.get_doc("Booking Contract Type", "Monthly Office Booking")
+		self.assertEqual(
+			[(row.deposit_type, row.amount) for row in contract_type.deposits], [(default_type, 500)]
+		)
+		# Unsigned, so its deposit waits as a draft to be charged on the first order
+		self.assertEqual(
+			[
+				(d.deposit_type, d.amount, d.docstatus)
+				for d in frappe.get_all(
+					"Booking Deposit",
+					filters={"booking_contract": contract.name},
+					fields=["deposit_type", "amount", "docstatus"],
+				)
+			],
+			[(default_type, 300, 0)],
+		)
+		self.assertEqual(
+			frappe.db.get_value("Booking Deposit", deposit.name, ["deposit_type", "sales_order", "status"]),
+			(default_type, sales_order.name, "Paid"),
+		)
+
 	def test_signing_deposits_need_a_deposit_account(self):
 		company = erpnext.get_default_company()
 		make_deposit_type("Office")
@@ -1607,6 +1676,11 @@ def _clear_contract_type_credit_rules(contract_type):
 		contract_type.save()
 	except frappe.DoesNotExistError:
 		pass
+
+
+def _set_legacy_column(doctype, name, column, value):
+	table = frappe.qb.DocType(doctype)
+	frappe.qb.update(table).set(getattr(table, column), value).where(table.name == name).run()
 
 
 def _set_contract_type_deposits(deposits):
