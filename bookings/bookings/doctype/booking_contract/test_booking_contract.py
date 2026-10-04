@@ -1165,6 +1165,32 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(frappe.get_doc("Booking Contract", sales_order.booking_contract).deposit, 550)
 
 	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_portal_order_names_a_deposit_type_already_called_a_deposit_once(self):
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Booking Deposit")
+		make_deposit_type("Key")
+		_set_contract_type_deposits(
+			[{"deposit_type": "Booking Deposit", "amount": 500}, {"deposit_type": "Key", "amount": 50}]
+		)
+
+		sales_order = self._order_from_cart()
+
+		self.assertEqual(
+			[tax.description for tax in sales_order.taxes if tax.account_head == deposit_account],
+			["Booking Deposit", "Booking Deposit - Key"],
+		)
+		self.assertEqual(
+			sorted(
+				frappe.get_all(
+					"Booking Deposit",
+					filters={"booking_contract": sales_order.booking_contract, "docstatus": 1},
+					pluck="deposit_type",
+				)
+			),
+			["Booking Deposit", "Key"],
+		)
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
 	def test_portal_order_holds_what_it_charged_after_the_type_changed(self):
 		setup_deposit_accounting(erpnext.get_default_company())
 		make_deposit_type("Office")
