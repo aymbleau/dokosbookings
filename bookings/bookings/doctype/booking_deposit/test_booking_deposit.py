@@ -148,6 +148,21 @@ class TestBookingDeposit(BookingsTestSuite):
 
 		self.assertEqual(frappe.db.get_value("Booking Deposit", deposit.name, "status"), "Paid")
 
+	def test_refunded_deposit_stays_refunded_when_its_order_is_paid_again(self):
+		sales_order = make_sales_order()
+		setup_deposit_accounting(sales_order.company)
+		deposit = self._create_deposit(amount=50, company=sales_order.company, sales_order=sales_order.name)
+		deposit.submit()
+		payment = get_payment_entry("Sales Order", sales_order.name)
+		payment.submit()
+		frappe.get_doc("Booking Deposit", deposit.name).trigger_refund("Cash")
+
+		# Marked paid again, a refunded deposit could be refunded a second time
+		payment.cancel()
+		get_payment_entry("Sales Order", sales_order.name).submit()
+
+		self.assertEqual(frappe.db.get_value("Booking Deposit", deposit.name, "status"), "Refunded")
+
 	def test_deposit_follows_its_order_through_cancel_and_amend(self):
 		sales_order = make_sales_order()
 		deposit = self._create_deposit(amount=50, company=sales_order.company, sales_order=sales_order.name)
