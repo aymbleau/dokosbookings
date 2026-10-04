@@ -3,7 +3,11 @@ from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, getdate, squoted
 from webshop.controllers.sales_order import WebshopSalesOrder
 
-from bookings.bookings.doctype.booking_deposit.booking_deposit import add_deposit_to_transaction
+from bookings.bookings.doctype.booking_deposit.booking_deposit import (
+	get_charged_deposits,
+	mark_deposits_paid,
+	set_deposit_taxes,
+)
 
 
 class BookingSalesOrder(WebshopSalesOrder):
@@ -53,6 +57,17 @@ class BookingSalesOrder(WebshopSalesOrder):
 		for resource in contract_type_doc.resources:
 			contract.append("resources", {"booking_resource": resource.booking_resource})
 
+		self.copy_quotation_signature(contract)
+
+		contract.flags.ignore_permissions = True
+		contract.flags.deposits_charged_on_order = True
+		contract.insert()
+		# Before submit, which renders the contract text with these deposits
+		contract.create_deposits(get_charged_deposits(self), sales_order=self.name)
+		contract.submit()
+		self.db_set("booking_contract", contract.name)
+
+	def copy_quotation_signature(self, contract):
 		quotations = {item.prevdoc_docname for item in self.items}
 		quotations_are_signed = frappe.get_all(
 			"Quotation",
@@ -64,11 +79,6 @@ class BookingSalesOrder(WebshopSalesOrder):
 		if len(signatories) == 1 and signatories[0] is not None:
 			contract.signatory = signatories[0]
 			contract.signature_datetime = quotations_are_signed[0].booking_contract_accepted_datetime
-
-		contract.flags.ignore_permissions = True
-		contract.insert()
-		contract.submit()
-		self.db_set("booking_contract", contract.name)
 
 	def get_redirect_url(self, shopping_cart_settings, payment_link=False):
 		if (
@@ -91,16 +101,10 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 		return super().get_redirect_url(shopping_cart_settings)
 
-	def set_status(self, update=False, status=None, update_modified=True):
-		super().set_status(update, status, update_modified)
-
-		if self.advance_paid == self.grand_total and self.booking_deposit:
-			bd_status = frappe.db.get_value("Booking Deposit", self.booking_deposit, "status")
-			if bd_status != "Refunded":
-				frappe.db.set_value("Booking Deposit", self.booking_deposit, "status", "Paid")
-
 	def on_cancel(self):
 		super().on_cancel()
+		# The deposits outlive the order: an amendment takes them over on submit
+		self.ignore_linked_doctypes = (*self.ignore_linked_doctypes, "Booking Deposit")
 		item_bookings = [item.resource_booking for item in self.items if item.resource_booking]
 		if item_bookings:
 			frappe.msgprint(
@@ -129,11 +133,25 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 	def set_total_advance_paid(self):
 		super().set_total_advance_paid()
+		if self.is_paid_in_full():
+			mark_deposits_paid([self.name])
 		self.update_item_bookings()
 
 	def on_submit(self):
+		if self.amended_from:
+			# The amendment charges the deposits its cancelled original held
+			for deposit in frappe.get_all(
+				"Booking Deposit", filters={"sales_order": self.amended_from, "docstatus": 1}, pluck="name"
+			):
+				frappe.db.set_value("Booking Deposit", deposit, "sales_order", self.name)
 		self.update_item_bookings()
 		super().on_submit()
+
+	def is_paid_in_full(self):
+		advance_paid = flt(frappe.db.get_value(self.doctype, self.name, "advance_paid"))
+		# Compare the advance against rounded_total: with a multi-decimal currency the cash
+		# advance is rounded, so matching raw grand_total would miss by the rounding remainder.
+		return advance_paid >= flt(self.rounded_total or self.grand_total)
 
 	def update_item_bookings(self):
 		order_type = "portal" if self.order_type == "Shopping Cart" else "desk"
@@ -141,10 +159,7 @@ class BookingSalesOrder(WebshopSalesOrder):
 			"Booking Settings", f"{order_type}_booking_confirmation_mode"
 		)
 
-		advance_paid = flt(frappe.db.get_value(self.doctype, self.name, "advance_paid"))
-		# Compare the advance against rounded_total: with a multi-decimal currency the cash
-		# advance is rounded, so matching raw grand_total would miss by the rounding remainder.
-		paid_in_full = advance_paid >= flt(self.rounded_total or self.grand_total)
+		paid_in_full = self.is_paid_in_full()
 
 		for d in self.get("items"):
 			if d.get("resource_booking"):
@@ -184,8 +199,9 @@ class BookingSalesOrder(WebshopSalesOrder):
 
 
 def on_transaction_validation(doc, method):
-	if doc.booking_deposit:
-		add_deposit_to_transaction(doc)
+	# Added after the controller's validate: the tax template is only applied to an empty tax table
+	if deposits := doc.flags.booking_deposits:
+		set_deposit_taxes(doc, deposits)
 
 
 @frappe.whitelist()

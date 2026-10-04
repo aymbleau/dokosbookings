@@ -5,9 +5,9 @@ frappe.provide("bookings")
 
 // Pricing fields the contract creation assistant collects itself. When the assistant drives
 // creation it writes these onto the form directly, so the contract type's own defaults must
-// not overwrite them — issue #175: a deposit entered in the assistant was wiped because the
-// contract type has no deposit and the async field copy below reset it to 0.
-const WIZARD_PRICING_FIELDS = ["recurring_rate", "one_time_fees", "deposit"];
+// not overwrite them — issue #175: a value entered in the assistant was wiped because the
+// contract type had none and the async field copy below reset it to 0.
+const WIZARD_PRICING_FIELDS = ["recurring_rate", "one_time_fees"];
 
 frappe.ui.form.on("Booking Contract", {
 	onload(frm) {
@@ -65,6 +65,7 @@ frappe.ui.form.on("Booking Contract", {
 		})
 
 		frm.trigger("setup_headline");
+		frm.trigger("render_deposits");
 	},
 
 	customer(frm) {
@@ -113,7 +114,111 @@ frappe.ui.form.on("Booking Contract", {
 		if (!r?.exc) {
 			frm.set_value("recurring_rate", r.recurring_fee);
 			frm.set_value("one_time_fees", r.one_time_fee);
-			frm.set_value("deposit", r.deposit);
+		}
+	},
+
+	render_deposits(frm) {
+		const wrapper = frm.get_field("deposits_html").$wrapper;
+		if (frm.is_new()) {
+			wrapper.html(`<p class="text-muted">${__("Save the contract to add deposits")}</p>`);
+			return;
+		}
+
+		const escape = frappe.utils.escape_html;
+		const deposits = frm.doc.__onload?.deposits || [];
+		const currency = erpnext.get_currency(frm.doc.company);
+		const can_add =
+			frm.doc.docstatus < 2
+			&& frm.doc.status !== "Terminated"
+			&& frappe.model.can_create("Booking Deposit");
+		const add_button = can_add
+			? `<div class="mt-3"><button class="btn btn-default btn-sm btn-add-deposit">${frappe.utils.icon("plus", "sm")} ${__("Add deposit")}</button></div>`
+			: "";
+		const can_delete = frappe.model.can_delete("Booking Deposit");
+		const can_pay = frappe.model.can_submit("Journal Entry");
+		// A deposit charged on an order is paid with its invoice, so only the others are paid from here
+		const card_action = (deposit, status) => {
+			const action =
+				status === "Paid" ? ["trigger_refund", __("Refund")]
+				: status === "Requested" && !deposit.sales_order ? ["record_payment", __("Record Payment")]
+				: null;
+			return action && can_pay
+				? `<div class="mt-2"><button class="btn btn-default btn-sm btn-deposit-entry" data-method="${action[0]}">${action[1]}</button></div>`
+				: "";
+		};
+		const status_colors = { Draft: "red", Requested: "orange", Paid: "green", Refunded: "gray" };
+		// The invoice whose payment settles the deposit, or its order until it is invoiced
+		const charged_on = (deposit) => {
+			const [doctype, name] = deposit.sales_invoice
+				? ["Sales Invoice", deposit.sales_invoice]
+				: ["Sales Order", deposit.sales_order];
+			return name
+				? `<div class="deposit-charged-on text-sm text-ink-gray-5">${__("Charged on {0}", [frappe.utils.get_form_link(doctype, name, true)])}</div>`
+				: "";
+		};
+
+		const cards = deposits.map((deposit) => {
+			const status = deposit.docstatus === 0 ? "Draft" : deposit.status;
+			// Only drafts are deleted, and only while the contract text that prints them can still change
+			const delete_button = deposit.docstatus === 0 && frm.doc.docstatus === 0 && can_delete
+				? `<button class="btn btn-xs btn-link btn-delete-deposit" style="float: right;" title="${escape(__("Delete"))}" aria-label="${escape(__("Delete"))}">${frappe.utils.icon("x", "sm")}</button>`
+				: "";
+			return `<div class="address-box deposit-card" data-name="${escape(deposit.name)}" role="button">
+				${delete_button}
+				<div class="box-header" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: var(--margin-xs);">
+					<span style="display: inline-flex;">${frappe.utils.icon(deposit.icon || "wallet", "sm")}</span>
+					<span class="text-base-semibold text-ink-gray-8">${escape(deposit.deposit_type || __("Security Deposit"))}</span>
+					<span class="indicator-pill no-indicator-dot ${status_colors[status] || "gray"}">${__(status)}</span>
+				</div>
+				<div class="text-ink-gray-7">${format_currency(deposit.amount, currency)}</div>
+				<div class="box-subtitle text-sm text-ink-gray-5">${frappe.datetime.str_to_user(deposit.posting_date)}</div>
+				${charged_on(deposit)}
+				${card_action(deposit, status)}
+			</div>`;
+		});
+
+		wrapper.html(
+			deposits.length
+				? `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 280px)); gap: var(--margin-sm);">
+						${cards.join("")}
+					</div>
+					${add_button}
+					<div class="text-ink-gray-7 mt-3">${__("Deposit Held")}: ${format_currency(frm.doc.deposit, currency)}</div>`
+				: `<p class="text-muted">${__("No deposits added yet")}</p>${add_button}`
+		);
+
+		wrapper.find(".deposit-card").on("click", (event) => {
+			// A "Charged on" link is left to the router, which opens it in the desk
+			if (event.target.closest("a")) return;
+			frappe.set_route("Form", "Booking Deposit", event.currentTarget.dataset.name);
+		});
+		wrapper.find(".btn-deposit-entry").on("click", (event) => {
+			event.stopPropagation();
+			const name = event.currentTarget.closest(".deposit-card").dataset.name;
+			const { method } = event.currentTarget.dataset;
+			const title = event.currentTarget.innerText.trim();
+			frappe.require("bookings.bundle.js", () =>
+				bookings.ui.prompt_deposit_entry(name, method, title, () => frm.reload_doc())
+			);
+		});
+		wrapper.find(".btn-delete-deposit").on("click", (event) => {
+			event.stopPropagation();
+			const name = event.currentTarget.closest(".deposit-card").dataset.name;
+			frappe.confirm(__("Delete this deposit?"), async () => {
+				await frappe.xcall("frappe.client.delete", { doctype: "Booking Deposit", name });
+				frm.reload_doc();
+			});
+		});
+		const open_deposit_panel = () => {
+			if (frm.is_dirty()) {
+				frappe.msgprint(__("Please save the contract before adding a deposit"));
+				return;
+			}
+			add_deposit_dialog(frm);
+		};
+		wrapper.find(".btn-add-deposit").on("click", open_deposit_panel);
+		if (can_add) {
+			frm.page.add_action_item(__("Add deposit"), open_deposit_panel);
 		}
 	},
 
@@ -344,7 +449,7 @@ frappe.ui.form.on("Booking Contract", {
 		const contract_types = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Booking Contract Type",
 			filters: { disabled: 0 },
-			fields: ["name", "contract_type", "icon", "deposit"],
+			fields: ["name", "contract_type", "icon"],
 			order_by: "contract_type asc",
 			limit_page_length: 0,
 		});
@@ -379,7 +484,6 @@ frappe.ui.form.on("Booking Contract", {
 			label: ct.contract_type,
 			value: ct.name,
 			icon: ct.icon || "file",
-			deposit: ct.deposit,
 		}));
 
 		const steps = [
@@ -424,17 +528,11 @@ frappe.ui.form.on("Booking Contract", {
 					label: __("One-time Fees"),
 					fieldtype: "Currency",
 				},
-				{
-					fieldname: "deposit",
-					label: __("Security Deposit"),
-					fieldtype: "Currency",
-				},
 			],
 			onShow: async (stepData, controls) => {
 				// Only pre-fill on first visit (values are all 0)
 				const already_filled = flt(controls.recurring_rate.get_value())
-					|| flt(controls.one_time_fees.get_value())
-					|| flt(controls.deposit.get_value());
+					|| flt(controls.one_time_fees.get_value());
 				if (already_filled) return;
 
 				const customer = stepData.customer || frm.doc.customer;
@@ -450,15 +548,7 @@ frappe.ui.form.on("Booking Contract", {
 					if (pricing && !pricing.exc) {
 						controls.recurring_rate.set_value(pricing.recurring_fee);
 						controls.one_time_fees.set_value(pricing.one_time_fee);
-						controls.deposit.set_value(pricing.deposit);
-						return;
 					}
-				}
-
-				// Fallback: use deposit from contract type if pricing API unavailable
-				const selected = contract_types.find((ct) => ct.name === stepData.contract_type);
-				if (selected?.deposit) {
-					controls.deposit.set_value(selected.deposit);
 				}
 			},
 		});
@@ -472,7 +562,7 @@ frappe.ui.form.on("Booking Contract", {
 				// the contract_type handler from refetching pricing or overwriting these fields
 				// with the contract type's own defaults (issue #175).
 				frm._skip_pricing_fetch = true;
-				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees", "deposit"]) {
+				for (const field of ["contract_type", "customer", "recurring_rate", "one_time_fees"]) {
 					if (data[field] != null) frm.set_value(field, data[field]);
 				}
 			},
@@ -540,6 +630,73 @@ frappe.ui.form.on("Booking Contract Additional Item", {
 		update_total_recurring(frm);
 	},
 });
+
+
+const add_deposit_dialog = (frm) => {
+	// A draft contract's deposits are charged on its first invoice, not paid on their own
+	const is_draft = frm.doc.docstatus === 0;
+	const dialog = new frappe.ui.Dialog({
+		title: __("Add deposit"),
+		fields: [
+			{
+				fieldtype: "Link",
+				fieldname: "deposit_type",
+				label: __("Deposit Type"),
+				options: "Booking Deposit Type",
+				reqd: 1,
+				onchange: async () => {
+					const deposit_type = dialog.get_value("deposit_type");
+					if (!deposit_type) return;
+					const { message } = await frappe.db.get_value("Booking Deposit Type", deposit_type, "default_amount");
+					dialog.set_value("amount", message?.default_amount || 0);
+				},
+			},
+			{ fieldtype: "Currency", fieldname: "amount", label: __("Amount"), reqd: 1 },
+			{ fieldtype: "Int", fieldname: "count", label: __("Number of Deposits"), default: 1, reqd: 1 },
+			{
+				fieldtype: "Link",
+				fieldname: "mode_of_payment",
+				label: __("Mode of Payment"),
+				options: "Mode of Payment",
+				get_query: () => ({ filters: { enabled: 1 } }),
+				description: __("Leave empty to record the payment later from each deposit"),
+				hidden: is_draft || !frappe.model.can_submit("Journal Entry"),
+			},
+			{
+				fieldtype: "Date",
+				fieldname: "posting_date",
+				label: __("Date"),
+				default: frappe.datetime.nowdate(),
+				reqd: !is_draft,
+				hidden: is_draft,
+			},
+		],
+		primary_action_label: __("Add deposit"),
+		primary_action: (values) => {
+			const add = () =>
+				frm.call("add_deposits", values).then(() => {
+					dialog.hide();
+					frappe.show_alert({ message: __("Deposit added"), indicator: "green" });
+					frm.reload_doc();
+				});
+			if (!values.mode_of_payment) return add();
+
+			frappe.confirm(
+				__(
+					"{0} deposit(s) of {1} will be submitted and marked as paid on {2}. Each one posts a journal entry from {3} to the booking deposit account.",
+					[
+						cint(values.count),
+						format_currency(values.amount, erpnext.get_currency(frm.doc.company)),
+						frappe.datetime.str_to_user(values.posting_date),
+						frappe.utils.escape_html(__(values.mode_of_payment)),
+					]
+				),
+				add
+			);
+		},
+	});
+	dialog.show();
+};
 
 
 class BookingContractWizard extends frappe.ui.form.MultiStepOptionsDialog {
