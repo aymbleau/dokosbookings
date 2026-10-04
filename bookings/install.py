@@ -111,16 +111,6 @@ def get_custom_fields():
 				"insert_after": "external_reference",
 				"translatable": 0,
 			},
-			{
-				"fieldname": "booking_deposit",
-				"fieldtype": "Link",
-				"label": "Booking Deposit",
-				"hidden": 0,
-				"options": "Booking Deposit",
-				"print_hide": 1,
-				"insert_after": "booking_contract",
-				"translatable": 0,
-			},
 		],
 		"Sales Invoice": [
 			{
@@ -132,16 +122,6 @@ def get_custom_fields():
 				"options": "Booking Contract",
 				"print_hide": 1,
 				"insert_after": "subscription",
-				"translatable": 0,
-			},
-			{
-				"fieldname": "booking_deposit",
-				"fieldtype": "Link",
-				"label": "Booking Deposit",
-				"hidden": 0,
-				"options": "Booking Deposit",
-				"print_hide": 1,
-				"insert_after": "booking_contract",
 				"translatable": 0,
 			},
 		],

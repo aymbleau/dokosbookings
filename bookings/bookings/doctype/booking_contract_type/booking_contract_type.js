@@ -39,10 +39,6 @@ frappe.ui.form.on("Booking Contract Type", {
 		}
 	},
 
-	deposit(frm) {
-		frm.trigger("show_deposit_alert");
-	},
-
 	fixed_duration(frm) {
 		// Reset the now-hidden duration so an open-ended type can't carry a stale value
 		// that would give contracts created from it an unintended end date.
@@ -53,7 +49,7 @@ frappe.ui.form.on("Booking Contract Type", {
 
 	show_deposit_alert(frm) {
 		frm.dashboard.clear_headline()
-		if (!frm.doc.deposit || frm.doc.deposit === 0.0) {
+		if (!frm.doc.deposits?.length) {
 			return
 		}
 
@@ -67,6 +63,17 @@ frappe.ui.form.on("Booking Contract Type", {
 			}
 		})
 	}
+});
+
+// The grid dispatches its row events to the child doctype's handlers
+frappe.ui.form.on("Booking Contract Deposit", {
+	deposits_add(frm) {
+		frm.trigger("show_deposit_alert");
+	},
+
+	deposits_remove(frm) {
+		frm.trigger("show_deposit_alert");
+	},
 });
 
 
