@@ -132,7 +132,7 @@ frappe.ui.form.on("Booking Contract", {
 			&& frm.doc.status !== "Terminated"
 			&& frappe.model.can_create("Booking Deposit");
 		const add_button = can_add
-			? `<div class="mt-3">${frappe.ui.button.html({ label: __("Add deposit"), icon: "plus", size: "sm", css_class: "btn-add-deposit" })}</div>`
+			? `<div class="mt-3"><button class="btn btn-default btn-sm btn-add-deposit">${frappe.utils.icon("plus", "sm")} ${__("Add deposit")}</button></div>`
 			: "";
 		const can_delete = frappe.model.can_delete("Booking Deposit");
 		const can_pay = frappe.model.can_submit("Journal Entry");
@@ -143,10 +143,10 @@ frappe.ui.form.on("Booking Contract", {
 				: status === "Requested" && !deposit.sales_order ? ["record_payment", __("Record Payment")]
 				: null;
 			return action && can_pay
-				? `<div class="mt-2">${frappe.ui.button.html({ label: action[1], size: "sm", css_class: "btn-deposit-entry", attrs: { "data-method": action[0] } })}</div>`
+				? `<div class="mt-2"><button class="btn btn-default btn-sm btn-deposit-entry" data-method="${action[0]}">${action[1]}</button></div>`
 				: "";
 		};
-		const status_themes = { Draft: "red", Requested: "amber", Paid: "green", Refunded: "gray" };
+		const status_colors = { Draft: "red", Requested: "orange", Paid: "green", Refunded: "gray" };
 		// The invoice whose payment settles the deposit, or its order until it is invoiced
 		const charged_on = (deposit) => {
 			const [doctype, name] = deposit.sales_invoice
@@ -161,14 +161,14 @@ frappe.ui.form.on("Booking Contract", {
 			const status = deposit.docstatus === 0 ? "Draft" : deposit.status;
 			// Only drafts are deleted, and only while the contract text that prints them can still change
 			const delete_button = deposit.docstatus === 0 && frm.doc.docstatus === 0 && can_delete
-				? frappe.ui.button.html({ icon: "x", variant: "ghost", size: "sm", title: __("Delete"), css_class: "card-menu-btn btn-delete-deposit" })
+				? `<button class="btn btn-xs btn-link btn-delete-deposit" style="float: right;" title="${escape(__("Delete"))}" aria-label="${escape(__("Delete"))}">${frappe.utils.icon("x", "sm")}</button>`
 				: "";
 			return `<div class="address-box deposit-card" data-name="${escape(deposit.name)}" role="button">
 				${delete_button}
 				<div class="box-header" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: var(--margin-xs);">
 					<span style="display: inline-flex;">${frappe.utils.icon(deposit.icon || "wallet", "sm")}</span>
 					<span class="text-base-semibold text-ink-gray-8">${escape(deposit.deposit_type || __("Security Deposit"))}</span>
-					${frappe.ui.badge.html({ label: __(status), theme: status_themes[status] || "gray", size: "sm" })}
+					<span class="indicator-pill no-indicator-dot ${status_colors[status] || "gray"}">${__(status)}</span>
 				</div>
 				<div class="text-ink-gray-7">${format_currency(deposit.amount, currency)}</div>
 				<div class="box-subtitle text-sm text-ink-gray-5">${frappe.datetime.str_to_user(deposit.posting_date)}</div>
@@ -184,11 +184,7 @@ frappe.ui.form.on("Booking Contract", {
 					</div>
 					${add_button}
 					<div class="text-ink-gray-7 mt-3">${__("Deposit Held")}: ${format_currency(frm.doc.deposit, currency)}</div>`
-				: frappe.ui.empty_state.html({
-					icon: "wallet",
-					title: __("No deposits added yet"),
-					actions: can_add ? [{ label: __("Add deposit"), icon: "plus", css_class: "btn-add-deposit" }] : [],
-				})
+				: `<p class="text-muted">${__("No deposits added yet")}</p>${add_button}`
 		);
 
 		wrapper.find(".deposit-card").on("click", (event) => {

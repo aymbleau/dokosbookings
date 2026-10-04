@@ -8,7 +8,7 @@ import frappe
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.accounts.doctype.subscription.test_subscription import create_subscription
-from erpnext.selling.doctype.quotation.mapper import _make_sales_order
+from erpnext.selling.doctype.quotation.quotation import _make_sales_order
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.database.schema import add_column
@@ -25,7 +25,6 @@ from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
 	make_deposit_type,
 	setup_deposit_accounting,
 )
-from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
 
