@@ -1266,6 +1266,8 @@ class TestBookingContract(BookingsTestSuite):
 			[500],
 		)
 
+	# The webshop refuses a cart quotation whose item has no Website Item
+	@BookingsTestSuite.change_settings("Webshop Settings", {"allow_non_website_items_in_cart_quotation": 1})
 	def _order_from_cart(self, before_checkout=None):
 		quotation = frappe.get_doc(
 			{
