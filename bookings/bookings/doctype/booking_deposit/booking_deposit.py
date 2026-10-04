@@ -177,7 +177,14 @@ def get_charged_deposits(doc):
 
 
 def get_deposit_description(deposit_type):
-	return _("Booking Deposit - {0}").format(deposit_type) if deposit_type else _("Booking Deposit")
+	label = _("Booking Deposit")
+	if not deposit_type:
+		return label
+	# The default type of migrated sites is named "Dépôt de garantie" in French, as is the label
+	if label.lower() in deposit_type.lower():
+		return deposit_type
+
+	return _("Booking Deposit - {0}").format(deposit_type)
 
 
 def set_deposit_taxes(doc, deposits):
