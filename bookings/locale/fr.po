@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-10-02 03:13+0000\n"
+"POT-Creation-Date: 2026-10-05 03:13+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -222,7 +222,7 @@ msgstr "Activer la gestion des permissions par organisation"
 #. Option for the 'Type' (Select) field in DocType 'Booking Availability
 #. Exception'
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:221
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:228
 msgid "Add"
 msgstr "Ajouter"
 
@@ -230,8 +230,8 @@ msgstr "Ajouter"
 msgid "Add a co-editor…"
 msgstr "Ajouter un co-éditeur…"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:95
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:185
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:102
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:192
 msgid "Add a credit rule"
 msgstr "Ajouter une règle de crédit"
 
@@ -280,6 +280,13 @@ msgstr "Ajouter une image après"
 #: front/src/components/BGuideContentPanel.vue:341
 msgid "Add before image"
 msgstr "Ajouter une image avant"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:135
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:221
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:639
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:674
+msgid "Add deposit"
+msgstr "Ajouter un dépôt de garantie"
 
 #: front/src/components/BGuideSupplyDrawer.vue:97
 msgid "Add guide-level supply"
@@ -350,12 +357,12 @@ msgstr "Ajouté à"
 msgid "Additional Billable Items"
 msgstr "Articles facturables supplémentaires"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:134
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:215
 #, python-brace-format
 msgid "Additional item {0} is not available for the {1} billing recurrence."
 msgstr "L'article complémentaire {0} n'est pas disponible pour la récurrence de facturation {1}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:126
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:207
 #, python-brace-format
 msgid "Additional item {0} must be a recurring item."
 msgstr "L'article complémentaire {0} doit être un article récurrent."
@@ -537,7 +544,7 @@ msgstr "Alphabétique"
 msgid "Already booked"
 msgstr "Déjà réservé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:310
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:415
 msgid "Amend contract"
 msgstr "Créer un avenant"
 
@@ -612,8 +619,11 @@ msgstr "Avenants"
 
 #. Label of the amount (Currency) field in DocType 'Booking Contract Additional
 #. Item'
+#. Label of the amount (Currency) field in DocType 'Booking Contract Deposit'
 #. Label of the amount (Currency) field in DocType 'Booking Deposit'
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:654
 #: bookings/bookings/doctype/booking_contract_additional_item/booking_contract_additional_item.json
+#: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Amount"
 msgstr "Montant"
@@ -929,7 +939,7 @@ msgid "Billing"
 msgstr "Facturation"
 
 #. Label of the recurring_rate (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:419
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:523
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Billing Rate"
 msgstr "Prix de facturation"
@@ -1061,6 +1071,11 @@ msgid "Booking Contract Additional Item"
 msgstr "Article complémentaire de contrat de réservation"
 
 #. Name of a DocType
+#: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
+msgid "Booking Contract Deposit"
+msgstr "Dépôt de garantie du contrat"
+
+#. Name of a DocType
 #: bookings/bookings/doctype/booking_contract_resources/booking_contract_resources.json
 msgid "Booking Contract Resources"
 msgstr "Ressources de contrat de réservation"
@@ -1135,7 +1150,7 @@ msgstr "Règles de crédit de réservation"
 #. Label of the booking_credit_type (Link) field in DocType 'Booking Credit
 #. Usage'
 #. Label of a Link in the Bookings Workspace
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:188
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:195
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -1192,14 +1207,24 @@ msgstr "Solde de crédits de réservation"
 
 #. Name of a DocType
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:94
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:180
 #: bookings/install.py:82
 msgid "Booking Deposit"
 msgstr "Dépôt de garantie"
 
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:187
+#, python-brace-format
+msgid "Booking Deposit - {0}"
+msgstr "Dépôt de garantie - {0}"
+
 #: bookings/install.py:84
 msgid "Booking Deposit Account"
 msgstr "Compte de dépôt de garantie"
+
+#. Name of a DocType
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
+msgid "Booking Deposit Type"
+msgstr "Type de dépôt de garantie"
 
 #. Name of the Number Card'Booking Deposits Total'
 #: bookings/bookings/number_card/booking_deposits_total/booking_deposits_total.json
@@ -1303,7 +1328,7 @@ msgstr "Services liés à une ressource réservable"
 msgid "Booking Settings"
 msgstr "Paramètres de réservation de ressources"
 
-#: bookings/overrides/event.py:9
+#: bookings/overrides/event.py:8
 msgid "Booking Slots"
 msgstr "Créneaux de réservation"
 
@@ -1348,7 +1373,7 @@ msgstr "Ressource de réservation introuvable"
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:657
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/desktop_icon/bookings.json
-#: bookings/install.py:399
+#: bookings/install.py:379
 #: bookings/overrides/customer.py:9
 #: bookings/overrides/item.py:7
 #: bookings/workspace_sidebar/bookings.json
@@ -1471,12 +1496,12 @@ msgstr "Calendriers"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: bookings/controllers/quotation.py:54
-#: bookings/controllers/sales_order.py:114
+#: bookings/controllers/quotation.py:51
+#: bookings/controllers/sales_order.py:118
 msgid "Cancel bookings"
 msgstr "Annuler les réservations"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:315
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:420
 msgid "Cancel termination"
 msgstr "Annuler la résiliation"
 
@@ -1485,7 +1510,7 @@ msgstr "Annuler la résiliation"
 msgid "Cancel the allocation rule {0}? It will stop allocating credits. The credits already granted are kept."
 msgstr "Annuler la règle d'allocation {0} ? Cela arrêtera l'allocation de crédits. Les crédits déjà accordés sont conservés."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:245
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:350
 #, python-brace-format
 msgid "Cancel the termination scheduled on {0}? The contract will resume its original term."
 msgstr "Annuler la résiliation programmée le {0} ? Le contrat reprendra sa durée initiale."
@@ -1572,6 +1597,17 @@ msgstr "Catégories les plus vendues"
 #: front/src/components/BGuideSuggestionsModal.vue:177
 msgid "Changed"
 msgstr "Modifié"
+
+#. Description of the 'Deposits' (Table) field in DocType 'Booking Contract
+#. Type'
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Charged on the first invoice when the contract is signed. One row per unit: three keys are three rows."
+msgstr "Facturé sur la première facture à la signature du contrat. Une ligne par unité : trois clés font trois lignes."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:156
+#, python-brace-format
+msgid "Charged on {0}"
+msgstr "Facturé sur {0}"
 
 #. Description of the 'Necessary Badges' (Section Break) field in DocType
 #. 'Booking Resource'
@@ -1792,7 +1828,7 @@ msgstr "Contenu"
 msgid "Contract"
 msgstr "Contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:467
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:557
 msgid "Contract Creation Assistant"
 msgstr "Assistant de création de contrat"
 
@@ -1866,8 +1902,8 @@ msgstr "Contrat terminé le"
 msgid "Contract ends on"
 msgstr "Fin de contrat le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:287
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:302
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:392
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:407
 msgid "Contract sent to customer"
 msgstr "Contrat envoyé au client"
 
@@ -1875,14 +1911,19 @@ msgstr "Contrat envoyé au client"
 msgid "Contract started on"
 msgstr "Contrat démarré le"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:233
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:338
 #: bookings/public/js/subscription.js:75
 msgid "Contract terminated"
 msgstr "Contrat résilié"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:333
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:438
 msgid "Contract validated"
 msgstr "Contrat validé"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:49
+#, python-brace-format
+msgid "Contract {0} is submitted: add the deposit from the contract, it will be paid on its own."
+msgstr "Le contrat {0} est validé : ajoutez le dépôt de garantie depuis le contrat, il sera réglé à part."
 
 #. Label of the contracts_tab (Tab Break) field in DocType 'Booking Settings'
 #. Label of a Workspace Sidebar Item
@@ -1969,7 +2010,7 @@ msgid "Create a Contract"
 msgstr "Créer un contrat"
 
 #. Label of an action in the Onboarding Step 'Create a contract type'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:365
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:470
 #: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json
 msgid "Create a Contract Type"
 msgstr "Créer un type de contrat"
@@ -2174,7 +2215,7 @@ msgstr "Libellé personnalisé"
 #. Default value of the reference_doctype (Link) field in DocType 'Bookings
 #. Portal Permission'
 #. Label of the customer (Link) field in DocType 'Event Registration'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:403
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:507
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_credit/booking_credit.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -2235,7 +2276,9 @@ msgstr "Tableau de bord"
 #. Exception'
 #. Label of the date (Datetime) field in DocType 'Booking Credit Ledger'
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:668
 #: bookings/bookings/doctype/booking_credit_ledger/booking_credit_ledger.json
+#: bookings/public/js/sales_common.js:16
 msgid "Date"
 msgstr "Date"
 
@@ -2298,6 +2341,12 @@ msgstr "Décembre"
 msgid "Deduct booking credits"
 msgstr "Déduire les crédits de réservation"
 
+#. Label of the default_amount (Currency) field in DocType 'Booking Deposit
+#. Type'
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
+msgid "Default Amount"
+msgstr "Montant par défaut"
+
 #. Label of the default_customer_group (Link) field in DocType 'Booking Cart
 #. Settings'
 #: bookings/bookings/doctype/booking_cart_settings/booking_cart_settings.json
@@ -2315,6 +2364,7 @@ msgstr "Validité par défaut (jours)"
 msgid "Define the weekly opening hours for your resources. You can also add exceptions for holidays or special closures."
 msgstr "Définissez les horaires d'ouverture hebdomadaires de vos ressources. Vous pouvez également ajouter des exceptions pour les jours fériés ou les fermetures exceptionnelles."
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:164
 #: front/src/pages/creation-guides/creation-guide-edit.vue:466
 #: front/src/pages/creation-guides/creation-guide-edit.vue:566
 msgid "Delete"
@@ -2329,6 +2379,10 @@ msgstr "Supprimer le guide"
 msgid "Delete the allocation rule {0}?"
 msgstr "Supprimer la règle d'allocation {0} ?"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:207
+msgid "Delete this deposit?"
+msgstr "Supprimer ce dépôt de garantie ?"
+
 #: front/src/pages/creation-guides/creation-guide-edit.vue:545
 msgid "Delete this guide?"
 msgstr "Supprimer ce guide ?"
@@ -2337,147 +2391,58 @@ msgstr "Supprimer ce guide ?"
 msgid "Depleted"
 msgstr "Épuisé"
 
-#. Label of the deposit (Currency) field in DocType 'Booking Contract Type'
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
-msgid "Deposit Amount"
-msgstr "Montant du dépôt de garantie"
-
 #. Label of the posting_date (Date) field in DocType 'Booking Deposit'
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 msgid "Deposit Date"
 msgstr "Date de dépôt"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+#. Label of the deposit (Currency) field in DocType 'Booking Contract'
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:186
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+msgid "Deposit Held"
+msgstr "Dépôt de garantie détenu"
+
+#. Label of the deposit_type (Link) field in DocType 'Booking Contract Deposit'
+#. Label of the deposit_type (Link) field in DocType 'Booking Deposit'
+#. Label of the deposit_type (Data) field in DocType 'Booking Deposit Type'
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:644
 #: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
 msgid "Deposit Type"
 msgstr "Type de dépôt de garantie"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:679
 msgid "Deposit added"
 msgstr "Dépôt de garantie ajouté"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:69
+#, python-brace-format
+msgid "Deposit {0} is charged on sales order {1}. Cancel the order first."
+msgstr "Le dépôt de garantie {0} est facturé sur la commande client {1}. Annulez d'abord la commande."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:89
+#, python-brace-format
 msgid "Deposit {0} is paid with the invoice of sales order {1}"
 msgstr "Le dépôt de garantie {0} est réglé avec la facture de la commande client {1}"
 
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:60
+#, python-brace-format
+msgid "Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
+msgstr "Le dépôt de garantie {0} a été remboursé par {1}. Passez une écriture de correction au lieu de l'annuler."
+
+#. Label of the deposits_html (HTML) field in DocType 'Booking Contract'
+#. Label of the deposits (Table) field in DocType 'Booking Contract Type'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
 msgid "Deposits"
 msgstr "Dépôts de garantie"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Contract {0} is submitted: add the deposit from the contract, it will be paid on its own."
-msgstr "Le contrat {0} est validé : ajoutez le dépôt de garantie depuis le contrat, il sera réglé à part."
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Save the contract to add deposits"
-msgstr "Enregistrez le contrat pour ajouter des dépôts de garantie"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "{0} deposit(s) of {1} will be submitted and marked as paid on {2}. Each one posts a journal entry from {3} to the booking deposit account."
-msgstr "{0} dépôt(s) de garantie de {1} vont être validés et marqués comme payés le {2}. Chacun passe une écriture comptable de {3} vers le compte de dépôt de garantie."
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Charged on {0}"
-msgstr "Facturé sur {0}"
-
-#. Label of the deposit (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-msgid "Deposit Held"
-msgstr "Dépôt de garantie détenu"
 
 #. Description of the 'Deposit Held' (Currency) field in DocType 'Booking
 #. Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Deposits not refunded, whether paid or still due"
 msgstr "Dépôts de garantie non remboursés, qu'ils soient payés ou encore dus"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Delete this deposit?"
-msgstr "Supprimer ce dépôt de garantie ?"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "No deposits added yet"
-msgstr "Aucun dépôt de garantie pour le moment"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Please save the contract before adding a deposit"
-msgstr "Veuillez enregistrer le contrat avant d'ajouter un dépôt de garantie"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
-msgstr "Le dépôt de garantie {0} a été remboursé par {1}. Passez une écriture de correction au lieu de l'annuler."
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "The deposit amount must be greater than 0"
-msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
-
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.py
-msgid "Row {0}: the deposit amount must be greater than 0"
-msgstr "Ligne {0} : le montant du dépôt de garantie doit être supérieur à 0"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Deposit {0} is charged on sales order {1}. Cancel the order first."
-msgstr "Le dépôt de garantie {0} est facturé sur la commande client {1}. Annulez d'abord la commande."
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Add deposit"
-msgstr "Ajouter un dépôt de garantie"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/booking_contract_deposit/booking_contract_deposit.json
-msgid "Booking Contract Deposit"
-msgstr "Dépôt de garantie du contrat"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Booking Deposit - {0}"
-msgstr "Dépôt de garantie - {0}"
-
-#. Name of a DocType
-#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
-msgid "Booking Deposit Type"
-msgstr "Type de dépôt de garantie"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
-msgid "Charged on the first invoice when the contract is signed. One row per unit: three keys are three rows."
-msgstr "Facturé sur la première facture à la signature du contrat. Une ligne par unité : trois clés font trois lignes."
-
-#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
-msgid "Default Amount"
-msgstr "Montant par défaut"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Leave empty to record the payment later from each deposit"
-msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépôt de garantie"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js
-msgid "Number of Deposits"
-msgstr "Nombre de dépôts de garantie"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Only a paid deposit can be refunded. Deposit {0} is {1}."
-msgstr "Seul un dépôt de garantie payé peut être remboursé. Le dépôt de garantie {0} est au statut {1}."
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py
-msgid "Only a requested deposit can be paid. Deposit {0} is {1}."
-msgstr "Seul un dépôt de garantie demandé peut être payé. Le dépôt de garantie {0} est au statut {1}."
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
-msgid "Payment Journal Entry"
-msgstr "Écriture de paiement"
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.json
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
-msgid "Security Deposits"
-msgstr "Dépôts de garantie"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
-msgid "Set when the deposit is charged on the contract's first invoice"
-msgstr "Renseigné quand le dépôt de garantie est facturé sur la première facture du contrat"
 
 #. Label of the description (Small Text) field in DocType 'Booking Contract
 #. Additional Item'
@@ -2648,7 +2613,7 @@ msgstr "Historique des modifications"
 msgid "Edit conversion rule"
 msgstr "Modifier la règle de conversion"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:185
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:192
 msgid "Edit credit rule"
 msgstr "Modifier la règle de crédits"
 
@@ -2813,7 +2778,6 @@ msgstr "Carte d'événement"
 #: bookings/bookings/notification/cancelled_event_registration_needs_reimbursement/cancelled_event_registration_needs_reimbursement.html:8
 #: bookings/bookings/workspace/bookings/bookings.json
 #: bookings/install.py:85
-#: bookings/overrides/event.py:7
 msgid "Event Registration"
 msgstr "Inscription à un événement"
 
@@ -2975,7 +2939,7 @@ msgstr "Expiration"
 #. Credit Rule'
 #. Label of the expiration_days (Int) field in DocType 'Booking Credit
 #. Allocation Rule'
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:214
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:221
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 msgid "Expiration (Days)"
@@ -3350,9 +3314,11 @@ msgid "I accept the terms and conditions associated with this contract"
 msgstr "En cochant cette case j'accepte les termes et conditions du contrat"
 
 #. Label of the icon (Icon) field in DocType 'Booking Contract Type'
+#. Label of the icon (Icon) field in DocType 'Booking Deposit Type'
 #. Label of the icon (Data) field in DocType 'Booking Portal Links'
 #. Label of the icon (Icon) field in DocType 'Booking Service'
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
 #: bookings/bookings/doctype/booking_portal_links/booking_portal_links.json
 #: bookings/bookings/doctype/booking_service/booking_service.json
 msgid "Icon"
@@ -3613,12 +3579,16 @@ msgstr "Laisser vide pour une création automatique"
 #. Contract Type Credit Rule'
 #. Description of the 'Expiration (Days)' (Int) field in DocType 'Booking
 #. Credit Allocation Rule'
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:217
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:224
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/public/js/booking_credit_allocation_rules.js:235
 msgid "Leave empty if no expiration"
 msgstr "Laisser vide si pas d'expiration"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:662
+msgid "Leave empty to record the payment later from each deposit"
+msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépôt de garantie"
 
 #. Description of the 'Maximum number of registrations' (Int) field in DocType
 #. 'Event'
@@ -3840,7 +3810,8 @@ msgstr "Numéro de mobile"
 msgid "Mobile number"
 msgstr "Numéro de mobile"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:24
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:659
+#: bookings/public/js/sales_common.js:9
 msgid "Mode of Payment"
 msgstr "Mode de paiement"
 
@@ -3977,7 +3948,7 @@ msgstr "Erreur de nouvelle réservation de ressource"
 msgid "New rule"
 msgstr "Nouvelle règle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:638
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:795
 #: front/src/components/BGuideSlideshow.vue:265
 msgid "Next"
 msgstr "Suivant"
@@ -3995,7 +3966,7 @@ msgstr "Prochaine facture le {0}."
 msgid "No Expiration"
 msgstr "Pas d'expiration"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:64
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:60
 #, python-brace-format
 msgid "No booking deposit account is configured for company {0}"
 msgstr "Aucun compte de dépôt de garantie n'a été configuré pour la société {0}"
@@ -4008,7 +3979,7 @@ msgstr "Aucun changement"
 msgid "No confirmed registrants for this event."
 msgstr "Aucun inscrit confirmé pour cet évènement."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:361
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:466
 msgid "No contract type found"
 msgstr "Aucun type de contrat trouvé"
 
@@ -4020,13 +3991,17 @@ msgstr "Aucun guide de création disponible pour cette ressource."
 msgid "No credit allocation rule yet"
 msgstr "Aucune règle d'allocation de crédits pour l'instant"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:110
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:117
 msgid "No credit rules configured"
 msgstr "Aucune règle de crédit configurée"
 
 #: bookings/public/js/widgets/credit_burndown.js:40
 msgid "No credit types configured"
 msgstr "Aucun type de crédit configuré"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:187
+msgid "No deposits added yet"
+msgstr "Aucun dépôt de garantie pour le moment"
 
 #: bookings/public/js/calendar_pages/event_slots_calendar.js:94
 msgid "No description"
@@ -4064,7 +4039,7 @@ msgstr "Aucune suggestion en attente."
 msgid "No price for this unit of measure"
 msgstr "Aucun prix pour cette unité de mesure"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:525
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:615
 #, python-brace-format
 msgid "No price list rate found for {0}. Please enter a rate manually."
 msgstr "Aucun prix trouvé dans la liste de prix pour {0}. Veuillez saisir un prix manuellement."
@@ -4089,7 +4064,7 @@ msgstr "Aucune ressource configurée"
 msgid "No resources found"
 msgstr "Aucune ressource trouvée"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:582
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:739
 msgid "No results"
 msgstr "Aucun résultat"
 
@@ -4175,6 +4150,10 @@ msgstr "Notes (facultatif)"
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:9
 msgid "November"
 msgstr "Novembre"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:655
+msgid "Number of Deposits"
+msgstr "Nombre de dépôts de garantie"
 
 #. Label of the qty (Int) field in DocType 'Event Registration'
 #. Label of a field in the event-registration-form Web Form
@@ -4267,10 +4246,20 @@ msgid "One-time Billing Item"
 msgstr "Article de facturation à la signature"
 
 #. Label of the one_time_fees (Currency) field in DocType 'Booking Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:424
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:528
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "One-time Fees"
 msgstr "Frais à la signature"
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:114
+#, python-brace-format
+msgid "Only a paid deposit can be refunded. Deposit {0} is {1}."
+msgstr "Seul un dépôt de garantie payé peut être remboursé. Le dépôt de garantie {0} est au statut {1}."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:96
+#, python-brace-format
+msgid "Only a requested deposit can be paid. Deposit {0} is {1}."
+msgstr "Seul un dépôt de garantie demandé peut être payé. Le dépôt de garantie {0} est au statut {1}."
 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:239
 msgid "Only one seat remaining."
@@ -4349,7 +4338,7 @@ msgstr "Remplace la date limite d'inscription globale pour cet événement. Lais
 msgid "Overview"
 msgstr "Vue d'ensemble"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:634
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:791
 #, python-brace-format
 msgid "Page {0} of {1}"
 msgstr "Page {0} sur {1}"
@@ -4420,6 +4409,11 @@ msgstr "Paiement"
 msgid "Payment Gateway"
 msgstr "Passerelle de paiement"
 
+#. Label of the payment_journal_entry (Link) field in DocType 'Booking Deposit'
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+msgid "Payment Journal Entry"
+msgstr "Écriture de paiement"
+
 #. Label of the payment_status (Select) field in DocType 'Event Registration'
 #: bookings/bookings/doctype/event_registration/event_registration.json
 msgid "Payment Status"
@@ -4469,26 +4463,22 @@ msgstr "Code postal"
 msgid "Planning"
 msgstr "Planning"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:74
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:275
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:162
 #, python-brace-format
 msgid "Please add a booking deposit account in company {0}"
 msgstr "Veuillez configurer un compte de dépôt de garantie dans la société {0}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:443
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:573
 msgid "Please add a contact person to your contract first"
 msgstr "Veuillez d'abord ajouter une personne de contact dans votre contrat"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:84
-#, python-brace-format
-msgid "Please add a debtor account for customer {0} and company {1}"
-msgstr "Veuillez configurer un compte client pour le client {0} et la société {1}"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:47
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:153
 #, python-brace-format
 msgid "Please add a default account for company {0} in mode of payment {1}"
 msgstr "Veuillez configurer un compte pour la société {0} dans le mode de paiement {1}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:187
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:268
 msgid "Please add a default email address in the contact associated with this contract"
 msgstr "Veuillez ajouter une adresse email par défaut dans le contact associé avec ce contrat"
 
@@ -4528,6 +4518,10 @@ msgstr "Veuillez trouver les détails ci-dessous."
 msgid "Please make sure the end time is greater than the start time"
 msgstr "Veuillez vous assurer que l'heure de fin est supérieure à l'heure de début"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:214
+msgid "Please save the contract before adding a deposit"
+msgstr "Veuillez enregistrer le contrat avant d'ajouter un dépôt de garantie"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:262
 #, python-brace-format
 msgid "Please select a {0}"
@@ -4541,7 +4535,7 @@ msgstr "Veuillez d'abord sélectionner un élément."
 msgid "Please select at least one resource"
 msgstr "Veuillez sélectionner au moins une ressource"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:451
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:581
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
@@ -4563,7 +4557,7 @@ msgstr "Aperçu"
 msgid "Preview in Portal"
 msgstr "Prévisualiser dans le portail"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:623
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:780
 msgid "Previous"
 msgstr "Précédent"
 
@@ -4592,7 +4586,7 @@ msgstr "Prix"
 
 #. Label of the pricing_section (Section Break) field in DocType 'Booking
 #. Contract'
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:414
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:518
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
 msgid "Pricing"
 msgstr "Tarification"
@@ -4642,7 +4636,7 @@ msgstr "Proposé par"
 msgid "Proposed Content"
 msgstr "Contenu proposé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:218
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:323
 msgid "Prorate last invoice"
 msgstr "Proratiser la dernière facture"
 
@@ -4697,7 +4691,7 @@ msgstr "Qté"
 #. Label of the quantity (Float) field in DocType 'Booking Credit Usage'
 #. Label of the value (Int) field in DocType 'Booking UOM Conversion'
 #: bookings/bookings/doctype/booking_contract_additional_item/booking_contract_additional_item.json
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:207
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:214
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
@@ -4745,6 +4739,12 @@ msgstr "Prix unitaire"
 msgid "Recipients"
 msgstr "Destinataires"
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:143
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:31
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:32
+msgid "Record Payment"
+msgstr "Encaisser"
+
 #: bookings/bookings/doctype/event_registration/event_registration.js:120
 #: bookings/public/js/event.js:260
 msgid "Recording attendance..."
@@ -4754,7 +4754,7 @@ msgstr "Enregistrement de la présence..."
 #. Credit Rule'
 #. Label of the recurrence (Select) field in DocType 'Booking Credit Allocation
 #. Rule'
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:196
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:203
 #: bookings/bookings/doctype/booking_contract_type_credit_rule/booking_contract_type_credit_rule.json
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
 #: bookings/public/js/booking_credit_allocation_rules.js:67
@@ -4800,7 +4800,9 @@ msgstr "Nom de référence"
 msgid "Reference No"
 msgstr "N° de référence"
 
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:7
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:142
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:24
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:25
 msgid "Refund"
 msgstr "Remboursement"
 
@@ -4976,7 +4978,7 @@ msgstr "Demandé"
 msgid "Required Resources"
 msgstr "Ressources requises"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:295
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:400
 msgid "Resend to customer"
 msgstr "Renvoyer au client"
 
@@ -5129,6 +5131,11 @@ msgstr "Nom de la ligne de l'étape de guide propriétaire (vide = approvisionne
 msgid "Row name of the parent Guide Stage"
 msgstr "Nom de la ligne de l'étape de guide parente"
 
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.py:61
+#, python-brace-format
+msgid "Row {0}: the deposit amount must be greater than 0"
+msgstr "Ligne {0} : le montant du dépôt de garantie doit être supérieur à 0"
+
 #. Label of the section_break_shme (Section Break) field in DocType 'Booking
 #. Credit Allocation Rule'
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
@@ -5152,10 +5159,8 @@ msgid "Sales Invoice"
 msgstr "Facture de vente"
 
 #. Group in Booking Contract's connections
-#. Group in Booking Deposit's connections
 #. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/resource_booking/resource_booking_dashboard.py:10
 #: bookings/workspace_sidebar/bookings.json
 msgid "Sales Invoices"
@@ -5166,16 +5171,19 @@ msgstr "Factures de vente"
 msgid "Sales Manager"
 msgstr "Gestionnaire des ventes"
 
+#. Label of the sales_order (Link) field in DocType 'Booking Deposit'
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+msgid "Sales Order"
+msgstr "Commande client"
+
 #. Label of a quick_list in the Bookings Workspace
 #: bookings/bookings/workspace/bookings/bookings.json
 msgid "Sales Order to Invoice"
 msgstr "Commandes à facturer"
 
 #. Group in Booking Contract's connections
-#. Group in Booking Deposit's connections
 #. Label of a Workspace Sidebar Item
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
 #: bookings/bookings/doctype/resource_booking/resource_booking_dashboard.py:9
 #: bookings/workspace_sidebar/bookings.json
 msgid "Sales Orders"
@@ -5216,6 +5224,10 @@ msgstr "Enregistrer"
 msgid "Save the badge type to view linked events."
 msgstr "Enregistrez le type de badge pour voir les événements associés."
 
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:123
+msgid "Save the contract to add deposits"
+msgstr "Enregistrez le contrat pour ajouter des dépôts de garantie"
+
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:11
 msgid "Save the guide first to generate its URL."
 msgstr "Enregistrez d'abord le guide pour générer son URL."
@@ -5240,16 +5252,24 @@ msgstr "Rechercher des guides…"
 msgid "Search resource…"
 msgstr "Rechercher une ressource…"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:559
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:716
 msgid "Search..."
 msgstr "Rechercher..."
 
-#. Label of the deposit (Currency) field in DocType 'Booking Contract'
 #. Group in Booking Contract's connections
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:429
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:170
 #: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/patches/migrate_booking_deposits_to_types.py:143
 msgid "Security Deposit"
 msgstr "Dépôt de garantie"
+
+#. Label of the deposits_tab (Tab Break) field in DocType 'Booking Contract'
+#. Label of the deposits_section (Section Break) field in DocType 'Booking
+#. Contract Type'
+#: bookings/bookings/doctype/booking_contract/booking_contract.json
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json
+msgid "Security Deposits"
+msgstr "Dépôts de garantie"
 
 #: front/src/pages/resource/resource.vue:251
 msgid "See all"
@@ -5265,15 +5285,15 @@ msgstr "Sélectionner"
 msgid "Select a Contract Template"
 msgstr "Sélectionnez un modèle de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:387
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:491
 msgid "Select a contract type"
 msgstr "Sélectionnez un type de contrat"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:398
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:502
 msgid "Select a customer"
 msgstr "Sélectionnez un client"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:407
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:511
 msgid "Select a customer..."
 msgstr "Sélectionnez un client..."
 
@@ -5320,7 +5340,7 @@ msgstr "Envoyer à"
 msgid "Send the weekly digest email now to all configured recipients?"
 msgstr "Envoyer l'e-mail de résumé hebdomadaire maintenant à tous les destinataires configurés ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:280
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:385
 msgid "Send to customer"
 msgstr "Envoyer au client"
 
@@ -5364,10 +5384,6 @@ msgstr "Services"
 msgid "Services HTML"
 msgstr "HTML des services"
 
-#: bookings/bookings/shopping_cart/cart.py:272
-msgid "Set Shipping Address or Billing Address"
-msgstr "Définir l'adresse de livraison ou l'adresse de facturation"
-
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:238
 #: bookings/templates/includes/resource_booking/resource_booking_row.html:42
 msgctxt "Resource Booking"
@@ -5388,6 +5404,11 @@ msgstr "Configurer les disponibilités"
 #: bookings/bookings/doctype/event_registration/event_registration.json
 msgid "Set via the \"Mark Attended\" action. If the event grants a badge, it is granted to the user automatically."
 msgstr "Définie via l'action « Marquer comme présent ». Si l'événement attribue un badge, il est automatiquement attribué à l'utilisateur."
+
+#. Description of the 'Sales Order' (Link) field in DocType 'Booking Deposit'
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+msgid "Set when the deposit is charged on the contract's first invoice"
+msgstr "Renseigné quand le dépôt de garantie est facturé sur la première facture du contrat"
 
 #. Label of the settings_tab (Tab Break) field in DocType 'Bookings Creation
 #. Guide'
@@ -5716,7 +5737,7 @@ msgstr "L'abonnement {0} n'a pas de période de facturation en cours, veuillez n
 msgid "Subscription {0} is already cancelled"
 msgstr "L'abonnement {0} est déjà annulé"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:775
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:904
 #, python-brace-format
 msgid "Subscription {0} is billed under booking contract {1}. Terminate the contract, or cancel its termination, from the contract instead."
 msgstr "L'abonnement {0} est facturé dans le cadre du contrat de réservation {1}. Résiliez le contrat ou annulez sa résiliation depuis le contrat."
@@ -5827,6 +5848,7 @@ msgstr "Synchroniser avec Google Agenda"
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
 #: bookings/bookings/doctype/booking_document/booking_document.json
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json
 #: bookings/bookings/doctype/booking_event_category/booking_event_category.json
@@ -5891,7 +5913,7 @@ msgstr "Résilier"
 msgid "Terminate booking contract {0}"
 msgstr "Résilier le contrat de réservation {0}"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:319
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:424
 msgid "Terminate contract"
 msgstr "Résilier le contrat"
 
@@ -5899,7 +5921,7 @@ msgstr "Résilier le contrat"
 msgid "Terminate subscription?"
 msgstr "Résilier l'abonnement ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:239
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:344
 msgid "Terminate this contract"
 msgstr "Résilier ce contrat"
 
@@ -5923,12 +5945,12 @@ msgstr "Résilié par le client depuis le portail, se termine le {0}"
 msgid "Terminate…"
 msgstr "Résilier…"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:211
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:316
 #: bookings/public/js/subscription.js:60
 msgid "Termination Date"
 msgstr "Date de résiliation"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:253
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:358
 #: bookings/public/js/subscription.js:103
 msgid "Termination cancelled"
 msgstr "Résiliation annulée"
@@ -5961,11 +5983,11 @@ msgstr "Merci"
 msgid "The allocation starts on ?"
 msgstr "L'allocation commence le ?"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:171
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:252
 msgid "The amendment start date should be after the original contract start date"
 msgstr "La date de début de l'avenant doit être après la date de début du contrat original"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:166
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:247
 msgid "The amendment start date should be before the original contract end date"
 msgstr "La date de début de l'avenant doit être avant la date de fin du contrat original"
 
@@ -5978,6 +6000,10 @@ msgstr "Le nom de la ligne de la table enfant proposée"
 #: bookings/bookings/doctype/event_registration/event_registration.js:176
 msgid "The contact will be assigned automatically if you have already set a user. However, you can also select a contact directly instead of a user."
 msgstr "Le contact sera attribué automatiquement si vous avez déjà défini un utilisateur. Cependant, vous pouvez également sélectionner un contact directement au lieu d'un utilisateur."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:38
+msgid "The deposit amount must be greater than 0"
+msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
 
 #: bookings/bookings/doctype/event_slot/event_slot.py:37
 msgid "The end time must be greater than the start time"
@@ -6038,11 +6064,11 @@ msgstr "Cette disponibilité sera utilisée pour afficher les créneaux disponib
 msgid "This booking would bring the {0} balance to {1}, below the allowed credit limit of -{2}."
 msgstr "Cette réservation porterait le solde {0} à {1}, en dessous de la limite de crédit autorisée de -{2}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:530
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:660
 msgid "This contract has no pending termination"
 msgstr "Ce contrat n'a pas de résiliation en attente"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:485
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:575
 #, python-brace-format
 msgid "This contract is set to be terminated on {0}"
 msgstr "Ce contrat sera résilié le {0}"
@@ -6127,7 +6153,7 @@ msgstr "Ce créneau est en dehors des heures de l'événement ({0} - {1})"
 msgid "This step"
 msgstr "Cette étape"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:789
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:918
 #, python-brace-format
 msgid "This subscription cannot be cancelled before the {0}"
 msgstr "Cet abonnement ne peut pas être annulé avant le {0}"
@@ -6146,7 +6172,7 @@ msgstr "Cet abonnement est facturé dans le cadre du contrat de réservation {0}
 msgid "This user is already linked to a valid version of this badge."
 msgstr "Cet utilisateur est déjà lié avec une version active de ce badge."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:351
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:481
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
@@ -6377,7 +6403,7 @@ msgstr "Étape sans titre"
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:221
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:228
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Update"
 msgstr "Mettre à jour"
@@ -6466,15 +6492,15 @@ msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations san
 msgid "Vacant"
 msgstr "Vacante"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:239
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:344
 msgid "Validate"
 msgstr "Valider"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:326
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:431
 msgid "Validate amendment"
 msgstr "Valider l'avenant"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:326
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:431
 msgid "Validate contract"
 msgstr "Valider le contrat"
 
@@ -6491,7 +6517,7 @@ msgstr "Valeur"
 #. Label of the venue (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/install.py:89
-#: bookings/overrides/event.py:8
+#: bookings/overrides/event.py:7
 msgid "Venue"
 msgstr "Lieu"
 
@@ -6506,6 +6532,7 @@ msgstr "Lieu"
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json
 #: bookings/bookings/doctype/booking_credit_usage/booking_credit_usage.json
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.json
+#: bookings/bookings/doctype/booking_deposit_type/booking_deposit_type.json
 #: bookings/bookings/doctype/booking_resource/booking_resource.json
 #: bookings/bookings/doctype/booking_service/booking_service.json
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
@@ -6674,8 +6701,8 @@ msgstr "Entier"
 msgid "Whole slot"
 msgstr "Créneau complet"
 
-#: bookings/controllers/quotation.py:47
-#: bookings/controllers/sales_order.py:107
+#: bookings/controllers/quotation.py:44
+#: bookings/controllers/sales_order.py:111
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
@@ -6765,7 +6792,7 @@ msgstr "Vous devez être connecté pour accéder à cette page"
 msgid "You were not logged in when you registered, so we are sending you this message to remind you of the details of the event you wish to attend. For your next registration, create an account on <a href='{0}'>our website</a> to manage your registrations more easily."
 msgstr "Vous n'étiez pas connecté lors de votre inscription, nous vous envoyons donc ce message pour vous rappeler les détails de l'événement auquel vous souhaitez assister. Pour votre prochaine inscription, créez un compte sur <a href='{0}'>notre site web</a> pour gérer plus facilement vos inscriptions."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:408
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:538
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
 
@@ -6774,7 +6801,7 @@ msgstr "Votre contrat est prêt à être signé"
 msgid "Your contract is ready to be signed at {0}."
 msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:798
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:927
 msgid "Your contracts"
 msgstr "Vos contrats"
 
@@ -6795,7 +6822,7 @@ msgstr "Votre abonnement prendra fin le {0}, à la fin de la période en cours. 
 msgid "bookings"
 msgstr "réservations"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:141
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:148
 msgid "credit(s)"
 msgstr "crédit(s)"
 
@@ -6831,7 +6858,7 @@ msgstr "par ex. Unité"
 msgid "event"
 msgstr "événement"
 
-#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:145
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:152
 #, python-brace-format
 msgid "expires after {0} days"
 msgstr "expire après {0} jours"
@@ -6883,7 +6910,7 @@ msgstr "la page de la ressource"
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.py:381
+#: bookings/bookings/doctype/booking_contract/booking_contract.py:511
 msgid "user"
 msgstr "utilisateur"
 
@@ -6902,6 +6929,11 @@ msgstr "{0} contrats"
 #, python-brace-format
 msgid "{0} days"
 msgstr "{0} jours"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:691
+#, python-brace-format
+msgid "{0} deposit(s) of {1} will be submitted and marked as paid on {2}. Each one posts a journal entry from {3} to the booking deposit account."
+msgstr "{0} dépôt(s) de garantie de {1} vont être validés et marqués comme payés le {2}. Chacun passe une écriture comptable de {3} vers le compte de dépôt de garantie."
 
 #: bookings/ui/api_handlers/members.py:161
 #, python-brace-format
