@@ -1813,11 +1813,23 @@ def make_quotation(source_name: str, target_doc: str | None = None):
 	return doclist
 
 
+def get_default_sales_taxes(company: str) -> dict:
+	"""Return the default sales taxes template of the company, with its rows.
+
+	The whitelisted `get_default_taxes_and_charges` checks the "select" permission on the
+	template. The mappers run on the server, so they use the unchecked helper when ERPNext has it.
+	"""
+	try:
+		from erpnext.accounts.services.taxes import _get_default_taxes_and_charges as get_default
+	except ImportError:
+		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges as get_default
+
+	return get_default("Sales Taxes and Charges Template", company=company) or {}
+
+
 @frappe.whitelist()
 def make_sales_order(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
-		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
-
 		sales_order: SalesOrder = frappe.get_doc(target)
 		sales_order.order_type = "Maintenance"
 		company_currency = frappe.get_cached_value("Company", sales_order.company, "default_currency")
@@ -1849,7 +1861,7 @@ def make_sales_order(source_name: str, target_doc: str | None = None):
 		)
 
 		# get default taxes
-		taxes = get_default_taxes_and_charges("Sales Taxes and Charges Template", company=sales_order.company)
+		taxes = get_default_sales_taxes(sales_order.company)
 		if taxes.get("taxes"):
 			sales_order.update(taxes)
 
@@ -1876,8 +1888,6 @@ def make_sales_order(source_name: str, target_doc: str | None = None):
 @frappe.whitelist()
 def make_sales_invoice(source_name: str, target_doc: str | None = None):
 	def set_missing_values(source, target):
-		from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
-
 		sales_invoice: SalesInvoice = frappe.get_doc(target)
 		company_currency = frappe.get_cached_value("Company", sales_invoice.company, "default_currency")
 
@@ -1906,9 +1916,7 @@ def make_sales_invoice(source_name: str, target_doc: str | None = None):
 			},
 		)
 
-		taxes = get_default_taxes_and_charges(
-			"Sales Taxes and Charges Template", company=sales_invoice.company
-		)
+		taxes = get_default_sales_taxes(sales_invoice.company)
 		if taxes.get("taxes"):
 			sales_invoice.update(taxes)
 
