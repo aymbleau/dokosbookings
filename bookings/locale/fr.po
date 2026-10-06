@@ -6185,6 +6185,10 @@ msgstr "Cette réservation porterait le solde {0} à {1}, en dessous de la limit
 msgid "This contract has no pending termination"
 msgstr "Ce contrat n'a pas de résiliation en attente"
 
+#: bookings/ui/api_handlers/contract.py:15
+msgid "This contract is not pending signature"
+msgstr "Ce contrat n'est pas en attente de signature"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:579
 #, python-brace-format
 msgid "This contract is set to be terminated on {0}"
@@ -6832,6 +6836,10 @@ msgstr "Vous êtes inscrit"
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:250
 msgid "You are registered for this event"
 msgstr "Vous êtes inscrit pour cet événement"
+
+#: bookings/ui/api_handlers/contract.py:12
+msgid "You are not permitted to sign this contract"
+msgstr "Vous n'êtes pas autorisé à signer ce contrat"
 
 #: bookings/templates/emails/booking_contract.html:26
 msgid "You can also copy-paste following link in your browser"
