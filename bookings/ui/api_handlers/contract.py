@@ -10,6 +10,10 @@ def sign_contract(name: str):
 	doc: "BookingContract" = frappe.get_doc("Booking Contract", name)  # type: ignore
 	if not doc.has_webform_permission():
 		frappe.throw("You are not permitted to sign this contract", frappe.PermissionError)
+
+	if doc.status not in ("Pending", "Pending Signature"):
+		frappe.throw("This contract is not pending signature", frappe.ValidationError)
+
 	doc.validate_contract()
 	# doc.run_method("on_webform_save")
 

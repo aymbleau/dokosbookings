@@ -1,7 +1,7 @@
 # Copyright (c) 2024, Dokos SAS and Contributors
 # For license information, please see license.txt
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import erpnext
 import frappe
@@ -28,7 +28,7 @@ from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
 from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
-from bookings.ui.api_handlers.contract import get_minimum_termination_date
+from bookings.ui.api_handlers.contract import get_minimum_termination_date, sign_contract
 
 test_dependencies = ["Item", "Customer"]
 
@@ -40,6 +40,32 @@ LEGACY_DEPOSIT_COLUMNS = (
 
 
 class TestBookingContract(BookingsTestSuite):
+	def test_sign_contract_accepts_pending_status(self):
+		contract = Mock()
+		contract.has_webform_permission.return_value = True
+		contract.status = "Pending"
+		contract.amended_contract = None
+		contract.name = "BOOK-CONTRACT-2026-00001"
+
+		with (
+			patch("bookings.ui.api_handlers.contract.frappe.get_doc", return_value=contract),
+			patch("bookings.ui.api_handlers.contract.frappe.db.get_value", return_value=None),
+		):
+			sign_contract(contract.name)
+
+		contract.validate_contract.assert_called_once_with()
+
+	def test_sign_contract_rejects_non_pending_status(self):
+		contract = Mock()
+		contract.has_webform_permission.return_value = True
+		contract.status = "Active"
+
+		with patch("bookings.ui.api_handlers.contract.frappe.get_doc", return_value=contract):
+			with self.assertRaises(frappe.ValidationError):
+				sign_contract("BOOK-CONTRACT-2026-00001")
+
+		contract.validate_contract.assert_not_called()
+
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()
