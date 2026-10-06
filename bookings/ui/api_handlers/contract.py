@@ -8,7 +8,8 @@ from bookings.ui.api_handlers.list import get_list
 @frappe.whitelist(allow_guest=True)
 def sign_contract(name: str):
 	doc: "BookingContract" = frappe.get_doc("Booking Contract", name)  # type: ignore
-	doc.has_webform_permission()
+	if not doc.has_webform_permission():
+		frappe.throw("You are not permitted to sign this contract", frappe.PermissionError)
 	doc.validate_contract()
 	# doc.run_method("on_webform_save")
 
