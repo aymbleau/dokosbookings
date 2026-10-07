@@ -1,5 +1,5 @@
 import frappe
-from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+from frappe import _
 
 from bookings.bookings.doctype.booking_contract.booking_contract import BookingContract
 from bookings.ui.api_handlers.list import get_list
@@ -8,7 +8,12 @@ from bookings.ui.api_handlers.list import get_list
 @frappe.whitelist(allow_guest=True)
 def sign_contract(name: str):
 	doc: "BookingContract" = frappe.get_doc("Booking Contract", name)  # type: ignore
-	doc.has_webform_permission()
+	if not doc.has_webform_permission():
+		frappe.throw(_("You are not permitted to sign this contract"), frappe.PermissionError)
+
+	if doc.status not in ("Pending", "Pending Signature"):
+		frappe.throw(_("This contract is not pending signature"), frappe.ValidationError)
+
 	doc.validate_contract()
 	# doc.run_method("on_webform_save")
 
