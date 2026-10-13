@@ -41,7 +41,7 @@ export interface booking_resource_t {
   website_item: string
   html_description: string
   services: any[]
-  schedule: any[]
+  schedule: resource_schedule_t[]
   badges: required_badge_t[]
   prices: booking_resource_price_t[]
   contracts: booking_resource_contract_t[]
@@ -67,6 +67,15 @@ export interface booking_resource_t {
   }[]
   calendar_display: "Show calendar" | "Only show calendar to logged in users" | "Do not show calendar"
   _perms?: permissions_t;
+}
+// Opening hours shared by the prices listed in `uoms`.
+export interface resource_schedule_t {
+  uoms: string[]
+  target_type: booking_resource_price_t["target_type"]
+  rows: {
+    days: string
+    ranges: string[]
+  }[]
 }
 export interface booking_resource_slot_t {
   start: string
