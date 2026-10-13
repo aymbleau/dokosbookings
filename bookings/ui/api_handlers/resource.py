@@ -77,6 +77,7 @@ def get_resource(route: str):
 			badges.append(badge)
 
 	slideshow_images = _get_slideshow_images(resource.slideshow)
+	prices = _website_prices(resource)
 
 	return {
 		"doctype": "Booking Resource",
@@ -91,9 +92,9 @@ def get_resource(route: str):
 		"slideshow_images": slideshow_images,
 		"can_write": can_write,
 		"services": resource.render_services(),
-		"prices": _price_payload(resource),
+		"prices": _price_payload(resource, prices),
 		"contracts": resource.grab_contract_types(),
-		"schedule": get_schedule(route),
+		"schedule": _schedule_groups(prices) if resource.published else [],
 		"venue": venue,
 		"calendar_display": resource.calendar_display,
 		"custom_fields": custform_get_custom_fields(resource),
@@ -122,20 +123,24 @@ def _weekdays_by_calendar(cals: list[str]) -> dict[str, list[int]]:
 	return {cal: sorted(days) for cal, days in by_cal.items()}
 
 
-def _price_payload(resource) -> list[dict]:
+def _website_prices(resource) -> list:
+	"""Prices shown to the visitor, sorted cheapest first."""
+	return sorted(resource.get_website_prices(), key=lambda p: (p.price_doc or {}).get("rate") or 0)
+
+
+def _price_payload(resource, prices: list) -> list[dict]:
 	"""Website prices with their bookable weekdays attached (per the price's own
-	availability calendar), sorted cheapest first."""
+	availability calendar)."""
 	weekdays_by_cal = _weekdays_by_calendar(_availability_calendars(resource))
-	prices = [
+	return [
 		{
 			**x.__dict__,
 			"from_uom_label": frappe._(x.from_uom),
 			# The availability calendar lives on the underlying price row (price_doc).
 			"available_weekdays": weekdays_by_cal.get((x.price_doc or {}).get("availability"), []),
 		}
-		for x in resource.get_website_prices()
+		for x in prices
 	]
-	return sorted(prices, key=lambda p: (p.get("price_doc") or {}).get("rate") or 0)
 
 
 @frappe.whitelist(allow_guest=True)  # nosemgrep
@@ -144,29 +149,67 @@ def get_schedule(route: str):
 	if not resource.published:
 		return []
 
-	cals = _availability_calendars(resource)
-	if not cals:
-		return []
+	return _schedule_groups(_website_prices(resource))
 
-	schedules: list[tuple[str, str, str]] = frappe.get_all(
+
+def _schedule_groups(prices: list) -> list[dict]:
+	"""Opening hours of the visible prices, one group per distinct schedule.
+	Prices whose calendars have the same hours share a group."""
+	cals = list({(p.price_doc or {}).get("availability") for p in prices} - {None, ""})
+	ranges_by_cal = _ranges_by_calendar(cals)
+
+	groups: dict[tuple, dict] = {}
+	for price in prices:
+		rows = _collapse_days(ranges_by_cal.get((price.price_doc or {}).get("availability"), {}))
+		if not rows:
+			continue
+		key = tuple((row["days"], *row["ranges"]) for row in rows)
+		group = groups.setdefault(key, {"uoms": [], "target_type": price.target_type, "rows": rows})
+		group["uoms"].append(frappe._(price.from_uom))
+	return list(groups.values())
+
+
+def _ranges_by_calendar(cals: list[str]) -> dict[str, dict[str, list[str]]]:
+	"""Map each Booking Availability calendar to its sorted time ranges per weekday."""
+	if not cals:
+		return {}
+	slots = frappe.get_all(
 		"Booking Availability Slot",
 		filters={"parent": ("in", cals)},
-		fields=["day", "start_time", "end_time"],
-		as_list=True,
+		fields=["parent", "day", "start_time", "end_time"],
 	)
+	by_cal = defaultdict(lambda: defaultdict(set))
+	for slot in slots:
+		by_cal[slot.parent][slot.day].add(f"{_format_time(slot.start_time)}–{_format_time(slot.end_time)}")
+	return {cal: {day: sorted(ranges) for day, ranges in days.items()} for cal, days in by_cal.items()}
 
-	mapp = defaultdict(set)
-	for day, start_time, end_time in schedules:
-		mapp[day].add(str(start_time).zfill(8)[:5] + "-" + str(end_time).zfill(8)[:5])
+
+def _format_time(time) -> str:
+	return str(time).zfill(8)[:5]
+
+
+def _collapse_days(ranges_by_day: dict[str, list[str]]) -> list[dict]:
+	"""Merge consecutive weekdays that have the same time ranges into one row."""
+	spans: list[dict] = []
+	for day in get_weekdays():
+		ranges = ranges_by_day.get(day)
+		if not ranges:
+			# A closed day breaks the run: the next open day starts a new row.
+			spans.append({})
+		elif spans and spans[-1].get("ranges") == ranges:
+			spans[-1]["last"] = day
+		else:
+			spans.append({"first": day, "last": day, "ranges": ranges})
 
 	return [
-		(
-			frappe._(day),
-			", ".join(sorted(mapp[day])),
-		)
-		for day in get_weekdays()
-		if mapp[day]
+		{"days": _days_label(span["first"], span["last"]), "ranges": span["ranges"]} for span in spans if span
 	]
+
+
+def _days_label(first: str, last: str) -> str:
+	if first == last:
+		return frappe._(first)
+	return f"{frappe._(first)} – {frappe._(last)}"
 
 
 def _get_resource_by_route(route: str):

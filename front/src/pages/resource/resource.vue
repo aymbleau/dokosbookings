@@ -9,6 +9,7 @@ import BXEditButton from "@/components/edit/BXEditButton.vue";
 import BXEditInput from "@/components/edit/BXEditInput.vue";
 import BXSaveButton from "@/components/edit/BXSaveButton.vue";
 import BRequiredBadgeCard from "@/components/BRequiredBadgeCard.vue";
+import BResourceSchedule from "@/components/BResourceSchedule.vue";
 import BSlideshow from "@/components/BSlideshow.vue";
 import BCreationGuideCard from "@/components/BCreationGuideCard.vue";
 import { provideEditHandle } from "@/composables/editBoundary";
@@ -225,19 +226,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section>
 
 
-      <section>
-        <BHeader2 class="mb-1" v-show="res.data?.schedule?.length"> Horaires </BHeader2>
-        <table class="table-auto">
-          <tr v-for="s of res.data.schedule">
-            <th class="text-start pr-2">
-              {{ s[0] }}
-            </th>
-            <td>
-              {{ s[1] }}
-            </td>
-          </tr>
-        </table>
-      </section>
+      <BResourceSchedule :schedule="res.data.schedule" />
 
       <!-- Creation Guides linked to this resource -->
       <section v-if="guidesResource.data" class="mt-8">
