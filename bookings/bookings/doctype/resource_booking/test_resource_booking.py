@@ -1665,8 +1665,8 @@ class TestOffsetLinkedBookings(BaseTestWithBookableItem):
 class TestMakeTransactions(BaseTestWithBookableItem):
 	"""Tests for creating transactions (Quotation, Sales Order, Sales Invoice) from Resource Bookings."""
 
-	def _make_booking(self):
-		dt_start = add_to_date(getdate(), days=4, hours=9)
+	def _make_booking(self, days=4):
+		dt_start = add_to_date(getdate(), days=days, hours=9)
 		dt_end = add_to_date(dt_start, hours=2)
 		booking = self.makeBookingWithAutocleanup(self.RESOURCE_1.name, dt_start, dt_end, user=TEST_USER_1)
 		booking.party_type = "Customer"
@@ -1719,6 +1719,29 @@ class TestMakeTransactions(BaseTestWithBookableItem):
 		self.assertEqual(sales_invoice.items[0].item_code, self.ITEM_BOOKABLE_1.name)
 		self.assertEqual(sales_invoice.items[0].resource_booking, booking.name)
 		self.assertGreater(sales_invoice.items[0].qty, 0)
+
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_make_transactions_from_several_bookings(self):
+		"""The list view maps several bookings on one document: each call gets the previous result."""
+		from frappe.model.mapper import map_docs
+
+		bookings = [self._make_booking(days=4), self._make_booking(days=5)]
+		booking_names = [booking.name for booking in bookings]
+
+		for doctype, method, party_field in [
+			("Quotation", "make_quotation", "party_name"),
+			("Sales Order", "make_sales_order", "customer"),
+			("Sales Invoice", "make_sales_invoice", "customer"),
+		]:
+			with self.subTest(doctype=doctype):
+				target = map_docs(
+					method=f"bookings.bookings.doctype.resource_booking.resource_booking.{method}",
+					source_names=frappe.as_json(booking_names),
+					target_doc=frappe.as_json({"doctype": doctype, "company": get_default_company()}),
+				)
+
+				self.assertEqual(target.get(party_field), TEST_CUSTOMER)
+				self.assertCountEqual([item.resource_booking for item in target.items], booking_names)
 
 
 class TestGoogleCalendarSync(BaseTestWithBookableItem):
