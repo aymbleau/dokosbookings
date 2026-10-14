@@ -75,7 +75,7 @@ class TestResourceSchedule(BookingsTestSuite):
 		resource.save()
 		return resource
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_one_group_per_calendar_in_price_order(self):
 		resource = self._make_resource(
 			"_Test Schedule Two Calendars",
@@ -105,7 +105,7 @@ class TestResourceSchedule(BookingsTestSuite):
 		)
 		self.assertEqual(get_resource(resource.route)["schedule"], get_schedule(resource.route))
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_prices_on_same_calendar_share_a_group(self):
 		resource = self._make_resource(
 			"_Test Schedule Shared Calendar",
@@ -120,7 +120,7 @@ class TestResourceSchedule(BookingsTestSuite):
 		self.assertEqual(len(schedule), 1)
 		self.assertEqual(schedule[0]["uoms"], ["Hour", "Day"])
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_calendars_with_same_hours_share_a_group(self):
 		twin = self._make_calendar("_Test Schedule Day Twin", [(day, "08:00:00", "17:00:00") for day in WEEK])
 		resource = self._make_resource(
@@ -136,7 +136,7 @@ class TestResourceSchedule(BookingsTestSuite):
 		self.assertEqual(len(schedule), 1)
 		self.assertEqual(schedule[0]["uoms"], ["Hour", "Day"])
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_non_consecutive_days_are_not_collapsed(self):
 		calendar = self._make_calendar(
 			"_Test Schedule Gap",
@@ -154,7 +154,7 @@ class TestResourceSchedule(BookingsTestSuite):
 			],
 		)
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_price_from_another_price_list_is_ignored(self):
 		other_price_list = frappe.get_doc(
 			{
@@ -182,7 +182,7 @@ class TestResourceSchedule(BookingsTestSuite):
 
 		self.assertEqual([group["uoms"] for group in schedule], [["Day"]])
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"cart_price_list": "Standard Selling"})
+	@BookingsTestSuite.change_settings("Webshop Settings", {"price_list": "Standard Selling"})
 	def test_no_schedule_without_calendar_or_when_unpublished(self):
 		without_calendar = self._make_resource("_Test Schedule No Calendar", [{"uom": "Hour", "rate": 30}])
 		unpublished = self._make_resource(
