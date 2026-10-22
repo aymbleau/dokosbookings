@@ -11,7 +11,7 @@ frappe.init_client_script = () => {
 		});
 
 		const $termination = $(`<p>{{ _("This contract can be terminated on the") |e }} {{ termination_date }}</p>`)
-		$termination.insertAfter(".web-form-footer .center-area");
+		$termination.insertAfter(".web-form-footer .left-area");
 
 		$(".web-form-title").append(`<div class='text-left'><span class='indicator-pill green'>{{ _(contract_status) }}</span></div>`)
 	}
