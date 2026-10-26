@@ -50,7 +50,7 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	onEventClick(event) {
 		const props = event.event.extendedProps;
 		if (props?.status === "In cart") {
-			window.location.href = "/cart";
+			window.location.href = "/checkout";
 			return;
 		}
 

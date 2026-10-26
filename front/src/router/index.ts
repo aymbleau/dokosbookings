@@ -68,7 +68,7 @@ const routes = [
     path: "/cart",
     name: "Cart",
     beforeEnter() {
-      const url = new URL("/cart", location.origin);
+      const url = new URL("/checkout", location.origin);
       url.searchParams.set("webshop_customer", useSelectedCustomer().value);
       location.replace(url.toString());
     }
