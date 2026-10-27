@@ -22,9 +22,12 @@ from frappe.utils import (
 )
 from frappe.website.website_generator import WebsiteGenerator
 
+from bookings.bookings.doctype.bookings_portal_permission.bookings_portal_permission import (
+	grant_owner_permission,
+)
+
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
-	from erpnext.selling.doctype.customer.customer import Customer
 	from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 	from frappe.contacts.doctype.contact.contact import Contact
 	from frappe.core.doctype.user.user import User
@@ -704,10 +707,8 @@ class BookingContract(WebsiteGenerator):
 		if not frappe.db.exists("User", user):
 			return
 
-		customer: Customer = frappe.get_doc("Customer", self.customer)
-		if user not in [portal_user.user for portal_user in customer.portal_users]:
-			customer.append("portal_users", {"user": user})
-			customer.save(())
+		# The contract signatory acts for the customer: explicit full rights.
+		grant_owner_permission(user, self.customer)
 
 	def terminate_previous_subscriptions(self):
 		for subscription in frappe.get_all(

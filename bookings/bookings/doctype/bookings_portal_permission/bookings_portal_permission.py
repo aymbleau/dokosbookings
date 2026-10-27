@@ -10,6 +10,14 @@ if TYPE_CHECKING:
 	from erpnext.selling.doctype.customer.customer import Customer
 	from frappe.contacts.doctype.contact.contact import Contact
 
+# Org rights. A user without a permission doc for an organisation has none of them.
+PERMISSION_FIELDS = (
+	"p_manage_members",
+	"p_read_all_invoices",
+	"p_resources_bookings_allowed",
+	"p_cancel_org_bookings",
+)
+
 
 class BookingsPortalPermission(Document):
 	# begin: auto-generated types
@@ -58,9 +66,29 @@ class BookingsPortalPermission(Document):
 				customer.save(ignore_permissions=True)
 
 
+def grant_owner_permission(user: str, customer: str) -> BookingsPortalPermission:
+	"""Give *user* all org rights on *customer*, unless they already have a permission doc.
+
+	An existing doc is kept as is, so restricted rights are never raised.
+	"""
+	filters = {"user": user, "reference_doctype": "Customer", "reference_name": customer}
+	if name := frappe.db.exists("Bookings Portal Permission", filters):
+		return frappe.get_doc("Bookings Portal Permission", name)  # type: ignore
+
+	doc: BookingsPortalPermission = frappe.new_doc("Bookings Portal Permission")  # type: ignore
+	doc.update(filters)
+	for fieldname in PERMISSION_FIELDS:
+		doc.set(fieldname, 1)
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
 def _get_or_create_contact(user: str) -> "Contact":
 	"""Return the Contact for *user*, creating one if frappe's async create_contact hasn't run yet."""
-	contact_name = frappe.db.get_value("Contact", {"user": user})
+	from frappe.contacts.doctype.contact.contact import get_contact_name
+
+	# The cart creates contacts with the email only, without the user field.
+	contact_name = frappe.db.get_value("Contact", {"user": user}) or get_contact_name(user)
 	if contact_name:
 		return frappe.get_doc("Contact", contact_name)
 
@@ -76,6 +104,5 @@ def _get_or_create_contact(user: str) -> "Contact":
 
 def _has_dynamic_link(contact: "Contact", link_doctype: str, link_name: str) -> bool:
 	return any(
-		link.link_doctype == link_doctype and link.link_name == link_name
-		for link in contact.get("links", [])
+		link.link_doctype == link_doctype and link.link_name == link_name for link in contact.get("links", [])
 	)
