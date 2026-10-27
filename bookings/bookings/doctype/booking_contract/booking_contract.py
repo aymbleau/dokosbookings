@@ -497,7 +497,8 @@ class BookingContract(WebsiteGenerator):
 		self.link_customer_and_user(user.name)
 
 		if is_new:
-			link = user.reset_password()
+			# The contract email below carries the set-password link: do not send the reset email too.
+			link = user._reset_password(send_email=False)
 		else:
 			link = redirect_url
 
