@@ -39,8 +39,16 @@ class TestPortalSubscription(BookingsTestSuite):
 			).insert(ignore_permissions=True)
 
 		self.customer_doc = frappe.get_doc("Customer", self.CUSTOMER)
+		self._grant_read_all_invoices()
 		self.addCleanup(frappe.set_user, "Administrator")
 		self.addCleanup(frappe.db.rollback)
+
+	def _grant_read_all_invoices(self):
+		# Org rights are fail-closed: the member needs an explicit permission doc.
+		filters = {"user": self.USER, "reference_doctype": "Customer", "reference_name": self.CUSTOMER}
+		if not frappe.db.exists("Bookings Portal Permission", filters):
+			frappe.new_doc("Bookings Portal Permission", **filters).insert(ignore_permissions=True)
+		frappe.db.set_value("Bookings Portal Permission", filters, "p_read_all_invoices", 1)
 
 	def _make_subscription(self, customer=None):
 		subscription = frappe.new_doc("Subscription")

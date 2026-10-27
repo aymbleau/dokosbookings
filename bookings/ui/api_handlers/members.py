@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import frappe
 
 from bookings.bookings.doctype.bookings_portal_permission.bookings_portal_permission import (
+	PERMISSION_FIELDS,
 	BookingsPortalPermission,
 )
 from bookings.ui.utils import ui_get_party
@@ -30,12 +31,7 @@ class perm_spec_t:
 
 
 def _get_permission_specs():
-	return [
-		perm_spec_t("p_manage_members"),
-		perm_spec_t("p_read_all_invoices"),
-		perm_spec_t("p_resources_bookings_allowed"),
-		perm_spec_t("p_cancel_org_bookings"),
-	]
+	return [perm_spec_t(fieldname) for fieldname in PERMISSION_FIELDS]
 
 
 def bookings_only_with_org_permission(perm: str):
@@ -43,15 +39,10 @@ def bookings_only_with_org_permission(perm: str):
 		frappe.throw("unauthorized: contact your organization admin to request more permissions")
 
 
-def bookings_has_org_permission(perm: str):
+def bookings_has_org_permission(perm: str) -> bool:
+	# Fail closed: a portal user without a permission doc has no org rights.
 	doc = _get(str(frappe.session.user))
-	if doc and doc.get(perm):
-		return True
-	if not doc:
-		party = ui_get_party()
-		if party and party.get("portal_users", {"user": frappe.session.user}):
-			return True
-	return False
+	return bool(doc and doc.get(perm))
 
 
 @frappe.whitelist(allow_guest=True)
@@ -78,7 +69,7 @@ def _list_org_members(filters=None) -> list[dict]:
 		members[u]["user"] = u
 		members[u]["added_on"] = row.creation
 		for s in _get_permission_specs():
-			members[u][s.fieldname] = True
+			members[u][s.fieldname] = False
 
 	fields = {s.fieldname for s in _get_permission_specs()}
 	fields.add("user")
@@ -108,21 +99,13 @@ def upsert_org_members(updates: dict[str, dict[str, bool]]):
 		doc: "BookingsPortalPermission | None" = _get(user)
 
 		if perms.get("REMOVED"):
-			if doc:
-				doc.remove_from_portal_users()
-				doc.delete(ignore_permissions=True)
-				continue
-			else:
-				continue
+			_remove_member(doc or _new_permission(user, customer, rights=False))
+			continue
 
 		if not doc:
-			doc = frappe.new_doc("Bookings Portal Permission")  # type: ignore
-			assert doc
-			doc.user = user
-			doc.reference_doctype = customer.doctype
-			doc.reference_name = str(customer.name)
-			for s in _get_permission_specs():
-				doc.set(s.fieldname, True)
+			# An invitation without explicit rights keeps the historic full-rights default.
+			# A listed member without a doc starts from no rights, as the list shows.
+			doc = _new_permission(user, customer, rights=bool(perms.get("ADDED")))
 
 		if perms.get("ADDED"):
 			doc.user = _create_user_if_needed(user)
@@ -151,6 +134,22 @@ def _get(user: str) -> "BookingsPortalPermission | None":
 		{"user": user, "reference_doctype": customer.doctype, "reference_name": customer.name},
 	):
 		return frappe.get_doc("Bookings Portal Permission", dn)  # type: ignore
+
+
+def _new_permission(user: str, customer, rights: bool) -> "BookingsPortalPermission":
+	doc: "BookingsPortalPermission" = frappe.new_doc("Bookings Portal Permission")  # type: ignore
+	doc.user = user
+	doc.reference_doctype = customer.doctype
+	doc.reference_name = str(customer.name)
+	for s in _get_permission_specs():
+		doc.set(s.fieldname, rights)
+	return doc
+
+
+def _remove_member(doc: "BookingsPortalPermission"):
+	doc.remove_from_portal_users()
+	if not doc.is_new():
+		doc.delete(ignore_permissions=True)
 
 
 def _create_user_if_needed(email_address: str):
