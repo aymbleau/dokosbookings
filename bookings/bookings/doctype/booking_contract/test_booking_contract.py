@@ -497,6 +497,37 @@ class TestBookingContract(BookingsTestSuite):
 
 	# --- Contact person propagation tests ---
 
+	def test_send_to_customer_creates_the_user_of_a_new_contact(self):
+		"""Issue #197: the first sending to a contact without a user must not crash."""
+		email = "send.to.customer@example.com"
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Camille",
+				"last_name": "Durand",
+				"email_ids": [{"email_id": email, "is_primary": 1, "doctype": "Contact Email"}],
+				"links": [
+					{"link_doctype": "Customer", "link_name": "_Test Customer", "doctype": "Dynamic Link"}
+				],
+			}
+		).insert(ignore_if_duplicate=True)
+		contract = self._create_contract_directly(contact_person=contact.name, email=email)
+
+		with patch("bookings.bookings.doctype.booking_contract.booking_contract.frappe.enqueue") as enqueue:
+			contract.send_to_customer()
+
+		self.assertTrue(frappe.db.exists("User", email))
+		self.assertTrue(
+			frappe.db.exists(
+				"Bookings Portal Permission",
+				{"user": email, "reference_doctype": "Customer", "reference_name": "_Test Customer"},
+			)
+		)
+		self.assertIn("/update-password?key=", enqueue.call_args.kwargs["args"]["link"])
+		self.assertEqual(
+			frappe.db.get_value("Booking Contract", contract.name, "status"), "Pending Signature"
+		)
+
 	def test_contract_contact_person_propagated_to_sales_order(self):
 		"""
 		Issue #99: When a contract specifies a contact_person, the generated
