@@ -3,7 +3,7 @@
 
 frappe.ui.form.on("Event Registration", {
 	onload(frm) {
-		frm.ignore_doctypes_on_cancel_all = ["Sales Invoice", "Archived Document"];
+		frm.ignore_doctypes_on_cancel_all = ["Sales Invoice"];
 	},
 	refresh(frm) {
 		if (!frm.doc.__islocal && frm.doc.amount) {
