@@ -159,6 +159,9 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
+	"Customer": {
+		"after_insert": "bookings.overrides.customer.grant_initial_portal_users",
+	},
 	"Subscription": {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"after_insert": "bookings.bookings.doctype.booking_contract.booking_contract.after_subscription_insert",

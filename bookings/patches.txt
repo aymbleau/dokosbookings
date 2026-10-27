@@ -29,3 +29,4 @@ bookings.patches.backfill_resource_group
 bookings.patches.migrate_multicompany_tags_to_item
 execute:frappe.delete_doc_if_exists("DocType", "Booking Calendar Long")
 bookings.patches.migrate_booking_deposits_to_types
+bookings.patches.create_missing_portal_permissions
