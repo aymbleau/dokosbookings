@@ -16,6 +16,7 @@ class event_t(TypedDict):
 	registration_item: Any
 	liked_by_me: bool
 	registered_by_me: bool
+	attachments: NotRequired[list[Any]]
 	status: Literal["Confirmed", "Not Confirmed", "Open", "Closed", "Completed", "Cancelled"]
 
 
