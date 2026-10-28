@@ -928,6 +928,25 @@ class TestResourceBooking(BaseTestWithBookableItem):
 		finally:
 			title_field.hidden = original_hidden
 
+	def test_portal_booking_takes_resource_color(self):
+		# The portal knows the resource: the booking must get its colour.
+		from bookings.ui.api_handlers.book import book_new_slot
+
+		self.RESOURCE_1.db_set({"published": 1, "calendar_color": "#ff0000"})
+		dt_start = add_to_date(getdate(), days=1, hours=8)
+		with patch("bookings.ui.api_handlers.book.update_cart"):
+			name = book_new_slot(
+				web_item=self.RESOURCE_1.name,
+				start=str(dt_start),
+				end=str(add_to_date(dt_start, hours=1)),
+				uom="Hour",
+			)
+
+		booking = frappe.get_doc("Resource Booking", name)
+		self.addCleanup(booking.delete)
+		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
+		self.assertEqual(booking.color, "#ff0000")
+
 	def test_hour_slot_offered_in_non_aligned_free_window(self):
 		"""Regression for dokos/bookings#121: a 14:30-16:00 gap must offer the 15:00-16:00 slot under UOM=Hour."""
 		from bookings.bookings.doctype.resource_booking.resource_booking import (

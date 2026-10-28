@@ -99,6 +99,7 @@ def book_new_slot(
 
 		params = {
 			"doctype": "Resource Booking",
+			"booking_resource": resource.name,
 			"item": resource.item,
 			"starts_on": start,
 			"ends_on": end,
