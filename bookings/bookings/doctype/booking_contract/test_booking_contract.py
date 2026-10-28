@@ -253,10 +253,13 @@ class TestBookingContract(BookingsTestSuite):
 		run_onload(contract)
 		self.assertEqual(contract.get_onload().current_amendment, amendment.name)
 
+		# The subscription total comes from a simulated invoice, which gives 0 when the site
+		# cannot build one. Set a known total to test only the lineage lookup.
+		frappe.db.set_value("Subscription", {"booking_contract": contract.name}, "grand_total", 150)
 		docs = [{"name": contract.name}, {"name": amendment.name}]
 		_postprocess_add_contract_billing("Booking Contract", docs)
-		self.assertTrue(docs[1].get("grand_total"))
-		self.assertEqual(docs[0].get("grand_total"), docs[1].get("grand_total"))
+		self.assertEqual(docs[1].get("grand_total"), 150)
+		self.assertEqual(docs[0].get("grand_total"), 150)
 
 	def test_contract_creation_from_sales_order(self):
 		sales_order = self._create_booking_sales_order()
