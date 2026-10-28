@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BEventAttachments from "@/components/BEventAttachments.vue";
 import BEventHeader from "@/components/BEventHeader.vue";
 import BEventMetaItems from "@/components/BEventMetaItems.vue";
 import BFormattedRate from "@/components/BFormattedRate.vue";
@@ -69,6 +70,8 @@ const handle = provideEditHandle({ res, doctype: "Event" });
                 />
               </template>
             </BXEditBoundary>
+
+            <BEventAttachments class="mt-6" :attachments="event.attachments ?? []" />
           </div>
           <div class="col-span-5 flex flex-col">
             <img v-if="event.image" class="mb-16 rounded" :src="event.image" />

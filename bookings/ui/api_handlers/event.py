@@ -200,8 +200,30 @@ def get_event(id: str) -> event_t:
 	)
 
 	out["liked_by_me"] = frappe.session.user in doc.get_liked_by()
+	out["attachments"] = _get_public_attachments(doc)
 
 	return out
+
+
+def _get_public_attachments(doc: "Event") -> list[dict]:
+	"""Public files attached to the event, for download on the portal.
+
+	Private files stay hidden. Files already shown on the page (the event image and
+	images inside the description) are skipped.
+	"""
+	files = frappe.get_all(
+		"File",
+		filters={
+			"attached_to_doctype": "Event",
+			"attached_to_name": doc.name,
+			"is_private": 0,
+			"is_folder": 0,
+		},
+		fields=["name", "file_name", "file_url"],
+		order_by="creation asc",
+	)
+	shown_on_page = f"{doc.image or ''} {doc.description or ''}"
+	return [f for f in files if f.file_url and f.file_url not in shown_on_page]
 
 
 @frappe.whitelist(allow_guest=True)

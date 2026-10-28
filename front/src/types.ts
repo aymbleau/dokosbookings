@@ -169,6 +169,12 @@ export interface booking_event_t {
   venue_label?: string;
   liked_by_me: boolean;
   registered_by_me: boolean;
+  attachments?: event_attachment_t[];
+}
+export interface event_attachment_t {
+  name: string;
+  file_name: string;
+  file_url: string;
 }
 export interface event_capacity_info_t {
   allow_registrations: boolean;

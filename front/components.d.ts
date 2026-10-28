@@ -24,6 +24,7 @@ declare module 'vue' {
     BEditButton: typeof import('./src/components/BEditButton.vue')['default']
     BEditGroup: typeof import('./src/components/BEditGroup.vue')['default']
     BEditInput: typeof import('./src/components/BEditInput.vue')['default']
+    BEventAttachments: typeof import('./src/components/BEventAttachments.vue')['default']
     BEventHeader: typeof import('./src/components/BEventHeader.vue')['default']
     BEventMetaItems: typeof import('./src/components/BEventMetaItems.vue')['default']
     BEventMyRegistrations: typeof import('./src/components/BEventMyRegistrations.vue')['default']
