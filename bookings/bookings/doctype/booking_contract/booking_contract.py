@@ -855,8 +855,10 @@ def get_open_count(doctype: str, name: str, items: str | list[str] | None = None
 		return counts
 
 	lineage = contract.get_contract_lineage()
+	external_links = []
 	for link in found["external_links_found"]:
 		if link["doctype"] not in LINEAGE_LINKED_DOCTYPES:
+			external_links.append(link)
 			continue
 
 		names = frappe.get_list(
@@ -865,9 +867,12 @@ def get_open_count(doctype: str, name: str, items: str | list[str] | None = None
 			pluck="name",
 			order_by="creation desc",
 		)
-		# Listed by name: the client would otherwise filter on this amendment
-		link.update(count=len(names), open_count=0, names=names, docname=names[0] if len(names) == 1 else "")
+		# Sent as internal links, listed by name: the client would otherwise filter on this amendment
+		found["internal_links_found"].append(
+			{"doctype": link["doctype"], "names": names, "count": len(names), "open_count": 0}
+		)
 
+	found["external_links_found"] = external_links
 	return counts
 
 

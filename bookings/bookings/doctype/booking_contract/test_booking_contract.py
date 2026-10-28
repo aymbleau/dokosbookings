@@ -218,6 +218,12 @@ class TestBookingContract(BookingsTestSuite):
 
 		return contract, original_subscription, amendment_start
 
+	def _get_connection_counts(self, contract_name, items):
+		found = get_open_count("Booking Contract", contract_name, items)["count"]
+		return {
+			link["doctype"]: link for link in found["external_links_found"] + found["internal_links_found"]
+		}
+
 	def test_amendment_lists_lineage_subscription_and_documents(self):
 		"""Issue #189: the subscription and documents of an amendment stay linked to the original
 		contract, so the amendment lists them through the lineage, on the desk and the portal."""
@@ -228,18 +234,8 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(contract.get_contract_lineage(), [contract.name, amendment.name])
 
 		items = ["Subscription", "Sales Order", "Sales Invoice", "Booking Deposit"]
-		original_counts = {
-			link["doctype"]: link
-			for link in get_open_count("Booking Contract", contract.name, items)["count"][
-				"external_links_found"
-			]
-		}
-		amendment_counts = {
-			link["doctype"]: link
-			for link in get_open_count("Booking Contract", amendment.name, items)["count"][
-				"external_links_found"
-			]
-		}
+		original_counts = self._get_connection_counts(contract.name, items)
+		amendment_counts = self._get_connection_counts(amendment.name, items)
 
 		for doctype in ("Subscription", "Sales Order"):
 			linked = frappe.get_all(doctype, filters={"booking_contract": contract.name}, pluck="name")
