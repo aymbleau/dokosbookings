@@ -398,7 +398,12 @@ class BookingContract(WebsiteGenerator):
 
 		# The deposits added while the contract was a draft are charged on its first order
 		draft_deposits = [frappe.get_doc("Booking Deposit", name) for name in self.get_draft_deposits()]
-		sales_order.flags.booking_deposits = draft_deposits
+		# A cancelled order leaves its deposits to the next order (#196): it charges the unpaid ones
+		orphan_deposits = self.get_deposits_of_cancelled_orders()
+		sales_order.flags.booking_deposits = [
+			*(deposit for deposit in orphan_deposits if deposit.status == "Requested"),
+			*draft_deposits,
+		]
 
 		sales_order.flags.ignore_permissions = True
 		sales_order.flags.trigger_sales_invoice_generation = True
@@ -406,6 +411,8 @@ class BookingContract(WebsiteGenerator):
 		sales_order.run_method("set_taxes")
 		sales_order.run_method("calculate_taxes_and_totals")
 		sales_order.insert()
+		for deposit in orphan_deposits:
+			frappe.db.set_value("Booking Deposit", deposit.name, "sales_order", sales_order.name)
 		for deposit in draft_deposits:
 			deposit.sales_order = sales_order.name
 			deposit.flags.ignore_permissions = True
@@ -422,6 +429,36 @@ class BookingContract(WebsiteGenerator):
 				# link at process time (e.g. "Every Billing Period"): an amendment's rule is
 				# linked only now, after the subscription's creation-time processing ran.
 				frappe.get_doc("Booking Credit Allocation Rule", rule).run_method("process")
+
+	def get_deposits_of_cancelled_orders(self):
+		"""Held deposits whose order was cancelled, as a cart order cancelled before the signature.
+
+		Cancelling an order keeps its deposits for the order replacing it. The amount stays the one
+		the contract text prints, even if the contract type changed since.
+		"""
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={
+				"booking_contract": self.name,
+				"docstatus": DocStatus.submitted(),
+				"status": ("in", ("Requested", "Paid")),
+				"sales_order": ("is", "set"),
+			},
+			fields=["name", "deposit_type", "amount", "status", "sales_order"],
+			order_by="creation",
+		)
+		if not deposits:
+			return []
+
+		cancelled_orders = frappe.get_all(
+			"Sales Order",
+			filters={
+				"name": ("in", list({deposit.sales_order for deposit in deposits})),
+				"docstatus": DocStatus.cancelled(),
+			},
+			pluck="name",
+		)
+		return [deposit for deposit in deposits if deposit.sales_order in cancelled_orders]
 
 	def make_deposit(self, deposit_type, amount, posting_date=None, sales_order=None) -> "BookingDeposit":
 		return frappe.get_doc(
