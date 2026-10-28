@@ -21,6 +21,7 @@ import { createDocumentResource, createResource } from "frappe-ui";
 import { computed, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { getSessionUserInfo } from "@/composables/session";
+import { usePortalSettings } from "@/composables/settings";
 
 const props = defineProps(["resourceId"]);
 
@@ -40,9 +41,13 @@ const res: Resource<booking_resource_t> = createResource({
 
 const userInfo = getSessionUserInfo()
 
+const portalSettings = usePortalSettings();
+const guidesEnabled = computed(() => Boolean(portalSettings.value?.enable_creation_guide));
+const hasGuides = computed(() => guidesEnabled.value && guidesResource.data?.length > 0);
+
 watch(
-  () => res.data?.name,
-  (name) => { if (name) guidesResource.fetch({ resource_name: name }); },
+  [() => res.data?.name, guidesEnabled],
+  ([name, enabled]) => { if (name && enabled) guidesResource.fetch({ resource_name: name }); },
   { immediate: true }
 );
 
@@ -229,27 +234,23 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       <BResourceSchedule :schedule="res.data.schedule" />
 
       <!-- Creation Guides linked to this resource -->
-      <section v-if="guidesResource.data" class="mt-8">
+      <section v-if="hasGuides" class="mt-8">
         <div class="flex items-center justify-between mb-4">
           <BHeader2 class="!mb-0">{{ __("Creation Guides") }}</BHeader2>
           <router-link
-            v-if="guidesResource.data.length"
             :to="{ name: 'CreationGuides', query: { resource: res.data?.name } }"
             class="text-sm text-blue-600 hover:underline"
           >
             {{ __("See all") }}
           </router-link>
         </div>
-        <div v-if="guidesResource.data.length" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           <BCreationGuideCard
             v-for="guide in guidesResource.data"
             :key="guide.name"
             :guide="guide"
           />
         </div>
-        <BAlert v-else icon="info" theme="gray">
-          {{ __("No creation guide available for this resource.") }}
-        </BAlert>
       </section>
 
     </BLayoutPage>
