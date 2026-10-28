@@ -13,7 +13,8 @@ const myRegistrations = computed(() => {
 });
 
 const showRegistrationList = true;
-const allowCancellations = true;
+// The event flag is a Check field (0/1); the server refuses cancellation when it is off.
+const allowCancellations = computed(() => Boolean(props.res.data?.allow_cancellations));
 
 const __ = (x) => {
   return (
