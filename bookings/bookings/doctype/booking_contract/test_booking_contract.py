@@ -1324,6 +1324,45 @@ class TestBookingContract(BookingsTestSuite):
 			[500],
 		)
 
+	@BookingsTestSuite.change_settings("Booking Settings", {"enable_multi_companies": 0})
+	def test_order_made_at_signature_takes_over_the_deposits_of_a_cancelled_order(self):
+		"""Issue #196: a cart order cancelled before the signature keeps its deposits. The order made
+		at the signature must take them over, not leave them on the cancelled order."""
+		deposit_account = setup_deposit_accounting(erpnext.get_default_company())
+		make_deposit_type("Office")
+		make_deposit_type("Key")
+		_set_contract_type_deposits(
+			[{"deposit_type": "Office", "amount": 500}, {"deposit_type": "Key", "amount": 50}]
+		)
+		cancelled_order = self._order_from_cart()
+		contract = frappe.get_doc("Booking Contract", cancelled_order.booking_contract)
+		# The key deposit was collected before the order was cancelled
+		frappe.db.set_value(
+			"Booking Deposit", {"booking_contract": contract.name, "deposit_type": "Key"}, "status", "Paid"
+		)
+		_cancel_order(cancelled_order)
+		# The contract text the customer signs still prints the deposits held
+		_set_contract_type_deposits([{"deposit_type": "Office", "amount": 700}])
+
+		contract.reload()
+		contract.validate_contract()
+
+		new_order = frappe.get_doc("Sales Order", {"booking_contract": contract.name, "docstatus": 1})
+		deposits = frappe.get_all(
+			"Booking Deposit",
+			filters={"booking_contract": contract.name},
+			fields=["deposit_type", "amount", "status", "docstatus", "sales_order"],
+			order_by="amount desc",
+		)
+		self.assertEqual(
+			[(d.deposit_type, d.amount, d.status, d.docstatus, d.sales_order) for d in deposits],
+			[("Office", 500, "Requested", 1, new_order.name), ("Key", 50, "Paid", 1, new_order.name)],
+		)
+		# Only the deposit still to collect is charged again
+		self.assertEqual(
+			[tax.tax_amount for tax in new_order.taxes if tax.account_head == deposit_account], [500]
+		)
+
 	# The webshop refuses a cart quotation whose item has no Website Item
 	@BookingsTestSuite.change_settings("Webshop Settings", {"allow_non_website_items_in_cart_quotation": 1})
 	def _order_from_cart(self, before_checkout=None):
@@ -1766,6 +1805,16 @@ def _clear_contract_type_credit_rules(contract_type):
 def _set_legacy_column(doctype, name, column, value):
 	table = frappe.qb.DocType(doctype)
 	frappe.qb.update(table).set(getattr(table, column), value).where(table.name == name).run()
+
+
+def _cancel_order(sales_order):
+	# A cart order can carry a payment request, which blocks its cancellation
+	for payment_request in frappe.get_all(
+		"Payment Request", filters={"reference_name": sales_order.name, "docstatus": 1}, pluck="name"
+	):
+		frappe.get_doc("Payment Request", payment_request).cancel()
+	sales_order.reload()
+	sales_order.cancel()
 
 
 def _set_contract_type_deposits(deposits):
