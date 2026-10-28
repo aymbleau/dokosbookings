@@ -3397,6 +3397,10 @@ msgstr "Image"
 msgid "Image Type"
 msgstr "Type d'image"
 
+#: front/src/components/BCreationGuideCard.vue
+msgid "In your favorites"
+msgstr "Dans vos favoris"
+
 #: front/src/components/BEventMyRegistrations.vue:92
 msgid "In Cart"
 msgstr "Dans le panier"

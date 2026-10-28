@@ -76,22 +76,22 @@ function formatDate(dateString?: string) {
 			</div>
 
 			<div class="pt-4 mt-auto border-t border-gray-100 grid grid-cols-2 gap-y-2 text-xs text-gray-500">
-				<div v-if="guide.author_full_name" class="flex items-center gap-1.5" title="Author">
+				<div v-if="guide.author_full_name" class="flex items-center gap-1.5" :title="__('Author')">
 					<LucideUser class="w-3.5 h-3.5 shrink-0" />
 					<span class="truncate">{{ guide.author_full_name }}</span>
 				</div>
-				<div v-if="guide.published_on" class="flex items-center gap-1.5" title="Published Date">
+				<div v-if="guide.published_on" class="flex items-center gap-1.5" :title="__('Published On')">
 					<LucideCalendar class="w-3.5 h-3.5 shrink-0" />
 					<span>{{ formatDate(guide.published_on) }}</span>
 				</div>
-				<div v-if="guide.view_count !== undefined" class="flex items-center gap-1.5" title="Views">
+				<div v-if="guide.view_count !== undefined" class="flex items-center gap-1.5" :title="__('View Count')">
 					<LucideEye class="w-3.5 h-3.5 shrink-0" />
 					<span>{{ guide.view_count }}</span>
 				</div>
 				<div
 					v-if="guide.favorites_count !== undefined"
 					class="flex items-center gap-1.5 z-10 relative transition-colors"
-					:title="guide.is_favorited ? 'Favorited' : 'Favorites'"
+					:title="guide.is_favorited ? __('In your favorites') : __('Favorites Count')"
 					:class="guide.is_favorited ? 'text-rose-500' : 'text-gray-500'"
 				>
 					<LucideHeart
