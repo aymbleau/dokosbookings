@@ -7160,3 +7160,7 @@ msgstr "Afficher ce poste d'événement dans le calendrier"
 #: front/src/pages/event-slots/BEventSlotMyBookings.vue:25
 msgid "You are not registered for any upcoming event slot."
 msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
+
+#: bookings/public/js/quotation.js
+msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
+msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
