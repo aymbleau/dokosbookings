@@ -247,11 +247,21 @@ def _postprocess_add_contract_billing(doctype: str, docs: list[dict]):
 	if not contract_names:
 		return
 
+	# An amendment's subscription stays linked to the original contract (#189)
+	original_contracts = dict(
+		frappe.get_all(
+			"Booking Contract",
+			filters={"name": ("in", contract_names), "amended_contract": ("is", "set")},
+			fields=["name", "amended_contract"],
+			as_list=True,
+		)
+	)
+
 	billing_by_contract = {}
 	for subscription in frappe.get_all(
 		"Subscription",
 		filters={
-			"booking_contract": ("in", contract_names),
+			"booking_contract": ("in", [*contract_names, *original_contracts.values()]),
 			"status": ("not in", ("Cancelled", "Cancelled and billable")),
 		},
 		fields=["booking_contract", "grand_total", "currency", "recurrence_period"],
@@ -260,7 +270,8 @@ def _postprocess_add_contract_billing(doctype: str, docs: list[dict]):
 		billing_by_contract[subscription.booking_contract] = subscription
 
 	for doc in docs:
-		if billing := billing_by_contract.get(doc["name"]):
+		contract = original_contracts.get(doc["name"], doc["name"])
+		if billing := billing_by_contract.get(contract):
 			doc.update(billing)
 
 

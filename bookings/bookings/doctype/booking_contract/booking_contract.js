@@ -570,9 +570,22 @@ frappe.ui.form.on("Booking Contract", {
 	},
 
 	setup_headline(frm) {
+		const messages = [];
+		// The subscription and its documents stay linked to the original contract after an
+		// amendment: say where they are, as they are listed on both contracts (#189)
+		if (frm.doc.docstatus == 1 && frm.doc.amended_contract) {
+			messages.push(__("This contract amends {0}. Its subscription, sales orders and invoices are linked to the original contract and listed in Connections.", [frappe.utils.get_form_link("Booking Contract", frm.doc.amended_contract, true)]));
+		}
+		const current_amendment = frm.doc.__onload?.current_amendment;
+		if (frm.doc.status == "Amended" && current_amendment) {
+			messages.push(__("This contract was replaced by the amendment {0}. The subscription, sales orders and invoices listed here also apply to the amendment.", [frappe.utils.get_form_link("Booking Contract", current_amendment, true)]));
+		}
 		if (frm.doc.contract_end_date) {
+			messages.push(__("This contract is set to be terminated on {0}", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]));
+		}
+		if (messages.length) {
 			frm.dashboard.clear_headline();
-			frm.dashboard.set_headline_alert(__("This contract is set to be terminated on {0}", [frappe.datetime.str_to_user(frm.doc.contract_end_date)]));
+			frm.dashboard.set_headline_alert(messages.join("<br>"));
 		}
 	},
 });
