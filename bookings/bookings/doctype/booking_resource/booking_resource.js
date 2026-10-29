@@ -39,7 +39,7 @@ frappe.ui.form.on("Booking Resource", {
 
 		if (!frm.doc.disabled && frm.doc.route) {
 			frm.web_link?.remove?.();
-			frm.add_web_link("/" + frm.doc.route);
+			frm.add_web_link("/bookings-ui/resource/" + encodeURIComponent(frm.doc.route));
 		}
 
 		if (frm.doc.prices?.length === 0) {

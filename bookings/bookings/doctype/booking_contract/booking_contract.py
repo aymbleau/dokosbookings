@@ -336,8 +336,17 @@ class BookingContract(WebsiteGenerator):
 			):
 				self.contract = frappe.render_template(template, {"doc": self})
 
+	def get_signatory_email(self) -> str:
+		"""Email of the contact allowed to sign: the fetched `email`, or the contact's own address
+		for contracts saved before that field was filled."""
+		if email := (self.email or "").strip():
+			return email
+		if self.contact_person:
+			return (frappe.db.get_value("Contact", self.contact_person, "email_id") or "").strip()
+		return ""
+
 	def has_webform_permission(self):
-		if frappe.session.user != (self.email or "").lower():
+		if frappe.session.user.lower() != self.get_signatory_email().lower():
 			return False
 
 		if frappe.form_dict.is_edit and (self.docstatus == DocStatus.cancelled() or self.signatory):

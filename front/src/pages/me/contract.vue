@@ -6,6 +6,7 @@ import { computed, ref } from "vue";
 
 const props = defineProps<{ id: string }>();
 const loaded = ref(false);
+const showSign = ref(true);
 
 const { data: doc } = useResource(
   "bookings.ui.api.get_contract",
@@ -18,6 +19,7 @@ const isContractPendingSignature = (doc) =>
   doc?.status == "Pending" || doc?.status == "Pending Signature";
 
 const pending = computed(() => isContractPendingSignature(doc.value));
+const signing = computed(() => pending.value && showSign.value);
 </script>
 
 <template>
@@ -25,6 +27,14 @@ const pending = computed(() => isContractPendingSignature(doc.value));
     <BLayoutPage>
       <BHeader title="Mon contrat">
         <BHeaderActions>
+          <BButton
+            v-if="pending && doc?.can_sign && !showSign"
+            theme="green"
+            trailing-icon="pen-tool.-rotate-90"
+            @click="showSign = true"
+          >
+            Signer le contrat
+          </BButton>
           <BButton
             v-if="!pending && doc?.print_url"
             :href="doc.print_url"
@@ -37,8 +47,15 @@ const pending = computed(() => isContractPendingSignature(doc.value));
         </BHeaderActions>
       </BHeader>
       <main>
-        <BSignContract v-if="doc && pending" :doc="doc" />
-        <template v-if="!pending && doc?.print_url">
+        <BSignContract
+          v-if="doc && signing"
+          :doc="doc"
+          @close="showSign = false"
+        />
+        <BAlert v-if="pending && !showSign && doc?.can_sign" theme="yellow">
+          Ce contrat est en attente de votre signature.
+        </BAlert>
+        <template v-if="!signing && doc?.print_url">
           <BAlert v-if="!loaded" icon="loader.motion-safe:animate-spin">
             Chargement du contrat en cours…
           </BAlert>

@@ -93,6 +93,7 @@ class TestListEndpoints(BookingsTestSuite):
 				"starts_on": frappe.utils.now_datetime(),
 				"ends_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=1),
 				"event_type": "Public",
+				"published": 1,
 				"category": "_Test Category",
 				"venue": "_Test Venue",
 			}
@@ -117,6 +118,7 @@ class TestListEndpoints(BookingsTestSuite):
 				"starts_on": frappe.utils.now_datetime(),
 				"ends_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=1),
 				"event_type": "Public",
+				"published": 1,
 			}
 		).insert(ignore_permissions=True)
 
@@ -126,6 +128,27 @@ class TestListEndpoints(BookingsTestSuite):
 			self.assertEqual(len(matching), 1)
 			self.assertEqual(matching[0]["category_label"], "")
 			self.assertEqual(matching[0]["venue_label"], "")
+		finally:
+			event.delete(force=True)
+
+	def test_list_events_skips_unpublished_events(self):
+		"""A desk Event that is Public but not published must stay out of the portal."""
+		from bookings.ui.api_handlers.event import list_events
+
+		event = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Unpublished Event",
+				"starts_on": frappe.utils.now_datetime(),
+				"ends_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=1),
+				"event_type": "Public",
+				"published": 0,
+			}
+		).insert(ignore_permissions=True)
+
+		try:
+			result = list_events()
+			self.assertEqual([e for e in result if e["id"] == event.name], [])
 		finally:
 			event.delete(force=True)
 

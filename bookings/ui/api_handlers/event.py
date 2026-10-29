@@ -67,6 +67,7 @@ def list_events(
 		end=end.date(),
 		filters={
 			"subject": ("like", f"%{q}%"),
+			"published": 1,
 			# "status": ("not in", ("Not Confirmed", "Closed", "Completed", "Cancelled"))
 		},
 		field_map={

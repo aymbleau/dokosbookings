@@ -15,19 +15,36 @@ def sign_contract(name: str):
 	if doc.status not in ("Pending", "Pending Signature"):
 		frappe.throw(_("This contract is not pending signature"), frappe.ValidationError)
 
-	doc.validate_contract()
-	# doc.run_method("on_webform_save")
+	try:
+		doc.validate_contract()
+		redirect = _get_payment_redirect(doc)
+	except Exception:
+		# The portal user gets one plain sentence; the technical cause goes to the Error Log.
+		frappe.db.rollback()
+		frappe.log_error(
+			title="Contract signature failed",
+			reference_doctype="Booking Contract",
+			reference_name=doc.name,
+		)
+		frappe.db.commit()
+		frappe.throw(
+			_("The contract could not be signed. Please try again or contact us."),
+			frappe.ValidationError,
+		)
 
-	if sales_order := frappe.db.get_value(
+	if redirect:
+		return {"redirect": redirect}
+
+
+def _get_payment_redirect(doc: "BookingContract") -> str | None:
+	sales_order = frappe.db.get_value(
 		"Sales Order", dict(docstatus=1, booking_contract=doc.amended_contract or doc.name)
-	):
-		so = frappe.get_cached_doc("Sales Order", sales_order)  # type: ignore
-		if redirect := so.run_method(
-			"get_redirect_url",
-			get_shopping_cart_settings(),
-			payment_link=True,
-		):
-			return {"redirect": redirect}
+	)
+	if not sales_order:
+		return None
+
+	so = frappe.get_cached_doc("Sales Order", sales_order)  # type: ignore
+	return so.run_method("get_redirect_url", get_shopping_cart_settings(), payment_link=True)
 
 
 @frappe.whitelist(allow_guest=True)
