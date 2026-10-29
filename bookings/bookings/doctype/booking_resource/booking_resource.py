@@ -4,6 +4,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
+from frappe.utils.data import squoted
 from frappe.website.website_generator import WebsiteGenerator
 
 from bookings.bookings.utils.pricing import BookingResourcePricingHandler, get_default_price_list
@@ -27,7 +28,7 @@ class BookingResource(WebsiteGenerator):
 
 	def get_context(self, context):
 		# Server-rendered resource pages are owned by the bookings-ui SPA.
-		frappe.local.flags.redirect_location = f"/bookings-ui/resource/{self.route}"
+		frappe.local.flags.redirect_location = f"/bookings-ui/resource/{squoted(self.route)}"
 		raise frappe.Redirect
 
 	def autoname(self):

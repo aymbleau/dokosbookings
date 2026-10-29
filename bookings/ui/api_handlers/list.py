@@ -168,6 +168,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"postprocess": [
 				_postprocess_add_print_url,
 				_postprocess_add_sign_url,
+				_postprocess_add_can_sign,
 				_postprocess_add_contract_billing,
 				_postprocess_add_contract_type_icon,
 			],
@@ -240,6 +241,19 @@ def _postprocess_add_sign_url(doctype: str, docs: list[dict]):
 
 		redirect_url = get_url(f"/{webform_route}/{doc['name']}/edit")
 		doc["sign_url"] = redirect_url
+
+
+def _postprocess_add_can_sign(doctype: str, docs: list[dict]):
+	"""Tell the portal whether the current user is the one allowed to sign each pending contract.
+
+	Same rule as `sign_contract`, so the portal only offers the signature it would accept.
+	"""
+	for doc in docs:
+		doc["can_sign"] = False
+		if doc["status"] not in ("Pending", "Pending Signature"):
+			continue
+
+		doc["can_sign"] = bool(frappe.get_doc(doctype, doc["name"]).has_webform_permission())
 
 
 def _postprocess_add_contract_billing(doctype: str, docs: list[dict]):

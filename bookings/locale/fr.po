@@ -6194,6 +6194,10 @@ msgstr "Ce contrat n'a pas de résiliation en attente"
 msgid "This contract is not pending signature"
 msgstr "Ce contrat n'est pas en attente de signature"
 
+#: bookings/ui/api_handlers/contract.py
+msgid "The contract could not be signed. Please try again or contact us."
+msgstr "Le contrat n'a pas pu être signé. Veuillez réessayer ou nous contacter."
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:579
 #, python-brace-format
 msgid "This contract is set to be terminated on {0}"

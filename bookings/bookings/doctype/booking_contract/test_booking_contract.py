@@ -70,6 +70,64 @@ class TestBookingContract(BookingsTestSuite):
 
 		contract.validate_contract.assert_not_called()
 
+	def test_sign_contract_rejects_other_user_with_message(self):
+		contract = Mock()
+		contract.has_webform_permission.return_value = False
+
+		with patch("bookings.ui.api_handlers.contract.frappe.get_doc", return_value=contract):
+			with self.assertRaises(frappe.PermissionError) as ctx:
+				sign_contract("BOOK-CONTRACT-2026-00001")
+
+		self.assertEqual(str(ctx.exception), "You are not permitted to sign this contract")
+		contract.validate_contract.assert_not_called()
+
+	def test_sign_contract_hides_unexpected_errors_behind_plain_message(self):
+		contract = Mock()
+		contract.has_webform_permission.return_value = True
+		contract.status = "Pending"
+		contract.name = "BOOK-CONTRACT-2026-00001"
+		contract.validate_contract.side_effect = RuntimeError("missing price list")
+
+		with (
+			patch("bookings.ui.api_handlers.contract.frappe.get_doc", return_value=contract),
+			patch("bookings.ui.api_handlers.contract.frappe.db.rollback") as rollback,
+			patch("bookings.ui.api_handlers.contract.frappe.db.commit"),
+			patch("bookings.ui.api_handlers.contract.frappe.log_error") as log_error,
+		):
+			with self.assertRaises(frappe.ValidationError) as ctx:
+				sign_contract(contract.name)
+
+		self.assertEqual(
+			str(ctx.exception), "The contract could not be signed. Please try again or contact us."
+		)
+		rollback.assert_called_once_with()
+		log_error.assert_called_once()
+		self.assertEqual(log_error.call_args.kwargs["reference_name"], contract.name)
+
+	def test_has_webform_permission_ignores_email_case(self):
+		contract = frappe.new_doc("Booking Contract")
+		contract.email = "Signer@Example.com"
+
+		with patch.object(frappe.local, "session", frappe._dict(user="signer@example.com")):
+			self.assertTrue(contract.has_webform_permission())
+
+		with patch.object(frappe.local, "session", frappe._dict(user="other@example.com")):
+			self.assertFalse(contract.has_webform_permission())
+
+	def test_has_webform_permission_falls_back_to_contact_email(self):
+		contract = frappe.new_doc("Booking Contract")
+		contract.email = None
+		contract.contact_person = "_Test Contact"
+
+		with (
+			patch.object(frappe.local, "session", frappe._dict(user="signer@example.com")),
+			patch(
+				"bookings.bookings.doctype.booking_contract.booking_contract.frappe.db.get_value",
+				return_value="signer@example.com",
+			),
+		):
+			self.assertTrue(contract.has_webform_permission())
+
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()
