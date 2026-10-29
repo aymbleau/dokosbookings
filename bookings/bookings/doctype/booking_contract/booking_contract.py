@@ -107,14 +107,10 @@ class BookingContract(WebsiteGenerator):
 			return []
 
 		# A deposit stays held across amendments, so every contract of the lineage shows them all
-		root_contract = self.amended_contract or self.name
-		amendments = frappe.get_all(
-			"Booking Contract", filters={"amended_contract": root_contract}, pluck="name"
-		)
 		return frappe.get_all(
 			"Booking Deposit",
 			filters={
-				"booking_contract": ("in", [root_contract, *amendments]),
+				"booking_contract": ("in", self.get_contract_lineage()),
 				"docstatus": ("!=", DocStatus.cancelled()),
 			},
 			# Another contract's drafts wait for its own signature: they are neither held nor printed here
@@ -132,8 +128,37 @@ class BookingContract(WebsiteGenerator):
 			order_by="creation",
 		)
 
+	def get_contract_lineage(self) -> list[str]:
+		"""The original contract followed by all its amendments.
+
+		The subscription, sales orders and invoices of every contract in the lineage are
+		linked to the original contract only."""
+		root_contract = self.amended_contract or self.name
+		amendments = frappe.get_all(
+			"Booking Contract",
+			filters={"amended_contract": root_contract},
+			pluck="name",
+			order_by="creation asc",
+		)
+		return [root_contract, *amendments]
+
+	def get_current_amendment(self) -> str | None:
+		"""The latest submitted amendment that replaced this original contract."""
+		if self.amended_contract:
+			return None
+
+		return frappe.db.get_value(
+			"Booking Contract",
+			{"amended_contract": self.name, "docstatus": DocStatus.submitted()},
+			"name",
+			order_by="creation desc",
+		)
+
 	def onload(self):
 		super().onload()
+		if self.status == "Amended":
+			self.set_onload("current_amendment", self.get_current_amendment())
+
 		deposits = self.get_deposits()
 		if sales_orders := {deposit.sales_order for deposit in deposits if deposit.sales_order}:
 			# A deposit charged on an order is settled when the order's first invoice is paid.
@@ -845,6 +870,47 @@ class BookingContract(WebsiteGenerator):
 			bcar.flags.ignore_permissions = True
 			bcar.ignore_linked_doctypes = ("Booking Credit",)
 			bcar.cancel()
+
+
+# Documents linked to the original contract only, whichever contract of the lineage they belong to
+LINEAGE_LINKED_DOCTYPES = ("Subscription", "Sales Order", "Sales Invoice")
+
+
+@frappe.whitelist()
+def get_open_count(doctype: str, name: str, items: str | list[str] | None = None) -> dict:
+	"""Connections counts of a contract. An amendment also lists the subscription and the
+	documents of its lineage, which stay linked to the original contract (#189)."""
+	from frappe.desk.notifications import get_open_count as get_linked_document_counts
+
+	counts = get_linked_document_counts(doctype, name, items)
+	found = counts.get("count")
+	if not isinstance(found, dict):
+		return counts
+
+	contract: BookingContract = frappe.get_lazy_doc("Booking Contract", name)  # type: ignore
+	if not contract.amended_contract:
+		return counts
+
+	lineage = contract.get_contract_lineage()
+	external_links = []
+	for link in found["external_links_found"]:
+		if link["doctype"] not in LINEAGE_LINKED_DOCTYPES:
+			external_links.append(link)
+			continue
+
+		names = frappe.get_list(
+			link["doctype"],
+			filters={"booking_contract": ("in", lineage)},
+			pluck="name",
+			order_by="creation desc",
+		)
+		# Sent as internal links, listed by name: the client would otherwise filter on this amendment
+		found["internal_links_found"].append(
+			{"doctype": link["doctype"], "names": names, "count": len(names), "open_count": 0}
+		)
+
+	found["external_links_found"] = external_links
+	return counts
 
 
 @frappe.whitelist()

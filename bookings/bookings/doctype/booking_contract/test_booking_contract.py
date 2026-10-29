@@ -17,7 +17,10 @@ from frappe.tests.utils import make_test_objects
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
 from bookings.bookings.api.widgets import get_contract_occupancy_data
-from bookings.bookings.doctype.booking_contract.booking_contract import update_contracts_status
+from bookings.bookings.doctype.booking_contract.booking_contract import (
+	get_open_count,
+	update_contracts_status,
+)
 from bookings.bookings.doctype.booking_credit.booking_credit import (
 	automatic_booking_credit_allocation,
 )
@@ -29,6 +32,7 @@ from bookings.bookings.web_form.booking_contract.booking_contract import termina
 from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
 from bookings.ui.api_handlers.contract import get_minimum_termination_date, sign_contract
+from bookings.ui.api_handlers.list import _postprocess_add_contract_billing
 
 test_dependencies = ["Item", "Customer"]
 
@@ -213,6 +217,49 @@ class TestBookingContract(BookingsTestSuite):
 		amendment.validate_contract()
 
 		return contract, original_subscription, amendment_start
+
+	def _get_connection_counts(self, contract_name, items):
+		found = get_open_count("Booking Contract", contract_name, items)["count"]
+		return {
+			link["doctype"]: link for link in found["external_links_found"] + found["internal_links_found"]
+		}
+
+	def test_amendment_lists_lineage_subscription_and_documents(self):
+		"""Issue #189: the subscription and documents of an amendment stay linked to the original
+		contract, so the amendment lists them through the lineage, on the desk and the portal."""
+		contract, _original_subscription, _amendment_start = self._amend_open_ended_contract()
+		amendment = frappe.get_doc("Booking Contract", {"amended_contract": contract.name})
+
+		self.assertEqual(amendment.get_contract_lineage(), [contract.name, amendment.name])
+		self.assertEqual(contract.get_contract_lineage(), [contract.name, amendment.name])
+
+		items = ["Subscription", "Sales Order", "Sales Invoice", "Booking Deposit"]
+		original_counts = self._get_connection_counts(contract.name, items)
+		amendment_counts = self._get_connection_counts(amendment.name, items)
+
+		for doctype in ("Subscription", "Sales Order"):
+			linked = frappe.get_all(doctype, filters={"booking_contract": contract.name}, pluck="name")
+			# The links are not moved: everything stays on the original contract
+			self.assertEqual(len(linked), 2, doctype)
+			self.assertEqual(original_counts[doctype]["count"], 2, doctype)
+			self.assertEqual(amendment_counts[doctype]["count"], 2, doctype)
+			self.assertCountEqual(amendment_counts[doctype]["names"], linked, doctype)
+
+		# Deposits are linked to each contract and keep the standard count
+		self.assertNotIn("names", amendment_counts["Booking Deposit"])
+
+		contract.reload()
+		self.assertEqual(contract.status, "Amended")
+		run_onload(contract)
+		self.assertEqual(contract.get_onload().current_amendment, amendment.name)
+
+		# The subscription total comes from a simulated invoice, which gives 0 when the site
+		# cannot build one. Set a known total to test only the lineage lookup.
+		frappe.db.set_value("Subscription", {"booking_contract": contract.name}, "grand_total", 150)
+		docs = [{"name": contract.name}, {"name": amendment.name}]
+		_postprocess_add_contract_billing("Booking Contract", docs)
+		self.assertEqual(docs[1].get("grand_total"), 150)
+		self.assertEqual(docs[0].get("grand_total"), 150)
 
 	def test_contract_creation_from_sales_order(self):
 		sales_order = self._create_booking_sales_order()
