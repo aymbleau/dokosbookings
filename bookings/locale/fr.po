@@ -3913,6 +3913,7 @@ msgstr "Mes favoris"
 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:271
 #: front/src/components/BEventMyRegistrations.vue:62
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:21
 msgid "My registrations"
 msgstr "Mes inscriptions"
 
@@ -7151,3 +7152,11 @@ msgstr "Ce contrat est un avenant de {0}. Son abonnement, ses commandes et ses f
 #, python-brace-format
 msgid "This contract was replaced by the amendment {0}. The subscription, sales orders and invoices listed here also apply to the amendment."
 msgstr "Ce contrat a été remplacé par l'avenant {0}. L'abonnement, les commandes et les factures listés ici s'appliquent aussi à l'avenant."
+
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:31
+msgid "Show this event slot in the calendar"
+msgstr "Afficher ce poste d'événement dans le calendrier"
+
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:25
+msgid "You are not registered for any upcoming event slot."
+msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."

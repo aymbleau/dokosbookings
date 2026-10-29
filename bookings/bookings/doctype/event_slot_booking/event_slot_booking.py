@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint
+from frappe.utils import cint, now_datetime
 
 
 class EventSlotBooking(Document):
@@ -61,3 +61,30 @@ def register_for_slot(slot, user=None):
 	frappe.get_doc(
 		{"doctype": "Event Slot Booking", "event_slot": slot, "user": user or frappe.session.user}
 	).insert(ignore_permissions=True)
+
+
+@frappe.whitelist()
+def get_my_slot_bookings():
+	"""Return the upcoming event slots the current user is registered for."""
+	if frappe.session.user == "Guest":
+		return []
+
+	booking = frappe.qb.DocType("Event Slot Booking")
+	slot = frappe.qb.DocType("Event Slot")
+	# The title and the description are read from the slot, which is the reference.
+	return (
+		frappe.qb.from_(booking)
+		.join(slot)
+		.on(slot.name == booking.event_slot)
+		.select(
+			booking.name,
+			booking.event_slot,
+			slot.slot_title,
+			slot.starts_on,
+			slot.ends_on,
+			slot.description,
+		)
+		.where(booking.user == frappe.session.user)
+		.where(slot.ends_on >= now_datetime())
+		.orderby(slot.starts_on)
+	).run(as_dict=True)
