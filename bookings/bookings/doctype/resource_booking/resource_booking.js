@@ -251,6 +251,7 @@ const add_to_transaction = (frm, transaction_type) => {
 		setters: transaction_type === "Quotation" ? { party_name: "" } : { customer: "" },
 		get_query: () => {
 			return {
+				query: "bookings.bookings.doctype.resource_booking.resource_booking.search_transactions_with_unbooked_items",
 				filters: {
 					docstatus: transaction_type === "Sales Invoice" ? 0 : ["!=", 2],
 				},
@@ -277,6 +278,16 @@ class ItemSelector {
 	make() {
 		this.get_data().then((r) => {
 			this.items = r.filter((f) => !f.resource_booking);
+			if (!this.items.length) {
+				frappe.msgprint({
+					title: __("No available item"),
+					message: __(
+						"All the items of the selected documents are already linked to a resource booking."
+					),
+					indicator: "orange",
+				});
+				return;
+			}
 			this.make_dialog();
 		});
 	}
