@@ -755,6 +755,46 @@ def get_transactions_items(transaction_type, transactions):
 	return output
 
 
+BOOKABLE_TRANSACTIONS = {"Quotation": "party_name", "Sales Order": "customer", "Sales Invoice": "customer"}
+
+
+@frappe.whitelist()
+def search_transactions_with_unbooked_items(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: dict | None = None,
+	as_dict: bool = False,
+	**kwargs,
+):
+	"""Search the transactions that still have an item without resource booking."""
+	if doctype not in BOOKABLE_TRANSACTIONS:
+		frappe.throw(_("Resource bookings cannot be added to a {0}").format(_(doctype)))
+
+	party_field = BOOKABLE_TRANSACTIONS[doctype]
+	query_filters = [
+		[doctype, fieldname, *(value if isinstance(value, list) else ["=", value])]
+		for fieldname, value in (filters or {}).items()
+	]
+	query_filters.append([f"{doctype} Item", "resource_booking", "is", "not set"])
+
+	return frappe.get_list(
+		doctype,
+		fields=["name", party_field, "modified"],
+		filters=query_filters,
+		or_filters=[[doctype, "name", "like", f"%{txt}%"], [doctype, party_field, "like", f"%{txt}%"]]
+		if txt
+		else None,
+		distinct=True,
+		order_by="modified desc",
+		limit_start=start,
+		limit_page_length=page_len,
+		as_list=not as_dict,
+	)
+
+
 def has_booking_permission(doc: ResourceBooking | str, ptype="write", user="", raise_exception=False):
 	from frappe.permissions import has_permission
 
