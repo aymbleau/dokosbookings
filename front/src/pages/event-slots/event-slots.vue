@@ -11,6 +11,7 @@ import listPlugin from "@fullcalendar/list";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import FullCalendar from "@fullcalendar/vue3";
 import BEventSlotBadge from "./BEventSlotBadge.vue";
+import BEventSlotMyBookings from "./BEventSlotMyBookings.vue";
 import BEventSlotRegistrationDialog from "./BEventSlotRegistrationDialog.vue";
 import { Resource } from "@/types";
 
@@ -29,6 +30,12 @@ const res: Resource<any[]> = createResource({
 });
 
 const cal = ref<{ getApi(): Calendar }>();
+const myBookings = ref<{ reload(): void }>();
+
+function onRegistered() {
+  res.reload();
+  myBookings.value?.reload();
+}
 
 const viewType = ref();
 const dialog = reactive({
@@ -154,8 +161,13 @@ function getMinMaxTimes(events: Array<any>, opts = { min: null, max: null }) {
           d'inscription.
         </BAlert>
 
+        <BEventSlotMyBookings
+          ref="myBookings"
+          @select="(start) => cal?.getApi().gotoDate(start)"
+        />
+
         <BEventSlotRegistrationDialog
-          @done="res.reload()"
+          @done="onRegistered"
           v-model:show="dialog.show"
           :title="dialog.event?.title"
           :id="dialog.event?.id"
