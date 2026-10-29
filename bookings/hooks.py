@@ -143,6 +143,17 @@ before_uninstall = "bookings.uninstall.before_uninstall"
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
 
+# Portal members in Raven (see bookings.controllers.raven)
+permission_query_conditions = {
+	"Raven User": "bookings.controllers.raven.raven_user_query_conditions",
+}
+
+has_permission = {
+	"Raven Workspace": "bookings.controllers.raven.workspace_has_permission",
+	"Raven Workspace Member": "bookings.controllers.raven.workspace_member_has_permission",
+	"Raven Channel": "bookings.controllers.raven.channel_has_permission",
+}
+
 # DocType Class
 # ---------------
 # Override standard doctype classes
@@ -162,6 +173,13 @@ override_doctype_class = {
 doc_events = {
 	"Customer": {
 		"after_insert": "bookings.overrides.customer.grant_initial_portal_users",
+	},
+	"User": {
+		"validate": "bookings.controllers.raven.on_user_validate",
+	},
+	"Raven User": {
+		"after_insert": "bookings.controllers.raven.on_raven_user_update",
+		"on_update": "bookings.controllers.raven.on_raven_user_update",
 	},
 	"Subscription": {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",

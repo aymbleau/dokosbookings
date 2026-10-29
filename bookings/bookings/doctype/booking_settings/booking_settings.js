@@ -58,6 +58,44 @@ function render_weekly_digest_banner(frm) {
 	`);
 }
 
+function render_raven_status(frm) {
+	const field = frm.fields_dict.raven_status_html;
+	if (!field) return;
+
+	const onload = frm.doc.__onload || {};
+	const available = onload.raven_status === "ok";
+
+	// Without Raven 3, the option cannot be turned on: say what to install first.
+	frm.set_df_property("raven_enabled", "read_only", available ? 0 : 1);
+
+	if (!available) {
+		field.$wrapper.html(`
+			<div class="alert alert-warning">
+				${frappe.utils.escape_html(onload.raven_status_message || "")}
+			</div>
+		`);
+		return;
+	}
+
+	if (!frm.doc.raven_enabled) {
+		field.$wrapper.empty();
+		return;
+	}
+
+	const limits = [
+		__("Members can see the list of all Raven users, with their status and phone number, and who is online."),
+		__("Members can see and join Public Raven workspaces. Keep your team workspaces Private."),
+		__("Members can send direct messages to any Raven user."),
+		__("Turning the option off keeps the access already given to members."),
+	];
+	field.$wrapper.html(`
+		<div class="alert alert-info">
+			<p>${__("Members reach the chat from the Chat link of the portal.")}</p>
+			<ul>${limits.map((limit) => `<li>${limit}</li>`).join("")}</ul>
+		</div>
+	`);
+}
+
 frappe.ui.form.on("Booking Settings", {
 	refresh: function (frm) {
 		if (!frappe?.boot?.versions?.bookings) {
@@ -154,6 +192,11 @@ frappe.ui.form.on("Booking Settings", {
 
 		render_weekly_digest_banner(frm);
 		render_weekly_digest_hour_pills(frm);
+		render_raven_status(frm);
+	},
+
+	raven_enabled(frm) {
+		render_raven_status(frm);
 	},
 
 	weekly_digest_enabled(frm) {

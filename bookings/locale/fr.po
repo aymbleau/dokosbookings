@@ -7041,3 +7041,107 @@ msgstr "Afficher ce poste d'événement dans le calendrier"
 #: front/src/pages/event-slots/BEventSlotMyBookings.vue:25
 msgid "You are not registered for any upcoming event slot."
 msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
+
+#: bookings/public/js/quotation.js
+msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
+msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.js
+msgid "No available item"
+msgstr "Aucun article disponible"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.js
+msgid "All the items of the selected documents are already linked to a resource booking."
+msgstr "Tous les articles des documents sélectionnés sont déjà liés à une réservation de ressource."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "Resource bookings cannot be added to a {0}"
+msgstr "Les réservations de ressource ne peuvent pas être ajoutées à un(e) {0}"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Community Chat (Raven)"
+msgstr "Messagerie communautaire (Raven)"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Open Raven chat to portal members"
+msgstr "Ouvrir la messagerie Raven aux membres du portail"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Members get the Raven chat in a private community workspace and stay portal users, without access to the desk."
+msgstr "Les membres accèdent à la messagerie Raven dans un espace de travail communautaire privé et restent des utilisateurs du portail, sans accès au bureau."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Member Role"
+msgstr "Rôle des membres"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Portal users with this role get access to the chat."
+msgstr "Les utilisateurs du portail ayant ce rôle ont accès à la messagerie."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Community Workspace"
+msgstr "Espace de travail communautaire"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Private Raven workspace for portal members. It is created if it does not exist."
+msgstr "Espace de travail Raven privé pour les membres du portail. Il est créé s'il n'existe pas."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Raven Status"
+msgstr "Statut de Raven"
+
+#: bookings/controllers/raven.py
+msgid "Raven {0} is installed; version {1} or later is required."
+msgstr "Raven {0} est installé ; la version {1} ou ultérieure est requise."
+
+#: bookings/controllers/raven.py
+msgid "Install the Raven app (version {0} or later) on this site first to open the chat to portal members."
+msgstr "Installez d'abord l'application Raven (version {0} ou ultérieure) sur ce site pour ouvrir la messagerie aux membres du portail."
+
+#: bookings/controllers/raven.py
+msgid "Chat"
+msgstr "Messagerie"
+
+#: bookings/controllers/raven.py
+msgid "These users only have the {0} role as a desk role. Give them another desk role, or they will lose access to the desk the next time their user is saved: {1}"
+msgstr "Ces utilisateurs n'ont que le rôle {0} comme rôle d'accès au bureau. Donnez-leur un autre rôle d'accès au bureau, sinon ils perdront l'accès au bureau au prochain enregistrement de leur utilisateur : {1}"
+
+#: bookings/controllers/raven.py
+msgid "Check staff roles"
+msgstr "Vérifier les rôles de l'équipe"
+
+#: bookings/controllers/raven.py
+msgid "Portal members can see and join Public Raven workspaces. Make these workspaces Private if they are for your team only: {0}"
+msgstr "Les membres du portail peuvent voir et rejoindre les espaces de travail Raven publics. Rendez ces espaces privés s'ils sont réservés à votre équipe : {0}"
+
+#: bookings/controllers/raven.py
+msgid "Public Raven workspaces"
+msgstr "Espaces de travail Raven publics"
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js
+msgid "Members can see the list of all Raven users, with their status and phone number, and who is online."
+msgstr "Les membres peuvent voir la liste de tous les utilisateurs Raven, avec leur statut et leur numéro de téléphone, ainsi que les personnes en ligne."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js
+msgid "Members can see and join Public Raven workspaces. Keep your team workspaces Private."
+msgstr "Les membres peuvent voir et rejoindre les espaces de travail Raven publics. Gardez les espaces de votre équipe privés."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js
+msgid "Members can send direct messages to any Raven user."
+msgstr "Les membres peuvent envoyer des messages directs à tout utilisateur Raven."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js
+msgid "Turning the option off keeps the access already given to members."
+msgstr "Désactiver l'option conserve l'accès déjà donné aux membres."
+
+#: bookings/bookings/doctype/booking_settings/booking_settings.js
+msgid "Members reach the chat from the Chat link of the portal."
+msgstr "Les membres accèdent à la messagerie depuis le lien Messagerie du portail."
+
+#: bookings/controllers/raven.py
+msgid "The Raven workspace {0} is Public: every Raven user can see and join it. Choose a Private workspace for portal members."
+msgstr "L'espace de travail Raven {0} est public : tout utilisateur Raven peut le voir et le rejoindre. Choisissez un espace de travail privé pour les membres du portail."
+
+#: bookings/controllers/raven.py
+msgid "Only a Raven user can create the workspace {0}. Create it in Raven first, or save these settings as a Raven user."
+msgstr "Seul un utilisateur Raven peut créer l'espace de travail {0}. Créez-le d'abord dans Raven, ou enregistrez ces paramètres en tant qu'utilisateur Raven."
