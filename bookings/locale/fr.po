@@ -7168,3 +7168,15 @@ msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
 #: bookings/public/js/quotation.js
 msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
 msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.js
+msgid "No available item"
+msgstr "Aucun article disponible"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.js
+msgid "All the items of the selected documents are already linked to a resource booking."
+msgstr "Tous les articles des documents sélectionnés sont déjà liés à une réservation de ressource."
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "Resource bookings cannot be added to a {0}"
+msgstr "Les réservations de ressource ne peuvent pas être ajoutées à un(e) {0}"
