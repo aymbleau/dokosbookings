@@ -4427,6 +4427,11 @@ msgstr "Partiel"
 msgid "Partially occupied"
 msgstr "Partiellement occupé"
 
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:48
+#, python-brace-format
+msgid "Past ({0})"
+msgstr "Passées ({0})"
+
 #. Label of the party_name (Dynamic Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json
 msgid "Party"
@@ -6533,6 +6538,10 @@ msgstr "Phase sans titre"
 msgid "Untitled step"
 msgstr "Étape sans titre"
 
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:24
+msgid "Upcoming"
+msgstr "À venir"
+
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:577
 msgid "Upcoming Events"
 msgstr "Événements à venir"
@@ -7157,11 +7166,12 @@ msgstr "Ce contrat est un avenant de {0}. Son abonnement, ses commandes et ses f
 msgid "This contract was replaced by the amendment {0}. The subscription, sales orders and invoices listed here also apply to the amendment."
 msgstr "Ce contrat a été remplacé par l'avenant {0}. L'abonnement, les commandes et les factures listés ici s'appliquent aussi à l'avenant."
 
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:31
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:35
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:56
 msgid "Show this event slot in the calendar"
 msgstr "Afficher ce poste d'événement dans le calendrier"
 
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:25
+#: front/src/pages/event-slots/BEventSlotMyBookings.vue:27
 msgid "You are not registered for any upcoming event slot."
 msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
 
