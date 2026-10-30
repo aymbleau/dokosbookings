@@ -63,16 +63,24 @@ def register_for_slot(slot, user=None):
 	).insert(ignore_permissions=True)
 
 
+PAST_SLOT_BOOKINGS_LIMIT = 20
+
+
 @frappe.whitelist()
 def get_my_slot_bookings():
-	"""Return the upcoming event slots the current user is registered for."""
+	"""Return the event slots the current user is registered for.
+
+	Upcoming slots come first in chronological order. Past slots come most recent first,
+	limited to the last PAST_SLOT_BOOKINGS_LIMIT ones.
+	"""
 	if frappe.session.user == "Guest":
-		return []
+		return {"upcoming": [], "past": []}
 
 	booking = frappe.qb.DocType("Event Slot Booking")
 	slot = frappe.qb.DocType("Event Slot")
+	now = now_datetime()
 	# The title and the description are read from the slot, which is the reference.
-	return (
+	query = (
 		frappe.qb.from_(booking)
 		.join(slot)
 		.on(slot.name == booking.event_slot)
@@ -85,6 +93,12 @@ def get_my_slot_bookings():
 			slot.description,
 		)
 		.where(booking.user == frappe.session.user)
-		.where(slot.ends_on >= now_datetime())
-		.orderby(slot.starts_on)
-	).run(as_dict=True)
+	)
+	upcoming = query.where(slot.ends_on >= now).orderby(slot.starts_on).run(as_dict=True)
+	past = (
+		query.where(slot.ends_on < now)
+		.orderby(slot.starts_on, order=frappe.qb.desc)
+		.limit(PAST_SLOT_BOOKINGS_LIMIT)
+		.run(as_dict=True)
+	)
+	return {"upcoming": upcoming, "past": past}
