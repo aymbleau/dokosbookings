@@ -11,6 +11,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, cint, format_date, format_datetime, getdate
 
+from bookings.controllers.raven import configure as configure_raven
+from bookings.controllers.raven import get_raven_status, get_raven_status_message
+from bookings.controllers.raven import validate_settings as validate_raven_settings
+
 
 @dataclass
 class venue_uom_info_t(frappe._dict):
@@ -64,6 +68,9 @@ class BookingSettings(Document):
 		pubprofiles_show_interest: DF.Check
 		pubprofiles_show_phone: DF.Check
 		pubprofiles_show_website: DF.Check
+		raven_enabled: DF.Check
+		raven_member_role: DF.Link | None
+		raven_workspace: DF.Data | None
 		redirect_old_pages_to_new_portal: DF.Check
 		refund_credit: DF.Check
 		registration_item_code: DF.Link | None
@@ -90,6 +97,11 @@ class BookingSettings(Document):
 		# see: webshop_settings.py
 		self.get("__onload").quotation_series = frappe.get_meta("Quotation").get_options("naming_series")
 
+		raven_status, raven_version = get_raven_status()
+		self.get("__onload").raven_status = raven_status
+		if raven_status != "ok":
+			self.get("__onload").raven_status_message = get_raven_status_message(raven_status, raven_version)
+
 	def validate(self):
 		# check that all selected companies are unique in the cart_settings_overrides,
 		# even if disabled to avoid mistakes
@@ -105,6 +117,8 @@ class BookingSettings(Document):
 
 		if self.enable_multi_companies and not unique_companies:
 			frappe.throw(frappe._("You must select at least one company in the cart settings overrides"))
+
+		validate_raven_settings(self)
 
 	def configure_uom_conversions(self):
 		if self.minute_uom:
@@ -220,6 +234,9 @@ class BookingSettings(Document):
 				multicompany_delete_custom_fields(self)
 
 		self.configure_uom_conversions()
+
+		if any(self.has_value_changed(f) for f in ("raven_enabled", "raven_member_role", "raven_workspace")):
+			configure_raven(self)
 
 	## Helpers
 	def multicompany_is_company_allowed(self, company):
