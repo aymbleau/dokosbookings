@@ -184,7 +184,10 @@ doc_events = {
 	"Subscription": {
 		"before_insert": "bookings.bookings.doctype.booking_contract.booking_contract.before_subscription_insert",
 		"after_insert": "bookings.bookings.doctype.booking_contract.booking_contract.after_subscription_insert",
-		"validate": "bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
+		"validate": [
+			"bookings.bookings.doctype.booking_contract.booking_contract.on_subscription_validation",
+			"bookings.controllers.subscription.set_booked_places",
+		],
 		"on_process": "bookings.bookings.doctype.booking_credit.booking_credit.automatic_booking_credit_allocation",
 		"after_mapping": "bookings.controllers.subscription.after_subscription_mapping",
 	},

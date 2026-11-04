@@ -7333,3 +7333,14 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#. Label of the booked_places (Int) custom field in Subscription Plan Detail
+#: bookings/install.py
+msgid "Booked Places"
+msgstr "Places réservées"
+
+#. Description of the booked_places (Int) custom field in Subscription Plan
+#. Detail
+#: bookings/install.py
+msgid "Each unit of the line quantity books one place on the resource"
+msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"

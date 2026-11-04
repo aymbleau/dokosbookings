@@ -319,16 +319,18 @@ class ResourceBooking(Document):
 		no_overlap_per_item = frappe.db.get_single_value("Booking Settings", "no_overlap_per_item")
 
 		# At this point, there are overlaps, so we need to check if there are too many bookings.
+		# A subscription plan line takes as many places as its quantity, a booking takes one.
+		booked_places = sum(cint(overlap.get("places", 1)) for overlap in overlaps)
 
 		if no_overlap_per_item or not is_desk():
 			if simultaneous_bookings_allowed <= 0:
 				# Overlaps are not allowed, and there is already a booking/subscription.
 				ExceptionBookingOverlap.throw(self, overlaps)
-			elif len(overlaps) >= simultaneous_bookings_allowed:
+			elif booked_places >= simultaneous_bookings_allowed:
 				# There would be too many bookings if we allowed this one.
 				ExceptionTooManyBookings.throw(self, overlaps)
 		else:
-			if len(overlaps) >= simultaneous_bookings_allowed:
+			if booked_places >= simultaneous_bookings_allowed:
 				# NOTE: This always run for simultaneous_bookings_allowed=0
 				frappe.publish_realtime("booking_overlap")
 
@@ -378,21 +380,39 @@ class ResourceBooking(Document):
 		return [{"doctype": "Resource Booking", **booking} for booking in query.run(as_dict=True)]
 
 	def get_overlapping_subscriptions(self):
+		"""Return the subscriptions that book this resource during the booking slot.
+
+		A subscription plan line books the resource if its `booking_resource` is the resource,
+		or (for older lines without `booking_resource`) if its `booked_item` is the resource's item.
+		Each entry carries `places`: the plan line quantity, one place per unit.
+		"""
 		from pypika import Criterion
 		from pypika import functions as fn
 
-		if not self.booking_resource:
+		booking_resource = (
+			(self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name)
+			if self.booking_resource
+			else None
+		)
+		if not booking_resource and self.item:
+			booking_resource = frappe.db.get_value("Booking Resource", {"item": self.item})
+		if not booking_resource:
 			return []
 
 		Subscription = frappe.qb.DocType("Subscription")
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
 		start_field = fn.Coalesce(SubscriptionPlanDetail.from_date, Subscription.start, "0000-00-00")
 		end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
-		booking_resource = (
-			self.booking_resource if isinstance(self.booking_resource, str) else self.booking_resource.name
-		)
+
+		resource_match = SubscriptionPlanDetail.booking_resource == booking_resource
+		if resource_item := frappe.db.get_value("Booking Resource", booking_resource, "item"):
+			resource_match = resource_match | (
+				(fn.Coalesce(SubscriptionPlanDetail.booking_resource, "") == "")
+				& (SubscriptionPlanDetail.booked_item == resource_item)
+			)
+
 		query = (
-			frappe.qb.select(Subscription.name)
+			frappe.qb.select(Subscription.name, fn.Sum(SubscriptionPlanDetail.qty).as_("places"))
 			.from_(Subscription)
 			.join(SubscriptionPlanDetail)
 			.on(
@@ -408,13 +428,16 @@ class ResourceBooking(Document):
 					[
 						start_field < self.ends_on,
 						end_field > self.starts_on,
-						SubscriptionPlanDetail.booked_item == booking_resource,
+						resource_match,
 					]
 				)
 			)
-			.limit(1)
+			.groupby(Subscription.name)
 		)
-		return [{"doctype": "Subscription", "name": sub[0]} for sub in query.run()]
+		return [
+			{"doctype": "Subscription", "name": sub.name, "places": max(cint(sub.places), 1)}
+			for sub in query.run(as_dict=True)
+		]
 
 	def set_title(self):
 		# Portal bookings never reach the title field, so always auto-generate
