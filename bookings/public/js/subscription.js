@@ -119,3 +119,15 @@ frappe.ui.form.on("Subscription", {
 			});
 	},
 });
+
+// A plan line books one place on its booking resource per unit of quantity
+frappe.ui.form.on("Subscription Plan Detail", {
+	qty(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "booked_places", row.booking_resource ? Math.max(cint(row.qty), 1) : 0);
+	},
+	booking_resource(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "booked_places", row.booking_resource ? Math.max(cint(row.qty), 1) : 0);
+	},
+});

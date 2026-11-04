@@ -7211,3 +7211,14 @@ msgstr "Afficher aux visiteurs du site non connectés"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "When unchecked, only logged-in users can see the organizational chart"
 msgstr "Si la case est décochée, seuls les utilisateurs connectés voient le trombinoscope"
+
+#. Label of the booked_places (Int) custom field in Subscription Plan Detail
+#: bookings/install.py
+msgid "Booked Places"
+msgstr "Places réservées"
+
+#. Description of the booked_places (Int) custom field in Subscription Plan
+#. Detail
+#: bookings/install.py
+msgid "Each unit of the line quantity books one place on the resource"
+msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
