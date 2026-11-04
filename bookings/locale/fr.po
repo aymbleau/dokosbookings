@@ -3244,7 +3244,7 @@ msgstr "Donne accès aux ressources suivantes"
 
 #: bookings/install.py:91
 msgid "Grants Badge Type"
-msgstr "Type de badge de subvention"
+msgstr "Attribue le type de badge"
 
 #. Label of the group (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json:300
@@ -7179,3 +7179,23 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#. Label of the only_companies (Table MultiSelect) custom field in Item Group
+#: bookings/bookings/doctype/booking_settings/booking_settings.py
+msgid "Show only for the following companies"
+msgstr "Afficher uniquement pour les sociétés suivantes"
+
+#. Label of the venue_section / venue_management_section (Section Break) custom fields
+#: bookings/install.py
+msgid "Venue Management"
+msgstr "Gestion du lieu"
+
+#. Label of the neop_area_id custom field
+#: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.py
+msgid "Neop Area ID"
+msgstr "ID de zone Neop"
+
+#. Name of a Custom HTML Block
+#: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
+msgid "Contract Occupancy Snapshot"
+msgstr "Aperçu de l'occupation par contrat"
