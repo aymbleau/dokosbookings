@@ -175,6 +175,16 @@ def get_custom_fields():
 				"fetch_from": "booking_resource.item",
 				"hidden": 1,
 			},
+			{
+				"description": "Each unit of the line quantity books one place on the resource",
+				"fieldname": "booked_places",
+				"fieldtype": "Int",
+				"label": "Booked Places",
+				"insert_after": "booked_item",
+				"depends_on": "eval:doc.booking_resource",
+				"read_only": 1,
+				"no_copy": 1,
+			},
 		],
 		"Company": [
 			{
