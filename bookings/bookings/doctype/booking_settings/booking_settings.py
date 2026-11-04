@@ -66,6 +66,7 @@ class BookingSettings(Document):
 		perm_management_enabled: DF.Check
 		planning_login_required: DF.Check
 		portal_booking_confirmation_mode: DF.Literal["Never", "On Order", "On Payment"]
+		pubprofiles_allow_guest: DF.Check
 		pubprofiles_enabled: DF.Check
 		pubprofiles_role: DF.Link | None
 		pubprofiles_show_bio: DF.Check

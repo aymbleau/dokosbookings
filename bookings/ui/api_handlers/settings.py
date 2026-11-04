@@ -68,6 +68,8 @@ def get_bookings_portal_settings():
 			"planning_login_required",
 		},
 	)
+	if frappe.session.user == "Guest" and not bps.get("pubprofiles_allow_guest"):
+		out["pubprofiles_enabled"] = False
 	out["event_slots_enabled"] = _can_read_doctype("Event Slot")
 	out["documents_enabled"] = bool(frappe.db.get_value("Booking Document Template", dict(published=True)))
 

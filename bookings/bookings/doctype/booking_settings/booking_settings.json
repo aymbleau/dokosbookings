@@ -29,6 +29,7 @@
   "trombinoscope_section",
   "pubprofiles_enabled",
   "pubprofiles_role",
+  "pubprofiles_allow_guest",
   "column_break_iorz",
   "pubprofiles_show_bio",
   "pubprofiles_show_interest",
@@ -210,6 +211,14 @@
    "fieldtype": "Link",
    "label": "Role",
    "options": "Role"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.pubprofiles_enabled",
+   "description": "When unchecked, only logged-in users can see the organizational chart",
+   "fieldname": "pubprofiles_allow_guest",
+   "fieldtype": "Check",
+   "label": "Show to website visitors who are not logged in"
   },
   {
    "fieldname": "column_break_iorz",
@@ -685,7 +694,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-29 18:00:00.000000",
+ "modified": "2026-11-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
