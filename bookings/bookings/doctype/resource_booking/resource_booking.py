@@ -1429,6 +1429,7 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 		"",
 		"Resource Booking",
 	), "get_events_for_calendar: expected the doctype to be Resource Booking"
+	frappe.has_permission("Resource Booking", throw=True)
 	# Note: we ignore the doctype because we return Resource Booking and Subscription objects
 	if isinstance(field_map, str):
 		field_map: dict = frappe.parse_json(field_map)
