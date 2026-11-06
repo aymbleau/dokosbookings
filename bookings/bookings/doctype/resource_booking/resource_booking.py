@@ -1456,13 +1456,23 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 					f = [doctype, f[0], f[1], f[2]]
 				filters[i] = f
 
-	events: list = _get_events(start, end, resource=None, user=None, filters=filters, fields=fields)
+	# Staff need to see pencilled-in bookings even when they do not block the slot
+	events: list = _get_events(
+		start, end, resource=None, user=None, filters=filters, fields=fields, excluded_statuses=["Cancelled"]
+	)
 	return events
 
 
 def _get_events(
-	start, end, resource=None, user=None, filters: list | dict | None = None, fields: list | None = None
+	start,
+	end,
+	resource=None,
+	user=None,
+	filters: list | dict | None = None,
+	fields: list | None = None,
+	excluded_statuses: list[str] | None = None,
 ):
+	"""`excluded_statuses` defaults to the statuses that do not block a slot."""
 	from pypika import Criterion
 	from pypika import functions as fn
 
@@ -1508,10 +1518,10 @@ def _get_events(
 			cond |= IB.party_name.isin(customers)
 		extra_conditions.append(cond)
 
-	# Build status exclusion list based on setting
-	excluded_statuses = ["Cancelled"]
-	if not frappe.db.get_single_value("Booking Settings", "not_confirmed_bookings_block_slot"):
-		excluded_statuses.append("Not confirmed")
+	if excluded_statuses is None:
+		excluded_statuses = ["Cancelled"]
+		if not frappe.db.get_single_value("Booking Settings", "not_confirmed_bookings_block_slot"):
+			excluded_statuses.append("Not confirmed")
 
 	query = (
 		frappe.qb.get_query("Resource Booking", filters=filters)
