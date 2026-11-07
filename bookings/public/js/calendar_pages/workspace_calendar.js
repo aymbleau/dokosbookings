@@ -74,7 +74,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 				event.classNames = ["fc-event--outlined", "fc-event--tentative"];
 				event.borderColor = event.color;
 				event.backgroundColor = "transparent";
-				event.textColor = "var(--ink-gray-8)";
+				event.textColor = "var(--text-color)";
 			}
 
 			return event;
