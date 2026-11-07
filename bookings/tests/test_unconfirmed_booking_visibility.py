@@ -43,9 +43,11 @@ class TestUnconfirmedBookingVisibility(BookingsTestSuite):
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
-		self.booking.delete(ignore_permissions=True)
-		self.resource.delete()
 		super().tearDown()
+
+	def set_unconfirmed_blocks_slot(self, value: int):
+		# Not @change_settings: it commits, which would keep this test's records past the rollback
+		frappe.db.set_single_value("Booking Settings", "not_confirmed_bookings_block_slot", value)
 
 	def desk_event_names(self):
 		events = get_events_for_calendar(
@@ -57,23 +59,23 @@ class TestUnconfirmedBookingVisibility(BookingsTestSuite):
 		events = get_events_for_portal_calendar(self.window_start.isoformat(), self.window_end.isoformat())
 		return [e["id"] for e in events]
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"not_confirmed_bookings_block_slot": 0})
 	def test_desk_shows_unconfirmed_booking_that_does_not_block_its_slot(self):
+		self.set_unconfirmed_blocks_slot(0)
 		self.assertIn(self.booking.name, self.desk_event_names())
 		self.assertNotIn(self.booking.name, self.portal_event_names())
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"not_confirmed_bookings_block_slot": 1})
 	def test_portal_shows_unconfirmed_booking_that_blocks_its_slot(self):
+		self.set_unconfirmed_blocks_slot(1)
 		self.assertIn(self.booking.name, self.desk_event_names())
 		self.assertIn(self.booking.name, self.portal_event_names())
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"not_confirmed_bookings_block_slot": 0})
 	def test_cancelled_booking_stays_hidden_from_desk(self):
+		self.set_unconfirmed_blocks_slot(0)
 		self.booking.db_set("status", "Cancelled")
 		self.assertNotIn(self.booking.name, self.desk_event_names())
 
-	@BookingsTestSuite.change_settings("Booking Settings", {"not_confirmed_bookings_block_slot": 1})
 	def test_portal_customer_cannot_read_desk_calendar(self):
+		self.set_unconfirmed_blocks_slot(1)
 		if not frappe.db.exists("User", PORTAL_USER):
 			frappe.get_doc(
 				{
