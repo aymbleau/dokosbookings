@@ -21,6 +21,7 @@ frappe.views.calendar["Resource Booking"] = {
 		Confirmed: "green",
 		Cancelled: "red",
 	},
+	is_tentative_event: (event) => event.status === "Not confirmed",
 	//filters: [["Resource Booking", "status", "!=", "Cancelled"]],
 	options: {
 		initialView: "timeGridWeek",
