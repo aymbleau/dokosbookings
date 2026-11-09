@@ -7,7 +7,7 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking, get_events_for_calendar, has_cancel_permission
+from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking, _get_events, has_cancel_permission
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
 
 
@@ -84,11 +84,10 @@ def get_events_for_portal_calendar(start: str, end: str) -> list[dict]:
 	if _planning_hidden_from_guest():
 		return []
 
-	events = get_events_for_calendar(
-		start=normalize_utc_to_system(start),
-		end=normalize_utc_to_system(end),
-		doctype="Resource Booking",
-		field_map={},
+	# Customers only see bookings that block a slot, the desk calendar sees them all
+	events = _get_events(
+		normalize_utc_to_system(start),
+		normalize_utc_to_system(end),
 		filters={"booking_resource": ("is", "set")},
 		fields=["all_day", RESOURCE_KEY, "starts_on", "ends_on", "name"],
 	)
