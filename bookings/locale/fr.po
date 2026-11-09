@@ -7270,3 +7270,7 @@ msgstr "Places réservées"
 #: bookings/install.py
 msgid "Each unit of the line quantity books one place on the resource"
 msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
+
+#: bookings/public/js/quotation.js
+msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
+msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
