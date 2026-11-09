@@ -1,0 +1,81 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Regression guard for Dokos-specific customizations in bookings.
+
+This module asserts fork customizations directly, so a future backport or
+refactor cannot drop them again without a red test.
+
+Coverage catalog — every identified specificity and where it is guarded.
+"HERE" = a test in this module; otherwise the existing test file that exercises it.
+
+Translations (bookings/locale/fr.po)
+- fr.po has no duplicate msgid (a duplicate breaks msgfmt)  -> HERE (TestDokosFrenchTranslations)
+- v5-dev-only French strings survive backports that resolve
+  fr.po conflicts with -Xtheirs (MR !815 dropped them)      -> HERE (TestDokosFrenchTranslations)
+"""
+
+import ast
+import os
+from collections import Counter
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+# Strings that exist only on the v5 branches. Backports from develop that resolve
+# fr.po conflicts to the upstream side remove them.
+V5_ONLY_MSGIDS = (
+	"Contract Occupancy Snapshot",
+	"Show to website visitors who are not logged in",
+	"When unchecked, only logged-in users can see the organizational chart",
+	"Booked Places",
+	"Each unit of the line quantity books one place on the resource",
+)
+
+
+def _read_po_entries(path):
+	"""Return a list of (msgctxt, msgid, msgstr) tuples from a .po file."""
+	entries = []
+	current = {}
+	key = None
+	with open(path, encoding="utf-8") as f:
+		for raw in f:
+			line = raw.strip()
+			if not line or line.startswith("#"):
+				if "msgid" in current:
+					entries.append(current)
+					current, key = {}, None
+				continue
+			for keyword in ("msgctxt", "msgid", "msgstr"):
+				if line.startswith(keyword + " "):
+					if keyword in current and keyword != "msgstr":
+						entries.append(current)
+						current = {}
+					key = keyword
+					current[key] = ast.literal_eval(line[len(keyword) + 1 :])
+					break
+			else:
+				if line.startswith('"') and key:
+					current[key] += ast.literal_eval(line)
+	if "msgid" in current:
+		entries.append(current)
+	return [(e.get("msgctxt"), e["msgid"], e.get("msgstr", "")) for e in entries if e["msgid"]]
+
+
+class TestDokosFrenchTranslations(FrappeTestCase):
+	"""@dokos: fr.po keeps v5-only strings and stays compilable after backports."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		path = os.path.join(frappe.get_app_path("bookings"), "locale", "fr.po")
+		cls.entries = _read_po_entries(path)
+
+	def test_no_duplicate_msgid(self):
+		counts = Counter((ctxt, msgid) for ctxt, msgid, _ in self.entries)
+		duplicates = [msgid for (_, msgid), n in counts.items() if n > 1]
+		self.assertEqual(duplicates, [])
+
+	def test_v5_only_strings_are_translated(self):
+		translated = {msgid for _, msgid, msgstr in self.entries if msgstr}
+		missing = [msgid for msgid in V5_ONLY_MSGIDS if msgid not in translated]
+		self.assertEqual(missing, [])

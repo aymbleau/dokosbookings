@@ -7195,9 +7195,33 @@ msgstr "Gestion du lieu"
 msgid "Neop Area ID"
 msgstr "ID de zone Neop"
 
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:25
-msgid "You are not registered for any upcoming event slot."
-msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
+#. Name of a Custom HTML Block
+#: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
+msgid "Contract Occupancy Snapshot"
+msgstr "Aperçu de l'occupation par contrat"
+
+#. Label of the pubprofiles_allow_guest (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Show to website visitors who are not logged in"
+msgstr "Afficher aux visiteurs du site non connectés"
+
+#. Description of the pubprofiles_allow_guest (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "When unchecked, only logged-in users can see the organizational chart"
+msgstr "Si la case est décochée, seuls les utilisateurs connectés voient le trombinoscope"
+
+#. Label of the booked_places (Int) custom field in Subscription Plan Detail
+#: bookings/install.py
+msgid "Booked Places"
+msgstr "Places réservées"
+
+#. Description of the booked_places (Int) custom field in Subscription Plan
+#. Detail
+#: bookings/install.py
+msgid "Each unit of the line quantity books one place on the resource"
+msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
 
 #: bookings/public/js/quotation.js
 msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
