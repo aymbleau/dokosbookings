@@ -7199,15 +7199,6 @@ msgstr "Afficher uniquement pour les sociétés suivantes"
 msgid "Venue Management"
 msgstr "Gestion du lieu"
 
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:35
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:56
-msgid "Show this event slot in the calendar"
-msgstr "Afficher ce poste d'événement dans le calendrier"
-
-#: front/src/pages/event-slots/BEventSlotMyBookings.vue:27
-msgid "You are not registered for any upcoming event slot."
-msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
-
 #: bookings/public/js/quotation.js
 msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
 msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
@@ -7223,30 +7214,6 @@ msgstr "Tous les articles des documents sélectionnés sont déjà liés à une 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py
 msgid "Resource bookings cannot be added to a {0}"
 msgstr "Les réservations de ressource ne peuvent pas être ajoutées à un(e) {0}"
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Community Chat (Raven)"
-msgstr "Messagerie communautaire (Raven)"
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Open Raven chat to portal members"
-msgstr "Ouvrir la messagerie Raven aux membres du portail"
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Members get the Raven chat in a private community workspace and stay portal users, without access to the desk."
-msgstr "Les membres accèdent à la messagerie Raven dans un espace de travail communautaire privé et restent des utilisateurs du portail, sans accès au bureau."
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Member Role"
-msgstr "Rôle des membres"
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Portal users with this role get access to the chat."
-msgstr "Les utilisateurs du portail ayant ce rôle ont accès à la messagerie."
-
-#: bookings/bookings/doctype/booking_settings/booking_settings.json
-msgid "Community Workspace"
-msgstr "Espace de travail communautaire"
 
 #. Label of the pubprofiles_allow_guest (Check) field in DocType 'Booking
 #. Settings'
@@ -7271,6 +7238,7 @@ msgstr "Places réservées"
 msgid "Each unit of the line quantity books one place on the resource"
 msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
 
-#: bookings/public/js/quotation.js
-msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
-msgstr "Supprimer définitivement {0} ? Ses {1} réservation(s) de ressource liée(s) seront également supprimée(s)."
+#. Name of a Custom HTML Block
+#: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
+msgid "Contract Occupancy Snapshot"
+msgstr "Aperçu de l'occupation par contrat"
