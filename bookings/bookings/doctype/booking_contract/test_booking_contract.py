@@ -28,6 +28,7 @@ from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
 	make_deposit_type,
 	setup_deposit_accounting,
 )
+from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
 from bookings.ui.api_handlers.contract import get_minimum_termination_date, sign_contract
@@ -289,6 +290,25 @@ class TestBookingContract(BookingsTestSuite):
 		subscription.reload()
 		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15)))
 		self.assertFalse(subscription.prorate_last_invoice)
+
+	def test_portal_termination_refused_to_another_customer(self):
+		contract = self._create_contract_directly()
+		contract.submit()
+
+		user = "test_contract_stranger_210@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Stranger", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+
+		with (
+			patch("bookings.ui.utils.get_party", return_value=frappe._dict(name="_Test Other Customer 210")),
+			self.set_user(user),
+		):
+			self.assertRaises(frappe.PermissionError, terminate_contract, contract.name)
+
+		contract.reload()
+		self.assertFalse(contract.termination_requested)
 
 	def test_prorated_contract_termination(self):
 		"""The period cut short by the termination is billed only for the days it covers."""
