@@ -3,6 +3,7 @@
 
 import os
 import shutil
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
@@ -141,6 +142,68 @@ class TestEventRegistration(BookingsTestSuite):
 		self.assertEqual(details.item_code, item_code)
 		self.assertEqual(details.rate, 50)
 		self.assertEqual(details.amount, 50)
+
+	def _make_payment_gateway(self):
+		gateway = frappe.get_doc(
+			{"doctype": "Payment Gateway", "gateway": f"_Test Event Gateway {frappe.generate_hash(length=6)}"}
+		).insert(ignore_permissions=True)
+		bank_account = frappe.db.get_value(
+			"Account", {"company": TEST_COMPANY, "account_type": ("in", ("Bank", "Cash")), "is_group": 0}
+		)
+		frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": gateway.name,
+				"type": "Bank",
+				"enabled": 1,
+				"accounts": [
+					{
+						"company": TEST_COMPANY,
+						"default_account": bank_account,
+						"payment_gateway": gateway.name,
+					}
+				],
+			}
+		).insert(ignore_permissions=True)
+		return gateway.name
+
+	def test_gateway_payment_confirmed_as_guest_invoices_the_registration(self):
+		"""Issue #215: the gateway webhook confirms the payment as Guest, who may read no
+		account. The registration must still get its invoice and payment entry."""
+		self._ensure_price_list()
+		event = self._create_test_event(registration_item_code=self._create_item_with_price(50))
+		registration = self._make_registration(event)
+		registration.db_set({"payment_status": "Unpaid", "payment_gateway": self._make_payment_gateway()})
+
+		frappe.set_user("Guest")
+		try:
+			with (
+				patch(
+					"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+					return_value=object(),
+				),
+				# The test site's default selling price list is in INR: no rate fetched online
+				patch("erpnext.controllers.accounts_controller.get_exchange_rate", return_value=1),
+			):
+				frappe.get_doc("Event Registration", registration.name).on_payment_authorized(
+					"Completed", "_test-gateway-ref"
+				)
+		finally:
+			frappe.set_user("Administrator")
+
+		registration.reload()
+		self.assertEqual(registration.payment_status, "Paid")
+		invoices = registration.get_linked_invoices()
+		self.assertEqual(len(invoices), 1)
+		invoice = frappe.get_doc("Sales Invoice", invoices[0]["name"])
+		self.assertEqual(invoice.docstatus, 1)
+		self.assertEqual(invoice.grand_total, 50)
+		self.assertTrue(
+			frappe.db.exists(
+				"Payment Entry Reference",
+				{"reference_name": invoice.name, "docstatus": 1, "allocated_amount": 50},
+			)
+		)
 
 	def test_free_event_still_free(self):
 		event = self._create_test_event()

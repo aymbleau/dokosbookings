@@ -703,6 +703,15 @@ class BookingContract(WebsiteGenerator):
 		if self.termination_requested:
 			return frappe.throw("This contract has already been terminated")
 
+		if self.amended_contract:
+			# The subscriptions of an amendment are linked to the original contract (#209):
+			# terminating the original ends them and the whole lineage
+			original_contract: BookingContract = frappe.get_doc("Booking Contract", self.amended_contract)  # type: ignore
+			original_contract.terminate_contract(termination_date, prorate_last_invoice)
+			self.reload()
+			self.set_status()
+			return
+
 		initial_end_date = self.contract_end_date
 		self.db_set(
 			{
@@ -735,6 +744,12 @@ class BookingContract(WebsiteGenerator):
 		self.check_permission("write")
 		if not self.termination_requested or getdate(self.contract_end_date) < getdate(nowdate()):
 			frappe.throw(_("This contract has no pending termination"))
+
+		if self.amended_contract:
+			# The termination is held by the original contract, with the subscriptions (#209)
+			original_contract: BookingContract = frappe.get_doc("Booking Contract", self.amended_contract)  # type: ignore
+			original_contract.cancel_termination()
+			return
 
 		# Each amendment ends the previous subscription and creates the next one, so only the newest
 		# is still running: the others were ended by an amendment, not by the termination
@@ -800,9 +815,15 @@ class BookingContract(WebsiteGenerator):
 		frappe.db.set_value("Booking Contract", self.amended_contract, "status", "Amended")
 
 	def terminate_amendments(self):
+		# The amendments share the termination of the original contract, whichever contract requested it
 		for amendment in frappe.get_all("Booking Contract", filters={"amended_contract": self.name}):
 			frappe.db.set_value(
-				"Booking Contract", amendment.name, "contract_end_date", self.contract_end_date
+				"Booking Contract",
+				amendment.name,
+				{
+					"contract_end_date": self.contract_end_date,
+					"termination_requested": self.termination_requested,
+				},
 			)
 
 	def terminate_previous_amendments(self):
@@ -992,12 +1013,23 @@ def link_credit_allocation_rules_to_subscription(booking_contract, subscription)
 def on_subscription_validation(doc, method):
 	validate_cancellation_set_by_contract(doc)
 
-	if not doc.flags.booking_contract_amendment:
-		if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
-			end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
-			doc.cancellation_date = end_date
-	else:
+	if doc.flags.booking_contract_amendment:
 		validate_subscription_cancellation(doc)
+	elif follows_contract_end_date(doc):
+		doc.cancellation_date = frappe.db.get_value(
+			"Booking Contract", doc.booking_contract, "contract_end_date"
+		)
+
+
+def follows_contract_end_date(doc) -> bool:
+	"""A fixed-term contract sets the end of its subscription when the subscription is created,
+	terminated or resumed. Other saves keep the date in place (#214): an amendment ends the
+	previous subscription before the contract end, and the subscription of a cancelled contract
+	is stopped by hand."""
+	if not (doc.is_new() or doc.flags.booking_contract_termination):
+		return False
+
+	return bool(frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"))
 
 
 def validate_cancellation_set_by_contract(doc):

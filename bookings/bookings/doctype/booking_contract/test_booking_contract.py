@@ -28,6 +28,7 @@ from bookings.bookings.doctype.booking_deposit.test_booking_deposit import (
 	make_deposit_type,
 	setup_deposit_accounting,
 )
+from bookings.bookings.web_form.booking_contract.booking_contract import terminate_contract
 from bookings.patches import migrate_booking_deposits_to_types
 from bookings.tests.utils import BookingsTestSuite
 from bookings.ui.api_handlers.contract import get_minimum_termination_date, sign_contract
@@ -290,6 +291,25 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(nowdate(), 15)))
 		self.assertFalse(subscription.prorate_last_invoice)
 
+	def test_portal_termination_refused_to_another_customer(self):
+		contract = self._create_contract_directly()
+		contract.submit()
+
+		user = "test_contract_stranger_210@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Stranger", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+
+		with (
+			patch("bookings.ui.utils.get_party", return_value=frappe._dict(name="_Test Other Customer 210")),
+			self.set_user(user),
+		):
+			self.assertRaises(frappe.PermissionError, terminate_contract, contract.name)
+
+		contract.reload()
+		self.assertFalse(contract.termination_requested)
+
 	def test_prorated_contract_termination(self):
 		"""The period cut short by the termination is billed only for the days it covers."""
 		sales_order = self._create_booking_sales_order(rate=300)
@@ -407,6 +427,46 @@ class TestBookingContract(BookingsTestSuite):
 		original_subscription.reload()
 		self.assertEqual(getdate(original_subscription.cancellation_date), getdate(original_end))
 
+	def test_terminating_an_amendment_stops_its_subscription(self):
+		"""Issue #209: the amendment's subscription is linked to the original contract, and
+		terminating the amendment must still stop it."""
+		contract, original_subscription, amendment_start = self._amend_open_ended_contract()
+		amendment = frappe.get_doc("Booking Contract", {"amended_contract": contract.name})
+		amendment_subscription = frappe.get_value(
+			"Subscription",
+			{"booking_contract": contract.name, "name": ("!=", original_subscription.name)},
+			"name",
+		)
+		termination_date = getdate(add_months(nowdate(), 3))
+
+		amendment.terminate_contract(str(termination_date))
+
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", amendment_subscription, "cancellation_date")),
+			termination_date,
+		)
+		# The subscription ended by the amendment keeps its own end
+		original_subscription.reload()
+		self.assertEqual(
+			getdate(original_subscription.cancellation_date), getdate(add_days(amendment_start, -1))
+		)
+		for name in (contract.name, amendment.name):
+			terminated = frappe.get_doc("Booking Contract", name)
+			self.assertTrue(terminated.termination_requested, name)
+			self.assertEqual(getdate(terminated.contract_end_date), termination_date, name)
+
+		# A second termination of either contract is refused
+		amendment.reload()
+		self.assertRaises(frappe.ValidationError, amendment.terminate_contract, nowdate())
+
+		# Cancelling the termination from the amendment resumes the subscription
+		amendment.cancel_termination()
+		self.assertIsNone(frappe.db.get_value("Subscription", amendment_subscription, "cancellation_date"))
+		for name in (contract.name, amendment.name):
+			resumed = frappe.get_doc("Booking Contract", name)
+			self.assertFalse(resumed.termination_requested, name)
+			self.assertIsNone(resumed.contract_end_date, name)
+
 	def test_contract_subscription_cannot_be_resumed_directly(self):
 		_ensure_non_fixed_duration_contract_type()
 		sales_order = self._create_booking_sales_order()
@@ -446,6 +506,59 @@ class TestBookingContract(BookingsTestSuite):
 			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
 			getdate(add_months(nowdate(), 4)),
 		)
+
+	def test_subscription_of_cancelled_fixed_term_contract_keeps_its_stop_date(self):
+		"""Issue #214: saving the subscription of a fixed-term contract no longer puts the
+		contract end back in place of the date it was stopped on."""
+		contract = self._create_contract_directly(contract_start_date=add_months(nowdate(), -2))
+		contract.submit()
+		contract.validate_contract()
+		contract.reload()
+		contract.cancel()
+
+		cancellation_date = getdate(add_months(nowdate(), 4))
+		subscription = frappe.get_doc("Subscription", {"booking_contract": contract.name})
+		subscription.cancel_subscription(cancellation_date=cancellation_date)
+
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", subscription.name, "cancellation_date")),
+			cancellation_date,
+		)
+
+	def test_fixed_term_subscription_ended_by_amendment_keeps_its_end_on_save(self):
+		"""Issue #214: the original subscription stopped by an amendment keeps that date when
+		saved again, instead of billing alongside the amendment until the contract end."""
+		contract = self._create_contract_directly(contract_start_date=add_months(nowdate(), -2))
+		contract.submit()
+		contract.validate_contract()
+		subscription = frappe.get_doc(
+			"Subscription", frappe.db.get_value("Subscription", {"booking_contract": contract.name})
+		)
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(contract.contract_end_date))
+
+		amendment_start = add_days(nowdate(), 30)
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = amendment_start
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		subscription.reload()
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(amendment_start, -1)))
+		subscription.save()
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", subscription.name, "cancellation_date")),
+			getdate(add_days(amendment_start, -1)),
+		)
+
+		# The amendment's subscription still ends with the contract
+		amendment_subscription = frappe.db.get_value(
+			"Subscription",
+			{"booking_contract": contract.name, "name": ("!=", subscription.name)},
+			"cancellation_date",
+		)
+		self.assertEqual(getdate(amendment_subscription), getdate(contract.contract_end_date))
 
 	def test_subscription_without_contract_can_be_stopped_and_resumed(self):
 		subscription = create_subscription(start=nowdate())
