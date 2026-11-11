@@ -1013,12 +1013,23 @@ def link_credit_allocation_rules_to_subscription(booking_contract, subscription)
 def on_subscription_validation(doc, method):
 	validate_cancellation_set_by_contract(doc)
 
-	if not doc.flags.booking_contract_amendment:
-		if frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"):
-			end_date = frappe.db.get_value("Booking Contract", doc.booking_contract, "contract_end_date")
-			doc.cancellation_date = end_date
-	else:
+	if doc.flags.booking_contract_amendment:
 		validate_subscription_cancellation(doc)
+	elif follows_contract_end_date(doc):
+		doc.cancellation_date = frappe.db.get_value(
+			"Booking Contract", doc.booking_contract, "contract_end_date"
+		)
+
+
+def follows_contract_end_date(doc) -> bool:
+	"""A fixed-term contract sets the end of its subscription when the subscription is created,
+	terminated or resumed. Other saves keep the date in place (#214): an amendment ends the
+	previous subscription before the contract end, and the subscription of a cancelled contract
+	is stopped by hand."""
+	if not (doc.is_new() or doc.flags.booking_contract_termination):
+		return False
+
+	return bool(frappe.db.get_value("Booking Contract", doc.booking_contract, "fixed_duration"))
 
 
 def validate_cancellation_set_by_contract(doc):
