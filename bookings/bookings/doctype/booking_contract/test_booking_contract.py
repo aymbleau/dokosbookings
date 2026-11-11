@@ -1675,6 +1675,26 @@ class TestBookingContract(BookingsTestSuite):
 		self.assertEqual(subscription.cancellation_date, getdate("2025-12-27"))
 		self._assert_final_monthly_order(subscription)
 
+	def test_portal_termination_refused_to_another_customer(self):
+		with patch.dict(frappe.flags, current_date="2025-09-28"):
+			contract = self._create_monthly_termination_contract()
+
+		user = "test_contract_stranger_210@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Stranger", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+
+		with (
+			patch.dict(frappe.flags, current_date="2025-10-10"),
+			patch("bookings.ui.utils.get_party", return_value=frappe._dict(name="_Test Other Customer 210")),
+			self.set_user(user),
+		):
+			self.assertRaises(frappe.PermissionError, terminate_contract, contract.name, "2025-12-01")
+
+		contract.reload()
+		self.assertFalse(contract.termination_requested)
+
 	def _assert_final_monthly_order(self, subscription):
 		for billing_date in ("2025-10-28", "2025-11-28"):
 			with patch.dict(frappe.flags, current_date=billing_date):
