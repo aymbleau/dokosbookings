@@ -377,7 +377,9 @@ frappe.ui.form.on("Booking Contract", {
 			doc.status = "Draft";
 			doc.route = null;
 		}
-		frm.copy_doc(onload, 1);
+		// Not copied as an amendment: the fields marked no_copy, such as the one-time fees already
+		// billed on the first order, must not be billed again on the amendment's order (#213)
+		frm.copy_doc(onload);
 	},
 
 	setup_buttons_after_validation(frm) {
