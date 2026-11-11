@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import frappe
+from erpnext.accounts.doctype.payment_request.payment_request import run_as_administrator
 from erpnext.accounts.party import complete_contact_details
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from frappe import _
@@ -811,12 +812,14 @@ class BookingContract(WebsiteGenerator):
 			subscription_doc: Subscription = frappe.get_doc("Subscription", subscription.name)
 			subscription_doc.flags.booking_contract_amendment = True
 			# The amendment bills from its start date: the days of the period already ordered after
-			# it are credited, or taken off the order if it is not invoiced yet (#212)
-			subscription_doc.cancel_subscription(
-				cancellation_date=add_days(self.amendment_start_date, -1),
-				prorate_last_invoice=True,
-				ignore_permissions=True,
-			)
+			# it are credited, or taken off the order if it is not invoiced yet (#212). The customer
+			# may sign on the portal, without the rights to credit the invoice or update the order.
+			with run_as_administrator():
+				subscription_doc.cancel_subscription(
+					cancellation_date=add_days(self.amendment_start_date, -1),
+					prorate_last_invoice=True,
+					ignore_permissions=True,
+				)
 
 	def set_amended_contract_status(self):
 		frappe.db.set_value("Booking Contract", self.amended_contract, "status", "Amended")
