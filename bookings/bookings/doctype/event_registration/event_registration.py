@@ -1,15 +1,31 @@
 # Copyright (c) 2025, Dokos SAS and contributors
 # For license information, please see license.txt
 
+from contextlib import contextmanager
 from functools import cached_property
 
 import frappe
+from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
+from erpnext.utilities import webshop_app_import_guard
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, is_desk
 
-from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
-from erpnext.utilities import webshop_app_import_guard
+
+@contextmanager
+def run_as_administrator():
+	"""Book what a payment gateway callback confirmed, whatever user the callback runs as."""
+	previous_session = frappe._dict(frappe.session)
+	previous_form_dict = frappe.local.form_dict
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-setuser -- gateway callback books the payment, restored in finally
+	frappe.set_user("Administrator")
+	try:
+		yield
+	finally:
+		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-setuser -- gateway callback books the payment, restored in finally
+		frappe.set_user(previous_session.user)
+		frappe.local.session.update(previous_session)
+		frappe.local.form_dict = previous_form_dict
 
 
 def _get_shopping_cart_settings():
@@ -80,7 +96,9 @@ class EventRegistration(Document):
 		last_name: DF.Data
 		mobile_number: DF.Data | None
 		payment_gateway: DF.Link | None
-		payment_status: DF.Literal["", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"]
+		payment_status: DF.Literal[
+			"", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"
+		]
 		qty: DF.Int
 		reference_no: DF.Data | None
 		user: DF.Link | None
@@ -257,10 +275,7 @@ class EventRegistration(Document):
 				if not reference_no:
 					frappe.throw(_("Missing Reference Number"))
 
-				invoice = self.make_and_submit_invoice()
-				self.make_payment_entry(
-					reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
-				)
+				self.make_paid_invoice(reference_no)
 				if not frappe.in_test:
 					frappe.db.commit()
 			elif new_status in ("Failed", "Cancelled"):
@@ -273,6 +288,15 @@ class EventRegistration(Document):
 				self.save()
 		except Exception:
 			self.log_error(title=_("Event Registration Payment Error"))
+
+	def make_paid_invoice(self, reference_no: str):
+		# The payment gateway confirms the payment as Guest, who may read no account nor
+		# payment entry: book it as the payment requests of the gateway callbacks do (#215)
+		with run_as_administrator():
+			invoice = self.make_and_submit_invoice()
+			self.make_payment_entry(
+				reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
+			)
 
 	def on_webform_save(self, webform):
 		# The document is created from the Web Form, it means that someone wants to register
@@ -473,12 +497,11 @@ class EventRegistration(Document):
 
 	def make_payment_entry(self, *, reference_no, payment_gateway, invoice_doc, mode_of_payment=None):
 		# Imports
-		from frappe.utils import nowdate
-
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			_get_payment_gateway_controller,
 		)
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+		from frappe.utils import nowdate
 
 		# Check parameters
 		if isinstance(payment_gateway, str):
