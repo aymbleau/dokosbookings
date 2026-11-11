@@ -1,6 +1,7 @@
 # Copyright (c) 2024, Dokos SAS and contributors
 # For license information, please see license.txt
 
+from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import frappe
@@ -441,17 +442,19 @@ class BookingContract(WebsiteGenerator):
 
 		sales_order.flags.ignore_permissions = True
 		sales_order.flags.trigger_sales_invoice_generation = True
-		sales_order.run_method("set_missing_values")
-		sales_order.run_method("set_taxes")
-		sales_order.run_method("calculate_taxes_and_totals")
-		sales_order.insert()
-		for deposit in orphan_deposits:
-			frappe.db.set_value("Booking Deposit", deposit.name, "sales_order", sales_order.name)
-		for deposit in draft_deposits:
-			deposit.sales_order = sales_order.name
-			deposit.flags.ignore_permissions = True
-			deposit.submit()
-		sales_order.submit()
+		# The customer signs on the portal, without access to the accounts the order sets
+		with ignore_account_permission():
+			sales_order.run_method("set_missing_values")
+			sales_order.run_method("set_taxes")
+			sales_order.run_method("calculate_taxes_and_totals")
+			sales_order.insert()
+			for deposit in orphan_deposits:
+				frappe.db.set_value("Booking Deposit", deposit.name, "sales_order", sales_order.name)
+			for deposit in draft_deposits:
+				deposit.sales_order = sales_order.name
+				deposit.flags.ignore_permissions = True
+				deposit.submit()
+			sales_order.submit()
 
 		# Amendment subscriptions carry the *original* contract, so the Subscription
 		# after_insert hook cannot match this instance's rules by booking_contract.
@@ -814,8 +817,12 @@ class BookingContract(WebsiteGenerator):
 
 			subscription_doc: Subscription = frappe.get_doc("Subscription", subscription.name)
 			subscription_doc.flags.booking_contract_amendment = True
+			# The amendment bills from its start date: the days of the period already ordered after
+			# it are credited, or taken off the order if it is not invoiced yet (#212)
 			subscription_doc.cancel_subscription(
-				**{"cancellation_date": add_days(self.amendment_start_date, -1), "ignore_permissions": True}
+				cancellation_date=add_days(self.amendment_start_date, -1),
+				prorate_last_invoice=True,
+				ignore_permissions=True,
 			)
 
 	def set_amended_contract_status(self):
@@ -900,6 +907,17 @@ class BookingContract(WebsiteGenerator):
 			bcar.flags.ignore_permissions = True
 			bcar.ignore_linked_doctypes = ("Booking Credit",)
 			bcar.cancel()
+
+
+@contextmanager
+def ignore_account_permission():
+	"""Let a trusted server flow set accounts the session user may not read."""
+	previous = frappe.flags.get("ignore_account_permission")
+	frappe.flags.ignore_account_permission = True
+	try:
+		yield
+	finally:
+		frappe.flags.ignore_account_permission = previous
 
 
 # Documents linked to the original contract only, whichever contract of the lineage they belong to
