@@ -546,6 +546,59 @@ class TestBookingContract(BookingsTestSuite):
 			getdate(add_months(nowdate(), 4)),
 		)
 
+	def test_subscription_of_cancelled_fixed_term_contract_keeps_its_stop_date(self):
+		"""Issue #214: saving the subscription of a fixed-term contract no longer puts the
+		contract end back in place of the date it was stopped on."""
+		contract = self._create_contract_directly(contract_start_date=add_months(nowdate(), -2))
+		contract.submit()
+		contract.validate_contract()
+		contract.reload()
+		contract.cancel()
+
+		cancellation_date = getdate(add_months(nowdate(), 4))
+		subscription = frappe.get_doc("Subscription", {"booking_contract": contract.name})
+		subscription.cancel_subscription(cancellation_date=cancellation_date)
+
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", subscription.name, "cancellation_date")),
+			cancellation_date,
+		)
+
+	def test_fixed_term_subscription_ended_by_amendment_keeps_its_end_on_save(self):
+		"""Issue #214: the original subscription stopped by an amendment keeps that date when
+		saved again, instead of billing alongside the amendment until the contract end."""
+		contract = self._create_contract_directly(contract_start_date=add_months(nowdate(), -2))
+		contract.submit()
+		contract.validate_contract()
+		subscription = frappe.get_doc(
+			"Subscription", frappe.db.get_value("Subscription", {"booking_contract": contract.name})
+		)
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(contract.contract_end_date))
+
+		amendment_start = add_days(nowdate(), 30)
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = amendment_start
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+		amendment.validate_contract()
+
+		subscription.reload()
+		self.assertEqual(getdate(subscription.cancellation_date), getdate(add_days(amendment_start, -1)))
+		subscription.save()
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", subscription.name, "cancellation_date")),
+			getdate(add_days(amendment_start, -1)),
+		)
+
+		# The amendment's subscription still ends with the contract
+		amendment_subscription = frappe.db.get_value(
+			"Subscription",
+			{"booking_contract": contract.name, "name": ("!=", subscription.name)},
+			"cancellation_date",
+		)
+		self.assertEqual(getdate(amendment_subscription), getdate(contract.contract_end_date))
+
 	def test_subscription_without_contract_can_be_stopped_and_resumed(self):
 		subscription = create_subscription(start=nowdate())
 		cancellation_date = add_months(nowdate(), 4)
