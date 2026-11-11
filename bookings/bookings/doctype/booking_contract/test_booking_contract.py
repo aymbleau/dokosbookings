@@ -407,6 +407,46 @@ class TestBookingContract(BookingsTestSuite):
 		original_subscription.reload()
 		self.assertEqual(getdate(original_subscription.cancellation_date), getdate(original_end))
 
+	def test_terminating_an_amendment_stops_its_subscription(self):
+		"""Issue #209: the amendment's subscription is linked to the original contract, and
+		terminating the amendment must still stop it."""
+		contract, original_subscription, amendment_start = self._amend_open_ended_contract()
+		amendment = frappe.get_doc("Booking Contract", {"amended_contract": contract.name})
+		amendment_subscription = frappe.get_value(
+			"Subscription",
+			{"booking_contract": contract.name, "name": ("!=", original_subscription.name)},
+			"name",
+		)
+		termination_date = getdate(add_months(nowdate(), 3))
+
+		amendment.terminate_contract(str(termination_date))
+
+		self.assertEqual(
+			getdate(frappe.db.get_value("Subscription", amendment_subscription, "cancellation_date")),
+			termination_date,
+		)
+		# The subscription ended by the amendment keeps its own end
+		original_subscription.reload()
+		self.assertEqual(
+			getdate(original_subscription.cancellation_date), getdate(add_days(amendment_start, -1))
+		)
+		for name in (contract.name, amendment.name):
+			terminated = frappe.get_doc("Booking Contract", name)
+			self.assertTrue(terminated.termination_requested, name)
+			self.assertEqual(getdate(terminated.contract_end_date), termination_date, name)
+
+		# A second termination of either contract is refused
+		amendment.reload()
+		self.assertRaises(frappe.ValidationError, amendment.terminate_contract, nowdate())
+
+		# Cancelling the termination from the amendment resumes the subscription
+		amendment.cancel_termination()
+		self.assertIsNone(frappe.db.get_value("Subscription", amendment_subscription, "cancellation_date"))
+		for name in (contract.name, amendment.name):
+			resumed = frappe.get_doc("Booking Contract", name)
+			self.assertFalse(resumed.termination_requested, name)
+			self.assertIsNone(resumed.contract_end_date, name)
+
 	def test_contract_subscription_cannot_be_resumed_directly(self):
 		_ensure_non_fixed_duration_contract_type()
 		sales_order = self._create_booking_sales_order()
