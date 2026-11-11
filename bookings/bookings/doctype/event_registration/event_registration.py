@@ -4,7 +4,10 @@
 from functools import cached_property
 
 import frappe
-from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
+from erpnext.accounts.doctype.payment_request.payment_request import (
+	get_mode_of_payment_for_company,
+	run_as_administrator,
+)
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, is_desk
@@ -256,10 +259,7 @@ class EventRegistration(Document):
 				if not reference_no:
 					frappe.throw(_("Missing Reference Number"))
 
-				invoice = self.make_and_submit_invoice()
-				self.make_payment_entry(
-					reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
-				)
+				self.make_paid_invoice(reference_no)
 				if not frappe.in_test:
 					frappe.db.commit()
 			elif new_status in ("Failed", "Cancelled"):
@@ -272,6 +272,15 @@ class EventRegistration(Document):
 				self.save()
 		except Exception:
 			self.log_error(title=_("Event Registration Payment Error"))
+
+	def make_paid_invoice(self, reference_no: str):
+		# The payment gateway confirms the payment as Guest, who may read no account nor
+		# payment entry: book it as the payment requests of the gateway callbacks do (#215)
+		with run_as_administrator():
+			invoice = self.make_and_submit_invoice()
+			self.make_payment_entry(
+				reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
+			)
 
 	def on_webform_save(self, webform):
 		# The document is created from the Web Form, it means that someone wants to register
