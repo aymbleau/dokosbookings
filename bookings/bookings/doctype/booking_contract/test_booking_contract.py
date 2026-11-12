@@ -467,6 +467,98 @@ class TestBookingContract(BookingsTestSuite):
 			self.assertFalse(resumed.termination_requested, name)
 			self.assertIsNone(resumed.contract_end_date, name)
 
+	def _amend_inside_an_ordered_period(self, invoice_first_order, signatory=None):
+		"""Open-ended contract started 10 days ago, amended from today: returns the first order."""
+		_ensure_non_fixed_duration_contract_type()
+		# The default test price list is in INR: order in the currency of the company's debtors
+		contract = self._create_contract_directly(
+			contract_type="Non-Fixed Duration Booking",
+			fixed_duration=0,
+			minimum_duration=0,
+			contract_start_date=add_days(nowdate(), -10),
+			recurring_rate=300,
+		)
+		contract.submit()
+		contract.validate_contract()
+		first_order = frappe.get_doc("Sales Order", {"booking_contract": contract.name, "docstatus": 1})
+		invoiced = frappe.db.exists("Sales Invoice Item", {"sales_order": first_order.name, "docstatus": 1})
+		if invoice_first_order and not invoiced:
+			invoice = make_sales_invoice(first_order.name)
+			# Contract orders take the INR test price list, unlike the company's debtors account
+			invoice.debit_to = _ensure_receivable_account(invoice.company, invoice.currency)
+			invoice.insert().submit()
+		self.assertEqual(bool(invoiced or invoice_first_order), invoice_first_order)
+
+		amendment = frappe.copy_doc(contract)
+		amendment.amended_contract = contract.name
+		amendment.amendment_start_date = nowdate()
+		amendment.insert(ignore_permissions=True)
+		amendment.submit()
+
+		if signatory:
+			frappe.set_user(signatory)
+		try:
+			# Orders take the INR test price list: no rate fetched online, which a portal user may not do
+			with (
+				patch("erpnext.controllers.accounts_controller.get_exchange_rate", return_value=1),
+				patch("erpnext.stock.get_item_details.get_exchange_rate", return_value=1),
+			):
+				frappe.get_doc("Booking Contract", amendment.name).validate_contract()
+		finally:
+			frappe.set_user("Administrator")
+
+		return first_order
+
+	def _make_portal_signatory(self):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": f"signatory-{frappe.generate_hash(length=8)}@example.com",
+					"first_name": "Signatory",
+					"user_type": "Website User",
+					"send_welcome_email": 0,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+
+	def _assert_unused_days_credited(self, first_order):
+		invoice = frappe.db.get_value(
+			"Sales Invoice Item", {"sales_order": first_order.name, "docstatus": 1}, "parent"
+		)
+		credit_note = frappe.get_doc("Sales Invoice", {"return_against": invoice, "is_return": 1})
+		self.assertEqual(credit_note.docstatus, 0)
+		self.assertEqual(getdate(credit_note.from_date), getdate(nowdate()))
+		self.assertEqual(getdate(credit_note.to_date), getdate(first_order.to_date))
+		self.assertLess(credit_note.net_total, 0)
+
+	def _assert_order_lowered(self, first_order):
+		lowered = frappe.get_doc("Sales Order", first_order.name)
+		self.assertEqual(getdate(lowered.to_date), getdate(add_days(nowdate(), -1)))
+		self.assertLess(lowered.net_total, first_order.net_total)
+
+	def test_amendment_signed_on_desk_credits_the_invoiced_days(self):
+		"""Issue #212: the days of an invoiced period after the amendment start are credited."""
+		self._assert_unused_days_credited(self._amend_inside_an_ordered_period(invoice_first_order=True))
+
+	def test_amendment_signed_on_portal_credits_the_invoiced_days(self):
+		first_order = self._amend_inside_an_ordered_period(
+			invoice_first_order=True, signatory=self._make_portal_signatory()
+		)
+		self._assert_unused_days_credited(first_order)
+
+	def test_amendment_signed_on_desk_lowers_the_order_not_invoiced(self):
+		"""Issue #212: an order not invoiced yet only bills the days before the amendment."""
+		self._assert_order_lowered(self._amend_inside_an_ordered_period(invoice_first_order=False))
+
+	def test_amendment_signed_on_portal_lowers_the_order_not_invoiced(self):
+		first_order = self._amend_inside_an_ordered_period(
+			invoice_first_order=False, signatory=self._make_portal_signatory()
+		)
+		self._assert_order_lowered(first_order)
+
 	def test_contract_subscription_cannot_be_resumed_directly(self):
 		_ensure_non_fixed_duration_contract_type()
 		sales_order = self._create_booking_sales_order()
@@ -1998,6 +2090,27 @@ def _ensure_non_fixed_duration_contract_type():
 			"billing_recurrence": "Monthly",
 		}
 	).insert(ignore_if_duplicate=True)
+
+
+def _ensure_receivable_account(company, currency):
+	receivable = frappe.get_cached_value("Company", company, "default_receivable_account")
+	if frappe.get_cached_value("Account", receivable, "account_currency") == currency:
+		return receivable
+
+	abbr = frappe.get_cached_value("Company", company, "abbr")
+	account = f"_Test Booking Debtors {currency} - {abbr}"
+	if not frappe.db.exists("Account", account):
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": f"_Test Booking Debtors {currency}",
+				"company": company,
+				"parent_account": frappe.get_cached_value("Account", receivable, "parent_account"),
+				"account_type": "Receivable",
+				"account_currency": currency,
+			}
+		).insert(ignore_permissions=True)
+	return account
 
 
 def _ensure_booking_credit_type(label):
