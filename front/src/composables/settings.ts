@@ -28,7 +28,47 @@ export function usePortalSettings() {
   return computed(() => res.data?.bookings_portal_settings || {})
 }
 
-// TODO: Reload based on active company?
+// Resolves once the settings are loaded (used by the router guard).
+export async function ensureSettings() {
+  if (!res.fetched && !res.loading) {
+    await res.reload()
+  } else if (res.loading) {
+    await res.promise
+  }
+  return res.data
+}
+
+export type Venue = {
+  name: string
+  label: string
+  company: string
+  company_label?: string
+  description?: string
+  image?: string
+  address?: string
+}
+
+export type MulticompanyContext = {
+  enabled: boolean
+  venues?: Venue[]
+  current_venue?: Venue | null
+}
+
+// Multi-company mode: the visitor chooses a venue, whose company invoices.
+export function useMulticompany() {
+  maybeReload()
+  return computed<MulticompanyContext>(
+    () => res.data?.bookings_portal_settings?.multicompany || { enabled: false },
+  )
+}
+
+export function needsVenue(data = res.data) {
+  const mc = data?.bookings_portal_settings?.multicompany
+  return Boolean(mc?.enabled && !mc?.current_venue)
+}
+
+// The cart settings follow the company of the selected venue: selecting a venue
+// reloads the page, so these settings are always the ones of the current company.
 export function useCartSettings() {
   maybeReload()
   return computed(() => res.data?.cart_settings || {})

@@ -3,9 +3,10 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.utils.data import get_weekdays, getdate, nowdate
+from frappe.utils.data import cint, get_weekdays, getdate, nowdate
 
 from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
+from bookings.bookings.utils import multicompany
 from bookings.bookings.utils.web_prices import get_resource_price
 from bookings.ui.api_handlers.book import custform_get_custom_fields
 
@@ -34,7 +35,7 @@ def list_resources(limit=0):
 def get_resource(route: str):
 	resource = _get_resource_by_route(route)
 	can_write = resource.has_permission("write")
-	if not can_write and not resource.published:
+	if not can_write and not (resource.published and multicompany.is_resource_visible(resource)):
 		raise frappe.DoesNotExistError
 
 	perms = None
@@ -231,13 +232,17 @@ def _get_resources(filters=None, limit=0):
 	if filters.get("item_groups"):
 		query_filters["item_group"] = ("in", filters.get("item_groups"))
 
-	resource_names = frappe.get_all(
+	company = multicompany.get_catalogue_company()
+	resources = frappe.get_all(
 		"Booking Resource",
 		filters=query_filters,
-		pluck="name",
+		fields=["name", "item"],
 		order_by="label asc",
-		limit=limit or None,
+		# Filter by company before applying the limit.
+		limit=None if company else (limit or None),
 	)
+	resources = multicompany.filter_resources(resources, company)
+	resource_names = [r.name for r in resources][: cint(limit) or None]
 
 	settings = get_shopping_cart_settings()
 	suffix = settings.get("price_display_suffix_custom") or ""

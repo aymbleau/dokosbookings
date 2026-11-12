@@ -1,9 +1,11 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 import frappe
 import frappe.permissions
 from frappe.query_builder.functions import Coalesce, Count
 
+from bookings.bookings.utils import multicompany
 from bookings.ui.api_handlers.resource import _get_resources
 
 
@@ -24,7 +26,30 @@ def list_resource_groups():
 	)
 	groups = query.run(as_dict=True)
 
+	if company := multicompany.get_catalogue_company():
+		groups = _filter_groups_for_company(groups, company)
+
 	return groups
+
+
+def _filter_groups_for_company(groups: list, company: str) -> list:
+	"""Keep the Item Groups visible for the company, and count only their visible resources."""
+	visible_groups = multicompany.get_visible_names("Item Group", [g.name for g in groups], company)
+	resources = frappe.get_all(
+		"Booking Resource",
+		filters={"published": 1, "item_group": ("in", list(visible_groups) or [""])},
+		fields=["item", "item_group"],
+	)
+	counts = defaultdict(int)
+	for resource in multicompany.filter_resources(resources, company):
+		counts[resource.item_group] += 1
+
+	out = []
+	for group in groups:
+		if counts.get(group.name):
+			group.n_resources = counts[group.name]
+			out.append(group)
+	return out
 
 
 @frappe.whitelist(allow_guest=True)
@@ -39,7 +64,7 @@ def get_resource_group(route: str):
 		perms = {"write": True}
 
 	values = frappe.db.get_value("Item Group", filters, fields, as_dict=True)
-	if not values:
+	if not values or not (perms or multicompany.is_visible("Item Group", values.name)):
 		frappe.throw("404")
 	values.resources = [
 		x for x in _get_resources({"item_groups": [values.name]})["items"] if x.get("resource")

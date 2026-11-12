@@ -1,5 +1,6 @@
 import json
-from typing import TYPE_CHECKING, Iterable, Literal
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe import _
@@ -7,9 +8,13 @@ from frappe.desk.calendar import get_resource_ids
 from frappe.query_builder import Order
 from frappe.utils import get_datetime, get_fullname, now_datetime
 
-from bookings.bookings.doctype.resource_booking.resource_booking import ResourceBooking, _get_events, has_cancel_permission
+from bookings.bookings.doctype.resource_booking.resource_booking import (
+	ResourceBooking,
+	_get_events,
+	has_cancel_permission,
+)
+from bookings.bookings.utils import multicompany
 from bookings.ui.utils import normalize_utc_to_system, pick, ui_get_party
-
 
 if TYPE_CHECKING:
 	from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
@@ -19,17 +24,13 @@ RESOURCE_KEY = "booking_resource"
 
 
 @frappe.whitelist(allow_guest=True)
-def list_bookings(
-	limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming"
-) -> list[dict]:
+def list_bookings(limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming") -> list[dict]:
 	if frappe.session.user == "Guest":
 		return []
 	return _get_bookings(limit=limit, filter_type=filter_type)
 
 
-def _get_bookings(
-	limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming"
-) -> list[dict]:
+def _get_bookings(limit: int = 0, filter_type: Literal["upcoming", "past"] | None = "upcoming") -> list[dict]:
 	resource_booking = frappe.qb.DocType("Resource Booking")
 	resource = frappe.qb.DocType("Booking Resource")
 	party = ui_get_party()
@@ -136,7 +137,9 @@ def get_resources(doctype: str, resource: str, filters: str | None = None) -> li
 			return []
 		return _get_booking_resources(parsed_filters)
 
-	return get_resource_ids(doctype=doctype, resource=resource, filters=json.dumps(parsed_filters) if parsed_filters else None)
+	return get_resource_ids(
+		doctype=doctype, resource=resource, filters=json.dumps(parsed_filters) if parsed_filters else None
+	)
 
 
 def _get_booking_resources(parsed_filters: list) -> list[dict]:
@@ -148,9 +151,12 @@ def _get_booking_resources(parsed_filters: list) -> list[dict]:
 	resources = frappe.get_all(
 		"Booking Resource",
 		filters=resource_filters,
-		fields=["name as id", "label as title", "route"],
+		fields=["name as id", "label as title", "route", "item"],
 		order_by="label",
 	)
+	resources = multicompany.filter_resources(resources)
+	for r in resources:
+		r.pop("item", None)
 
 	# First price row's UOM is the default (per Booking Resource doctype convention)
 	if resources:
@@ -230,9 +236,7 @@ def _iter_custom_fields(doc: ResourceBooking) -> Iterable[dict]:
 
 
 @frappe.whitelist(allow_guest=True)
-def get_availabilities_for_cart(
-	resource: str, start: str, end: str, uom: str | None = None
-) -> list[dict]:
+def get_availabilities_for_cart(resource: str, start: str, end: str, uom: str | None = None) -> list[dict]:
 	from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
 
 	resource_doc: frappe._dict | None = frappe.db.get_value(

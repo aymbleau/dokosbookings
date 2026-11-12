@@ -4,6 +4,7 @@ import { formatCurrency } from "@/composables/format";
 import { makePlaceOrderRes, makeUpdateCartRes, useCart, useCartLoading } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BHeader, BLayout, BLayoutPage, BButton } from "@/dokos-ui";
+import BCartDroppedItemsNotice from "@/components/cart/BCartDroppedItemsNotice.vue";
 
 const cart = useCart();
 const loading = useCartLoading();
@@ -38,6 +39,7 @@ async function placeOrder() {
   <BLayout>
     <BHeader title="Panier" />
     <BLayoutPage>
+      <BCartDroppedItemsNotice class="mb-4" />
       <div v-if="loading && !cart" class="opacity-70">Chargement…</div>
 
       <div v-else-if="isEmpty" class="opacity-70">

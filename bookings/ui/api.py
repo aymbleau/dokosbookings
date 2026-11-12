@@ -63,7 +63,7 @@ from bookings.ui.api_handlers.orgs import get_my_customers
 from bookings.ui.api_handlers.payment import delete_payment_method, get_payment_url, list_payment_methods
 from bookings.ui.api_handlers.resource import get_resource, get_schedule, list_resources
 from bookings.ui.api_handlers.resource_group import get_resource_group, list_resource_groups
-from bookings.ui.api_handlers.settings import get_all_settings
+from bookings.ui.api_handlers.settings import get_all_settings, select_venue
 from bookings.ui.api_handlers.shopping_cart import get_cart
 from bookings.ui.api_handlers.social import list_published_profiles
 from bookings.ui.api_handlers.user import list_my_badges
