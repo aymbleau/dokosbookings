@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.doctype.event.event import Event
 from frappe.model.document import Document
-from frappe.utils import cint, now_datetime, time_diff_in_minutes
+from frappe.utils import cint, is_desk, now_datetime, time_diff_in_minutes
 
 if TYPE_CHECKING:
 	from frappe.core.doctype.file.file import File
@@ -45,6 +45,25 @@ class RegistrationClosed(frappe.ValidationError):
 		)
 
 
+class PaidRegistrationFormNotSupported(frappe.ValidationError):
+	@classmethod
+	def throw(cls, web_form: str):
+		frappe.throw(
+			_(
+				"The web form {0} accepts payments. Paid registration through a web form is no longer supported for events: set a Registration Item instead."
+			).format(frappe.bold(web_form)),
+			cls,
+			title=_("Not supported"),
+		)
+
+
+def is_paid_registration_form(web_form: str | None) -> bool:
+	"""Whether this Web Form charges the visitor (« Accept Payment », added by the payments app)."""
+	if not web_form:
+		return False
+	return bool(frappe.get_cached_doc("Web Form", web_form).get("accept_payment"))
+
+
 def get_registration_cutoff(event: "DokosEvent | dict | str") -> int:
 	"""Registration cutoff in seconds: Event-level override if set, else the Booking Settings default."""
 	if isinstance(event, dict | Document):
@@ -68,7 +87,23 @@ class DokosEvent(Event):
 		super().validate()
 		self.validate_remaining_capacity()
 		self.validate_image_is_public()
+		self.validate_registration_form()
 		self.clear_amount_if_no_webform()
+
+	def validate_registration_form(self):
+		if not is_paid_registration_form(self.registration_form):
+			return
+		if self.is_new() or self.has_value_changed("registration_form"):
+			PaidRegistrationFormNotSupported.throw(self.registration_form)
+		if is_desk():
+			# Events set up before the change keep working: warn, do not block their edition
+			frappe.msgprint(
+				_(
+					"The web form {0} accepts payments. Paid registration through a web form is no longer supported for events: set a Registration Item instead."
+				).format(frappe.bold(self.registration_form)),
+				indicator="orange",
+				alert=True,
+			)
 
 	def validate_image_is_public(self):
 		if str(self.image or "").startswith("/private/"):

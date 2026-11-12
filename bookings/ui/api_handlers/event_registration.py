@@ -215,7 +215,11 @@ def _get_info(event_id: str) -> _Info:
 			fields.append(_get_field_from_df(df))
 
 		if web_form.get("accept_payment"):
-			frappe.throw("Not compatible with new event regitration flow")
+			frappe.throw(
+				_(
+					"Online registration is not available for this event. Please contact the organizer to register."
+				)
+			)
 
 	existing_fieldnames = set(map(itemgetter("fieldname"), fields))
 	missing_fieldnames = (fn for fn in required_fieldnames if fn not in existing_fieldnames)
