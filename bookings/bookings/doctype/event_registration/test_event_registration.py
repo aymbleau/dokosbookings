@@ -12,6 +12,8 @@ from bookings.bookings.doctype.event_registration.event.event import (
 )
 from bookings.bookings.doctype.event_registration.event_registration import (
 	DuplicateRegistrationEmail,
+	PaymentAmountMismatch,
+	RegistrationNotAllowed,
 	cancel_registration,
 	register_to_event,
 )
@@ -547,3 +549,83 @@ class TestEventRegistration(BookingsTestSuite):
 			event.registration_form = "event-registration-form"
 			with self.assertRaises(PaidRegistrationFormNotSupported):
 				event.save(ignore_permissions=True)
+
+	def _new_website_registration(self, event, session_user="Guest", **values):
+		"""Insert a registration as a website visitor, as the web form does."""
+		reg = frappe.get_doc(
+			{
+				"doctype": "Event Registration",
+				"event": event.name,
+				"company": TEST_COMPANY,
+				"first_name": "Web",
+				"last_name": "Visitor",
+				"email": f"web-{frappe.generate_hash(length=6)}@test.example",
+				**values,
+			}
+		)
+		frappe.set_user(session_user)
+		try:
+			reg.insert(ignore_permissions=True)
+		finally:
+			frappe.set_user("Administrator")
+		return reg
+
+	def _make_website_user(self):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": f"web-user-{frappe.generate_hash(length=6)}@test.example",
+					"first_name": "Web",
+					"user_type": "Website User",
+					"send_welcome_email": 0,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+
+	def test_guest_cannot_register_to_unpublished_event(self):
+		event = self._create_test_event(published=0)
+		with self.assertRaises(RegistrationNotAllowed):
+			self._new_website_registration(event)
+
+	def test_website_user_cannot_register_when_registrations_are_closed(self):
+		event = self._create_test_event(allow_registrations=0)
+		with self.assertRaises(RegistrationNotAllowed):
+			self._new_website_registration(event, session_user=self._make_website_user())
+
+	def test_desk_user_can_register_to_unpublished_event(self):
+		event = self._create_test_event(published=0)
+		reg = self._make_registration(event)
+		self.assertTrue(reg.name)
+
+	def test_website_values_for_server_fields_are_ignored(self):
+		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
+		customer = frappe.db.get_value("Customer", {}, "name")
+		reg = self._new_website_registration(
+			event, amount=1, customer=customer, payment_status="Paid", user="Administrator", attended=1
+		)
+		self.assertEqual(reg.amount, 30)
+		self.assertFalse(reg.customer)
+		self.assertFalse(reg.user)
+		self.assertFalse(reg.payment_status)
+		self.assertFalse(reg.attended)
+
+	def test_payment_webform_must_charge_the_invoiced_amount(self):
+		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
+		reg = self._make_registration(event, qty=2)
+		reg.flags.in_payment_webform = True
+
+		class _WebForm:
+			def __init__(self, amount):
+				self.amount = amount
+
+			def get_amount(self, doc):
+				return self.amount
+
+		with self.assertRaises(PaymentAmountMismatch):
+			reg.on_webform_save(_WebForm(30))
+
+		reg.on_webform_save(_WebForm(60))
+		self.assertEqual(reg.payment_status, "Unpaid")
