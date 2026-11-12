@@ -29,6 +29,8 @@ V5_ONLY_MSGIDS = (
 	"When unchecked, only logged-in users can see the organizational chart",
 	"Booked Places",
 	"Each unit of the line quantity books one place on the resource",
+	"Show only for the following companies",
+	"Venue Management",
 )
 
 

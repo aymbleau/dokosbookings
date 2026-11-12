@@ -7271,3 +7271,29 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#. Label of the only_companies (Table MultiSelect) custom field in Item Group
+#: bookings/bookings/doctype/booking_settings/booking_settings.py
+msgid "Show only for the following companies"
+msgstr "Afficher uniquement pour les sociétés suivantes"
+
+#. Label of the venue_section / venue_management_section (Section Break) custom fields
+#: bookings/install.py
+msgid "Venue Management"
+msgstr "Gestion du lieu"
+
+#. Label of the booked_places (Int) custom field in Subscription Plan Detail
+#: bookings/install.py
+msgid "Booked Places"
+msgstr "Places réservées"
+
+#. Description of the booked_places (Int) custom field in Subscription Plan
+#. Detail
+#: bookings/install.py
+msgid "Each unit of the line quantity books one place on the resource"
+msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
+
+#. Name of a Custom HTML Block
+#: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
+msgid "Contract Occupancy Snapshot"
+msgstr "Aperçu de l'occupation par contrat"
