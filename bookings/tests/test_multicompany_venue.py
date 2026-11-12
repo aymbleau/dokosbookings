@@ -13,7 +13,11 @@ from bookings.bookings.utils import multicompany
 from bookings.tests.test_multicompany import with_cookies
 from bookings.tests.utils import BookingsTestSuite
 from bookings.ui.api_handlers.resource import _get_resources
-from bookings.ui.api_handlers.resource_group import get_resource_group, list_resource_groups
+from bookings.ui.api_handlers.resource_group import (
+	_filter_groups_for_company,
+	get_resource_group,
+	list_resource_groups,
+)
 
 COMPANY_A = "_Test Company"
 COMPANY_B = "_Test Company 3"
@@ -140,6 +144,15 @@ class TestMulticompanyVenue(BookingsTestSuite):
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: COMPANY_B})
 	def test_catalogue_is_filtered_by_company(self):
 		self.assertEqual(self.resource_items(), {self.item_untagged, self.item_b})
+
+		groups = [frappe._dict(name=name) for name in (self.group_untagged, self.group_a)]
+		counts = {g.name: g.n_resources for g in _filter_groups_for_company(groups, COMPANY_B)}
+		self.assertEqual(counts, {self.group_untagged: 2})
+
+	@with_cookies({MULTICOMPANY_COOKIE_NAME: COMPANY_B})
+	def test_item_group_pages_are_filtered_by_company(self):
+		if not frappe.db.has_column("Item Group", "route"):
+			self.skipTest("Item Group website fields come from webshop")
 
 		groups = {g.name: g.n_resources for g in list_resource_groups()}
 		self.assertNotIn(self.group_a, groups)
