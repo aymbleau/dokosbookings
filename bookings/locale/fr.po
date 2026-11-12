@@ -2119,6 +2119,14 @@ msgstr "Créez un client qui réservera des ressources ou souscrira à des contr
 msgid "Create a quotation"
 msgstr "Créer un devis"
 
+#: bookings/patches/create_registration_items_for_paid_event_forms.py
+msgid "Registration Item {0} set by the migration of the paid registration web form {1}."
+msgstr "Article de facturation {0} renseigné par la migration du formulaire web d'inscription payante {1}."
+
+#: bookings/patches/create_registration_items_for_paid_event_forms.py
+msgid "Registration to the event {0}"
+msgstr "Inscription à l'événement {0}"
+
 #. Title of an Onboarding Step
 #: bookings/bookings/onboarding_step/create_a_venue/create_a_venue.json:20
 msgid "Create a venue"
