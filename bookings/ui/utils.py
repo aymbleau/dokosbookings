@@ -13,6 +13,7 @@ from bookings.bookings.shopping_cart.cart import _get_cart_quotation, get_party
 from bookings.bookings.shopping_cart.settings import (
 	get_shopping_cart_settings as _get_shopping_cart_settings,
 )
+from bookings.bookings.utils.multicompany import pop_dropped_items
 from bookings.ui.types import item_info_t, option_t
 
 if TYPE_CHECKING:
@@ -61,6 +62,8 @@ def ui_get_cart():
 	cart = _get_cart_quotation(party=party)
 	for item in cart.get("items", []):
 		item.uom = frappe._(item.uom or "")
+	# Lines removed because they do not belong to the company of the selected venue.
+	cart.set_onload("dropped_items", pop_dropped_items())
 	return cart
 
 

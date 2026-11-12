@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
+import { ensureSettings, needsVenue } from "@/composables/settings";
 
 export const REDIRECT_PAGE = "/login?redirect-to=/bookings-ui";
 
@@ -12,6 +13,8 @@ declare module "vue-router" {
     public?: boolean;
     onSuccessRoute?: string;
     parent?: string;
+    // Multi-company mode: a venue must be chosen first (it sets the invoicing company).
+    venue?: boolean;
   }
 }
 
@@ -19,29 +22,34 @@ const routes = [
   {
     path: "",
     name: "Home",
+    meta: { venue: true },
     component: () => import("@/pages/home.vue"),
   },
   {
     path: "/resources",
     alias: "/resource",
     name: "Resources",
+    meta: { venue: true },
     component: () => import("@/pages/resource/resources-all.vue"),
   },
   {
     path: "/categories",
     alias: "/category",
     name: "Categories",
+    meta: { venue: true },
     component: () => import("@/pages/resource/categories.vue"),
   },
   {
     path: "/category/:categoryId",
     name: "Category",
+    meta: { venue: true },
     props: true,
     component: () => import("@/pages/resource/category.vue"),
   },
   {
     path: "/resource/:resourceId",
     name: "Resource",
+    meta: { venue: true },
     props: true,
     component: () => import("@/pages/resource/resource.vue"),
   },
@@ -60,12 +68,14 @@ const routes = [
   {
     path: "/book",
     name: "Book",
+    meta: { venue: true },
     props: (route) => ({ u: route.query.u, r: route.query.r, d: route.query.d }),
     component: () => import("@/pages/resource/book.vue"),
   },
   {
     path: "/cart",
     name: "Cart",
+    meta: { venue: true },
     component: () => import("@/pages/cart.vue"),
   },
   {
@@ -106,6 +116,7 @@ const routes = [
   {
     path: "/event-register/:eventId",
     name: "EventRegister",
+    meta: { venue: true },
     props: true,
     component: () => import("@/pages/events/event-register.vue"),
   },
@@ -117,11 +128,13 @@ const routes = [
   {
     path: "/credits",
     name: "CreditsHome",
+    meta: { venue: true },
     component: () => import("@/pages/credits/credits-home.vue"),
   },
   {
     path: "/credit-type/:id",
     name: "CreditType",
+    meta: { venue: true },
     props: (route) => ({ id: route.params.id }),
     component: () => import("@/pages/credits/credit-type.vue"),
   },
@@ -240,6 +253,11 @@ const routes = [
     component: () => import("@/pages/creation-guides/creation-guide.vue"),
   },
   {
+    path: "/venue",
+    name: "Venue",
+    component: () => import("@/pages/venue.vue"),
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "404",
     component: () => import("@/pages/404.vue"),
@@ -249,4 +267,12 @@ const routes = [
 export const router = createRouter({
   history: createWebHistory("/bookings-ui/"),
   routes,
+});
+
+router.beforeEach(async (to) => {
+  if (!to.meta.venue) return;
+  const settings = await ensureSettings().catch(() => null);
+  if (needsVenue(settings)) {
+    return { name: "Venue", query: { redirect: to.fullPath } };
+  }
 });

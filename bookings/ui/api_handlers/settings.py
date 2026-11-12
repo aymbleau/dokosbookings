@@ -4,6 +4,7 @@ import frappe
 import frappe.permissions
 from frappe.utils import get_start_of_week_index
 
+from bookings.bookings.utils import multicompany
 from bookings.ui.utils import pick
 
 
@@ -82,6 +83,8 @@ def get_bookings_portal_settings():
 
 	out["blog_title"] = frappe.get_single_value("Blog Settings", "blog_title") or "Blog"
 
+	out["multicompany"] = multicompany.get_portal_context()
+
 	return out
 
 
@@ -95,6 +98,13 @@ def get_all_settings():
 		"booking_settings": get_booking_settings(),
 		"enabled_features": get_enabled_features(),
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def select_venue(venue: str):
+	"""Choose the venue, and so the company that invoices the bookings (stored in cookies)."""
+	multicompany.select_venue(venue)
+	return get_all_settings()
 
 
 def _can_read_doctype(doctype: str):

@@ -45,25 +45,20 @@ class BookingQuotation(Quotation):
 		if self.order_type != "Shopping Cart" or not frappe.db.exists("DocType", "Booking Settings"):
 			return
 
-		booking_settings = frappe.get_cached_doc("Booking Settings")
-		if not booking_settings.enable_multi_companies:
+		from bookings.bookings.utils.multicompany import (
+			get_visible_names,
+			is_enabled,
+			remember_dropped_items,
+		)
+
+		if not is_enabled():
 			return
 
-		filter_mc = booking_settings.multicompany_get_item_filter_for_company(self.company)
-		if not filter_mc:
-			return
-
+		# Items without company tags are available for every company.
+		visible = get_visible_names("Item", [item.item_code for item in self.items], self.company)
 		kept_items, deleted_items = [], []
 		for item in self.items:
-			has_compatible_item = frappe.get_all(
-				"Item",
-				limit=1,
-				filters=[
-					["item_code", "=", item.item_code],
-					filter_mc,
-				],
-			)
-			if has_compatible_item:
+			if item.item_code in visible:
 				kept_items.append(item)
 			else:
 				if item.resource_booking:
@@ -81,8 +76,12 @@ class BookingQuotation(Quotation):
 				frappe.MandatoryError,
 			)
 		if deleted_items:
+			names = [item.item_name or item.item_code for item in deleted_items]
+			remember_dropped_items(names)
 			frappe.msgprint(
-				_("This item cannot be added to this shopping cart. Please select another company.")
+				_("These items are not available for {0} and were removed from the cart: {1}").format(
+					self.company, ", ".join(names)
+				)
 			)
 
 	def on_cancel(self):

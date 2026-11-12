@@ -21,6 +21,7 @@ _WEEKDAY_NAME_TO_PY = {
 from bookings.bookings.doctype.booking_badge.booking_badge import get_user_badges
 from bookings.bookings.doctype.booking_resource.booking_resource import BookingResource
 from bookings.bookings.shopping_cart.cart import get_party, update_cart
+from bookings.bookings.utils import multicompany
 from bookings.ui.utils import normalize_utc_to_system
 
 if TYPE_CHECKING:
@@ -72,6 +73,8 @@ def book_new_slot(
 
 		if not resource.published:
 			frappe.throw(frappe._("Not Published"))
+
+		multicompany.validate_resource_for_company(resource)
 
 		check_badges(resource.name)
 

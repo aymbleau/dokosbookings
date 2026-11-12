@@ -2,6 +2,7 @@
 import { formatCurrency } from "@/composables/format";
 import { makeUpdateCartRes, useCart } from "@/composables/useCart";
 import { BButton } from "@/dokos-ui";
+import BCartDroppedItemsNotice from "./BCartDroppedItemsNotice.vue";
 
 const cart = useCart();
 
@@ -19,6 +20,7 @@ async function removeItem(it: any) {
 </script>
 
 <template>
+  <BCartDroppedItemsNotice class="mb-2" />
   <ul>
     <li class="flex items-center" v-for="it in cart.items">
       <span>

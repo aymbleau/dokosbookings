@@ -5,6 +5,7 @@ from frappe import _
 
 from bookings import __version__
 from bookings.bookings.shopping_cart.cart import get_party
+from bookings.bookings.utils.multicompany import read_request_venue
 
 no_cache = 1
 
@@ -14,6 +15,9 @@ def get_context(context):
 	context.bookings_version = __version__
 	context.site_name = frappe.local.site
 	context.favicon = get_favicon()
+
+	# For guests too: `?venue=` / `?selected_company=` choose the company that invoices.
+	read_request_venue()
 
 	if frappe.session.user != "Guest":
 		context.csrf_token = frappe.sessions.get_csrf_token()
