@@ -7386,3 +7386,27 @@ msgstr "Cet événement n'est pas ouvert aux inscriptions."
 #: bookings/bookings/doctype/event_registration/event_registration.py
 msgid "The amount to pay ({0}) is not the amount of the registration ({1}). Please contact the organizer."
 msgstr "Le montant à payer ({0}) ne correspond pas au montant de l'inscription ({1}). Veuillez contacter l'organisateur."
+
+#: bookings/public/js/event.js
+msgid "{0} resource·s booked"
+msgstr "{0} ressource·s réservée·s"
+
+#: bookings/public/js/event.js
+msgid "Booked resources"
+msgstr "Ressources réservées"
+
+#: bookings/public/js/event.js
+msgid "Resources not booked"
+msgstr "Ressources non réservées"
+
+#: bookings/public/js/event.js
+msgid "Some resources were not booked"
+msgstr "Certaines ressources n'ont pas été réservées"
+
+#: bookings/public/js/event.js
+msgid "No resource was booked"
+msgstr "Aucune ressource n'a été réservée"
+
+#: bookings/public/js/event.js
+msgid "Unknown error"
+msgstr "Erreur inconnue"
