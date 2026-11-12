@@ -7349,3 +7349,15 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
+
+#. Label of the cart_authorized_modes_of_payment (Table MultiSelect) field in
+#. DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Authorized Modes of Payment"
+msgstr "Modes de paiement autorisés"
+
+#. Label of the cart_modes_of_payment_section (Section Break) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Modes of Payment"
+msgstr "Modes de paiement"

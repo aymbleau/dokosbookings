@@ -99,7 +99,9 @@
   "cart_allow_items_not_in_stock",
   "cart_show_price",
   "cart_save_quotations_as_draft",
-  "cart_price_display_suffix"
+  "cart_price_display_suffix",
+  "cart_modes_of_payment_section",
+  "cart_authorized_modes_of_payment"
  ],
  "fields": [
   {
@@ -689,12 +691,25 @@
    "fieldname": "cart_price_display_suffix",
    "fieldtype": "Data",
    "label": "Price Display Suffix"
+  },
+  {
+   "depends_on": "eval:doc.cart_enabled && doc.cart_enable_checkout && !doc.cart_no_payment_gateway",
+   "fieldname": "cart_modes_of_payment_section",
+   "fieldtype": "Section Break",
+   "label": "Modes of Payment"
+  },
+  {
+   "fieldname": "cart_authorized_modes_of_payment",
+   "fieldtype": "Table MultiSelect",
+   "label": "Authorized Modes of Payment",
+   "mandatory_depends_on": "eval:doc.cart_enabled && doc.cart_enable_checkout && !doc.cart_no_payment_gateway",
+   "options": "Modes of Payment"
   }
  ],
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-04 12:00:00.000000",
+ "modified": "2026-11-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
