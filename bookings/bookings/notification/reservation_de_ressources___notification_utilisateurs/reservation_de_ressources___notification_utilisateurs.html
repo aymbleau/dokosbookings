@@ -4,7 +4,7 @@
 
 <p>{{ _("Please find the details below.") }}</p>
 <div>
-    {% for item in doc.items %}
+    {% for item in doc.get("items") %}
         {% if item.resource_booking %}
         {% set booking = frappe.get_doc("Resource Booking", item.resource_booking) %}
         <div>{{ booking.booking_resource }}</div>

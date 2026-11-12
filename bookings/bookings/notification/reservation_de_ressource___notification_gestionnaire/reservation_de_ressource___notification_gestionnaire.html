@@ -4,7 +4,7 @@
 <p>{{ _("The following resources have been booked by") }} {{ user.full_name }} {% if doc.customer != user.full_name%}({{ doc.customer_name }}){% endif %}:</p>
 
 <div>
-    {% for item in doc.items %}
+    {% for item in doc.get("items") %}
         {% if item.resource_booking %}
         {% set booking = frappe.get_doc("Resource Booking", item.resource_booking) %}
         <div>{{ booking.booking_resource }}</div>
