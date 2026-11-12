@@ -10,6 +10,7 @@ from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, now
 
 from bookings.bookings.doctype.event_registration.event.event import (
 	PaidRegistrationFormNotSupported,
+	get_event_registration_price,
 	get_registrant_emails,
 )
 from bookings.bookings.doctype.event_registration.event_registration import (
@@ -17,7 +18,7 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 	cancel_registration,
 	register_to_event,
 )
-from bookings.bookings.utils.pricing import get_item_price_details
+from bookings.bookings.utils.pricing import RegistrationPrice, get_item_price_details
 from bookings.tests.utils import BookingsTestSuite
 
 TEST_COMPANY = "Mappemonde"
@@ -92,6 +93,20 @@ class TestEventRegistration(BookingsTestSuite):
 	def _create_item_with_price(self, rate, price_list=None):
 		"""Create a sales Item with an Item Price of `rate` in `price_list`. Returns the item_code."""
 		price_list = price_list or self._ensure_price_list()
+		item_code = self._create_item()
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item_code,
+				"price_list": price_list,
+				"selling": 1,
+				"price_list_rate": rate,
+			}
+		).insert(ignore_permissions=True)
+		return item_code
+
+	def _create_item(self):
+		"""Create a sales Item without price. Returns the item_code."""
 		item = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -100,15 +115,6 @@ class TestEventRegistration(BookingsTestSuite):
 				"stock_uom": "Unit",
 				"is_stock_item": 0,
 				"is_sales_item": 1,
-			}
-		).insert(ignore_permissions=True)
-		frappe.get_doc(
-			{
-				"doctype": "Item Price",
-				"item_code": item.name,
-				"price_list": price_list,
-				"selling": 1,
-				"price_list_rate": rate,
 			}
 		).insert(ignore_permissions=True)
 		return item.name
@@ -230,6 +236,55 @@ class TestEventRegistration(BookingsTestSuite):
 
 		reg = self._make_registration(event)
 		self.assertEqual(reg.get_payment_amount(), 75)
+
+	def test_registration_price_reads_item_price(self):
+		# Paid events bill an Item: registration_amount is reset to 0, the price comes from the Item.
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(60)
+		event = self._create_test_event(registration_item_code=item_code)
+		self.assertEqual(event.registration_amount, 0)
+
+		price = event.get_registration_price()
+		self.assertEqual(price.item_code, item_code)
+		self.assertEqual(price.rate, 60)
+		self.assertEqual(price.currency, "EUR")
+		self.assertFalse(price.is_free)
+
+	def test_registration_price_falls_back_to_flat_amount(self):
+		self._ensure_price_list()
+		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
+		self.assertEqual(event.get_registration_price().rate, 30)
+
+		# An Item without price falls back to the flat amount too.
+		unpriced_event = self._create_test_event(
+			registration_form="event-registration-form",
+			registration_amount=25,
+			registration_item_code=self._create_item(),
+		)
+		self.assertEqual(unpriced_event.get_registration_price().rate, 25)
+
+	def test_registration_price_of_free_event(self):
+		self._ensure_price_list()
+		price = self._create_test_event().get_registration_price()
+		self.assertIsNone(price.item_code)
+		self.assertEqual(price.rate, 0)
+		self.assertTrue(price.is_free)
+
+	def test_registration_price_uses_company_currency_without_item(self):
+		price = RegistrationPrice(flat_amount=10, company=TEST_COMPANY)
+		self.assertEqual(price.rate, 10)
+		self.assertEqual(price.currency, frappe.get_cached_value("Company", TEST_COMPANY, "default_currency"))
+
+	def test_event_card_price_equals_charge(self):
+		self._ensure_price_list()
+		item_code = self._create_item_with_price(42)
+		event = self._create_test_event(registration_item_code=item_code)
+		reg = self._make_registration(event, qty=2)
+
+		displayed = get_event_registration_price(event.name)
+		self.assertEqual(displayed.rate, 42)
+		self.assertEqual(displayed.rate, reg.get_payment_amount())
+		self.assertEqual(displayed.currency, reg.get_invoicing_details().currency)
 
 	def test_display_equals_charge(self):
 		self._ensure_price_list()
