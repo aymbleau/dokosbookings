@@ -7378,3 +7378,11 @@ msgstr "L'inscription en ligne n'est pas disponible pour cet événement. Veuill
 #: bookings/bookings/custom/event.json
 msgid "Free registrations only. For paid registrations, set a Registration Item."
 msgstr "Inscriptions gratuites uniquement. Pour les inscriptions payantes, renseignez un « Article de facturation »."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py
+msgid "This event is not open to registrations."
+msgstr "Cet événement n'est pas ouvert aux inscriptions."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py
+msgid "The amount to pay ({0}) is not the amount of the registration ({1}). Please contact the organizer."
+msgstr "Le montant à payer ({0}) ne correspond pas au montant de l'inscription ({1}). Veuillez contacter l'organisateur."

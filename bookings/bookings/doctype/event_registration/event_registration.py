@@ -53,6 +53,27 @@ class DuplicateRegistrationEmail(DuplicateRegistration):
 		frappe.throw(_("A registration with the same email address already exists."), cls)
 
 
+class RegistrationNotAllowed(frappe.ValidationError):
+	"""Raised when a website visitor registers to an event that is not open to their registration."""
+
+	@classmethod
+	def throw(cls):
+		frappe.throw(_("This event is not open to registrations."), cls)
+
+
+class PaymentAmountMismatch(frappe.ValidationError):
+	"""Raised when a payment Web Form would charge another amount than the one invoiced."""
+
+	@classmethod
+	def throw(cls, charged, expected):
+		frappe.throw(
+			_(
+				"The amount to pay ({0}) is not the amount of the registration ({1}). Please contact the organizer."
+			).format(charged, expected),
+			cls,
+		)
+
+
 class CannotDeletePaidRegistration(frappe.ValidationError):
 	@classmethod
 	def throw(cls, registration: "EventRegistration"):
@@ -96,6 +117,10 @@ class EventRegistration(Document):
 		if cint(self.qty) < 1:
 			self.qty = 1
 
+		if self.is_new() and not self.is_registered_by_staff():
+			self.validate_event_accepts_website_registrations()
+			self.reset_server_fields()
+
 		self.amount = self.get_payment_amount()
 		self.validate_duplicates()
 		self.validate_available_capacity_of_event()
@@ -116,6 +141,32 @@ class EventRegistration(Document):
 	def on_trash(self):
 		if self.amount and self.payment_status == "Paid" and self.docstatus != 2:
 			CannotDeletePaidRegistration.throw(self)
+
+	def is_registered_by_staff(self) -> bool:
+		"""Desk users who may manage registrations can register anybody to any event."""
+		user = frappe.session.user
+		if user == "Guest" or frappe.get_cached_value("User", user, "user_type") != "System User":
+			return False
+		return frappe.has_permission("Event Registration", "create", user=user)
+
+	def validate_event_accepts_website_registrations(self):
+		"""Apply to every website path (web form, portal) the rules of `register_to_event`."""
+		event = self.event_doc
+		if not event.get("published") or not event.get("allow_registrations"):
+			RegistrationNotAllowed.throw()
+		if frappe.session.user == "Guest" and event.get("disable_guest_registration"):
+			RegistrationNotAllowed.throw()
+
+	def reset_server_fields(self):
+		"""A web form can list any field: never trust the values that the server sets itself."""
+		self.user = frappe.session.user if frappe.session.user != "Guest" else None
+		self.customer = None
+		self.payment_status = ""
+		self.reference_no = None
+		self.attended = 0
+		self.amount = flt(frappe.db.get_value("Event", self.event, "registration_amount"))
+		if self.meta.has_field("item_code"):
+			self.item_code = None
 
 	def validate_duplicates(self):
 		if self.allow_multiple_registrations_for_same_user():
@@ -289,10 +340,22 @@ class EventRegistration(Document):
 			self.set_company_from_cart_settings()
 
 		self.payment_status = "Unpaid"
-		if not self.flags.in_payment_webform:
+		if self.flags.in_payment_webform:
+			self.validate_webform_payment_amount(webform)
+		else:
 			# Free registration
 			self.payment_status = ""
 			self.submit()  # Automatically submit when created from a Web Form.
+
+	def validate_webform_payment_amount(self, webform):
+		"""The gateway charges the amount of the web form: it must be the amount that is invoiced."""
+		get_amount = getattr(webform, "get_amount", None)
+		if not get_amount:
+			return
+		charged = flt(get_amount(self))
+		expected = flt(cint(self.qty) * self.get_payment_amount())
+		if abs(charged - expected) >= 0.01:
+			PaymentAmountMismatch.throw(charged, expected)
 
 	def get_payment_amount(self) -> float:
 		"""This is a PURE function that returns the per-unit amount to be paid (INCLUDING taxes)
