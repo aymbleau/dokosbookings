@@ -7272,28 +7272,31 @@ msgstr "{0} : {1}"
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
 
-#. Label of the only_companies (Table MultiSelect) custom field in Item Group
-#: bookings/bookings/doctype/booking_settings/booking_settings.py
-msgid "Show only for the following companies"
-msgstr "Afficher uniquement pour les sociétés suivantes"
+#. Label of the cart_authorized_modes_of_payment (Table MultiSelect) field in
+#. DocType 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Authorized Modes of Payment"
+msgstr "Modes de paiement autorisés"
 
-#. Label of the venue_section / venue_management_section (Section Break) custom fields
-#: bookings/install.py
-msgid "Venue Management"
-msgstr "Gestion du lieu"
+#. Label of the cart_modes_of_payment_section (Section Break) field in DocType
+#. 'Booking Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Modes of Payment"
+msgstr "Modes de paiement"
 
-#. Label of the booked_places (Int) custom field in Subscription Plan Detail
-#: bookings/install.py
-msgid "Booked Places"
-msgstr "Places réservées"
+#: bookings/bookings/doctype/event_registration/event/event.py
+msgid "The web form {0} accepts payments. Paid registration through a web form is no longer supported for events: set a Registration Item instead."
+msgstr "Le formulaire web {0} accepte les paiements. L'inscription payante par formulaire web n'est plus prise en charge pour les événements : renseignez plutôt un « Article de facturation »."
 
-#. Description of the booked_places (Int) custom field in Subscription Plan
-#. Detail
-#: bookings/install.py
-msgid "Each unit of the line quantity books one place on the resource"
-msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
+#: bookings/bookings/doctype/event_registration/event/event.py
+msgid "Not supported"
+msgstr "Non pris en charge"
 
-#. Name of a Custom HTML Block
-#: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
-msgid "Contract Occupancy Snapshot"
-msgstr "Aperçu de l'occupation par contrat"
+#: bookings/ui/api_handlers/event_registration.py
+msgid "Online registration is not available for this event. Please contact the organizer to register."
+msgstr "L'inscription en ligne n'est pas disponible pour cet événement. Veuillez contacter l'organisateur pour vous inscrire."
+
+#. Description of the registration_form (Link) custom field in DocType 'Event'
+#: bookings/bookings/custom/event.json
+msgid "Free registrations only. For paid registrations, set a Registration Item."
+msgstr "Inscriptions gratuites uniquement. Pour les inscriptions payantes, renseignez un « Article de facturation »."
