@@ -144,6 +144,72 @@ def get_item_price_details(
 		return None
 
 
+@dataclass(frozen=True)
+class RegistrationPrice:
+	"""Per-unit price of an event registration.
+
+	The price is the selling rate of the billing Item, as the cart prices it. When there is no
+	Item, or the Item has no price, it falls back to the flat amount of the event.
+	The registration (invoice) and the public pages (event card, portal) use this class,
+	so the price shown is the price charged.
+	"""
+
+	item_code: str | None = None
+	item_details: frappe._dict | None = None
+	flat_amount: float = 0
+	company: str | None = None
+
+	@classmethod
+	def for_event(
+		cls,
+		event_item_code: str | None,
+		flat_amount: float | None = 0,
+		customer: str | None = None,
+		company: str | None = None,
+	) -> "RegistrationPrice":
+		"""Resolve the price of a registration to an event, without a registration document."""
+		from bookings.bookings.shopping_cart.settings import get_shopping_cart_settings
+
+		item_code = get_registration_item_code(event_item_code)
+		company = company or get_shopping_cart_settings().company
+		item_details = (
+			get_item_price_details(item_code, customer=customer, company=company) if item_code else None
+		)
+		return cls(item_code, item_details, flt(flat_amount), company)
+
+	@property
+	def from_item(self) -> bool:
+		return bool(self.item_details and self.item_details.rate)
+
+	@property
+	def rate(self) -> float:
+		return flt(self.item_details.rate) if self.from_item else flt(self.flat_amount)
+
+	@property
+	def currency(self) -> str | None:
+		"""Price-list currency of the Item, else the default currency of the company."""
+		if self.from_item and self.item_details.currency:
+			return self.item_details.currency
+		if self.company:
+			return frappe.get_cached_value("Company", self.company, "default_currency")
+		return None
+
+	@property
+	def is_free(self) -> bool:
+		return self.rate <= 0
+
+	def as_dict(self) -> frappe._dict:
+		return frappe._dict(item_code=self.item_code, rate=self.rate, currency=self.currency)
+
+
+def get_registration_item_code(event_item_code: str | None) -> str | None:
+	"""The Item that bills a registration: the Item of the event, else the Booking Settings default."""
+	item_code = event_item_code or frappe.get_cached_value(
+		"Booking Settings", "Booking Settings", "registration_item_code"
+	)
+	return str(item_code) if item_code else None
+
+
 def get_defaults(item: str):
 	return {
 		"customer": None,

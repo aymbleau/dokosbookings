@@ -12,6 +12,8 @@ from frappe.utils import cint, is_desk, now_datetime, time_diff_in_minutes
 if TYPE_CHECKING:
 	from frappe.core.doctype.file.file import File
 
+	from bookings.bookings.utils.pricing import RegistrationPrice
+
 
 class EventIsFull(frappe.ValidationError):
 	@classmethod
@@ -122,6 +124,23 @@ class DokosEvent(Event):
 		capacity_info = get_capacity_info(self)
 		if capacity_info["allow_registrations"] and capacity_info["overbooking"]:
 			EventIsOverbooked.throw_desk()
+
+	def get_registration_price(
+		self, customer: str | None = None, company: str | None = None
+	) -> "RegistrationPrice":
+		"""Per-unit price of a registration, as the cart charges it.
+
+		Paid events bill a Registration Item and have no `registration_amount`:
+		read the Item price, not only `registration_amount`.
+		"""
+		from bookings.bookings.utils.pricing import RegistrationPrice
+
+		return RegistrationPrice.for_event(
+			self.get("registration_item_code"),
+			self.get("registration_amount"),
+			customer=customer,
+			company=company,
+		)
 
 	def clear_amount_if_no_webform(self):
 		if not self.registration_form:
@@ -279,6 +298,15 @@ def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 		"limit": max_number_of_registrations or infinity,
 		"registration_closed": is_registration_closed(event_info["starts_on"], cutoff),
 	}
+
+
+def get_event_registration_price(event: str) -> frappe._dict:
+	"""Jinja method: public per-unit price of a registration to `event`.
+
+	Templates get documents as plain dicts, without the `DokosEvent` methods.
+	"""
+	doc: DokosEvent = frappe.get_cached_doc("Event", event)  # type: ignore
+	return doc.get_registration_price().as_dict()
 
 
 @frappe.whitelist()
