@@ -150,18 +150,6 @@ def pick(d: "dict | Document", ks: Iterable[str]):
 # 	return {r["item_code"]: r for r in res}  # type: ignore
 
 
-def ui_get_item_details(item_code: str, company: str | None = None, price_list: str | None = None):
-	from bookings.bookings.utils.pricing import get_item_price_details
-
-	if not company:
-		company = ui_get_company()
-
-	if not (party := ui_get_party()):
-		return None
-
-	return get_item_price_details(item_code, customer=party.name, company=company, price_list=price_list)
-
-
 @request_cache
 def ui_get_settings():
 	return frappe.get_cached_doc("Booking Settings")

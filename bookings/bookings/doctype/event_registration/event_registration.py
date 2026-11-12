@@ -3,6 +3,7 @@
 
 from contextlib import contextmanager
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 import frappe
 from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
@@ -10,6 +11,9 @@ from erpnext.utilities import webshop_app_import_guard
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, is_desk
+
+if TYPE_CHECKING:
+	from bookings.bookings.utils.pricing import RegistrationPrice
 
 
 @contextmanager
@@ -326,28 +330,32 @@ class EventRegistration(Document):
 		or legacy flat-amount events) it falls back to the `amount` field, which is fetched from
 		`Event.registration_amount` (or 0 for free events).
 		"""
-		details = self._item_price_details
-		rate = details.rate if details else None
-		if not rate:
-			rate = self.amount
-		return flt(rate)
+		return self._registration_price().rate
 
 	def get_item_code(self, throw: bool = True):
 		"""Returns the item_code of the Item used for the invoicing.
 		The Item is fetched, in order, from the Event Registration, Event, Booking Settings.
 		Returns None (or throws when `throw` is True) when no Item is configured.
 		"""
+		from bookings.bookings.utils.pricing import get_registration_item_code
+
 		if item_code := self.get("item_code", None):
 			return str(item_code)
-		elif item_code := frappe.get_cached_value("Event", self.event, "registration_item_code"):
-			return str(item_code)
-		elif item_code := frappe.get_cached_value(
-			"Booking Settings", "Booking Settings", "registration_item_code"
+		elif item_code := get_registration_item_code(
+			frappe.get_cached_value("Event", self.event, "registration_item_code")
 		):
-			return str(item_code)
+			return item_code
 		if throw:
 			frappe.throw(_("Item code not specified for Event Registration"))
 		return None
+
+	def _registration_price(self, company: str | None = None) -> "RegistrationPrice":
+		"""The flat amount is read on each call: `amount` may change, the Item price may not."""
+		from bookings.bookings.utils.pricing import RegistrationPrice
+
+		return RegistrationPrice(
+			self.get_item_code(throw=False), self._item_price_details, flt(self.amount), company
+		)
 
 	@cached_property
 	def _item_price_details(self):
@@ -442,12 +450,9 @@ class EventRegistration(Document):
 		# `rate` is per-unit (see get_payment_amount). When the price comes from an Item, invoice in
 		# the price-list currency so the charge matches the portal display; otherwise fall back to the
 		# company's default currency.
-		rate = self.get_payment_amount()
-		details = self._item_price_details
-		if details and details.rate and details.currency:
-			currency = details.currency
-		else:
-			currency = frappe.get_cached_value("Company", company, "default_currency")
+		price = self._registration_price(company)
+		rate = price.rate
+		currency = price.currency
 
 		return frappe._dict(
 			company=company,

@@ -92,10 +92,11 @@ importable_doctypes = ["Dashboard"]
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "bookings.utils.jinja_methods",
-# 	"filters": "bookings.utils.jinja_filters"
-# }
+jinja = {
+	"methods": [
+		"bookings.bookings.doctype.event_registration.event.event.get_event_registration_price",
+	],
+}
 
 # Installation
 # ------------
