@@ -8,7 +8,10 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
 
-from bookings.bookings.doctype.event_registration.event.event import get_registrant_emails
+from bookings.bookings.doctype.event_registration.event.event import (
+	PaidRegistrationFormNotSupported,
+	get_registrant_emails,
+)
 from bookings.bookings.doctype.event_registration.event_registration import (
 	DuplicateRegistrationEmail,
 	cancel_registration,
@@ -540,3 +543,29 @@ class TestEventRegistration(BookingsTestSuite):
 		event = self._create_test_event()
 		emails = get_registrant_emails(event.name)
 		self.assertEqual(emails, [])
+
+	def _paid_registration_forms(self, *web_forms):
+		return patch(
+			"bookings.bookings.doctype.event_registration.event.event.is_paid_registration_form",
+			side_effect=lambda web_form: web_form in web_forms,
+		)
+
+	def test_new_event_refuses_paid_registration_form(self):
+		with self._paid_registration_forms("event-registration-form"):
+			with self.assertRaises(PaidRegistrationFormNotSupported):
+				self._create_test_event(registration_form="event-registration-form")
+
+	def test_existing_event_with_paid_registration_form_can_still_be_saved(self):
+		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
+		with self._paid_registration_forms("event-registration-form"):
+			event.subject = f"{event.subject} (updated)"
+			event.save(ignore_permissions=True)
+		self.assertEqual(event.registration_form, "event-registration-form")
+		self.assertEqual(event.registration_amount, 30)
+
+	def test_existing_event_cannot_switch_to_paid_registration_form(self):
+		event = self._create_test_event()
+		with self._paid_registration_forms("event-registration-form"):
+			event.registration_form = "event-registration-form"
+			with self.assertRaises(PaidRegistrationFormNotSupported):
+				event.save(ignore_permissions=True)
