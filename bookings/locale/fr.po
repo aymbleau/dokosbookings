@@ -7361,3 +7361,20 @@ msgstr "Modes de paiement autorisés"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json
 msgid "Modes of Payment"
 msgstr "Modes de paiement"
+
+#: bookings/bookings/doctype/event_registration/event/event.py
+msgid "The web form {0} accepts payments. Paid registration through a web form is no longer supported for events: set a Registration Item instead."
+msgstr "Le formulaire web {0} accepte les paiements. L'inscription payante par formulaire web n'est plus prise en charge pour les événements : renseignez plutôt un « Article de facturation »."
+
+#: bookings/bookings/doctype/event_registration/event/event.py
+msgid "Not supported"
+msgstr "Non pris en charge"
+
+#: bookings/ui/api_handlers/event_registration.py
+msgid "Online registration is not available for this event. Please contact the organizer to register."
+msgstr "L'inscription en ligne n'est pas disponible pour cet événement. Veuillez contacter l'organisateur pour vous inscrire."
+
+#. Description of the registration_form (Link) custom field in DocType 'Event'
+#: bookings/bookings/custom/event.json
+msgid "Free registrations only. For paid registrations, set a Registration Item."
+msgstr "Inscriptions gratuites uniquement. Pour les inscriptions payantes, renseignez un « Article de facturation »."
