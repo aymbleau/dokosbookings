@@ -133,25 +133,71 @@ const resourceBookingDialog = (frm) => {
 	});
 };
 
-const bookResources = (frm, values) => {
-	const promises = [];
-	values.forEach((value) => {
-		promises.push(createResourceBooking(frm, value));
-	});
-
-	Promise.all(promises).then((r) => {
-		frm.refresh();
-	});
+const bookResources = async (frm, values) => {
+	// One failed booking must not stop the others, nor the form refresh.
+	const results = await Promise.allSettled(values.map((value) => createResourceBooking(frm, value)));
+	frm.refresh();
+	showBookingSummary(values, results);
 };
 
 const createResourceBooking = (frm, value) => {
-	return frappe.xcall("bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event", {
-		booking_resource: value,
-		start: frm.doc.starts_on,
-		end: frm.doc.ends_on,
-		status: "Not confirmed",
-		event: frm.doc.name,
-		all_day: frm.doc.all_day,
+	return new Promise((resolve, reject) => {
+		frappe.call({
+			method: "bookings.bookings.doctype.resource_booking.resource_booking.book_new_slot_from_event",
+			args: {
+				booking_resource: value,
+				start: frm.doc.starts_on,
+				end: frm.doc.ends_on,
+				status: "Not confirmed",
+				event: frm.doc.name,
+				all_day: frm.doc.all_day,
+			},
+			// The summary lists the errors: no separate dialog per resource.
+			silent: true,
+			callback: (r) => resolve(r.message),
+			error: (r) => reject(getServerMessages(r)),
+		});
+	});
+};
+
+const getServerMessages = (r) => {
+	try {
+		return JSON.parse(r?._server_messages || "[]")
+			.map((m) => JSON.parse(m).message)
+			.filter(Boolean)
+			.join("<br>");
+	} catch (e) {
+		return "";
+	}
+};
+
+const showBookingSummary = (values, results) => {
+	const booked = [];
+	const failed = [];
+	results.forEach((result, i) => {
+		const resource = frappe.utils.escape_html(values[i]);
+		if (result.status === "fulfilled") {
+			booked.push(`<li>${resource}</li>`);
+		} else {
+			const reason = result.reason || __("Unknown error");
+			failed.push(`<li>${resource}: ${reason}</li>`);
+		}
+	});
+
+	if (!failed.length) {
+		frappe.show_alert({ message: __("{0} resource·s booked", [booked.length]), indicator: "green" });
+		return;
+	}
+
+	const message = [];
+	if (booked.length) {
+		message.push(`<p>${__("Booked resources")}</p><ul>${booked.join("")}</ul>`);
+	}
+	message.push(`<p>${__("Resources not booked")}</p><ul>${failed.join("")}</ul>`);
+	frappe.msgprint({
+		title: booked.length ? __("Some resources were not booked") : __("No resource was booked"),
+		indicator: booked.length ? "orange" : "red",
+		message: message.join(""),
 	});
 };
 
