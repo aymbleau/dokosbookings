@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import datetime
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 import frappe
@@ -15,14 +16,13 @@ from frappe.utils.caching import redis_cache
 from frappe.utils.data import get_datetime
 
 from bookings.bookings.doctype.event_registration.event.event import get_capacity_info
-from bookings.bookings.utils.pricing import get_item_price_details
+from bookings.bookings.utils.pricing import RegistrationPrice, get_registration_item_code
 from bookings.ui.types import event_t
 from bookings.ui.utils import (
 	normalize_utc_to_system,
 	pick,
 	ui_get_company,
 	ui_get_event,
-	ui_get_item_details,
 	ui_get_party,
 )
 
@@ -72,6 +72,7 @@ def list_events(
 		},
 		field_map={
 			"registration_item_code": "registration_item_code",
+			"registration_amount": "registration_amount",
 			"visible_for": "visible_for",
 			"role": "role",
 			"_liked_by": "_liked_by",
@@ -82,8 +83,7 @@ def list_events(
 		ignore_permissions=True,  # Ignore field-level read permission
 	)  # type: ignore
 
-	item_codes = {str(e.registration_item_code) for e in events if e.registration_item_code}
-	item_infos = {item_code: ui_get_item_details(item_code) for item_code in item_codes}
+	prices = RegistrationPriceLookup()
 
 	my_roles = frappe.get_roles()
 
@@ -103,7 +103,7 @@ def list_events(
 				"image": str(event.image or ""),
 				"category_label": str(event.category or ""),
 				"venue_label": str(event.venue or ""),
-				"registration_item": item_infos.get(event.registration_item_code),
+				"registration_item": prices.get(event.registration_item_code, event.registration_amount),
 				"liked_by_me": frappe.session.user in get_liked_by(event),
 				"registered_by_me": event.name in registered_events,
 				"status": event.status,
@@ -111,6 +111,42 @@ def list_events(
 		)
 
 	return out
+
+
+class RegistrationPriceLookup:
+	"""Registration prices for the session party, as the cart charges them.
+
+	Guests get the default price of the shopping cart. Free events without a billing Item get None.
+	"""
+
+	def __init__(self):
+		self._prices: dict[tuple, dict | None] = {}
+
+	def get(self, item_code: str | None, registration_amount: float | None) -> dict | None:
+		key = (item_code, registration_amount)
+		if key not in self._prices:
+			self._prices[key] = self._resolve(item_code, registration_amount)
+		return self._prices[key]
+
+	def _resolve(self, item_code: str | None, registration_amount: float | None) -> dict | None:
+		item_code = get_registration_item_code(item_code)
+		# Only priced Items depend on the customer: free events must not require a party.
+		customer = self._customer if item_code else None
+		price = RegistrationPrice.for_event(
+			item_code, registration_amount, customer=customer, company=self._company
+		)
+		if not item_code and price.is_free:
+			return None
+		return price.as_dict()
+
+	@cached_property
+	def _customer(self) -> str | None:
+		party = ui_get_party()
+		return party.name if party else None
+
+	@cached_property
+	def _company(self) -> str | None:
+		return ui_get_company()
 
 
 def get_liked_by(event):
@@ -187,10 +223,10 @@ def get_event(id: str) -> event_t:
 	if grants_badge_type := doc.get("grants_badge_type"):
 		out["grants_badge"] = {"name": grants_badge_type}
 
-	if (party := ui_get_party()) and (item_code := doc.get("registration_item_code")):
-		out["registration_item"] = get_item_price_details(
-			item_code, customer=party.name, company=ui_get_company()
-		)
+	if price := RegistrationPriceLookup().get(
+		doc.get("registration_item_code"), doc.get("registration_amount")
+	):
+		out["registration_item"] = price
 
 	out["capacity_info"] = get_capacity_info(doc)  # type: ignore
 

@@ -102,13 +102,16 @@
 		</div>
 		{% endif %}
 
+		{# Paid events bill a Registration Item: registration_amount stays at 0 for them #}
+		{% set price = get_event_registration_price(event.name) %}
 		<div class="small">
-			{% if event.registration_amount %}
+			{% if price.rate > 0 %}
 				<div itemprop="offers" itemscope itemtype="http://schema.org/Offer">
-					<svg aria-label="{{ _('Price') |e }}" class="icon icon-sm"><use href="#icon-income"></use></svg>
-					<span itemprop="price">
-						{{ frappe.format(event.registration_amount, df=event.meta.get("fields", {"fieldname": "registration_amount"})[0]) }}
+					<svg role="img" aria-label="{{ _('Price') |e }}" class="icon icon-sm"><use href="#icon-income"></use></svg>
+					<span itemprop="price" content="{{ price.rate }}">
+						{{ frappe.utils.fmt_money(price.rate, currency=price.currency) }}
 					</span>
+					{% if price.currency %}<meta itemprop="priceCurrency" content="{{ price.currency |e }}">{% endif %}
 				</div>
 			{% else %}
 				{{ _("Free") }}
