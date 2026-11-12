@@ -7222,3 +7222,11 @@ msgstr "Places réservées"
 #: bookings/install.py
 msgid "Each unit of the line quantity books one place on the resource"
 msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ressource"
+
+#: bookings/bookings/doctype/event_registration/event_registration.py
+msgid "This event is not open to registrations."
+msgstr "Cet événement n'est pas ouvert aux inscriptions."
+
+#: bookings/bookings/doctype/event_registration/event_registration.py
+msgid "The amount to pay ({0}) is not the amount of the registration ({1}). Please contact the organizer."
+msgstr "Le montant à payer ({0}) ne correspond pas au montant de l'inscription ({1}). Veuillez contacter l'organisateur."
