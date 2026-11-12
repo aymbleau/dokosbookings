@@ -151,12 +151,13 @@ def _get_booking_resources(parsed_filters: list) -> list[dict]:
 	resources = frappe.get_all(
 		"Booking Resource",
 		filters=resource_filters,
-		fields=["name as id", "label as title", "route", "item"],
+		fields=["name as id", "label as title", "route", "item", "venue"],
 		order_by="label",
 	)
 	resources = multicompany.filter_resources(resources)
 	for r in resources:
 		r.pop("item", None)
+		r.pop("venue", None)
 
 	# First price row's UOM is the default (per Booking Resource doctype convention)
 	if resources:

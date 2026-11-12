@@ -44,15 +44,20 @@ class TestMulticompanyVenue(BookingsTestSuite):
 		self.addCleanup(self.settings_patch.stop)
 		self.reset_flags()
 
+		self.venue_a = self.make_venue("Venue A", COMPANY_A)
+		self.venue_a2 = self.make_venue("Venue A2", COMPANY_A)
+		self.venue_b = self.make_venue("Venue B", COMPANY_B)
+		self.venue_other = self.make_venue("Venue Other", COMPANY_NOT_ALLOWED)
+
 		self.group_untagged = self.make_item_group("Untagged")
 		self.group_a = self.make_item_group("A", [COMPANY_A])
+		self.group_venues = self.make_item_group("Venues")
 		self.item_untagged = self.make_item("Untagged", self.group_untagged)
 		self.item_a = self.make_item("A", self.group_a, [COMPANY_A])
 		self.item_b = self.make_item("B", self.group_untagged, [COMPANY_B])
-
-		self.venue_a = self.make_venue("Venue A", COMPANY_A)
-		self.venue_b = self.make_venue("Venue B", COMPANY_B)
-		self.venue_other = self.make_venue("Venue Other", COMPANY_NOT_ALLOWED)
+		# Resources linked to a venue: visible only at this venue once a venue is chosen.
+		self.item_at_a = self.make_item("At A", self.group_venues, venue=self.venue_a)
+		self.item_at_a2 = self.make_item("At A2", self.group_venues, venue=self.venue_a2)
 
 	def reset_flags(self):
 		frappe.flags.pop(MULTICOMPANY_FLAG_NAME, None)
@@ -85,7 +90,7 @@ class TestMulticompanyVenue(BookingsTestSuite):
 		self.tag("Item Group", name, companies)
 		return name
 
-	def make_item(self, suffix, item_group, companies=None):
+	def make_item(self, suffix, item_group, companies=None, venue=None):
 		item = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -105,6 +110,7 @@ class TestMulticompanyVenue(BookingsTestSuite):
 				"label": item.name,
 				"item": item.name,
 				"item_group": item_group,
+				"venue": venue,
 				"published": 1,
 				"simultaneous_bookings_allowed": 1,
 			}
@@ -130,6 +136,54 @@ class TestMulticompanyVenue(BookingsTestSuite):
 			self.item_a,
 			self.item_b,
 		}
+
+	def venue_resource_items(self):
+		return {r["item_code"] for r in _get_resources()["items"]} & {
+			self.item_untagged,
+			self.item_at_a,
+			self.item_at_a2,
+		}
+
+	def choose_venue(self, venue):
+		frappe.request.cookies[multicompany.VENUE_COOKIE_NAME] = venue
+		self.reset_flags()
+
+	@with_cookies({MULTICOMPANY_COOKIE_NAME: COMPANY_A})
+	def test_catalogue_is_filtered_by_venue(self):
+		self.choose_venue(self.venue_a)
+		self.assertEqual(self.venue_resource_items(), {self.item_untagged, self.item_at_a})
+
+		self.choose_venue(self.venue_a2)
+		self.assertEqual(self.venue_resource_items(), {self.item_untagged, self.item_at_a2})
+
+	@with_cookies({MULTICOMPANY_COOKIE_NAME: COMPANY_A})
+	def test_resources_with_a_venue_are_visible_without_a_chosen_venue(self):
+		self.choose_venue(None)
+		self.assertEqual(self.venue_resource_items(), {self.item_untagged, self.item_at_a, self.item_at_a2})
+
+	def test_resource_groups_count_only_resources_of_the_venue(self):
+		groups = [frappe._dict(name=self.group_venues)]
+		counts = {g.name: g.n_resources for g in _filter_groups_for_company(groups, COMPANY_A, self.venue_a)}
+		self.assertEqual(counts, {self.group_venues: 1})
+
+		groups = [frappe._dict(name=self.group_venues)]
+		counts = {g.name: g.n_resources for g in _filter_groups_for_company(groups, COMPANY_A)}
+		self.assertEqual(counts, {self.group_venues: 2})
+
+	@with_cookies({MULTICOMPANY_COOKIE_NAME: COMPANY_A})
+	def test_resource_of_another_venue_cannot_be_booked(self):
+		self.choose_venue(self.venue_a)
+		at_a = frappe.get_doc("Booking Resource", {"item": self.item_at_a})
+		at_a2 = frappe.get_doc("Booking Resource", {"item": self.item_at_a2})
+
+		multicompany.validate_resource_for_company(at_a)
+		self.assertRaises(frappe.ValidationError, multicompany.validate_resource_for_company, at_a2)
+
+		frappe.set_user("Guest")
+		from bookings.ui.api_handlers.resource import get_resource
+
+		self.assertRaises(frappe.DoesNotExistError, get_resource, at_a2.name)
+		self.assertEqual(get_resource(at_a.name)["name"], at_a.name)
 
 	def test_untagged_records_are_visible_for_every_company(self):
 		names = [self.item_untagged, self.item_a, self.item_b]

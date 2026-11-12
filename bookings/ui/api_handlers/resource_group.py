@@ -27,21 +27,22 @@ def list_resource_groups():
 	groups = query.run(as_dict=True)
 
 	if company := multicompany.get_catalogue_company():
-		groups = _filter_groups_for_company(groups, company)
+		groups = _filter_groups_for_company(groups, company, multicompany.get_current_venue())
 
 	return groups
 
 
-def _filter_groups_for_company(groups: list, company: str) -> list:
-	"""Keep the Item Groups visible for the company, and count only their visible resources."""
+def _filter_groups_for_company(groups: list, company: str, venue: str | None = None) -> list:
+	"""Keep the Item Groups visible for the company, and count only their resources visible for
+	the company and the venue."""
 	visible_groups = multicompany.get_visible_names("Item Group", [g.name for g in groups], company)
 	resources = frappe.get_all(
 		"Booking Resource",
 		filters={"published": 1, "item_group": ("in", list(visible_groups) or [""])},
-		fields=["item", "item_group"],
+		fields=["item", "item_group", "venue"],
 	)
 	counts = defaultdict(int)
-	for resource in multicompany.filter_resources(resources, company):
+	for resource in multicompany.filter_resources(resources, company, venue):
 		counts[resource.item_group] += 1
 
 	out = []

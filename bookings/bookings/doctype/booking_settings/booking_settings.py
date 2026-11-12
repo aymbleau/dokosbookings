@@ -279,22 +279,6 @@ class BookingSettings(Document):
 				if self.multicompany_is_company_allowed(company):
 					return company
 
-	def multicompany_get_item_filter(self):
-		NOT_ALLOWED = ["Booking Selected Company", "company", "=", ""]
-		if self.enable_multi_companies:
-			if company := self.multicompany_get_current_company():
-				return ["Booking Selected Company", "company", "=", company]
-			return NOT_ALLOWED
-		return None
-
-	def multicompany_get_item_filter_for_company(self, for_company=None):
-		NOT_ALLOWED = ["Booking Selected Company", "company", "=", ""]
-		if self.enable_multi_companies:
-			if self.multicompany_is_company_allowed(for_company):
-				return ["Booking Selected Company", "company", "=", for_company]
-			return NOT_ALLOWED
-		return None
-
 
 MULTICOMPANY_COOKIE_NAME = "company"
 MULTICOMPANY_FLAG_NAME = "multicompany_current_company"

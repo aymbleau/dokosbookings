@@ -233,15 +233,16 @@ def _get_resources(filters=None, limit=0):
 		query_filters["item_group"] = ("in", filters.get("item_groups"))
 
 	company = multicompany.get_catalogue_company()
+	venue = multicompany.get_current_venue()
 	resources = frappe.get_all(
 		"Booking Resource",
 		filters=query_filters,
-		fields=["name", "item"],
+		fields=["name", "item", "venue"],
 		order_by="label asc",
 		# Filter by company before applying the limit.
 		limit=None if company else (limit or None),
 	)
-	resources = multicompany.filter_resources(resources, company)
+	resources = multicompany.filter_resources(resources, company, venue)
 	resource_names = [r.name for r in resources][: cint(limit) or None]
 
 	settings = get_shopping_cart_settings()

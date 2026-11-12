@@ -10,6 +10,9 @@ that invoices, and what the catalogue shows.
 Visibility rule for Items and Item Groups (field `only_companies`):
 - no company listed: visible for every company;
 - companies listed: visible only for these companies.
+
+Once a venue is chosen, a Booking Resource with a venue is visible only for this venue; a resource
+without venue is visible for every venue of its company.
 """
 
 import datetime
@@ -67,17 +70,26 @@ def is_visible(doctype: str, name: str | None, company: str | None = None) -> bo
 	return name in get_visible_names(doctype, [name], company)
 
 
-def filter_resources(resources: list, company: str | None = None) -> list:
-	"""Keep the resources (dicts with `item`) whose Item is visible for the company."""
-	company = company or get_catalogue_company()
+def filter_resources(resources: list, company: str | None = None, venue: str | None = None) -> list:
+	"""Keep the resources (dicts with `item` and `venue`) visible for the company and the venue.
+
+	Without arguments, use the current company and venue. A resource without venue is visible for
+	every venue of its company.
+	"""
+	if company is None:
+		company, venue = get_catalogue_company(), get_current_venue()
 	if not company:
 		return resources
 	visible = get_visible_names("Item", [r.get("item") for r in resources], company)
-	return [r for r in resources if r.get("item") in visible]
+	return [
+		r
+		for r in resources
+		if r.get("item") in visible and (not venue or not r.get("venue") or r.get("venue") == venue)
+	]
 
 
 def is_resource_visible(resource) -> bool:
-	return bool(filter_resources([{"item": resource.item}]))
+	return bool(filter_resources([{"item": resource.item, "venue": resource.get("venue")}]))
 
 
 def validate_resource_for_company(resource):
