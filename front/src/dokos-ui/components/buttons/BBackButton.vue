@@ -9,7 +9,7 @@ defineProps<{ mobile?: 'show' | 'hide' }>()
     :is="$attrs.to ? RouterLink : 'button'"
     class="inline-flex transition hover:-translate-x-1"
     :class="[mobile == 'show' && 'md:hidden', mobile == 'hide' && 'max-md:hidden']"
-    aria-label="Retour en arrière"
+    :aria-label="__('Go back')"
     v-bind="$attrs"
     @click="$attrs.to || router.back()"
   >

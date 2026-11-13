@@ -67,7 +67,7 @@ function getStatusColor(status: string) {
         </main>
         <nav v-if="toc?.length" class="flex flex-col items-center max-lg:hidden">
           <div class="sticky top-0">
-            <div class="font-semibold">Table des matières</div>
+            <div class="font-semibold">{{ __("Table of contents") }}</div>
 
             <ul>
               <li :style="{ paddingLeft: t.level + 'ch' }" v-for="t in toc">

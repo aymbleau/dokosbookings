@@ -15,7 +15,7 @@ const placeOrderRes = makePlaceOrderRes();
 const isEmpty = computed(() => !cart.value?.items?.length);
 
 async function removeItem(it: any) {
-  if (!confirm(`Retirer cet article (${it.qty} ${it.item_name}) ?`)) return;
+  if (!confirm(__("Remove this item ({0} {1})?", [it.qty, it.item_name]))) return;
   await updateRes.fetch({
     item_code: it.item_code,
     qty: 0,
@@ -37,15 +37,15 @@ async function placeOrder() {
 
 <template>
   <BLayout>
-    <BHeader title="Panier" />
+    <BHeader :title="__('Cart')" />
     <BLayoutPage>
       <BCartDroppedItemsNotice class="mb-4" />
-      <div v-if="loading && !cart" class="opacity-70">Chargement…</div>
+      <div v-if="loading && !cart" class="opacity-70">{{ __("Loading…") }}</div>
 
       <div v-else-if="isEmpty" class="opacity-70">
-        Votre panier est vide.
+        {{ __("Your cart is empty.") }}
         <BButton :to="{ name: 'Resources' }" variant="subtle" class="ml-2">
-          Parcourir les ressources
+          {{ __("Browse resources") }}
         </BButton>
       </div>
 
@@ -80,17 +80,17 @@ async function placeOrder() {
         <table class="w-full my-4 BCartTotalsTable">
           <tbody>
             <tr class="text-sm">
-              <th class="text-left">Total HT</th>
+              <th class="text-left">{{ __("Total excl. tax") }}</th>
               <td class="text-right">{{ formatCurrency(cart.net_total, cart.currency) }}</td>
             </tr>
             <tr class="text-sm">
-              <th class="text-left">Montant des taxes</th>
+              <th class="text-left">{{ __("Tax amount") }}</th>
               <td class="text-right">
                 {{ formatCurrency(cart.total_taxes_and_charges, cart.currency) }}
               </td>
             </tr>
             <tr class="text-lg">
-              <th class="text-left">TOTAL TTC</th>
+              <th class="text-left">{{ __("TOTAL incl. tax") }}</th>
               <td class="text-right pt-1 border-t">
                 {{ formatCurrency(cart.grand_total, cart.currency) }}
               </td>
@@ -108,7 +108,7 @@ async function placeOrder() {
             :loading="placeOrderRes.loading"
             @click="placeOrder"
           >
-            Valider la commande
+            {{ __("Place order") }}
           </BButton>
         </div>
       </template>

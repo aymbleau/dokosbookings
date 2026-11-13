@@ -6,7 +6,7 @@ import BListOfDocuments from "@/components/list/BListOfDocuments.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes documents" />
+      <BHeader :title="__('My documents')" />
       <main>
         <BListOfDocuments />
       </main>

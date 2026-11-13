@@ -8,7 +8,7 @@ defineProps<{
 
 <template>
   <template v-if="isSubscribed">
-    {{ "Abonné⋅e" }}
+    {{ __('Subscribed') }}
   </template>
   <template v-else-if="formattedRate && !hidePrice">
     <BWithPriceDisplaySuffix>
@@ -16,6 +16,6 @@ defineProps<{
     </BWithPriceDisplaySuffix>
   </template>
   <template v-else-if="!hidePrice">
-    {{ "Gratuit" }}
+    {{ __('Free') }}
   </template>
 </template>

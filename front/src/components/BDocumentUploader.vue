@@ -31,7 +31,7 @@ watch(file, () => {
 	}">
 		<template #default="{ file, uploading, progress, uploaded, message, error, total, success, openFileSelector }">
 			<BButton @click="openFileSelector" :loading="uploading" variant="soft" theme="orange">
-				{{ uploading ? `Téléversement ${progress}%` : 'Téléverser un document' }}
+				{{ uploading ? __('Uploading {0}%', [progress]) : __('Upload a document') }}
 			</BButton>
 		</template>
 	</FileUploader>

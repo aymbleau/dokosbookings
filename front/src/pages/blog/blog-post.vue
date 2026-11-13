@@ -67,7 +67,7 @@ function* _buildToc() {
           class="flex flex-col items-center max-xl:hidden w-64"
         >
           <div class="sticky top-0">
-            <div class="font-semibold">Table des matières</div>
+            <div class="font-semibold">{{ __("Table of contents") }}</div>
 
             <ul>
               <li

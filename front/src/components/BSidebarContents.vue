@@ -29,31 +29,31 @@ const normalizeUrl = (url: string) => {
 </script>
 
 <template>
-  <BSidebarLink :to="{ name: 'Home' }" icon="home" label="Accueil" />
-  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" label="Réserver" v-if="hasFeature('bookings')" />
-  <BSidebarLink :to="{ name: 'Events' }" icon="calendar" label="Évènements" v-if="hasFeature('events')" />
+  <BSidebarLink :to="{ name: 'Home' }" icon="home" :label="__('Home')" />
+  <BSidebarLink :to="{ name: 'Resources' }" icon="clock" :label="__('Book')" v-if="hasFeature('bookings')" />
+  <BSidebarLink :to="{ name: 'Events' }" icon="calendar" :label="__('Events')" v-if="hasFeature('events')" />
   <BSidebarLink
     v-if="!isGuest() && hasFeature('credits')"
     :to="{ name: 'CreditsHome' }"
     icon="plus-circle"
-    label="Crédits"
+    :label="__('Credits')"
   />
 
   <hr />
 
   <!-- <BSidebarLink href="/forum" icon="message-circle" label="Forum" /> -->
-  <BSidebarLink :to="{ name: 'CreationGuides' }" icon="book-open" label="Guides de création" v-if="bps?.enable_creation_guide" />
-  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" :label="bps?.blog_title || 'Actualités'" v-if="hasFeature('blog') && bps?.blog_enabled" />
-  <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" label="Base de connaissances" v-if="hasFeature('knowledge-base') && bps?.kb_enabled"/>
+  <BSidebarLink :to="{ name: 'CreationGuides' }" icon="book-open" :label="__('Creation guides')" v-if="bps?.enable_creation_guide" />
+  <BSidebarLink :to="{ name: 'Blog Posts' }" icon="bell" :label="bps?.blog_title || __('News')" v-if="hasFeature('blog') && bps?.blog_enabled" />
+  <BSidebarLink :to="{ name: 'Articles' }" icon="coffee" :label="__('Knowledge base')" v-if="hasFeature('knowledge-base') && bps?.kb_enabled"/>
   <BSidebarLink
     v-if="bps?.pubprofiles_enabled"
     :to="{ name: 'Published Profiles' }"
     icon="users"
-    label="Trombinoscope"
+    :label="__('Directory')"
   />
 
-  <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" label="Tickets" v-if="!isGuest() && bps?.tickets_enabled"/>
-  <BSidebarLink v-if="!isGuest() && bps?.event_slots_enabled" :to="{ name: 'Event Slots' }" icon="trello" label="Postes d'évènement" />
+  <BSidebarLink :to="{ name: 'Tickets' }" icon="help-circle" :label="__('Tickets')" v-if="!isGuest() && bps?.tickets_enabled"/>
+  <BSidebarLink v-if="!isGuest() && bps?.event_slots_enabled" :to="{ name: 'Event Slots' }" icon="trello" :label="__('Event slots')" />
 
   <BSidebarLink
     v-for="link in custom_links"
@@ -66,35 +66,35 @@ const normalizeUrl = (url: string) => {
 
   <hr />
 
-  <BSidebarLink v-if="isGuest()" :to="{ name: 'Login' }" icon="user" label="Se connecter" />
+  <BSidebarLink v-if="isGuest()" :to="{ name: 'Login' }" icon="user" :label="__('Log in')" />
   <template v-else>
-    <BSidebarLink to="/account" icon="user" label="Mon compte" />
+    <BSidebarLink to="/account" icon="user" :label="__('My account')" />
     <BSidebarLink
       v-if="cart?.items?.length"
       to="/cart"
       icon="shopping-cart"
-      label="Panier"
+      :label="__('Cart')"
     >
       <div class="relative">
-        <span> Panier </span>
+        <span> {{ __("Cart") }} </span>
         <BBadge v-if="cart?.total_qty" size="sm" theme="red" class="font-bold tabular-nums">
           {{ cart.total_qty }}
         </BBadge>
       </div>
       <span v-if="cart?.total_qty" class="flex-1 text-right text-sm truncate">
         {{ formatCurrency(cart.grand_total, cart.currency) }}
-        TTC
+        {{ __("incl. tax") }}
       </span>
     </BSidebarLink>
-    <BSidebarLink to="/orders" icon="package" label="Commandes" v-if="!isGuest() && bps?.orders_enabled"/>
-    <BSidebarLink to="/invoices" icon="file-text" label="Factures" v-if="!isGuest() && bps?.invoices_enabled"/>
+    <BSidebarLink to="/orders" icon="package" :label="__('Orders')" v-if="!isGuest() && bps?.orders_enabled"/>
+    <BSidebarLink to="/invoices" icon="file-text" :label="__('Invoices')" v-if="!isGuest() && bps?.invoices_enabled"/>
     <BSidebarLink to="/contracts" icon="pen-tool" :label="commitmentsLabel" v-if="bps?.contracts_enabled || commitments.data?.subscriptions"/>
-    <BSidebarLink :to="{ name: 'Documents' }" icon="file" label="Documents" v-if="bps?.documents_enabled"/>
-    <BSidebarLink to="/members" icon="users" label="Organisation" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
+    <BSidebarLink :to="{ name: 'Documents' }" icon="file" :label="__('Documents')" v-if="bps?.documents_enabled"/>
+    <BSidebarLink to="/members" icon="users" :label="__('Organization')" v-if="hasPermission('p_manage_members') && bps?.perm_management_enabled" />
   </template>
 
   <hr />
-  <BSidebarLink href="/" target="" icon="globe" label="Retourner au site web" />
+  <BSidebarLink href="/" target="" icon="globe" :label="__('Back to the website')" />
 
   <div class="flex-1 grow" />
   <hr />

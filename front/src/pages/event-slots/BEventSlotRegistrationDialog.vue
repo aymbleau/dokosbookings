@@ -34,7 +34,7 @@ const registerRes = createResource({
 		<template #body-content>
 			<div class="space-y-4">
 				<BAlert v-if="me" theme="green" icon="check">
-					Vous êtes inscrit⋅e sur ce Poste d'événement.
+					{{ __("You are registered for this event slot.") }}
 				</BAlert>
 
 				<slot></slot>
@@ -46,14 +46,14 @@ const registerRes = createResource({
 						@click="show = false"
 						class="mr-auto"
 					>
-						Fermer
+						{{ __("Close") }}
 					</BButton>
 
 					<!-- <BButton v-if="me" theme="red" size="lg" leading-icon="x">
 						Me désinscrire
 					</BButton> -->
 					<BButton v-if="!me && avail" theme="green" size="lg" leading-icon="check-square" @click="registerRes.fetch()">
-						M'inscrire
+						{{ __("Register me") }}
 					</BButton>
 				</div>
 			</div>

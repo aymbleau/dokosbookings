@@ -16,7 +16,7 @@ const showBadgesSection = computed(() => !!userInfo?.data?.has_active_badge_type
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mon compte" />
+      <BHeader :title="__('My account')" />
       <main>
         <BUserProfilePictureForm />
         <BUserDetailsForm>
@@ -27,7 +27,7 @@ const showBadgesSection = computed(() => !!userInfo?.data?.has_active_badge_type
               leading-icon="lock"
               href="/update-password"
             >
-              Changer mon mot de passe…
+              {{ __("Change my password…") }}
             </BButton>
             <BButton
               theme="red"
@@ -35,7 +35,7 @@ const showBadgesSection = computed(() => !!userInfo?.data?.has_active_badge_type
               leading-icon="user-x"
               href="/request-for-account-deletion"
             >
-              Supprimer mon compte…
+              {{ __("Delete my account…") }}
             </BButton>
           </template>
         </BUserDetailsForm>
@@ -45,12 +45,12 @@ const showBadgesSection = computed(() => !!userInfo?.data?.has_active_badge_type
         <template v-if="showBadgesSection">
           <br />
           <br />
-          <BHeader2> Mes badges </BHeader2>
+          <BHeader2> {{ __("My badges") }} </BHeader2>
           <BMyBadges />
         </template>
         <br />
         <br />
-        <BHeader2> Moyens de paiement </BHeader2>
+        <BHeader2> {{ __("Payment methods") }} </BHeader2>
         <BPaymentMethods />
       </main>
     </BLayoutPage>

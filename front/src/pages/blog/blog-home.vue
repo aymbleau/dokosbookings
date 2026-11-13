@@ -15,7 +15,7 @@ const { data: posts } = useCachedResource<any[]>(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader :title="bps?.blog_title || 'Actualités'" />
+      <BHeader :title="bps?.blog_title || __('News')" />
 
       <article v-if="posts?.[0]" class="grid grid-cols-12 gap-6 items-center group relative">
         <div v-if="posts[0].cover_image" class="w-full h-full aspect-[2] col-span-5">
@@ -28,7 +28,7 @@ const { data: posts } = useCachedResource<any[]>(
         <div class="flex flex-col px-4 py-1 col-span-7">
           <div class="mb-2">
             <BBadge theme="primary" size="sm">
-              Article à la une
+              {{ __("Featured article") }}
             </BBadge>
           </div>
           <div class="font-bold text-3xl truncate mb-1">
@@ -36,13 +36,13 @@ const { data: posts } = useCachedResource<any[]>(
           </div>
           <BProfileMeta
             class="!text-lg"
-            label="Author"
+            :label="__('Author')"
             icon="user"
             :value="posts[0].full_name"
           />
           <BProfileMeta
             class="!text-lg"
-            label="Published On"
+            :label="__('Published on')"
             icon="calendar"
             :value="formatDate(new Date(posts[0].published_on))"
           />
@@ -64,7 +64,7 @@ const { data: posts } = useCachedResource<any[]>(
           <template #chips>
             <BRichCardBadge>
               <BProfileMeta
-                label="Published On"
+                :label="__('Published on')"
                 icon="calendar"
                 :value="formatDate(new Date(post.published_on))"
               />

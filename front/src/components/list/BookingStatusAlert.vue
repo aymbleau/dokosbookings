@@ -4,25 +4,25 @@ import { computed } from "vue";
 
 const STATUSES = {
   Confirmed: {
-    label: "Votre réservation a été confirmée !",
+    label: __("Your booking has been confirmed!"),
     theme: "green",
     variant: "solid",
     icon: "check",
   },
   "Not confirmed": {
-    label: "Votre réservation n'a pas été confirmée par les gestionnaires du lieu",
+    label: __("Your booking has not been confirmed by the venue managers"),
     theme: "gray",
     variant: "subtle",
     icon: "clock",
   },
   "In cart": {
-    label: "Votre réservation est dans votre panier. Elle sera confirmée quand vous aurez passé commande.",
+    label: __("Your booking is in your cart. It will be confirmed once you place your order."),
     theme: "orange",
     variant: "solid",
     icon: "shopping-cart",
   },
   Cancelled: {
-    label: "Votre réservation a été annulée",
+    label: __("Your booking has been cancelled"),
     theme: "red",
     variant: "solid",
     icon: "x",

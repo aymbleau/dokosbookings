@@ -21,7 +21,7 @@ export async function copy(s: string) {
   const { copy: c } = useClipboard();
   c(s).then(() =>
     createToast({
-      title: "Copied to clipboard",
+      title: __("Copied to clipboard"),
       icon: "check",
       iconClasses: "text-green-600",
     })

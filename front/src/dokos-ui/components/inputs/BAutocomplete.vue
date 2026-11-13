@@ -97,7 +97,7 @@
                 v-if="groups.length == 0"
                 class="mt-1.5 rounded-md px-2.5 py-1.5 text-base text-gray-600"
               >
-                Aucun résultat
+                {{ __("No results") }}
               </li>
             </ComboboxOptions>
           </div>

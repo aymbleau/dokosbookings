@@ -21,9 +21,9 @@ watchImmediate(useSelectedCustomer(), () => res.reload());
     />
   </BLayoutGrid>
   <div v-else-if="res.loading">
-    Chargement…
+    {{ __("Loading…") }}
   </div>
   <div v-else>
-    Aucun moyen de paiement enregistré.
+    {{ __("No payment method saved.") }}
   </div>
 </template>

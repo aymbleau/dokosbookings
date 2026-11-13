@@ -16,10 +16,10 @@ const afterSave = async (doc) => {
 
 <template>
   <BHeader2 v-if="!status">
-    Nouvelle Demande
+    {{ __("New request") }}
   </BHeader2>
   <BHeader2 v-else>
-    <span class="mr-5">Ticket n° {{ props.id }}</span>
+    <span class="mr-5">{{ __("Ticket no. {0}", [props.id]) }}</span>
     <StatusBadge :status="status" />
   </BHeader2>
   <BGenericForm

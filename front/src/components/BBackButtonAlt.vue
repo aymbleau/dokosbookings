@@ -5,7 +5,7 @@ import { BButton } from "@/dokos-ui";
 <template>
   <div class="BLayoutPage__negate-padding absolute flex p-1">
     <BButton variant="ghost" size="sm" leading-icon="arrow-left">
-      <u>Retour</u>
+      <u>{{ __('Back') }}</u>
     </BButton>
   </div>
 </template>

@@ -23,7 +23,7 @@ function getStatusColor(status: string) {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Questions Fréquentes" />
+      <BHeader :title="__('Frequently asked questions')" />
 
       <div v-for="category in categories" class="mb-10">
         <article class="flex gap-0 items-stretch group relative mb-4">

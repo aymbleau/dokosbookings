@@ -102,12 +102,12 @@ def _get_form() -> form_t:
 		"fields": [
 			{
 				"fieldtype": "Section Break",
-				"label": "Identité de la structure",
+				"label": _("Organization identity"),
 			},
 			{
 				"fieldname": "customer_name",
 				"fieldtype": "Data",
-				"label": _("Nom complet"),
+				"label": _("Full name"),
 				"required": True,
 				"autocomplete": "organization",
 			},
@@ -119,7 +119,7 @@ def _get_form() -> form_t:
 			},
 			{
 				"fieldtype": "Section Break",
-				"label": "Adresse de facturation",
+				"label": _("Billing address"),
 			},
 			{
 				"fieldname": "customer_primary_address.address_line1",

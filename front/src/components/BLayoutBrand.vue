@@ -19,7 +19,7 @@ const isDefaultAppName = computed(() =>
     </template>
 
     <template v-else-if="isDefaultAppName">
-      <span class="truncate">Portail</span>
+      <span class="truncate">{{ __('Portal') }}</span>
     </template>
     <template v-else>
       <span class="truncate text-title-2 font-semibold opacity-90">

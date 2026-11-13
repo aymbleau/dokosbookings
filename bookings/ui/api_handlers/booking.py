@@ -112,7 +112,7 @@ def prepared_events(events: list[dict]) -> list[dict]:
 		)
 		event["id"] = event["name"]
 		event["resourceId"] = event.get(RESOURCE_KEY)
-		event["title"] = "Réservé"
+		event["title"] = _("Booked")
 
 		is_me = (event.get("user") == frappe.session.user) or (
 			customer and event.get("customer") == customer.name

@@ -56,7 +56,7 @@ const options = reactive<CalendarOptions>({
     right: "prev,next",
   },
   buttonText: {
-    listWeek: "Liste",
+    listWeek: __("List"),
   },
 
   weekends: true,
@@ -153,12 +153,11 @@ function getMinMaxTimes(events: Array<any>, opts = { min: null, max: null }) {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Postes d'événement" />
+      <BHeader :title="__('Event slots')" />
 
       <main class="select-none" :class="res.loading && ['cursor-wait', 'opacity-70', 'transition-all']">
         <BAlert theme="gray" icon="help-circle" class="mb-4">
-          Cliquez sur un Poste d'événement pour afficher les options
-          d'inscription.
+          {{ __("Click an event slot to show the registration options.") }}
         </BAlert>
 
         <BEventSlotMyBookings

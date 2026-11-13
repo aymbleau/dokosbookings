@@ -48,14 +48,14 @@ function formatDateTime(iso: string): string {
       @click="showRoutes = true"
     >
       <FeatherIcon name="info" class="!size-3" />
-      Comment l'obtenir
+      {{ __("How to get it") }}
     </button>
   </div>
 
-  <FDialog v-model="showRoutes" :options="{ title: `Comment obtenir le badge « ${badge.name} »` }">
+  <FDialog v-model="showRoutes" :options="{ title: __('How to get the badge “{0}”', [badge.name]) }">
     <template #body-content>
       <div v-if="!hasRoute" class="text-sm text-orange-700">
-        Aucun parcours d'obtention configuré pour ce badge. Contactez un administrateur.
+        {{ __("No way of obtaining this badge is configured. Contact an administrator.") }}
       </div>
       <div v-else class="flex flex-col gap-3">
         <BRichCard
@@ -67,15 +67,15 @@ function formatDateTime(iso: string): string {
         >
           <template #subtitle>
             <FeatherIcon name="book-open" class="!size-3 mr-1 inline" />
-            Suivre la formation en ligne
+            {{ __("Take the online course") }}
           </template>
         </BRichCard>
 
         <template v-if="upcomingEvents.length">
           <div v-if="lmsCourse" class="text-xs text-gray-500 mt-2">
-            Ou rejoignez l'une des prochaines sessions :
+            {{ __("Or join one of the upcoming sessions:") }}
           </div>
-          <div v-else class="text-xs text-gray-500">Prochaines sessions :</div>
+          <div v-else class="text-xs text-gray-500">{{ __("Upcoming sessions:") }}</div>
           <BRichCard
             v-for="ev in upcomingEvents"
             :key="ev.name"

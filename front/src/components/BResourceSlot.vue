@@ -220,7 +220,7 @@ function assertUnreachable(x: never): never {
           v-if="isConfirmed"
           class="bg-blue-900 text-white font-extrabold tabular-nums"
         >
-          Confirmé
+          {{ __("Confirmed") }}
         </BMicroChip>
         <BMicroChip
           v-if="isInCart"
@@ -243,7 +243,7 @@ function assertUnreachable(x: never): never {
       </BMicroChipGroup>
     </template>
   </BButton>
-  <FDialog v-model="showPopup" :options="{ title: 'Gérer ma réservation' }">
+  <FDialog v-model="showPopup" :options="{ title: __('Manage my booking') }">
     <template #body-content>
       <div class="flex flex-wrap flex-col items-start gap-2">
         <div>
@@ -263,7 +263,7 @@ function assertUnreachable(x: never): never {
           leading-icon="plus-circle"
           size="lg"
         >
-          Réserver en utilisant des crédits
+          {{ __("Book using credits") }}
         </BButton>
         <BButton
           v-if="availableActions.includes('book') && !(isConfirmed || isInCart)"
@@ -272,7 +272,7 @@ function assertUnreachable(x: never): never {
           leading-icon="shopping-bag"
           size="lg"
         >
-          Réserver ce créneau
+          {{ __("Book this slot") }}
         </BButton>
         <BButton
           v-if="availableActions.includes('book') && (isConfirmed || isInCart)"
@@ -281,7 +281,7 @@ function assertUnreachable(x: never): never {
           leading-icon="shopping-bag"
           size="lg"
         >
-          Réserver ce créneau à nouveau
+          {{ __("Book this slot again") }}
         </BButton>
         <BButton
           v-if="availableActions.includes('uncart')"
@@ -290,7 +290,7 @@ function assertUnreachable(x: never): never {
           leading-icon="minus-square"
           size="lg"
         >
-          Retirer de mon panier
+          {{ __("Remove from my cart") }}
         </BButton>
         <BButton
           v-if="availableActions.includes('cancel')"
@@ -299,7 +299,7 @@ function assertUnreachable(x: never): never {
           leading-icon="x-octagon"
           size="lg"
         >
-          Annuler ma réservation
+          {{ __("Cancel my booking") }}
         </BButton>
       </div>
     </template>

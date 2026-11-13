@@ -54,51 +54,51 @@ const showPlanningCalendar = computed(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Accueil" />
+      <BHeader :title="__('Home')" />
 
       <section>
-        <BHeader2> Liens rapides </BHeader2>
+        <BHeader2> {{ __("Quick links") }} </BHeader2>
         <BLayoutGrid child-size="280px">
           <BButtonCard
             v-if="hasFeature('bookings')"
             :to="{ name: 'Resources' }"
             theme="white"
             icon="clock#shade.text-primary"
-            title="Réservations"
+            :title="__('Reservations')"
           >
-            Réserver des salles, du matériel
+            {{ __("Book rooms and equipment") }}
           </BButtonCard>
           <BButtonCard
             v-if="hasFeature('events')"
             :to="{ name: 'Events' }"
             theme="white"
             icon="calendar#shade.text-primary"
-            title="Évènements"
+            :title="__('Events')"
           >
-            Participer à des évènements
+            {{ __("Take part in events") }}
           </BButtonCard>
           <BButtonCard
             v-if="hasFeature('contracts')"
             :to="{ name: 'Contracts' }"
             theme="white"
             icon="pen-tool#shade.text-primary"
-            title="Contrats"
+            :title="__('Contracts')"
           >
-            Signer ou résilier des contrats
+            {{ __("Sign or terminate contracts") }}
           </BButtonCard>
         </BLayoutGrid>
       </section>
 
       <section>
         <template v-if="!screen.isMobileView.value && showPlanningCalendar">
-          <BHeader2> Calendrier </BHeader2>
+          <BHeader2> {{ __("Calendar") }} </BHeader2>
           <BResourcePlanningCalendar/>
         </template>
       </section>
 
       <section>
         <template v-if="bookings?.length">
-          <BHeader2> Mes réservations </BHeader2>
+          <BHeader2> {{ __("My bookings") }} </BHeader2>
           <BLayoutGrid>
             <BBookingCard
               v-for="bkg in bookings"
@@ -108,7 +108,7 @@ const showPlanningCalendar = computed(
           </BLayoutGrid>
         </template>
         <template v-else-if="resources?.length">
-          <BHeader2> Réservations </BHeader2>
+          <BHeader2> {{ __("Reservations") }} </BHeader2>
           <BLayoutGrid>
             <BResourceCard
               compact
@@ -122,7 +122,7 @@ const showPlanningCalendar = computed(
 
       <section>
         <template v-if="registered_events?.length">
-          <BHeader2> Mes évènements </BHeader2>
+          <BHeader2> {{ __("My events") }} </BHeader2>
           <BLayoutGrid>
             <BRichCard
               compact
@@ -139,7 +139,7 @@ const showPlanningCalendar = computed(
           </BLayoutGrid>
         </template>
         <template v-else-if="events?.length">
-          <BHeader2> Évènements </BHeader2>
+          <BHeader2> {{ __("Events") }} </BHeader2>
           <BLayoutGrid>
             <BRichCard
               compact

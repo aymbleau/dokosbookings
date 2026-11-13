@@ -14,18 +14,18 @@ const rowStatus = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Sujet",
+    label: __("Subject"),
     width: 3,
     getLabel: ({ row }) => row.subject,
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix({ row }) {
       return h(StatusBadge, { status: rowStatus(row) });
     },
   },
   {
-    label: "Date",
+    label: __("Date"),
     getLabel: ({ row }) => formatDate(new Date(row.creation)),
   },
   {
@@ -37,7 +37,7 @@ const COLUMNS = [
           to: { name: "Ticket", params: { id: row.name } },
           // leadingIcon: "pen-tool.-rotate-90",
         },
-        () => ["Voir le ticket"],
+        () => [__("View ticket")],
       )
     },
   },
@@ -48,7 +48,7 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "La liste est vide",
+    title: __("The list is empty"),
   },
 };
 

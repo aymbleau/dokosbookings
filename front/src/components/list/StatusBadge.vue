@@ -4,132 +4,132 @@ import { computed } from 'vue';
 
 const STATUSES = {
   Completed: {
-    label: "Terminé",
+    label: __("Completed"),
     theme: "green",
     variant: "solid",
     icon: "check",
   },
   Active: {
-    label: "Actif",
+    label: __("Active"),
     theme: "green",
     variant: "solid",
     icon: "check",
   },
   Closed: {
-    label: "Terminé",
+    label: __("Closed", null, "Status badge"),
     theme: "green",
     variant: "solid",
     icon: "check",
   },
   Cancelled: {
-    label: "Annulé",
+    label: __("Cancelled"),
     theme: "red",
     variant: "solid",
     icon: "x",
   },
   Expired: {
-    label: "Expiré",
+    label: __("Expired"),
     theme: "gray",
     variant: "solid",
     icon: "x",
   },
   Terminated: {
-    label: "Clôturé",
+    label: __("Terminated", null, "Status badge"),
     theme: "gray",
     variant: "solid",
     icon: "x",
   },
   Return: {
-    label: "Retour / Note de crédit",
+    label: __("Return / Credit note"),
     theme: "blue",
     icon: "corner-up-left",
   },
   Unpaid: {
-    label: "Impayé",
+    label: __("Unpaid"),
     theme: "red",
     variant: "solid",
     icon: "file-text",
   },
   "To Pay": {
-    label: "À payer",
+    label: __("To pay"),
     theme: "red",
     variant: "solid",
     icon: "shopping-cart",
   },
   "To Deliver": {
-    label: "En attente de livraison",
+    label: __("Awaiting delivery"),
     theme: "blue",
     variant: "solid",
     icon: "package",
   },
   "To Deliver and Bill": {
-    label: "En attente de livraison/facturation",
+    label: __("Awaiting delivery/billing"),
     theme: "blue",
     variant: "solid",
     icon: "package",
   },
   "To Bill": {
-    label: "En attente de facturation",
+    label: __("Awaiting billing"),
     theme: "blue",
     variant: "solid",
     icon: "file-text",
   },
   Paid: {
-    label: "Payé",
+    label: __("Paid"),
     theme: "green",
     icon: "check",
   },
   Open: {
-    label: "Ouvert",
+    label: __("Open"),
     theme: "blue",
     variant: "solid",
   },
   Ordered: {
-    label: "Commandé",
+    label: __("Ordered"),
     theme: "blue",
     variant: "solid",
   },
   Working: {
-    label: "En cours",
+    label: __("In progress"),
     icon: "loader",
     theme: "orange"
   },
   Overdue: {
-    label: "Retard de paiement",
+    label: __("Late payment"),
     icon: "clock",
     theme: "orange"
   },
   "Pending Review": {
-    label: "En revue",
+    label: __("In review"),
     theme: "orange",
     icon: "eye",
   },
   "Resolved": {
-    label: "Résolu",
+    label: __("Resolved"),
     theme: "green",
   },
   "Replied": {
-    label: "Une réponse vous a été apportée",
+    label: __("You have received a reply"),
     theme: "blue",
   },
   "On Hold": {
-    label: "En attente",
+    label: __("On hold"),
     theme: "orange",
   },
   "Pending Upload": {
-    label: "En attente",
+    label: __("Pending upload"),
     theme: "orange",
   },
   "Not confirmed": {
-    label: "Non confirmé",
+    label: __("Not confirmed"),
     theme: "orange",
   },
   Confirmed: {
-    label: "Confirmé",
+    label: __("Confirmed"),
     theme: "green",
   },
   Draft: {
-    label: "Brouillon",
+    label: __("Draft"),
     theme: "orange",
   },
 } as const

@@ -9,7 +9,7 @@ defineProps<{ to: any }>();
       class="self-center place-self-center p-4 flex gap-1 items-center text-2xl"
     >
       <span>
-        <slot> Tout voir </slot>
+        <slot> {{ __("See all") }} </slot>
       </span>
       <BIcon name="arrow-right" size="size-[1em]" />
     </div>

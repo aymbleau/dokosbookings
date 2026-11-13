@@ -24,7 +24,7 @@ const res: Resource<resource_group_t[]> = createResource({
 });
 useAutoReload(res);
 
-const title = computed(() => "Réserver");
+const title = computed(() => __("Book"));
 useTitle(title);
 </script>
 
@@ -47,7 +47,7 @@ useTitle(title);
 
             <template #badges>
               <BRichCardBadge>
-                {{ itm.n_resources }} ressources
+                {{ __("{0} resources", [itm.n_resources]) }}
               </BRichCardBadge>
             </template>
 

@@ -41,6 +41,6 @@ function getKey(filter: filter_t) {
       </BButton>
     </AppLinkGroup>
 
-    <BIcon name="loader" :size="4" v-if="resource.list?.loading" class="motion-safe:animate-spin" aria-label="Loading…" />
+    <BIcon name="loader" :size="4" v-if="resource.list?.loading" class="motion-safe:animate-spin" :aria-label="__('Loading…')" />
   </div>
 </template>

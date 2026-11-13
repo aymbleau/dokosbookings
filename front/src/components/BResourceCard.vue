@@ -24,7 +24,7 @@ function getTitleText(itm?: website_item_t) {
 function getBadgeRequirementText(itm: website_item_t): string {
   const n = itm.required_badges?.length ?? 0;
   if (!n) return "";
-  return n === 1 ? "Badge requis" : `${n} badges requis`;
+  return n === 1 ? __("Badge required") : __("{0} badges required", [n]);
 }
 </script>
 

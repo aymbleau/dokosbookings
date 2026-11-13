@@ -33,8 +33,8 @@ const event = computed(() => props.res.data);
             :res="res"
             fieldname="subject"
             :value="event.subject"
-            title="Modifier le titre de l'évènement"
-            label="Titre"
+            :title="__('Edit the event title')"
+            :label="__('Title')"
           />
         </div>
       </BXEditBoundary>
@@ -52,7 +52,7 @@ const event = computed(() => props.res.data);
           !event.capacity_info?.registration_closed
         "
       >
-        M'inscrire
+        {{ __('Register') }}
       </BButton>
       <BButton
         theme="orange"

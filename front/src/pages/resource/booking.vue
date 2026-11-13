@@ -45,8 +45,8 @@ async function confirmCancel() {
 
   const shouldRefundCredits = allSettings.value?.booking_settings?.refund_credit;
   const toastTitle = shouldRefundCredits
-    ? "Réservation annulée, vos crédits ont été remboursés"
-    : "Réservation annulée";
+    ? __("Booking cancelled, your credits have been refunded")
+    : __("Booking cancelled");
 
   createToast({
       title: toastTitle,
@@ -61,12 +61,12 @@ async function confirmCancel() {
 const cancelDialogOptions = computed(() => {
   const shouldRefundCredits = allSettings.value?.booking_settings?.refund_credit;
   const creditMessage = shouldRefundCredits
-    ? "Vos crédits seront remboursés automatiquement."
-    : "Vos crédits ne seront pas remboursés automatiquement.";
-  const message = `Êtes vous sur de vouloir annuler cette réservation ? ${creditMessage}`;
+    ? __("Your credits will be refunded automatically.")
+    : __("Your credits will not be refunded automatically.");
+  const message = `${__("Are you sure you want to cancel this booking?")} ${creditMessage}`;
 
   return {
-    title: "Confirmation d'Annulation",
+    title: __("Cancellation confirmation"),
     message,
     size: 'lg',
     icon: {
@@ -75,13 +75,13 @@ const cancelDialogOptions = computed(() => {
     },
     actions: [
       {
-        label: 'Annuler la Réservation',
+        label: __("Cancel the booking"),
         variant: 'solid',
         theme: 'red',
         onClick: () => confirmCancel(),
       },
       {
-        label: 'Garder la Réservation',
+        label: __("Keep the booking"),
         variant: 'ghost',
         onClick: () => showCancelDialog.value = false,
       },
@@ -118,7 +118,7 @@ const cancelDialogOptions = computed(() => {
           </div>
         </dl>
 
-        <BKeyValuePair icon="calendar" label="Date">
+        <BKeyValuePair icon="calendar" :label="__('Date')">
           {{
             formatDateTimeRange(
               new Date(booking.data.starts_on),
@@ -127,13 +127,13 @@ const cancelDialogOptions = computed(() => {
           }}
         </BKeyValuePair>
 
-        <BKeyValuePair icon="map-pin" label="Ressource">
+        <BKeyValuePair icon="map-pin" :label="__('Resource')">
           {{ booking.data.booking_resource }}
         </BKeyValuePair>
 
         <BButton v-if="booking.can_cancel" @click="cancel" theme="red" leading-icon="x-octagon"
           size="lg">
-          Annuler ma réservation
+          {{ __("Cancel my booking") }}
         </BButton>
       </div>
     </BLayoutPage>

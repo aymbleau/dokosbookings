@@ -32,7 +32,7 @@ const registrationCount = computed(() => ({
     <BLayoutPage v-if="event">
       <BHeader
         :back-to="{ name: 'Event', params: { id: eventId } }"
-        title="S'inscrire"
+        :title="__('Register')"
       />
 
       <section class="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ const registrationCount = computed(() => ({
           variant="solid"
           v-if="event.capacity_info?.has_limit"
         >
-          Il reste {{ event.capacity_info?.free }} places
+          {{ __("{0} places left", [event.capacity_info?.free]) }}
         </BBadge>
 
         <BBadge
@@ -51,7 +51,7 @@ const registrationCount = computed(() => ({
           variant="soft"
           v-if="registrationCount?.confirmed"
         >
-          Vous avez déjà réservé {{ registrationCount?.confirmed }} places
+          {{ __("You have already booked {0} places", [registrationCount?.confirmed]) }}
         </BBadge>
 
         <BBadge
@@ -60,12 +60,12 @@ const registrationCount = computed(() => ({
           variant="soft"
           v-if="registrationCount?.inCart"
         >
-          Vous avez {{ registrationCount?.inCart }} places dans votre panier
+          {{ __("You have {0} places in your cart", [registrationCount?.inCart]) }}
         </BBadge>
       </section>
 
       <section>
-        <BHeader2 class="mb-1"> Évènement </BHeader2>
+        <BHeader2 class="mb-1"> {{ __("Event") }} </BHeader2>
 
         <div>
           <div class="font-semibold">{{ event.subject }}</div>
@@ -83,7 +83,7 @@ const registrationCount = computed(() => ({
 
       <section v-if="event.capacity_info?.registration_closed">
         <div class="p-4 rounded border border-orange-400 bg-orange-100 text-orange-900">
-          Les inscriptions pour cet événement sont closes.
+          {{ __("Registrations for this event are closed.") }}
         </div>
       </section>
 
@@ -93,9 +93,9 @@ const registrationCount = computed(() => ({
         :enabled="isGuest() && (event.registration_item_code || event.registration_item)"
       >
         <template #warning>
-          <span><u>Connectez-vous</u> pour vous inscrire</span>
+          <span v-html="__('<u>Log in</u> to register')" />
         </template>
-        <BHeader2 class="mb-1"> Mes coordonnées </BHeader2>
+        <BHeader2 class="mb-1"> {{ __("My contact details") }} </BHeader2>
         <BGenericForm
           url="bookings.ui.api.get_event_registration_form"
           :params="{ event: event.id }"
@@ -106,7 +106,7 @@ const registrationCount = computed(() => ({
               <div
                 class="p-4 rounded border border-orange-400 bg-orange-100 text-orange-900"
               >
-                Impossible de s'inscrire à cet événement
+                {{ __("Unable to register for this event") }}
               </div>
             </div>
           </template>
@@ -119,8 +119,7 @@ const registrationCount = computed(() => ({
                 variant="solid"
                 v-if="registrationCount?.inCart"
               >
-                Vous avez {{ registrationCount?.inCart }} places dans votre
-                panier
+                {{ __("You have {0} places in your cart", [registrationCount?.inCart]) }}
               </BBadge>
             </BShakeOnChange>
           </template>

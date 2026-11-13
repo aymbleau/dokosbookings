@@ -19,7 +19,7 @@ const isPayable = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Nom",
+    label: __("Name"),
     width: 3,
     prefix: ({ row }) => {
       return h("div", { class: "flex gap-2" }, [
@@ -30,18 +30,18 @@ const COLUMNS = [
     },
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix({ row }) {
       return h(StatusBadge, { status: row.status });
     },
   },
   {
-    label: "Date",
+    label: __("Date"),
     getLabel: ({ row }) =>
       row.posting_date && formatDate(new Date(row.posting_date)),
   },
   {
-    label: "Total HT",
+    label: __("Total excl. tax"),
     getLabel: ({ row }) => formatCurrency(row.net_total, row.currency),
   },
   // {
@@ -52,10 +52,10 @@ const COLUMNS = [
 
 const FILTERS = [
   {
-    label: "Toutes",
+    label: __("All", null, "Invoices filter"),
   },
   {
-    label: "Non payées",
+    label: __("Unpaid invoices"),
     filters: {
       status: ["in", unpaidStatuses],
     },
@@ -67,7 +67,7 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "La liste est vide",
+    title: __("The list is empty"),
   },
 };
 

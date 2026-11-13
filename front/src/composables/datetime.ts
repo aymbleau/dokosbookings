@@ -194,9 +194,9 @@ export function formatRangeInDays(start?: Date, end?: Date, night: boolean = fal
 
   if (night) {
     if (nDays >= 2) {
-      return `${nDays} nuits`
+      return __("{0} nights", [nDays])
     } else {
-      return `${nDays} nuit`
+      return __("{0} night", [nDays])
     }
   }
 
@@ -207,21 +207,21 @@ export function formatRangeInDays(start?: Date, end?: Date, night: boolean = fal
   }).format(nDays)
 }
 
-const __ = (k) => {
+const durationUnitLabel = (k: string) => {
   return {
-    year: "année",
-    month: "mois",
-    day: "j.",
-    hour: "hr.",
-    minute: "min.",
-    second: "sec.",
+    year: __("year"),
+    month: __("month"),
+    day: __("d."),
+    hour: __("hr."),
+    minute: __("min."),
+    second: __("sec."),
   }[k]
 }
 export function formatDuration(milliseconds: number): string {
   let seconds = milliseconds / 1000
 
   if (seconds === 0) {
-    return "0 sec.";
+    return `0 ${__("sec.")}`;
   }
 
   const intervals = {
@@ -238,10 +238,10 @@ export function formatDuration(milliseconds: number): string {
   for (const [key, value] of Object.entries(intervals)) {
     const intervalCount = Math.floor(seconds / value);
     if (intervalCount > 0) {
-      result.push(`${intervalCount} ${__(key)}`);
+      result.push(`${intervalCount} ${durationUnitLabel(key)}`);
       seconds -= intervalCount * value;
     }
   }
 
-  return result.join(", ").replace(/,([^,]*)$/, " et$1");
+  return result.join(", ").replace(/,([^,]*)$/, ` ${__("and")}$1`);
 }

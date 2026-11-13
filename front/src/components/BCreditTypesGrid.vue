@@ -33,7 +33,7 @@ const creditTypesLimited = computed(() => {
       theme="primary"
       trailing-icon="arrow-right"
     >
-      Voir tous les crédits
+      {{ __('See all credits') }}
     </BButton>
   </BLayoutGrid>
 </template>

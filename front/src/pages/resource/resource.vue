@@ -122,7 +122,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 
       <BHeader :back-to="true" :title="title">
         <template #title-text>
-          <BXEditInput fieldname="label" :value="title" placeholder="Titre" />
+          <BXEditInput fieldname="label" :value="title" :placeholder="__('Title')" />
         </template>
         <BHeaderActions>
           <BOpenInDeskButton :doc="res.data" />
@@ -133,7 +133,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
             leading-icon="calendar"
             v-if="can_be_booked"
           >
-            Réserver
+            {{ __("Book") }}
           </BButton>
         </BHeaderActions>
       </BHeader>
@@ -147,7 +147,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section>
 
       <BAlert v-if="missing_badges.length" icon="lock" theme="orange">
-        Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver.
+        {{ __("This resource is protected. Get the required badges below to be able to book it.") }}
       </BAlert>
 
 
@@ -159,7 +159,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
         >
           <template #default="{ handle }">
             <div class="flex items-center gap-2 mb-3">
-              <BHeader2 class="!p-0"> Description </BHeader2>
+              <BHeader2 class="!p-0"> {{ __("Description") }} </BHeader2>
               <BXEditButton />
               <BXCancelButton />
               <BXSaveButton />
@@ -180,7 +180,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section>
 
       <section v-if="res.data?.services?.length">
-        <BHeader2 class="mb-1">{{ "Services" }}</BHeader2>
+        <BHeader2 class="mb-1">{{ __("Services") }}</BHeader2>
         <BLayoutGrid>
           <BResourceService
             v-for="service in res.data?.services"
@@ -190,7 +190,7 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
       </section>
 
       <section v-if="res.data?.prices?.length">
-        <BHeader2 class="mb-1"> Tarifs proposés </BHeader2>
+        <BHeader2 class="mb-1"> {{ __("Available rates") }} </BHeader2>
         <BLayoutGrid>
           <BResourcePrice
             :to="{ name: 'Book', query: { r: resourceId, u: price.from_uom } }"
@@ -206,19 +206,17 @@ const handle = provideEditHandle({ res, doctype: "Booking Resource" });
 
       <section v-else>
         <BAlert icon="info" theme="gray">
-          Cette ressource n'est pas encore disponible à la réservation.
+          {{ __("This resource is not yet available for booking.") }}
         </BAlert>
       </section>
 
       <section v-if="res.data?.badges?.length">
-        <BHeader2 class="mb-1">Badges nécessaires</BHeader2>
+        <BHeader2 class="mb-1">{{ __("Required badges") }}</BHeader2>
         <div v-if="missing_badges.length" class="mb-2 text-sm text-gray-700">
-          Il vous manque
-          {{ missing_badges.length === 1 ? "le badge suivant" : "les badges suivants" }}
-          pour pouvoir réserver cette ressource :
+          {{ missing_badges.length === 1 ? __("You are missing the following badge to book this resource:") : __("You are missing the following badges to book this resource:") }}
         </div>
         <div v-else class="mb-2 text-sm text-gray-600">
-          Vous disposez de tous les badges nécessaires pour cette ressource.
+          {{ __("You have all the badges required for this resource.") }}
         </div>
         <div class="flex flex-wrap gap-2">
           <BRequiredBadgeCard

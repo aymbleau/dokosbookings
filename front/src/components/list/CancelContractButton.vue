@@ -59,22 +59,23 @@ async function terminate() {
 </script>
 
 <template>
-  <BButton variant="soft" theme="red" @click="modal = true">Résilier…</BButton>
-  <FDialog v-model="modal" :options="{ title: 'Résilier le contrat ?' }">
+  <BButton variant="soft" theme="red" @click="modal = true">{{ __("Terminate…") }}</BButton>
+  <FDialog v-model="modal" :options="{ title: __('Terminate contract?') }">
     <template #body-content>
-      <p class="mb-4">
-        Votre contrat peut-être résilié à partir du
-        <em>{{
-          formatDate(new Date(termDate), { refDate: new Date("0001-01-01") })
-        }}</em
-        >.
-      </p>
+      <p
+        class="mb-4"
+        v-html="
+          __('Your contract can be terminated from <em>{0}</em>.', [
+            formatDate(new Date(termDate), { refDate: new Date('0001-01-01') }),
+          ])
+        "
+      />
 
-      <p class="mb-4">Identifiant du contrat: {{ name }}</p>
+      <p class="mb-4">{{ __("Contract ID: {0}", [name]) }}</p>
 
       <p class="mb-4">
         <BInput
-          label="Date de résiliation"
+          :label="__('Termination date')"
           v-model="atDate"
           type="date"
           :min="termDate"
@@ -84,7 +85,7 @@ async function terminate() {
 
       <div class="flex justify-end gap-2">
         <BButton :disabled="res.loading" variant="soft" @click="modal = false">
-          Ne rien faire
+          {{ __("Do nothing") }}
         </BButton>
         <BButton
           :loading="res.loading"
@@ -92,7 +93,7 @@ async function terminate() {
           theme="red"
           @click="terminate"
         >
-          Résilier le {{ formatDateShort(atDateDate) }}
+          {{ __("Terminate on {0}", [formatDateShort(atDateDate)]) }}
         </BButton>
       </div>
     </template>

@@ -16,7 +16,7 @@ const isToday = computed(() => {
 </script>
 
 <template>
-  <span v-if="!date">le <i>date inconnue</i></span>
-  <span :title="formatDateTime(date)" v-else-if="isToday">aujourd'hui à {{ formatTime(date) }}</span>
-  <template v-else>le {{ formatDateTime(date) }}</template>
+  <span v-if="!date" v-html="__('on <i>unknown date</i>')" />
+  <span :title="formatDateTime(date)" v-else-if="isToday">{{ __('today at {0}', [formatTime(date)]) }}</span>
+  <template v-else>{{ __('on {0}', [formatDateTime(date)]) }}</template>
 </template>

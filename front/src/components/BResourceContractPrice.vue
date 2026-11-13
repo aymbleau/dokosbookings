@@ -25,13 +25,13 @@ const show = ref(false);
         <div class="mr-auto font-semibold truncate">
           {{ contractType.label }}
         </div>
-        <BChevron title="Click to select this contract" />
+        <BChevron :title="__('Click to select this contract')" />
       </div>
     </template>
   </BButton>
   <FDialog
     v-model="show"
-    :options="{ title: 'Ajouter cet abonnement au panier' }"
+    :options="{ title: __('Add this subscription to the cart') }"
   >
     <template #body-content>
       <BButton
@@ -47,7 +47,7 @@ const show = ref(false);
           }
         "
       >
-        Ajouter au panier
+        {{ __("Add to cart") }}
       </BButton>
     </template>
   </FDialog>

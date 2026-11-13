@@ -12,7 +12,7 @@ const { data: profiles } = useCachedResource(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Trombinoscope" />
+      <BHeader :title="__('Directory')" />
 
       <BLayoutGrid child-size="400px">
         <article
@@ -40,27 +40,27 @@ const { data: profiles } = useCachedResource(
             <BProfileMeta
               v-if="profile.email"
               email
-              label="Mail"
+              :label="__('Email')"
               icon="mail"
               :value="profile.email"
             />
             <BProfileMeta
               v-if="profile.phone"
               tel
-              label="Phone"
+              :label="__('Phone')"
               icon="phone"
               :value="profile.phone"
             />
             <BProfileMeta
               v-if="profile.website"
               link
-              label="Website"
+              :label="__('Website')"
               icon="globe"
               :value="profile.website"
             />
             <BProfileMeta
               v-if="profile.birth_date"
-              label="Birth Date"
+              :label="__('Birth date')"
               icon="calendar"
               :value="formatDateShort(new Date(profile.birth_date))"
             />
