@@ -139,14 +139,21 @@ frappe.ui.form.on("Booking Contract", {
 		// A deposit charged on an order is paid with its invoice, so only the others are paid from here
 		const card_action = (deposit, status) => {
 			const action =
-				status === "Paid" ? ["trigger_refund", __("Refund")]
+				status === "Paid" ? ["close", __("Close")]
 				: status === "Requested" && !deposit.sales_order ? ["record_payment", __("Record Payment")]
 				: null;
 			return action && can_pay
 				? `<div class="mt-2"><button class="btn btn-default btn-sm btn-deposit-entry" data-method="${action[0]}">${action[1]}</button></div>`
 				: "";
 		};
-		const status_colors = { Draft: "red", Requested: "orange", Paid: "green", Refunded: "gray" };
+		const status_colors = {
+			Draft: "red",
+			Requested: "orange",
+			Paid: "green",
+			Refunded: "gray",
+			"Partially Retained": "purple",
+			Retained: "purple",
+		};
 		// The invoice whose payment settles the deposit, or its order until it is invoiced
 		const charged_on = (deposit) => {
 			const [doctype, name] = deposit.sales_invoice
@@ -197,8 +204,11 @@ frappe.ui.form.on("Booking Contract", {
 			const name = event.currentTarget.closest(".deposit-card").dataset.name;
 			const { method } = event.currentTarget.dataset;
 			const title = event.currentTarget.innerText.trim();
+			const deposit = deposits.find((d) => d.name === name);
 			frappe.require("bookings.bundle.js", () =>
-				bookings.ui.prompt_deposit_entry(name, method, title, () => frm.reload_doc())
+				method === "close"
+					? bookings.ui.prompt_deposit_close(name, deposit.amount, () => frm.reload_doc())
+					: bookings.ui.prompt_deposit_entry(name, method, title, () => frm.reload_doc())
 			);
 		});
 		wrapper.find(".btn-delete-deposit").on("click", (event) => {
