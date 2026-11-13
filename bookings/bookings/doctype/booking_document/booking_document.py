@@ -41,10 +41,7 @@ class BookingDocument(Document):
 
 	def set_status(self, commit=False):
 		status = "Inactive"
-		if self.docstatus.is_cancelled():
-			status = "Cancelled"
-
-		elif self.expiration_date and getdate(self.expiration_date) <= getdate(nowdate()):
+		if self.expiration_date and getdate(self.expiration_date) <= getdate(nowdate()):
 			status = "Expired"
 
 		elif getdate(self.document_date) <= getdate(nowdate()):
@@ -74,9 +71,6 @@ class BookingDocument(Document):
 				for day in list(rrule_r):
 					if getdate(day) > getdate(nowdate()):
 						return getdate(day)
-
-	def on_cancel(self):
-		self.set_status()
 
 	def has_permission(self, permtype="read", *, debug=False, user=None):
 		if is_system_user(user or frappe.session.user):
