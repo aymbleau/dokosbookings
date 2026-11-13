@@ -11,6 +11,7 @@ import BResourcePrice from "./BResourcePrice.vue";
 import BResourcePriceDisplay from "./BResourcePriceDisplay.vue";
 import BResourceBadge from "@/components/BResourceBadge.vue";
 import { getSessionUserInfo } from "@/composables/session";
+import { getUomToAutoSelect } from "@/composables/uom";
 
 const vResourceId = defineModel("resource", { default: "" });
 const vSelectedUom = defineModel("uom", { default: "" });
@@ -103,6 +104,20 @@ const missing_badges = computed(() => {
   }) ?? [];
 })
 
+// Skip the price step when the resource has one price only.
+watch(
+  () => [resource.value?.prices, vSelectedUom.value, missing_badges.value.length] as const,
+  ([prices, selectedUom, nMissingBadges]) => {
+    if (nMissingBadges) return;
+    const uom = getUomToAutoSelect(prices, selectedUom);
+    if (uom) {
+      vSelectedUom.value = uom;
+    }
+  },
+  { immediate: true },
+);
+const hasSeveralPrices = computed(() => (resource.value?.prices?.length ?? 0) > 1);
+
 const title1 = computed(() => resource.value?.website_item_data?.web_item_name);
 const title2 = computed(() => resource.value?.name);
 const title = computed(() => title1.value || title2.value);
@@ -157,6 +172,7 @@ useTitle(computed(() => "Réserver - " + title.value));
       >
         <BResourcePriceDisplay class="h-9" :price="price" />
         <BButton
+          v-if="hasSeveralPrices"
           class="shrink-0"
           size="md"
           theme="black"
