@@ -5,7 +5,8 @@
  "scripts": {
   "dev": "vite",
   "build": "vite build -l warn --base=/assets/bookings/bookings-ui/ && yarn copy-html-entry",
-  "copy-html-entry": "cp ../bookings/public/bookings-ui/index.html ../bookings/www/bookings_ui/index.html"
+  "copy-html-entry": "cp ../bookings/public/bookings-ui/index.html ../bookings/www/bookings_ui/index.html",
+  "test": "node --test tests/*.test.ts"
  },
  "dependencies": {
   "@fullcalendar/core": "^6.1.15",

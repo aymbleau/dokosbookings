@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatDateTimeRange, ymd } from "@/composables/datetime";
+import { isPeriodOnDay } from "@/composables/day";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BHeader, BLayout, BLayoutPage } from "@/dokos-ui";
 import StatusBadge from "@/components/list/StatusBadge.vue";
@@ -19,11 +20,13 @@ const COLUMNS = [
   },
   {
     label: "Date",
-    getLabel: ({ row }) =>
-      formatDateTimeRange(
-        new Date(row.starts_on),
-        new Date(row.ends_on),
-      ),
+    getLabel: ({ row }) => {
+      const start = new Date(row.starts_on);
+      const end = new Date(row.ends_on);
+      const period = formatDateTimeRange(start, end);
+      // The date is left out for a booking of the day: say it is today.
+      return isPeriodOnDay(start, end) ? __("Today, {0}", [period]) : period;
+    },
   },
   {
     label: "Statut",
