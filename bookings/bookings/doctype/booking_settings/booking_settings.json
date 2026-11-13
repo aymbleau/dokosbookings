@@ -98,6 +98,7 @@
   "cart_no_payment_gateway",
   "cart_allow_items_not_in_stock",
   "cart_show_price",
+  "cart_show_coupon_code",
   "cart_save_quotations_as_draft",
   "cart_price_display_suffix",
   "cart_modes_of_payment_section",
@@ -682,6 +683,13 @@
    "default": "1"
   },
   {
+   "fieldname": "cart_show_coupon_code",
+   "fieldtype": "Check",
+   "label": "Show Coupon Code",
+   "description": "Let customers enter a coupon code when they check out their cart on the portal",
+   "default": "0"
+  },
+  {
    "fieldname": "cart_save_quotations_as_draft",
    "fieldtype": "Check",
    "label": "Save Quotations as Draft",
@@ -709,7 +717,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-13 19:30:00.000000",
+ "modified": "2026-11-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Settings",
