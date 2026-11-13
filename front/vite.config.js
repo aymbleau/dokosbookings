@@ -22,8 +22,11 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: "autoUpdate",
+      // Not in dev: the dev service worker precaches the app shell and then serves it
+      // back over the top of vite's HMR, so the browser keeps showing a stale — often
+      // blank — portal after every change. See main.js for the matching cleanup.
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
       workbox: {
         cleanupOutdatedCaches: true,
