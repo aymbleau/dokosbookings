@@ -21,8 +21,10 @@ frappe.ui.form.on("Booking Deposit", {
 
 		const can_post_entry = frappe.model.can_submit("Journal Entry");
 		if (frm.doc.status == "Paid" && can_post_entry) {
-			frm.page.add_action_item(__("Refund"),
-				() => frm.events.prompt_journal_entry(frm, "trigger_refund", __("Refund")),
+			frm.page.add_action_item(__("Close"), () =>
+				frappe.require("bookings.bundle.js", () =>
+					bookings.ui.prompt_deposit_close(frm.doc.name, frm.doc.amount, () => frm.reload_doc())
+				)
 			);
 		}
 

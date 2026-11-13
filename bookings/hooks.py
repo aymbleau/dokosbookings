@@ -95,6 +95,7 @@ importable_doctypes = ["Dashboard"]
 jinja = {
 	"methods": [
 		"bookings.bookings.doctype.event_registration.event.event.get_event_registration_price",
+		"bookings.bookings.doctype.booking_deposit.booking_deposit.get_deposit_print_details",
 	],
 }
 

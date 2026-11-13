@@ -24,6 +24,7 @@ from frappe.utils import (
 )
 from frappe.website.website_generator import WebsiteGenerator
 
+from bookings.bookings.doctype.booking_deposit.booking_deposit import CLOSED_STATUSES
 from bookings.bookings.doctype.bookings_portal_permission.bookings_portal_permission import (
 	grant_owner_permission,
 )
@@ -101,8 +102,10 @@ class BookingContract(WebsiteGenerator):
 	@property
 	def deposit(self) -> float:
 		# Virtual field: templates written for the former single `deposit` field still print it.
-		# It is the amount held, so a refunded deposit no longer counts.
-		return sum(flt(deposit.amount) for deposit in self.get_deposits() if deposit.status != "Refunded")
+		# It is the amount held, so a closed deposit no longer counts.
+		return sum(
+			flt(deposit.amount) for deposit in self.get_deposits() if deposit.status not in CLOSED_STATUSES
+		)
 
 	def get_deposits(self):
 		if self.is_new():

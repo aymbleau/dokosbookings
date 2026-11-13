@@ -1,0 +1,62 @@
+{%- set details = get_deposit_print_details(doc.name) -%}
+{%- macro money(value) -%}{{ frappe.utils.fmt_money(value, currency=details.currency) }}{%- endmacro -%}
+{%- macro entry(values) -%}
+	{{ frappe.utils.format_date(values.posting_date) }}{% if values.mode_of_payment %} · {{ _(values.mode_of_payment) }}{% endif %}
+{%- endmacro -%}
+{% if letter_head and not no_letterhead %}
+<div class="letter-head">{{ letter_head }}</div>
+{% endif %}
+<div class="print-heading">
+	<h2>
+		<div>{{ details.heading }}</div>
+		<small class="sub-heading">{{ doc.name }}</small>
+	</h2>
+</div>
+{%- if doc.docstatus == 0 -%}
+<div class="text-center" document-status="draft"><h4 style="margin: 0px;">{{ _("DRAFT") }}</h4></div>
+{%- elif doc.docstatus == 2 -%}
+<div class="text-center" document-status="cancelled"><h4 style="margin: 0px;">{{ _("CANCELLED") }}</h4></div>
+{%- endif -%}
+
+<table class="table table-condensed booking-deposit-details">
+	<tbody>
+		<tr><th scope="row">{{ _("Company") }}</th><td>{{ doc.company }}</td></tr>
+		<tr><th scope="row">{{ _("Customer") }}</th><td>{{ details.customer_name or doc.customer }}</td></tr>
+		{%- if doc.booking_contract %}
+		<tr><th scope="row">{{ _("Booking Contract") }}</th><td>{{ doc.booking_contract }}</td></tr>
+		{%- endif %}
+		{%- if doc.deposit_type %}
+		<tr><th scope="row">{{ _("Deposit Type") }}</th><td>{{ _(doc.deposit_type) }}</td></tr>
+		{%- endif %}
+		<tr><th scope="row">{{ _("Deposit Date") }}</th><td>{{ frappe.utils.format_date(doc.posting_date) }}</td></tr>
+		<tr>
+			<th scope="row">{{ _("Amount Due") if doc.status == "Requested" else _("Amount") }}</th>
+			<td><strong>{{ money(doc.amount) }}</strong><br>{{ frappe.utils.money_in_words(doc.amount, details.currency) }}</td>
+		</tr>
+		{%- if details.payment %}
+		<tr><th scope="row">{{ _("Paid On") }}</th><td>{{ entry(details.payment) }}</td></tr>
+		{%- elif details.invoice %}
+		<tr><th scope="row">{{ _("Paid With Invoice") }}</th><td>{{ details.invoice }}</td></tr>
+		{%- endif %}
+		{%- if details.closing %}
+		{%- if doc.retained_amount %}
+		<tr><th scope="row">{{ _("Retained Amount") }}</th><td>{{ money(doc.retained_amount) }}</td></tr>
+		{%- endif %}
+		{%- if details.refunded_amount %}
+		<tr>
+			<th scope="row">{{ _("Refunded Amount") }}</th>
+			<td>
+				{{ money(details.refunded_amount) }}
+				{%- if details.refunded_to_customer %} · {{ _("credited to the customer account") }}{% endif %}
+			</td>
+		</tr>
+		{%- endif %}
+		<tr><th scope="row">{{ _("Closed On") if doc.retained_amount else _("Refunded On") }}</th><td>{{ entry(details.closing) }}</td></tr>
+		{%- endif %}
+	</tbody>
+</table>
+
+<p class="strong" style="margin-top: 3rem;">
+	{{ _("For") }} {{ doc.company }},<br><br><br><br>
+	{{ _("Authorized Signatory") }}
+</p>
