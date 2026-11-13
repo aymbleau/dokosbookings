@@ -18,6 +18,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "These open documents still use another email address. Update them to {0}?"
+msgstr "Ces documents en cours utilisent encore une autre adresse e-mail. Les mettre à jour avec {0} ?"
+
+msgid "Email updated on {0} documents"
+msgstr "E-mail mis à jour sur {0} documents"
+
+msgid "Email changed from {0} to {1} after a change of the contact"
+msgstr "E-mail modifié de {0} à {1} suite à une modification du contact"
+
 #. Label of the add_granting_event (Button) field in DocType 'Booking Badge
 #. Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:66
