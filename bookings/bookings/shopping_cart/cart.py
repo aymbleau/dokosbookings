@@ -1086,6 +1086,14 @@ def remove_coupon_code():
 	quotation = _get_cart_quotation()
 	quotation.coupon_code = ""
 	quotation.referral_sales_partner = ""
+
+	# apply_pricing_rule_on_transaction() zeroes additional_discount_percentage when no
+	# coupon is set, but set_discount_amount() only recomputes discount_amount from a
+	# non-zero percentage — so the amount the coupon put there would survive its removal.
+	# Any still-valid rule re-applies both fields during the save below.
+	quotation.additional_discount_percentage = 0
+	quotation.discount_amount = 0
+
 	quotation.flags.ignore_permissions = True
 	quotation.save()
 
