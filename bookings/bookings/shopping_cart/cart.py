@@ -1048,6 +1048,9 @@ def show_terms(doc):
 def apply_coupon_code(applied_code, applied_referral_sales_partner):
 	quotation = True
 
+	if not cint(get_shopping_cart_settings().show_apply_coupon_code_in_website):
+		frappe.throw(_("Coupon codes are not enabled for the cart"))
+
 	if not applied_code:
 		frappe.throw(_("Please enter a coupon code"))
 
