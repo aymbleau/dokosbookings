@@ -7346,3 +7346,87 @@ msgstr "Aucune ressource n'a été réservée"
 #: bookings/public/js/event.js
 msgid "Unknown error"
 msgstr "Erreur inconnue"
+
+msgid "Retained Amount"
+msgstr "Montant retenu"
+
+msgid "Closing Entry"
+msgstr "Écriture de clôture"
+
+msgid "Close Deposit"
+msgstr "Clôturer le dépôt"
+
+msgid "Refund the Rest To"
+msgstr "Rembourser le reste sur"
+
+msgid "Customer Account"
+msgstr "Compte client"
+
+msgid "Partially Retained"
+msgstr "Partiellement retenu"
+
+msgid "Retained"
+msgstr "Retenu"
+
+msgid "Retained Deposit Account"
+msgstr "Compte de retenue sur dépôt"
+
+msgid "Income account for the part of a booking deposit kept at its closing"
+msgstr "Compte de produit pour la part d'un dépôt de garantie retenue à sa clôture"
+
+msgid "Part of the deposit kept, for a lost key or damage. The deposit is {0}."
+msgstr "Part du dépôt retenue, pour une clé perdue ou des dégradations. Le dépôt est de {0}."
+
+msgid "A credit on the customer account settles their unpaid invoices"
+msgstr "Un crédit au compte client peut être lettré avec ses factures impayées"
+
+msgid "Only a paid deposit can be closed. Deposit {0} is {1}."
+msgstr "Seul un dépôt payé peut être clôturé. Le dépôt {0} est {1}."
+
+msgid "The retained amount must be between 0 and the deposit amount"
+msgstr "Le montant retenu doit être compris entre 0 et le montant du dépôt"
+
+msgid "The rest of the deposit is refunded to the bank or to the customer account"
+msgstr "Le reste du dépôt est remboursé en banque ou sur le compte client"
+
+msgid "Select the mode of payment of the refund"
+msgstr "Sélectionnez le mode de paiement du remboursement"
+
+msgid "Deposit {0} was closed with {1}. Post a correcting journal entry instead of cancelling it."
+msgstr "Le dépôt {0} a été clôturé par {1}. Passez une écriture de correction au lieu de l'annuler."
+
+msgid "Please add a retained deposit account in company {0}"
+msgstr "Veuillez ajouter un compte de retenue sur dépôt dans la société {0}"
+
+msgid "Security Deposit Request"
+msgstr "Appel de dépôt de garantie"
+
+msgid "Security Deposit Receipt"
+msgstr "Reçu de dépôt de garantie"
+
+msgid "Security Deposit Refund"
+msgstr "Remboursement du dépôt de garantie"
+
+msgid "Security Deposit Closing Statement"
+msgstr "Clôture du dépôt de garantie"
+
+msgid "Amount Due"
+msgstr "Montant dû"
+
+msgid "Paid On"
+msgstr "Payé le"
+
+msgid "Paid With Invoice"
+msgstr "Payé par la facture"
+
+msgid "Refunded Amount"
+msgstr "Montant remboursé"
+
+msgid "credited to the customer account"
+msgstr "crédité au compte client"
+
+msgid "Closed On"
+msgstr "Clôturé le"
+
+msgid "Refunded On"
+msgstr "Remboursé le"
