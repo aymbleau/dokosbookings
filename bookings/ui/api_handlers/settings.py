@@ -119,7 +119,12 @@ def get_booking_settings():
 	bs = frappe.get_single("Booking Settings")
 	out = pick(
 		bs.as_dict(),
-		{"refund_credit", "fixed_calendar_weeks", "portal_booking_confirmation_mode"},
+		{
+			"refund_credit",
+			"fixed_calendar_weeks",
+			"portal_booking_confirmation_mode",
+			"cart_show_coupon_code",
+		},
 	)
 	# Index of the first day of the week (0 = Sunday … 6 = Saturday), matching both
 	# Frappe's Weekday enum and the front-end date picker's `week-start` convention.

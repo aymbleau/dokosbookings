@@ -14,7 +14,7 @@ import {
   useCartLoading,
 } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
-import { useBookingsConfirmedOnOrder } from "@/composables/settings";
+import { useBookingsConfirmedOnOrder, useCouponCodeEnabled } from "@/composables/settings";
 import { createToast } from "@/utils";
 
 const router = useRouter();
@@ -22,6 +22,7 @@ const cart = useCart();
 const loading = useCartLoading();
 const placeOrderRes = makePlaceOrderRes();
 const confirmedOnOrder = useBookingsConfirmedOnOrder();
+const couponCodeEnabled = useCouponCodeEnabled();
 
 const addressComplete = ref(false);
 const isEmpty = computed(() => !cart.value?.items?.length);
@@ -95,7 +96,7 @@ async function placeOrder() {
         <BCartDroppedItemsNotice />
         <BookingsCart />
         <template v-if="!isEmpty">
-          <BCheckoutVoucher />
+          <BCheckoutVoucher v-if="couponCodeEnabled" />
           <BCheckoutAddress @complete="addressComplete = $event" />
         </template>
       </template>

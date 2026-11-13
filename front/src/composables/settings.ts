@@ -98,6 +98,11 @@ export function useBookingsConfirmedOnOrder() {
   )
 }
 
+export function useCouponCodeEnabled() {
+  maybeReload()
+  return computed(() => Boolean(res.data?.booking_settings?.cart_show_coupon_code))
+}
+
 export function hasFeature(key: string) {
   maybeReload()
   return Boolean(res.data?.enabled_features?.[key] || false)
