@@ -2329,6 +2329,10 @@ msgstr "Impossible de supprimer la réservation {0} en raison d'une modification
 msgid "Country"
 msgstr "Pays"
 
+#: bookings/bookings/shopping_cart/cart.py
+msgid "Coupon codes are not enabled for the cart"
+msgstr "Les codes promo ne sont pas activés pour le panier"
+
 #. Label of the cover_image (Attach Image) field in DocType 'Bookings Creation
 #. Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:69
@@ -4145,6 +4149,12 @@ msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépô
 #: bookings/bookings/custom/event.json:4
 msgid "Leave this field empty or write 0 to not set a limit."
 msgstr "Laissez ce champ vide ou écrivez 0 pour ne pas définir de limite."
+
+#. Description of the cart_show_coupon_code (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Let customers enter a coupon code when they check out their cart on the portal"
+msgstr "Permettre aux clients de saisir un code promo lors de la validation de leur panier sur le portail"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -6490,6 +6500,12 @@ msgstr "Afficher les détails de facturation"
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.js:46
 msgid "Show Booking Details"
 msgstr "Afficher les détails de réservation"
+
+#. Label of the cart_show_coupon_code (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Show Coupon Code"
+msgstr "Afficher le code promo"
 
 #. Label of the cart_show_price (Check) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:679
