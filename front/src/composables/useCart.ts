@@ -97,6 +97,27 @@ export function makeUpdateCartRes(): Resource {
   })
 }
 
+export function makeApplyCouponRes(): Resource {
+  return createResource({
+    url: "bookings.ui.api.apply_coupon_code",
+    onSuccess() {
+      refreshCart();
+    },
+    // BCheckoutVoucher shows the message under the field. Any handler here keeps
+    // frappe-ui's fallbackErrorHandler from toasting it a second time.
+    onError() {},
+  })
+}
+
+export function makeRemoveCouponRes(): Resource {
+  return createResource({
+    url: "bookings.ui.api.remove_coupon_code",
+    onSuccess() {
+      refreshCart();
+    },
+  })
+}
+
 export function makePlaceOrderRes(): Resource {
   return createResource({
     url: "bookings.ui.api.place_order",

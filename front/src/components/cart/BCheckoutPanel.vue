@@ -5,6 +5,7 @@ import { BButton, BHeader2 } from "@/dokos-ui";
 import BookingsCart from "@/components/cart/BookingsCart.vue";
 import BCheckoutAddress from "@/components/cart/BCheckoutAddress.vue";
 import BCartDroppedItemsNotice from "@/components/cart/BCartDroppedItemsNotice.vue";
+import BCheckoutVoucher from "@/components/cart/BCheckoutVoucher.vue";
 import {
   closeCart,
   makePlaceOrderRes,
@@ -93,7 +94,10 @@ async function placeOrder() {
       <template v-else>
         <BCartDroppedItemsNotice />
         <BookingsCart />
-        <BCheckoutAddress v-if="!isEmpty" @complete="addressComplete = $event" />
+        <template v-if="!isEmpty">
+          <BCheckoutVoucher />
+          <BCheckoutAddress @complete="addressComplete = $event" />
+        </template>
       </template>
     </div>
 

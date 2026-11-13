@@ -16,6 +16,7 @@ declare module 'vue' {
     BCartRail: typeof import('./src/components/cart/BCartRail.vue')['default']
     BCheckoutAddress: typeof import('./src/components/cart/BCheckoutAddress.vue')['default']
     BCheckoutPanel: typeof import('./src/components/cart/BCheckoutPanel.vue')['default']
+    BCheckoutVoucher: typeof import('./src/components/cart/BCheckoutVoucher.vue')['default']
     BCommitmentCard: typeof import('./src/components/list/BCommitmentCard.vue')['default']
     BCreationGuideCard: typeof import('./src/components/BCreationGuideCard.vue')['default']
     BCreditBalance: typeof import('./src/components/BCreditBalance.vue')['default']

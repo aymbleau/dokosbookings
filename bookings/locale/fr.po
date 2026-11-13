@@ -8717,6 +8717,7 @@ msgid "Total incl. tax"
 msgstr "TOTAL TTC"
 
 #: front/src/components/cart/BookingsCart.vue
+#: front/src/components/cart/BCheckoutVoucher.vue
 msgctxt "Cart"
 msgid "Remove"
 msgstr "Retirer"
@@ -8736,3 +8737,11 @@ msgstr "Elle figurera sur votre facture et nous en avons besoin pour valider la 
 #: front/src/components/cart/BCheckoutAddress.vue
 msgid "Add an address"
 msgstr "Ajouter une adresse"
+
+#: front/src/components/cart/BCheckoutVoucher.vue
+msgid "Promo code"
+msgstr "Code promo"
+
+#: front/src/components/cart/BCheckoutVoucher.vue
+msgid "Your code"
+msgstr "Votre code"
