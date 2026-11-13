@@ -21,6 +21,8 @@ COMPANY = "Mappemonde"
 PRICE_LIST = "Standard Selling"
 RATE = 100.0
 DISCOUNT = 10
+COUPON_FIELD_SHOWN = frappe._dict(show_apply_coupon_code_in_website=1)
+COUPON_FIELD_HIDDEN = frappe._dict(show_apply_coupon_code_in_website=0)
 
 
 @contextmanager
@@ -36,10 +38,11 @@ def with_user(user):
 class TestCartCouponCode(UnitTestCase):
 	"""A gift card belongs to one customer, so the cart checks it against the cart's customer."""
 
-	def apply_coupon(self, quotation_to, party_name):
+	def apply_coupon(self, quotation_to, party_name, cart_settings=COUPON_FIELD_SHOWN):
 		quotation = frappe._dict(quotation_to=quotation_to, party_name=party_name, flags=frappe._dict())
 		quotation.save = lambda: None
 		with (
+			patch.object(cart, "get_shopping_cart_settings", return_value=cart_settings),
 			patch.object(cart, "_get_cart_quotation", return_value=quotation),
 			patch.object(frappe, "get_all", return_value=[frappe._dict(name="GIFT-1")]),
 			patch("erpnext.accounts.doctype.pricing_rule.utils.validate_coupon_code") as validate,
@@ -52,6 +55,11 @@ class TestCartCouponCode(UnitTestCase):
 
 	def test_no_customer_for_a_lead_cart(self):
 		self.apply_coupon("Lead", "_Test Lead").assert_called_once_with("GIFT-1", None)
+
+	def test_refused_unless_the_coupon_field_is_shown(self):
+		# Hiding the field is not enough: the endpoint is whitelisted and callable directly.
+		with self.assertRaisesRegex(frappe.ValidationError, "not enabled"):
+			self.apply_coupon("Customer", "_Test Customer", cart_settings=COUPON_FIELD_HIDDEN)
 
 
 class TestCartCouponDiscount(BookingsTestSuite):
@@ -70,7 +78,12 @@ class TestCartCouponDiscount(BookingsTestSuite):
 
 		frappe.db.set_single_value(
 			"Booking Settings",
-			{"cart_enabled": 1, "cart_company": COMPANY, "cart_price_list": PRICE_LIST},
+			{
+				"cart_enabled": 1,
+				"cart_company": COMPANY,
+				"cart_price_list": PRICE_LIST,
+				"cart_show_coupon_code": 1,
+			},
 		)
 		frappe.clear_cache(doctype="Booking Settings")
 
