@@ -193,7 +193,15 @@ def get_custom_fields():
 				"options": "Account",
 				"label": "Booking Deposit Account",
 				"insert_after": "asset_received_but_not_billed",
-			}
+			},
+			{
+				"description": "Income account for the part of a booking deposit kept at its closing",
+				"fieldname": "booking_deposit_retention_account",
+				"fieldtype": "Link",
+				"options": "Account",
+				"label": "Retained Deposit Account",
+				"insert_after": "booking_deposit_account",
+			},
 		],
 		"Event": [
 			{

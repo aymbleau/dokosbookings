@@ -9,6 +9,9 @@ from frappe.model.docstatus import DocStatus
 from frappe.model.document import Document
 from frappe.utils import flt, nowdate
 
+# A closed deposit is no longer held: its closing entry gave it back, kept it, or both
+CLOSED_STATUSES = ("Refunded", "Partially Retained", "Retained")
+
 
 class BookingDeposit(Document):
 	# begin: auto-generated types
@@ -29,8 +32,11 @@ class BookingDeposit(Document):
 		payment_journal_entry: DF.Link | None
 		posting_date: DF.Date | None
 		refund_entry: DF.Link | None
+		retained_amount: DF.Currency
 		sales_order: DF.Link | None
-		status: DF.Literal["Draft", "Requested", "Paid", "Refunded", "Cancelled"]
+		status: DF.Literal[
+			"Draft", "Requested", "Paid", "Refunded", "Partially Retained", "Retained", "Cancelled"
+		]
 	# end: auto-generated types
 
 	def validate(self):
@@ -54,10 +60,10 @@ class BookingDeposit(Document):
 		self.set_status("Requested")
 
 	def before_cancel(self):
-		if self.status == "Refunded":
+		if self.status in CLOSED_STATUSES:
 			frappe.throw(
 				_(
-					"Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
+					"Deposit {0} was closed with {1}. Post a correcting journal entry instead of cancelling it."
 				).format(self.name, self.refund_entry)
 			)
 
@@ -100,42 +106,85 @@ class BookingDeposit(Document):
 
 		journal_entry = self.make_journal_entry(
 			debit_account=self.get_mode_of_payment_account(mode_of_payment),
-			credit_account=self.get_asset_account(),
+			credits=[{"account": self.get_asset_account(), "amount": self.amount}],
 			posting_date=posting_date,
+			mode_of_payment=mode_of_payment,
 		)
 		self.db_set("payment_journal_entry", journal_entry)
 		self.set_status("Paid")
 
 	@frappe.whitelist()
 	def trigger_refund(self, mode_of_payment: str, posting_date: str | None = None):
+		self.close(mode_of_payment=mode_of_payment, posting_date=posting_date)
+
+	@frappe.whitelist()
+	def close(
+		self,
+		retained_amount: float = 0,
+		refund_to: str = "Bank",
+		mode_of_payment: str | None = None,
+		posting_date: str | None = None,
+	):
+		"""Close a paid deposit: keep `retained_amount` and give the rest back.
+
+		The rest goes to the bank, or to the customer's account to settle unpaid invoices.
+		"""
 		self.check_permission("write")
 		if self.status != "Paid":
 			frappe.throw(
-				_("Only a paid deposit can be refunded. Deposit {0} is {1}.").format(
-					self.name, _(self.status)
-				)
+				_("Only a paid deposit can be closed. Deposit {0} is {1}.").format(self.name, _(self.status))
 			)
+
+		retained_amount = flt(retained_amount, self.precision("amount"))
+		if retained_amount < 0 or retained_amount > flt(self.amount):
+			frappe.throw(_("The retained amount must be between 0 and the deposit amount"))
+
+		if refund_to not in ("Bank", "Customer"):
+			frappe.throw(_("The rest of the deposit is refunded to the bank or to the customer account"))
+
+		rest = flt(flt(self.amount) - retained_amount, self.precision("amount"))
+		credits = []
+		if retained_amount:
+			credits.append({"account": self.get_retention_account(), "amount": retained_amount})
+		if rest and refund_to == "Customer":
+			credits.append(
+				{
+					"account": self.get_customer_account(),
+					"party_type": "Customer",
+					"party": self.customer,
+					"amount": rest,
+				}
+			)
+		elif rest:
+			if not mode_of_payment:
+				frappe.throw(_("Select the mode of payment of the refund"))
+			credits.append({"account": self.get_mode_of_payment_account(mode_of_payment), "amount": rest})
 
 		journal_entry = self.make_journal_entry(
 			debit_account=self.get_asset_account(),
-			credit_account=self.get_mode_of_payment_account(mode_of_payment),
+			credits=credits,
 			posting_date=posting_date,
+			mode_of_payment=mode_of_payment if rest and refund_to == "Bank" else None,
 		)
-		self.db_set("refund_entry", journal_entry)
-		self.set_status("Refunded")
+		self.db_set({"refund_entry": journal_entry, "retained_amount": retained_amount})
+		if not rest:
+			self.set_status("Retained")
+		elif retained_amount:
+			self.set_status("Partially Retained")
+		else:
+			self.set_status("Refunded")
 
-	def make_journal_entry(self, debit_account, credit_account, posting_date=None):
+	def make_journal_entry(self, debit_account, credits, posting_date=None, mode_of_payment=None):
 		journal_entry = frappe.new_doc("Journal Entry")
-		journal_entry.voucher_type = "Bank Entry"
+		# A deposit kept or set off against the customer's invoices moves no money
+		journal_entry.voucher_type = "Bank Entry" if mode_of_payment else "Journal Entry"
 		journal_entry.company = self.company
 		journal_entry.posting_date = posting_date or nowdate()
-		journal_entry.extend(
-			"accounts",
-			[
-				{"account": debit_account, "debit_in_account_currency": self.amount},
-				{"account": credit_account, "credit_in_account_currency": self.amount},
-			],
-		)
+		journal_entry.mode_of_payment = mode_of_payment
+		journal_entry.append("accounts", {"account": debit_account, "debit_in_account_currency": self.amount})
+		for credit in credits:
+			amount = credit.pop("amount")
+			journal_entry.append("accounts", {**credit, "credit_in_account_currency": amount})
 
 		journal_entry.cheque_no = self.name
 		journal_entry.cheque_date = journal_entry.posting_date
@@ -160,6 +209,19 @@ class BookingDeposit(Document):
 			return booking_deposit_account
 
 		frappe.throw(_("Please add a booking deposit account in company {0}").format(self.company))
+
+	def get_retention_account(self):
+		if retention_account := frappe.db.get_value(
+			"Company", self.company, "booking_deposit_retention_account"
+		):
+			return retention_account
+
+		frappe.throw(_("Please add a retained deposit account in company {0}").format(self.company))
+
+	def get_customer_account(self):
+		from erpnext.accounts.party import get_party_account
+
+		return get_party_account("Customer", self.customer, self.company)
 
 
 def get_charged_deposits(doc):
@@ -224,3 +286,61 @@ def mark_deposits_paid(sales_orders):
 		pluck="name",
 	):
 		frappe.db.set_value("Booking Deposit", deposit, "status", "Paid")
+
+
+def get_deposit_print_details(deposit) -> dict:
+	"""What the deposit's print format shows besides the deposit's own fields.
+
+	Exposed to Jinja: a template could name any deposit, so it checks the reader can see it.
+	"""
+	name = deposit if isinstance(deposit, str) else deposit.get("name")
+	if not frappe.has_permission("Booking Deposit", "read", name):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	deposit = frappe.get_doc("Booking Deposit", name)
+	details = frappe._dict(
+		heading=get_print_heading(deposit.status),
+		customer_name=frappe.db.get_value("Customer", deposit.customer, "customer_name"),
+		currency=frappe.get_cached_value("Company", deposit.company, "default_currency"),
+	)
+	if deposit.payment_journal_entry:
+		details.payment = get_entry_details(deposit.payment_journal_entry)
+	elif deposit.sales_order and deposit.status != "Requested":
+		# A deposit charged on an order is settled by the order's first invoice
+		details.invoice = frappe.db.get_value(
+			"Sales Invoice Item",
+			{"sales_order": deposit.sales_order, "docstatus": 1},
+			"parent",
+			order_by="creation asc",
+		)
+	if deposit.refund_entry:
+		details.closing = get_entry_details(deposit.refund_entry)
+		details.refunded_amount = flt(deposit.amount) - flt(deposit.retained_amount)
+		details.refunded_to_customer = frappe.db.exists(
+			"Journal Entry Account",
+			{
+				"parent": deposit.refund_entry,
+				"party_type": "Customer",
+				"credit_in_account_currency": (">", 0),
+			},
+		)
+
+	return details
+
+
+def get_entry_details(journal_entry):
+	return frappe.db.get_value(
+		"Journal Entry", journal_entry, ["posting_date", "mode_of_payment"], as_dict=True
+	)
+
+
+def get_print_heading(status):
+	# The document handed to the customer follows the deposit's life: a request, a receipt, a refund
+	headings = {
+		"Requested": _("Security Deposit Request"),
+		"Paid": _("Security Deposit Receipt"),
+		"Refunded": _("Security Deposit Refund"),
+		"Partially Retained": _("Security Deposit Closing Statement"),
+		"Retained": _("Security Deposit Closing Statement"),
+	}
+	return headings.get(status, _("Security Deposit"))

@@ -1,12 +1,17 @@
 # Copyright (c) 2024, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import frappe
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+from erpnext.accounts.party import get_party_account
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from frappe.utils import nowdate
+from frappe.www.printview import get_print_format
 
+from bookings.bookings.doctype.booking_deposit.booking_deposit import BookingDeposit
 from bookings.tests.utils import BookingsTestSuite
 
 test_dependencies = ["Customer"]
@@ -218,6 +223,107 @@ class TestBookingDeposit(BookingsTestSuite):
 		deposit.cancel()
 
 		self.assertEqual(frappe.db.get_value("Journal Entry", deposit.payment_journal_entry, "docstatus"), 2)
+
+	def _paid_deposit(self, amount=100):
+		setup_deposit_accounting(get_test_company())
+		deposit = self._create_deposit(amount=amount)
+		deposit.submit()
+		deposit.record_payment("Cash")
+		deposit.reload()
+		return deposit
+
+	def _retention_account(self):
+		# Read from the company in production: patched so the test needs no custom field value
+		account = frappe.db.get_value(
+			"Account", {"company": get_test_company(), "root_type": "Income", "is_group": 0}
+		)
+		return patch.object(BookingDeposit, "get_retention_account", return_value=account), account
+
+	def _entry_rows(self, journal_entry):
+		return {
+			(row.account, row.party or None): (row.debit_in_account_currency, row.credit_in_account_currency)
+			for row in frappe.get_doc("Journal Entry", journal_entry).accounts
+		}
+
+	def test_lost_key_retains_the_whole_deposit(self):
+		deposit = self._paid_deposit()
+		retention, income_account = self._retention_account()
+		with retention:
+			deposit.close(retained_amount=100)
+
+		deposit.reload()
+		self.assertEqual(deposit.status, "Retained")
+		self.assertEqual(deposit.retained_amount, 100)
+		self.assertEqual(
+			frappe.db.get_value("Journal Entry", deposit.refund_entry, "voucher_type"), "Journal Entry"
+		)
+		rows = self._entry_rows(deposit.refund_entry)
+		self.assertEqual(rows[(income_account, None)], (0, 100))
+		self.assertEqual(len(rows), 2)
+
+	def test_damage_retains_part_and_refunds_the_rest_to_the_bank(self):
+		deposit = self._paid_deposit()
+		cash_account = frappe.get_doc("Mode of Payment", "Cash").get_company_default_account(deposit.company)
+		retention, income_account = self._retention_account()
+		with retention:
+			deposit.close(retained_amount=30, refund_to="Bank", mode_of_payment="Cash")
+
+		deposit.reload()
+		self.assertEqual(deposit.status, "Partially Retained")
+		rows = self._entry_rows(deposit.refund_entry)
+		self.assertEqual(rows[(deposit.get_asset_account(), None)], (100, 0))
+		self.assertEqual(rows[(income_account, None)], (0, 30))
+		self.assertEqual(rows[(cash_account, None)], (0, 70))
+		self.assertEqual(
+			frappe.db.get_value("Journal Entry", deposit.refund_entry, "mode_of_payment"), "Cash"
+		)
+
+	def test_unpaid_rent_sets_the_deposit_off_on_the_customer_account(self):
+		deposit = self._paid_deposit()
+		deposit.close(refund_to="Customer")
+
+		deposit.reload()
+		self.assertEqual(deposit.status, "Refunded")
+		receivable = get_party_account("Customer", deposit.customer, deposit.company)
+		self.assertEqual(self._entry_rows(deposit.refund_entry)[(receivable, deposit.customer)], (0, 100))
+
+	def test_closing_refuses_a_retained_amount_above_the_deposit(self):
+		deposit = self._paid_deposit()
+		with self.assertRaises(frappe.ValidationError):
+			deposit.close(retained_amount=150)
+
+		self.assertEqual(frappe.db.get_value("Booking Deposit", deposit.name, "status"), "Paid")
+
+	def test_refund_to_the_bank_needs_a_mode_of_payment(self):
+		deposit = self._paid_deposit()
+		with self.assertRaises(frappe.ValidationError):
+			deposit.close(refund_to="Bank")
+
+	def test_retained_deposit_is_no_longer_held_and_cannot_be_cancelled(self):
+		deposit = self._paid_deposit()
+		retention, _account = self._retention_account()
+		with retention:
+			deposit.close(retained_amount=40, refund_to="Customer")
+
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc("Booking Deposit", deposit.name).cancel()
+
+	def test_print_heading_follows_the_deposit_status(self):
+		html = get_print_format("Booking Deposit", frappe._dict(name="Booking Deposit", module="Bookings"))
+		setup_deposit_accounting(get_test_company())
+		deposit = self._create_deposit(amount=100)
+		deposit.submit()
+		self.assertIn("Security Deposit Request", frappe.render_template(html, {"doc": deposit}))
+
+		deposit.record_payment("Cash", posting_date="2026-01-15")
+		deposit.reload()
+		receipt = frappe.render_template(html, {"doc": deposit})
+		self.assertIn("Security Deposit Receipt", receipt)
+		self.assertIn("Cash", receipt)
+
+		deposit.close(mode_of_payment="Cash")
+		deposit.reload()
+		self.assertIn("Security Deposit Refund", frappe.render_template(html, {"doc": deposit}))
 
 	def _deposit_account_balance(self, journal_entry, deposit_account):
 		gl_entries = frappe.get_all(
