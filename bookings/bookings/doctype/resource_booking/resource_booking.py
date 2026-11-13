@@ -1195,7 +1195,33 @@ class ResourceBookingAvailabilities:
 				if e_start and e_end and (e_start < line.get("end")) and (e_end > line.get("base_start")):
 					scheduled_items.append(event)
 
-			yield from self._find_available_slot(line, scheduled_items)
+			blocked_periods = self._get_linked_resources_busy_periods(line.get("base_start"), line.get("end"))
+			yield from self._find_available_slot(line, scheduled_items, blocked_periods)
+
+	@cached_property
+	def linked_resources(self):
+		return frappe.get_all(
+			"Booking Resource Linked Resource",
+			filters={"parent": self.resource, "parenttype": "Booking Resource"},
+			fields=["booking_resource", "qty"],
+		)
+
+	def _get_linked_resources_busy_periods(self, start, end):
+		"""Periods when a resource of this set has no room left for a booking of the set.
+
+		Booking the set books each linked resource: a resource booked on its own makes the set unavailable.
+		"""
+		periods = []
+		for linked in self.linked_resources:
+			resource = frappe.get_cached_doc("Booking Resource", linked.booking_resource)
+			capacity = (
+				cint(resource.simultaneous_bookings_allowed) if self.simultaneous_booking_allowed else 1
+			)
+			free_places = max(capacity, 1) - max(cint(linked.qty), 1)
+			events = _get_events(start, end, resource=resource)
+			periods.extend(get_periods_over_capacity(events, free_places))
+
+		return [{"starts_on": period_start, "ends_on": period_end} for period_start, period_end in periods]
 
 	def _has_whole_slot_overlap(
 		self,
@@ -1217,7 +1243,7 @@ class ResourceBookingAvailabilities:
 	def simultaneous_booking_allowed(self):
 		return frappe.db.get_single_value("Booking Settings", "enable_simultaneous_booking")
 
-	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items):
+	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items, blocked_periods=None):
 		slots = []
 		output = []
 
@@ -1235,11 +1261,14 @@ class ResourceBookingAvailabilities:
 				line,
 				simultaneous_booking_allowed,
 				scheduled_items,
+				blocked_periods,
 			)
 		)
 
 		if not slots and not scheduled_items:
-			slots.extend(self._get_all_slots(line, simultaneous_booking_allowed))
+			slots.extend(
+				self._get_all_slots(line, simultaneous_booking_allowed, blocked_periods=blocked_periods)
+			)
 
 		for slot in slots:
 			out = self.get_available_dict(slot)
@@ -1298,7 +1327,11 @@ class ResourceBookingAvailabilities:
 		return scheduled_items
 
 	def _get_all_slots(
-		self, line: "prepared_schedule_line_t", simultaneous_booking_allowed, scheduled_items=None
+		self,
+		line: "prepared_schedule_line_t",
+		simultaneous_booking_allowed,
+		scheduled_items=None,
+		blocked_periods=None,
 	):
 		line_start = line.get("start")
 		line_end = line.get("end")
@@ -1309,6 +1342,12 @@ class ResourceBookingAvailabilities:
 		# Compute existing items
 		if not scheduled_items:
 			scheduled_items = []
+
+		# A linked resource without room left blocks the period, whatever this resource's capacity
+		blocked_schedule = []
+		for period in blocked_periods or []:
+			if period["starts_on"] < line_end and period["ends_on"] > line_start:
+				blocked_schedule.append((max(period["starts_on"], line_start), period["ends_on"]))
 
 		current_schedule = []
 		for scheduled_item in scheduled_items:
@@ -1328,7 +1367,7 @@ class ResourceBookingAvailabilities:
 			if (line_end - line_start).total_seconds() < MINIMUM_SLOT_DURATION_IN_SECONDS:
 				return []
 
-			if self._has_whole_slot_overlap(line_start, line_end, current_schedule):
+			if blocked_schedule or self._has_whole_slot_overlap(line_start, line_end, current_schedule):
 				return []
 
 			return [{"starts_on": line_start, "ends_on": line_end}]
@@ -1344,6 +1383,7 @@ class ResourceBookingAvailabilities:
 					vanilla_start_times.append(start)
 					start += interval
 
+		current_schedule.extend(blocked_schedule)
 		if current_schedule:
 			sorted_schedule = list(reduced(sorted(current_schedule, key=lambda x: x[0])))
 			slots = sorted([(line_start, line_start), *sorted_schedule, (line_end, line_end)])
@@ -1754,6 +1794,36 @@ def daterange_including_start(start_date, end_date):
 	start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
 	for n in range(int((end_date - start_date).days)):
 		yield start_date + timedelta(n)
+
+
+def get_periods_over_capacity(events, free_places):
+	"""Periods during which the events take more than `free_places` places at once."""
+	changes = []
+	for event in events:
+		start, end = get_datetime(event.get("starts_on")), get_datetime(event.get("ends_on"))
+		if not start or not end or start >= end:
+			continue
+		# A subscription line takes as many places as its quantity, a booking takes one
+		places = cint(event.get("qty")) if event.get("doctype") == "Subscription" else 1
+		changes.extend([(start, max(places, 1)), (end, -max(places, 1))])
+
+	periods = []
+	taken_places = 0
+	period_start = None
+	# At the same time, a booking that ends frees its places before the next one takes them
+	for moment, change in sorted(changes, key=lambda x: (x[0], x[1])):
+		taken_places += change
+		if taken_places > free_places and period_start is None:
+			period_start = moment
+		elif taken_places <= free_places and period_start is not None:
+			if periods and periods[-1][1] == period_start:
+				# Back-to-back bookings make one period
+				periods[-1] = (periods[-1][0], moment)
+			elif moment > period_start:
+				periods.append((period_start, moment))
+			period_start = None
+
+	return periods
 
 
 def reduced(timeseries):
