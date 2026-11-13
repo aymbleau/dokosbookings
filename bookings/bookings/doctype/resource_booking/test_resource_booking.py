@@ -18,6 +18,7 @@ from bookings.bookings.doctype.resource_booking.resource_booking import (
 	get_availabilities,
 	get_booking_count,
 	get_calendar_resource,
+	get_periods_over_capacity,
 	get_resource_ids_for_planning,
 	offset_linked_bookings,
 )
@@ -499,6 +500,85 @@ class TestResourceBooking(BaseTestWithBookableItem):
 
 		availabilities = get_availabilities(self.ITEM_BOOKABLE_3.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
+
+	def _make_set_resource(self, label, calendar, linked_resources):
+		item = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": label,
+				"item_group": self.ITEM_BOOKABLE_1.item_group,
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+			}
+		).insert(ignore_if_duplicate=True)
+		resource = frappe.get_doc(
+			{
+				"doctype": "Booking Resource",
+				"item": item.name,
+				"label": label,
+				"item_group": item.item_group,
+				"simultaneous_bookings_allowed": 1,
+				"linked_resources": [{"booking_resource": linked, "qty": 1} for linked in linked_resources],
+			}
+		)
+		resource.append("prices", {"rate": 10.0, "uom": "Hour", "availability": calendar})
+		resource.insert()
+		return resource
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_booking_a_resource_of_a_set_removes_the_set_availability(self):
+		# Regression #93: the set looked free while one of its rooms was booked on its own
+		room_set = self._make_set_resource(
+			"_Test Set of rooms 93", self.CALENDAR_1.name, [self.RESOURCE_2.name]
+		)
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, days=1)
+		before = get_availabilities(room_set.name, start=dt_start, end=dt_end, uom="Hour", user="*")
+		self.assertEqual(len(before), 10)
+
+		booked_start = add_to_date(getdate(), days=4, hours=10)
+		self.makeBookingWithAutocleanup(
+			self.RESOURCE_2.name, booked_start, add_to_date(booked_start, hours=1)
+		)
+
+		after = get_availabilities(room_set.name, start=dt_start, end=dt_end, uom="Hour", user="*")
+		starts = [get_datetime(slot["start"]) for slot in after if slot["status"] == "available"]
+		self.assertEqual(len(starts), 9)
+		self.assertNotIn(booked_start, starts)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_booking_a_resource_of_a_set_removes_the_set_whole_slot(self):
+		room_set = self._make_set_resource(
+			"_Test Set of rooms with whole slots 93", self.CALENDAR_3.name, [self.RESOURCE_2.name]
+		)
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, days=1)
+		self.assertEqual(len(get_availabilities(room_set.name, start=dt_start, end=dt_end, uom="Hour")), 1)
+
+		booked_start = add_to_date(getdate(), days=4, hours=10)
+		self.makeBookingWithAutocleanup(
+			self.RESOURCE_2.name, booked_start, add_to_date(booked_start, hours=1)
+		)
+
+		self.assertEqual(get_availabilities(room_set.name, start=dt_start, end=dt_end, uom="Hour"), [])
+
+	def test_periods_over_capacity_count_overlapping_places(self):
+		def at(hour):
+			return datetime(2030, 1, 1, hour)
+
+		events = [
+			{"starts_on": at(9), "ends_on": at(11)},
+			{"starts_on": at(10), "ends_on": at(12)},
+			{"starts_on": at(12), "ends_on": at(13)},
+			{"starts_on": at(14), "ends_on": at(15), "doctype": "Subscription", "qty": 2},
+		]
+		self.assertEqual(get_periods_over_capacity(events, 0), [(at(9), at(13)), (at(14), at(15))])
+		self.assertEqual(get_periods_over_capacity(events, 1), [(at(10), at(11)), (at(14), at(15))])
+		self.assertEqual(get_periods_over_capacity(events, 2), [])
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
