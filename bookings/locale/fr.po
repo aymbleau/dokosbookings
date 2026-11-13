@@ -33,11 +33,19 @@ msgstr "E-mail modifié de {0} à {1} suite à une modification du contact"
 msgid "+ Create granting event"
 msgstr "+ Créer un événement attribuant ce badge"
 
+#: front/src/pages/support/tickets.vue
+msgid "+ New ticket"
+msgstr "+ Nouveau ticket"
+
 #. Default value of the naming_series (Select) field in DocType 'Booking Badge'
 #: bookings/bookings/doctype/booking_badge/booking_badge.json:37
 #, python-brace-format
 msgid ".{user}.-.{badge_type}.-.####"
 msgstr ".{user}.-.{badge_type}.-.####"
+
+#: front/src/components/BFormattedSeats.vue
+msgid "0 seats"
+msgstr "0 place"
 
 #. Default value of the weekly_digest_day_hour (Time) field in DocType 'Booking
 #. Settings'
@@ -53,6 +61,10 @@ msgstr "1"
 #: bookings/public/js/widgets/contract_occupancy.js:483
 msgid "1 contract"
 msgstr "1 contrat"
+
+#: front/src/components/BFormattedSeats.vue
+msgid "1 left"
+msgstr "1 restant"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:310
 #, python-brace-format
@@ -127,6 +139,22 @@ msgstr "<strong>{0}</strong> crédit donne accès à 1"
 msgid "<strong>{0}</strong> of"
 msgstr "<strong>{0}</strong> de"
 
+#: front/src/components/util/BFeatureWall.vue
+msgid "<u>Log in</u> to access this feature"
+msgstr "<u>Connectez-vous</u> pour accéder à cette fonctionnalité"
+
+#: front/src/components/BResourceBookingPickerMinute.vue
+msgid "<u>Log in</u> to book a slot"
+msgstr "<u>Connectez-vous</u> pour réserver un créneau"
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "<u>Log in</u> to book this slot"
+msgstr "<u>Connectez-vous</u> pour réserver ce créneau"
+
+#: front/src/pages/events/event-register.vue
+msgid "<u>Log in</u> to register"
+msgstr "<u>Connectez-vous</u> pour vous inscrire"
+
 #. Description of the Onboarding Step 'Create a contract type'
 #: bookings/bookings/onboarding_step/create_a_contract_type/create_a_contract_type.json:5
 msgid "A contract type defines the terms of a subscription or membership: billing frequency, duration, included resources, and fees."
@@ -191,6 +219,10 @@ msgstr "Accepté"
 msgid "Access to all documents within the organization"
 msgstr "Accès à tous les documents au sein de l'organisation"
 
+#: front/src/pages/org/members.vue
+msgid "Accountant"
+msgstr "Comptable"
+
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:19
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:26
 #: front/src/components/BEventMyRegistrations.vue:71
@@ -223,12 +255,6 @@ msgstr "Actif"
 msgid "Active Bookings Contracts"
 msgstr "Contrats de réservation actifs"
 
-#. Label of the perm_management_enabled (Check) field in DocType 'Booking
-#. Settings'
-#: bookings/bookings/doctype/booking_settings/booking_settings.json:343
-msgid "Activer la gestion des permissions par organisation"
-msgstr "Activer la gestion des permissions par organisation"
-
 #. Option for the 'Type' (Select) field in DocType 'Booking Availability
 #. Exception'
 #: bookings/bookings/doctype/booking_availability_exception/booking_availability_exception.json:30
@@ -254,6 +280,10 @@ msgstr "Ajouter une durée pour définir une période d'expiration ou laisser vi
 #: bookings/public/js/linked_resources_editor.js:136
 msgid "Add a linked resource"
 msgstr "Ajouter une ressource liée"
+
+#: front/src/pages/org/members.vue
+msgid "Add a member"
+msgstr "Ajouter un membre"
 
 #: bookings/public/js/booking_credit_allocation_rules.js:202
 msgid "Add a new booking credit allocation rule"
@@ -317,6 +347,10 @@ msgstr ""
 msgid "Add one"
 msgstr "Ajouter un"
 
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "Add or change my profile picture"
+msgstr "Ajouter ou modifier ma photo de profil"
+
 #: front/src/components/BGuideContentPanel.vue:220
 msgid "Add resource link"
 msgstr "Ajouter un lien de ressource"
@@ -342,6 +376,14 @@ msgstr "Ajouter ce prix"
 msgid "Add this rule"
 msgstr "Ajouter cette règle"
 
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "Add this slot to my cart"
+msgstr "Ajouter ce créneau à mon panier"
+
+#: front/src/components/BResourceContractPrice.vue
+msgid "Add this subscription to the cart"
+msgstr "Ajouter cet abonnement au panier"
+
 #: bookings/ui/api_handlers/event_registration.py:229
 msgid "Add to Cart"
 msgstr "Ajouter au panier"
@@ -358,6 +400,10 @@ msgstr "Ajouter à une facture de vente existante"
 msgid "Add to an existing sales order"
 msgstr "Ajouter à une commande client existante"
 
+#: front/src/components/BCreditTypeCard.vue
+msgid "Add to cart"
+msgstr "Ajouter au panier"
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:400
 msgid "Added"
 msgstr "Ajouté"
@@ -366,6 +412,10 @@ msgstr "Ajouté"
 #: front/src/components/BGuideSuggestionsModal.vue:215
 msgid "Added to"
 msgstr "Ajouté à"
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "Added!"
+msgstr "Ajouté !"
 
 #. Label of the additional_items (Table) field in DocType 'Booking Contract'
 #: bookings/bookings/doctype/booking_contract/booking_contract.json:374
@@ -441,6 +491,11 @@ msgstr "Image 'après' (optionnel)"
 msgid "Against one"
 msgstr "Contre un"
 
+#: front/src/components/list/BListOfSalesInvoice.vue
+msgctxt "Invoices filter"
+msgid "All"
+msgstr "Toutes"
+
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:488
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:568
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:49
@@ -454,6 +509,10 @@ msgstr "Toute la journée"
 msgid "All day"
 msgstr "Toute la journée"
 
+#: front/src/components/BResourcePlanningCalendar.vue
+msgid "All groups"
+msgstr "Tous les groupes"
+
 #: bookings/public/js/widgets/availability_matrix.js:58
 #: bookings/public/js/widgets/occupancy_gauges.js:53
 msgid "All resources filtered out"
@@ -466,6 +525,10 @@ msgstr "Tous les articles des documents sélectionnés sont déjà liés à une 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:423
 msgid "All users associated with this customer will be attributed this role profile"
 msgstr "Tous les utilisateurs associés à ce client se verront attribuer ce profil de rôle"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "All venues"
+msgstr "Tous les lieux"
 
 #: bookings/public/js/booking_credit_allocation_rules.js:93
 msgid "Allocated credits"
@@ -538,6 +601,10 @@ msgstr "Autoriser les utilisateurs à s'inscrire plusieurs fois"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:406
 msgid "Allowed companies"
 msgstr "Sociétés autorisées"
+
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "Allowed file formats: *.jpeg, *.jpg, *.png"
+msgstr "Formats de fichier autorisés : *.jpeg, *.jpg, *.png"
 
 #. Label of the p_resources_bookings_allowed (Check) field in DocType 'Bookings
 #. Portal Permission'
@@ -654,6 +721,14 @@ msgstr "Avenants"
 msgid "Amount"
 msgstr "Montant"
 
+#: front/src/pages/org/members.vue
+msgid "An error occurred while saving permissions."
+msgstr "Une erreur est survenue lors de l'enregistrement des permissions."
+
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "An error occurred while updating the profile picture. Please try again."
+msgstr "Une erreur est survenue lors de la mise à jour de la photo de profil. Veuillez réessayer."
+
 #: bookings/bookings/shopping_cart/cart.py:302
 #, python-brace-format
 msgid "An error prevented the submission of your order. Please contact us with reference {0}."
@@ -703,6 +778,10 @@ msgstr "Avril"
 #: front/src/pages/creation-guides/creation-guide-edit.vue:373
 msgid "Archived"
 msgstr "Archivé"
+
+#: front/src/pages/resource/booking.vue
+msgid "Are you sure you want to cancel this booking?"
+msgstr "Êtes vous sur de vouloir annuler cette réservation ?"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:549
 msgid "Are you sure you want to delete this guide? This action cannot be undone."
@@ -823,6 +902,10 @@ msgstr "Disponible"
 msgid "Available Booking Credits"
 msgstr "Crédits de réservation disponibles"
 
+#: front/src/pages/resource/resource.vue
+msgid "Available rates"
+msgstr "Tarifs proposés"
+
 #. Label of the available_bookings (Int) field in DocType 'Event Slot'
 #: bookings/bookings/doctype/event_slot/event_slot.json:74
 msgid "Available slots"
@@ -838,6 +921,18 @@ msgstr "Taux moyen de réservations (3 derniers mois)"
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:261
 msgid "Average Price / Hour"
 msgstr "Prix moyen / Heure"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Awaiting billing"
+msgstr "En attente de facturation"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Awaiting delivery"
+msgstr "En attente de livraison"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Awaiting delivery/billing"
+msgstr "En attente de livraison/facturation"
 
 #: front/src/components/list/BListOfContracts.vue:42
 msgid "Awaiting your signature."
@@ -873,6 +968,14 @@ msgstr "BOOK-CREDIT-USAGE-"
 msgid "BOOK-DEPOSIT-.YYYY.-"
 msgstr "BOOK-DEPOSIT-.YYYY.-"
 
+#: front/src/pages/404.vue
+msgid "Back to home"
+msgstr "Retourner à l'accueil"
+
+#: front/src/components/BSidebarContents.vue
+msgid "Back to the website"
+msgstr "Retourner au site web"
+
 #. Label of the badge_image (Attach Image) field in DocType 'Booking Badge
 #. Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:29
@@ -895,6 +998,10 @@ msgstr "Type de badge"
 #: bookings/workspace_sidebar/bookings.json:260
 msgid "Badge Types"
 msgstr "Types de badges"
+
+#: front/src/components/BEventMetaItems.vue
+msgid "Badge awarded:"
+msgstr "Badge délivré :"
 
 #: bookings/ui/api_handlers/book.py:324
 msgid "Badge required"
@@ -925,6 +1032,10 @@ msgstr "Quantité de solde"
 #: bookings/bookings/report/booking_credits_balance/booking_credits_balance.py:76
 msgid "Balance by credit type"
 msgstr "Solde par type de crédit"
+
+#: front/src/components/BPaymentMethodDisplay.vue
+msgid "Bank card"
+msgstr "Carte bancaire"
 
 #. Option for the 'Image Type' (Select) field in DocType 'Bookings Guide
 #. Attachment'
@@ -983,6 +1094,14 @@ msgstr "Prix de facturation"
 msgid "Billing Recurrence"
 msgstr "Récurrence de facturation"
 
+#: bookings/ui/api_handlers/customer.py
+msgid "Billing address"
+msgstr "Adresse de facturation"
+
+#: front/src/components/BCustomerDetailsForm.vue
+msgid "Billing information"
+msgstr "Informations de facturation"
+
 #. Label of the pubprofiles_show_bio (Check) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:232
@@ -997,9 +1116,17 @@ msgstr "Biographie"
 msgid "Birth Date"
 msgstr "Date de naissance"
 
+#: front/src/pages/social/public-profiles.vue
+msgid "Birth date"
+msgstr "Date de naissance"
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:399
 msgid "Blocked"
 msgstr "Bloqué"
+
+#: front/src/pages/resource/categories.vue
+msgid "Book"
+msgstr "Réserver"
 
 #: bookings/templates/includes/resource_booking/resource_booking_list_action.html:3
 msgid "Book Resources"
@@ -1023,6 +1150,22 @@ msgstr "Réserver une ressource"
 msgid "Book now"
 msgstr "Réserver maintenant"
 
+#: front/src/pages/home.vue
+msgid "Book rooms and equipment"
+msgstr "Réserver des salles, du matériel"
+
+#: front/src/components/BResourceSlot.vue
+msgid "Book this slot"
+msgstr "Réserver ce créneau"
+
+#: front/src/components/BResourceSlot.vue
+msgid "Book this slot again"
+msgstr "Réserver ce créneau à nouveau"
+
+#: front/src/components/BResourceSlot.vue
+msgid "Book using credits"
+msgstr "Réserver en utilisant des crédits"
+
 #: bookings/bookings/report/resource_booking_rate/resource_booking_rate.py:237
 msgid "Bookable Hours"
 msgstr "Heures réservables"
@@ -1032,6 +1175,14 @@ msgstr "Heures réservables"
 #: bookings/bookings/doctype/booking_credit_type_conversions/booking_credit_type_conversions.json:19
 msgid "Bookable Resource"
 msgstr "Ressource réservable"
+
+#: front/src/components/BResourcePlanningCalendar.vue
+msgid "Bookable resources"
+msgstr "Ressources Réservables"
+
+#: bookings/ui/api_handlers/booking.py
+msgid "Booked"
+msgstr "Réservé"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:510
 msgid "Booked slot end time."
@@ -1380,6 +1531,14 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
+#: front/src/pages/resource/booking.vue
+msgid "Booking cancelled"
+msgstr "Réservation annulée"
+
+#: front/src/pages/resource/booking.vue
+msgid "Booking cancelled, your credits have been refunded"
+msgstr "Réservation annulée, vos crédits ont été remboursés"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:2190
 #, python-brace-format
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
@@ -1483,6 +1642,10 @@ msgstr "Permission du portail de réservations"
 msgid "Bookings User Creation Progress"
 msgstr "Progression de création d'utilisateur de réservations"
 
+#: front/src/pages/cart.vue
+msgid "Browse resources"
+msgstr "Parcourir les ressources"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:491
 msgid "By default the color set in the item master data. Used to visualize the booking in your calendar."
 msgstr "Par défaut, la couleur définie dans les données maîtres d'article. Utilisée pour visualiser la réservation dans votre calendrier."
@@ -1536,6 +1699,18 @@ msgstr "Annuler"
 msgid "Cancel bookings"
 msgstr "Annuler les réservations"
 
+#: front/src/components/edit/BXCancelButton.vue
+msgid "Cancel changes"
+msgstr "Annuler les modifications"
+
+#: front/src/pages/resource/booking.vue
+msgid "Cancel my booking"
+msgstr "Annuler ma réservation"
+
+#: front/src/components/BEventMyRegistrations.vue
+msgid "Cancel my registration?"
+msgstr "Annuler mon inscription ?"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:426
 msgid "Cancel termination"
 msgstr "Annuler la résiliation"
@@ -1545,6 +1720,14 @@ msgstr "Annuler la résiliation"
 msgid "Cancel the allocation rule {0}? It will stop allocating credits. The credits already granted are kept."
 msgstr "Annuler la règle d'allocation {0} ? Cela arrêtera l'allocation de crédits. Les crédits déjà accordés sont conservés."
 
+#: front/src/pages/resource/booking.vue
+msgid "Cancel the booking"
+msgstr "Annuler la Réservation"
+
+#: front/src/components/BEditInput.vue
+msgid "Cancel the edit"
+msgstr "Annuler la modification"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:354
 #, python-brace-format
 msgid "Cancel the termination scheduled on {0}? The contract will resume its original term."
@@ -1553,6 +1736,10 @@ msgstr "Annuler la résiliation prévue le {0} ? Le contrat reprendra sa durée 
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:25
 msgid "Cancel your registration"
 msgstr "Annuler votre inscription"
+
+#: front/src/pages/resource/booking.vue
+msgid "Cancellation confirmation"
+msgstr "Confirmation d'Annulation"
 
 #. Label of the cancellation_delay (Duration) field in DocType 'Booking
 #. Settings'
@@ -1614,6 +1801,10 @@ msgstr "Impossible de marquer la présence : cet événement n'a pas encore comm
 msgid "Capacity (Hours)"
 msgstr "Capacité (Heures)"
 
+#: front/src/pages/cart.vue
+msgid "Cart"
+msgstr "Panier"
+
 #: bookings/install.py:74
 msgid "Category"
 msgstr "Catégorie"
@@ -1627,6 +1818,18 @@ msgstr "Catégories les plus achetées"
 #: bookings/bookings/workspace/bookings_dashboard/bookings_dashboard.json:10
 msgid "Catégories les plus vendues"
 msgstr "Catégories les plus vendues"
+
+#: front/src/pages/me/account.vue
+msgid "Change my password…"
+msgstr "Changer mon mot de passe…"
+
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "Change my profile picture"
+msgstr "Changer ma photo de profil"
+
+#: front/src/components/BResourceBookingWidget.vue
+msgid "Change price"
+msgstr "Changer de tarif"
 
 #: front/src/components/BGuideHistoryModal.vue:132
 #: front/src/components/BGuideSuggestionsModal.vue:177
@@ -1658,6 +1861,10 @@ msgstr "Vérifier les rôles de l'équipe"
 msgid "Check the badges required to book this resource"
 msgstr "Vérifiez les badges requis pour réserver cette ressource"
 
+#: front/src/components/BMyBadges.vue
+msgid "Check the {0} to find out how to get one."
+msgstr "Consultez les {0} pour découvrir comment en obtenir."
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:520
 msgid "Check this field and configure the repeat options if your event is a recurring event."
 msgstr "Cochez ce champ et configurez les options de répétition si votre événement est récurrent."
@@ -1675,6 +1882,14 @@ msgstr "Cochez ce champ si votre événement dure toute la journée."
 msgid "Child Bookings"
 msgstr "Réservations enfants"
 
+#: front/src/components/BResourceBookingWidget.vue
+msgid "Choose a price"
+msgstr "Choisissez un tarif"
+
+#: front/src/pages/venue.vue
+msgid "Choose a venue"
+msgstr "Choisir un lieu"
+
 #: bookings/bookings/doctype/event_registration/event_registration.js:166
 msgid "Choose the event that is relevant to the person's registration."
 msgstr "Choisissez l'événement pertinent pour l'inscription de la personne."
@@ -1682,6 +1897,10 @@ msgstr "Choisissez l'événement pertinent pour l'inscription de la personne."
 #: bookings/bookings/doctype/event_registration/event_registration.js:171
 msgid "Choose the user that is relevant to the person's registration."
 msgstr "Choisissez l'utilisateur pertinent pour l'inscription de la personne."
+
+#: front/src/pages/venue.vue
+msgid "Choose the venue for your booking. Resources, prices and invoicing depend on the venue."
+msgstr "Choisissez le lieu de votre réservation. Les ressources, les prix et la facturation dépendent du lieu."
 
 #: bookings/ui/api_handlers/customer.py:153
 msgid "City"
@@ -1701,14 +1920,50 @@ msgstr "Effacer les réservations du panier d'achat après x minutes"
 msgid "Clear drafts after x minutes"
 msgstr "Effacer les brouillons après x minutes"
 
+#: front/src/pages/event-slots/event-slots.vue
+msgid "Click an event slot to show the registration options."
+msgstr "Cliquez sur un Poste d'événement pour afficher les options d'inscription."
+
 #: bookings/templates/generators/item/booking_macros.html:3
 #: bookings/templates/generators/item/booking_macros.html:22
 msgid "Click for more information"
 msgstr "Cliquez pour en savoir plus"
 
+#: front/src/components/BResourceBookingWidget.vue
+msgid "Click here to select a room, machine, …"
+msgstr "Cliquez ici pour sélectionner une salle, machine, …"
+
+#: front/src/components/BResourceBookingPicker.vue
+msgid "Click on a slot to add it to your cart."
+msgstr "Cliquez sur un créneau pour l'ajouter à votre panier."
+
+#: front/src/components/BResourceBookingPickerWeek.vue
+msgid "Click on a week in the calendar to select it."
+msgstr "Cliquez sur une semaine dans le calendrier pour la sélectionner."
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "Click on the calendar to select a start date then an end date."
+msgstr "Cliquez sur le calendrier pour sélectionner une date de début puis une date de fin."
+
 #: bookings/templates/emails/booking_contract.html:10
 msgid "Click on the link below to complete your registration and set a new password"
 msgstr "Cliquez sur le lien ci-dessous pour compléter votre inscription et définir un nouveau mot de passe"
+
+#: front/src/components/widgets/BSignContract.vue
+msgid "Click the button below to sign the contract:"
+msgstr "Cliquez sur le bouton ci-dessous pour signer le contrat :"
+
+#: front/src/pages/org/members.vue
+msgid "Click the checkboxes to change permissions."
+msgstr "Cliquez sur les cases à cocher pour modifier les permissions."
+
+#: front/src/components/BResourceServiceAlt.vue
+msgid "Click to read more information"
+msgstr "Cliquez pour plus d'informations"
+
+#: front/src/components/BResourceContractPrice.vue
+msgid "Click to select this contract"
+msgstr "Cliquez pour sélectionner ce contrat"
 
 #: bookings/templates/generators/item/booking_resource_prices.html:37
 #: bookings/templates/generators/item/booking_resource_prices.html:59
@@ -1724,9 +1979,18 @@ msgstr "Cliquez pour sélectionner cet abonnement"
 msgid "Close"
 msgstr "Fermer"
 
+#: front/src/components/cart/BCartDroppedItemsNotice.vue
+msgid "Close the message"
+msgstr "Fermer le message"
+
 #: bookings/public/js/widgets/availability_matrix.js:130
 msgid "Closed"
 msgstr "Fermé"
+
+#: front/src/components/list/StatusBadge.vue
+msgctxt "Status badge"
+msgid "Closed"
+msgstr "Terminé"
 
 #. Label of the co_editors (Table) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:168
@@ -1912,6 +2176,10 @@ msgstr "Durée du contrat (Mois)"
 msgid "Contract End Date"
 msgstr "Date de fin du contrat"
 
+#: front/src/components/list/CancelContractButton.vue
+msgid "Contract ID: {0}"
+msgstr "Identifiant du contrat: {0}"
+
 #. Label of the contract_notification_template (Link) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:388
@@ -1971,6 +2239,10 @@ msgstr "Fin de contrat le"
 msgid "Contract sent to customer"
 msgstr "Contrat envoyé au client"
 
+#: front/src/components/widgets/BSignContract.vue
+msgid "Contract signature — {0}"
+msgstr "Signature du contrat — {0}"
+
 #: bookings/bookings/doctype/booking_contract/templates/booking_contract_row.html:18
 msgid "Contract started on"
 msgstr "Contrat démarré le"
@@ -2008,6 +2280,10 @@ msgstr "Nombre de contrats"
 msgid "Contracts Recurring Total"
 msgstr "Total récurrent des contrats"
 
+#: front/src/composables/useCommitments.ts
+msgid "Contracts and subscriptions"
+msgstr "Contrats et abonnements"
+
 #. Label of the conversions_section (Section Break) field in DocType 'Booking
 #. Credit Type'
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json:114
@@ -2028,6 +2304,10 @@ msgstr "Table de conversion"
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json:126
 msgid "Conversion Table HTML"
 msgstr "Table de conversion HTML"
+
+#: front/src/components/BShareButton.vue
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papiers"
 
 #: front/src/components/BGuideSupplyWidget.vue:52
 msgid "Copy list"
@@ -2199,6 +2479,10 @@ msgstr "Guides de création"
 msgid "Creation guide {0} not found"
 msgstr "Guide de création {0} introuvable"
 
+#: front/src/components/BSidebarContents.vue
+msgid "Creation guides"
+msgstr "Guides de création"
+
 #. Label of the booking_credits_section (Section Break) field in DocType
 #. 'Booking Contract Type'
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.json:235
@@ -2213,6 +2497,10 @@ msgstr "Consommation de crédits"
 #: bookings/workspace_sidebar/bookings.json:234
 msgid "Credit Types"
 msgstr "Types de crédits"
+
+#: front/src/pages/credits/credits-home.vue
+msgid "Credit balance"
+msgstr "Solde de crédits"
 
 #. Label of the negative_balance_limit (Int) field in DocType 'Booking Credit
 #. Type'
@@ -2458,6 +2746,10 @@ msgstr "Supprimer"
 msgid "Delete guide"
 msgstr "Supprimer le guide"
 
+#: front/src/pages/me/account.vue
+msgid "Delete my account…"
+msgstr "Supprimer mon compte…"
+
 #: bookings/public/js/booking_credit_allocation_rules.js:160
 #, python-brace-format
 msgid "Delete the allocation rule {0}?"
@@ -2470,6 +2762,14 @@ msgstr "Supprimer ce dépôt de garantie ?"
 #: front/src/pages/creation-guides/creation-guide-edit.vue:545
 msgid "Delete this guide?"
 msgstr "Supprimer ce guide ?"
+
+#: front/src/components/BPaymentMethodDisplay.vue
+msgid "Delete this payment method"
+msgstr "Supprimer cette méthode de paiement"
+
+#: front/src/components/BPaymentMethodDisplay.vue
+msgid "Delete…"
+msgstr "Supprimer…"
 
 #: bookings/public/js/widgets/credit_burndown.js:84
 msgid "Depleted"
@@ -2568,6 +2868,10 @@ msgstr "Description"
 msgid "Difficulty"
 msgstr "Difficulté"
 
+#: front/src/pages/social/public-profiles.vue
+msgid "Directory"
+msgstr "Trombinoscope"
+
 #. Label of the disabled (Check) field in DocType 'Booking Badge Type'
 #. Label of the disabled (Check) field in DocType 'Booking Contract Type'
 #. Label of the disabled (Check) field in DocType 'Booking Credit Type'
@@ -2598,6 +2902,10 @@ msgstr "Afficher les événements passés"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:355
 msgid "Display Sales Orders"
 msgstr "Afficher les commandes client"
+
+#: front/src/components/widgets/BSignContract.vue
+msgid "Display problem? View the contract in a new tab"
+msgstr "Un problème d'affichage ? Consulter le contrat dans un nouvel onglet"
 
 #. Label of the display_subscriptions_in_calendar (Check) field in DocType
 #. 'Booking Settings'
@@ -2640,6 +2948,10 @@ msgstr "Voulez-vous vous inscrire pour ce créneau ?"
 #. Label of the document_date (Date) field in DocType 'Booking Document'
 #: bookings/bookings/doctype/booking_document/booking_document.json:77
 msgid "Document Date"
+msgstr "Date du document"
+
+#: front/src/components/list/BListOfDocuments.vue
+msgid "Document date"
 msgstr "Date du document"
 
 #. Group in Booking Document Template's connections
@@ -2693,6 +3005,10 @@ msgstr "Chaque ressource offre autant de places que ses « Réservations simulta
 msgid "Edit"
 msgstr "Modifier"
 
+#: front/src/components/BEditGroup.vue
+msgid "Edit - {0}"
+msgstr "Modifier - {0}"
+
 #: front/src/components/BGuideHistoryModal.vue:94
 msgid "Edit History"
 msgstr "Historique des modifications"
@@ -2712,6 +3028,14 @@ msgstr "Historique des modifications"
 #: bookings/public/js/linked_resources_editor.js:176
 msgid "Edit linked resource"
 msgstr "Modifier la ressource liée"
+
+#: front/src/pages/resource/category.vue
+msgid "Edit the description"
+msgstr "Modifier la description"
+
+#: front/src/components/BEventHeader.vue
+msgid "Edit the event title"
+msgstr "Modifier le titre de l'évènement"
 
 #: front/src/components/BGuideHistoryModal.vue:122
 msgid "Edited"
@@ -2781,6 +3105,10 @@ msgstr "Activer le panier"
 msgid "Enable Weekly Events Digest"
 msgstr "Activer le résumé hebdomadaire des événements"
 
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Enable permission management by organization"
+msgstr "Activer la gestion des permissions par organisation"
+
 #. Label of the enable_simultaneous_booking (Check) field in DocType 'Booking
 #. Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:271
@@ -2834,6 +3162,10 @@ msgstr "Se termine le"
 #, python-brace-format
 msgid "Ends on {0}."
 msgstr "Se termine le {0}."
+
+#: front/src/pages/org/members.vue
+msgid "Enter the email address of the new member. You will need to save the permissions for the new member to be added. Please note that the user will receive an email to create their account if they do not already have one."
+msgstr "Saisissez l'adresse électronique du nouveau membre. Vous devrez enregistrer les autorisations pour que le nouveau membre soit ajouté. Veuillez noter que l'utilisateur recevra un courriel pour créer son compte s'il n'en a pas déjà un."
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:156
 msgid "Enter the email of the person registering for the event."
@@ -2920,6 +3252,10 @@ msgstr "Objet de l'événement"
 #: bookings/public/js/event.js:199
 msgid "Event has not started"
 msgstr "L'événement n'a pas commencé"
+
+#: front/src/pages/event-slots/event-slots.vue
+msgid "Event slots"
+msgstr "Postes d'événement"
 
 #. Group in Contact's connections
 #. Label of a Workspace Sidebar Item
@@ -3080,6 +3416,10 @@ msgstr "Date d'expiration"
 msgid "Expired"
 msgstr "Expiré"
 
+#: front/src/components/BMyBadges.vue
+msgid "Expired on {0}"
+msgstr "Expiré le {0}"
+
 #. Option for the 'Status' (Select) field in DocType 'Booking Document
 #. Template'
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json:93
@@ -3089,6 +3429,18 @@ msgstr "Expire périodiquement"
 #: bookings/public/js/booking_credit_allocation_rules.js:231
 msgid "Expires after (Days) ?"
 msgstr "Expire après (Jours) ?"
+
+#: front/src/components/BMyBadges.vue
+msgid "Expires in {0} day"
+msgstr "Expire dans {0} jour"
+
+#: front/src/components/BMyBadges.vue
+msgid "Expires in {0} days"
+msgstr "Expire dans {0} jours"
+
+#: front/src/components/list/BListOfDocuments.vue
+msgid "Expiry date"
+msgstr "Date d'expiration"
 
 #. Name of a role
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:212
@@ -3116,6 +3468,10 @@ msgstr "Échec de l'enregistrement du guide"
 #: front/src/components/BCreationGuideCard.vue:94
 msgid "Favorites Count"
 msgstr "Nombre de favoris"
+
+#: front/src/pages/blog/blog-home.vue
+msgid "Featured article"
+msgstr "Article à la une"
 
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:7
 msgid "February"
@@ -3206,6 +3562,10 @@ msgstr "Gratuit"
 msgid "Free Hours"
 msgstr "Heures gratuites"
 
+#: front/src/pages/kb/articles.vue
+msgid "Frequently asked questions"
+msgstr "Questions Fréquentes"
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Fri"
 msgstr "Ven"
@@ -3216,6 +3576,11 @@ msgstr "Ven"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:562
 msgid "Friday"
 msgstr "Vendredi"
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgctxt "Date range start"
+msgid "From"
+msgstr "Du"
 
 #: bookings/ui/api_handlers/resource.py:273
 #, python-brace-format
@@ -3232,8 +3597,16 @@ msgstr "À partir du {0}, sans date de fin"
 msgid "Full"
 msgstr "Complet"
 
+#: front/src/pages/event-slots/BEventSlotBadge.vue
+msgid "Full ({0})"
+msgstr "Complet ({0})"
+
 #: front/src/components/BEventMyRegistrations.vue:69
 msgid "Full Name"
+msgstr "Nom complet"
+
+#: bookings/ui/api_handlers/customer.py
+msgid "Full name"
 msgstr "Nom complet"
 
 #: bookings/bookings/doctype/event_slot/event_slot_list.js:6
@@ -3260,6 +3633,14 @@ msgstr "Générer un créneau de réservation couvrant toute la durée de ce cr�
 #: front/src/pages/creation-guides/creation-guide.vue:123
 msgid "Generating..."
 msgstr "Génération en cours..."
+
+#: front/src/pages/credits/credits-home.vue
+msgid "Get credits"
+msgstr "Obtenir des crédits"
+
+#: front/src/dokos-ui/components/buttons/BBackButton.vue
+msgid "Go back"
+msgstr "Retour en arrière"
 
 #. In Custom HTML Block 'Bookings Greeting' (script)
 #: bookings/bookings/custom_html_block/bookings_greeting/bookings_greeting.json:16
@@ -3410,6 +3791,14 @@ msgstr "Combien de crédits doivent être utilisés ?"
 msgid "How much do you want to sell it ?"
 msgstr "À combien voulez-vous le vendre ?"
 
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "How to get it"
+msgstr "Comment l'obtenir"
+
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "How to get the badge “{0}”"
+msgstr "Comment obtenir le badge « {0} »"
+
 #. Label of a field in the booking-contract Web Form
 #: bookings/bookings/web_form/booking_contract/booking_contract.json:62
 msgid "I accept the terms and conditions associated with this contract"
@@ -3473,6 +3862,10 @@ msgstr "Dans le panier"
 #: bookings/bookings/doctype/resource_booking/resource_booking_list.js:9
 msgid "In cart"
 msgstr "Dans le panier"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "In review"
+msgstr "En revue"
 
 #: front/src/components/BCreationGuideCard.vue:94
 msgid "In your favorites"
@@ -3543,6 +3936,10 @@ msgstr "Date de début invalide"
 #: bookings/bookings/doctype/event_registration/event_registration.py:711
 msgid "Invalid registration list"
 msgstr "Liste d'inscriptions invalide"
+
+#: front/src/pages/venue.vue
+msgid "Invoiced by {0}"
+msgstr "Facturé par {0}"
 
 #: bookings/bookings/doctype/event_registration/event_registration.js:82
 msgid "Invoices"
@@ -3617,6 +4014,10 @@ msgstr "Nom de l'article"
 msgid "Items"
 msgstr "Articles"
 
+#: front/src/components/cart/BCartDroppedItemsNotice.vue
+msgid "Items removed from the cart: not available for the selected venue."
+msgstr "Article·s retiré·s du panier : non disponible·s pour le lieu choisi."
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:7
 msgid "January"
 msgstr "Janvier"
@@ -3628,6 +4029,14 @@ msgstr "Juillet"
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:8
 msgid "June"
 msgstr "Juin"
+
+#: front/src/pages/resource/booking.vue
+msgid "Keep the booking"
+msgstr "Garder la Réservation"
+
+#: front/src/components/BSidebarContents.vue
+msgid "Knowledge base"
+msgstr "Base de connaissances"
 
 #. Label of the lms_course (Link) field in DocType 'Booking Badge Type'
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.json:53
@@ -3681,6 +4090,18 @@ msgstr "Dernière synchronisation le"
 #: bookings/bookings/doctype/event_registration/event_registration.js:150
 msgid "Last name"
 msgstr "Nom de famille"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Late payment"
+msgstr "Retard de paiement"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "Later this month"
+msgstr "Plus tard ce mois-ci"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "Later this week"
+msgstr "Plus tard cette semaine"
 
 #. Description of the 'Item' (Link) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.json:64
@@ -3771,11 +4192,23 @@ msgstr "Chargement"
 msgid "Loading preview…"
 msgstr "Chargement de l'aperçu…"
 
+#: front/src/pages/me/contract.vue
+msgid "Loading the contract…"
+msgstr "Chargement du contrat en cours…"
+
+#: front/src/pages/documents/document.vue
+msgid "Loading the document…"
+msgstr "Chargement du document en cours…"
+
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:568
 #: bookings/bookings/doctype/resource_booking/resource_booking_calendar.js:67
 #: bookings/public/js/event.js:163
 msgid "Loading..."
 msgstr "Chargement..."
+
+#: front/src/components/BSidebarContents.vue
+msgid "Log in"
+msgstr "Se connecter"
 
 #. Label of the section_break_20 (Section Break) field in DocType 'Booking
 #. Settings'
@@ -3788,11 +4221,19 @@ msgstr "Réservations longues"
 msgid "Make sure to have at least one price for this resource, or disable it."
 msgstr "Vérifiez que vous avez au moins un prix pour cette ressource ou désactivez-là."
 
+#: front/src/pages/org/members.vue
+msgid "Manage members"
+msgstr "Gérer les membres"
+
 #. Label of the p_manage_members (Check) field in DocType 'Bookings Portal
 #. Permission'
 #: bookings/bookings/doctype/bookings_portal_permission/bookings_portal_permission.json:51
 msgid "Manage members and permissions"
 msgstr "Gérer les membres et les permissions"
+
+#: front/src/components/BResourceSlot.vue
+msgid "Manage my booking"
+msgstr "Gérer ma réservation"
 
 #. Label of the reqd (Check) field in DocType 'Booking Resource Custom Form
 #. Field'
@@ -3966,6 +4407,10 @@ msgstr "Mode de paiement"
 msgid "Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
 msgstr "Le mode de paiement '{0}' doit avoir un compte de frais et un centre de coûts pour que les frais ({1}) soient correctement attribués."
 
+#: front/src/pages/org/members.vue
+msgid "Modified but not yet saved"
+msgstr "Modifié mais pas encore enregistré"
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Mon"
 msgstr "Lun"
@@ -4013,11 +4458,71 @@ msgstr "Mode multi-lieux"
 msgid "My Favorites"
 msgstr "Mes favoris"
 
+#: front/src/pages/me/account.vue
+msgid "My account"
+msgstr "Mon compte"
+
+#: front/src/pages/me/account.vue
+msgid "My badges"
+msgstr "Mes badges"
+
+#: front/src/pages/home.vue
+msgid "My bookings"
+msgstr "Mes réservations"
+
+#: front/src/pages/events/event-register.vue
+msgid "My contact details"
+msgstr "Mes coordonnées"
+
+#: front/src/components/BUserDetailsForm.vue
+msgid "My contact information"
+msgstr "Mes informations de contact"
+
+#: front/src/pages/me/contract.vue
+msgid "My contract"
+msgstr "Mon contrat"
+
+#: front/src/pages/documents/document.vue
+msgid "My document"
+msgstr "Mon Document"
+
+#: front/src/pages/documents/documents.vue
+msgid "My documents"
+msgstr "Mes documents"
+
+#: front/src/pages/home.vue
+msgid "My events"
+msgstr "Mes évènements"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "My favourites"
+msgstr "Mes Favoris"
+
+#: front/src/pages/me/invoices.vue
+msgid "My invoices"
+msgstr "Mes factures"
+
+#: front/src/pages/me/orders.vue
+msgid "My orders"
+msgstr "Mes commandes"
+
+#: front/src/components/BTeamSwitcher.vue
+msgid "My organizations"
+msgstr "Mes organisations"
+
+#: front/src/pages/me/quotations.vue
+msgid "My quotations"
+msgstr "Mes devis"
+
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:271
 #: front/src/components/BEventMyRegistrations.vue:63
 #: front/src/pages/event-slots/BEventSlotMyBookings.vue:21
 msgid "My registrations"
 msgstr "Mes inscriptions"
+
+#: front/src/pages/support/tickets.vue
+msgid "My tickets"
+msgstr "Mes tickets"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:548
 msgid "Name of the party linked to this booking. Used to create the quotation."
@@ -4046,6 +4551,10 @@ msgstr "Masque de numérotation"
 #: bookings/bookings/doctype/booking_resource/booking_resource.json:250
 msgid "Necessary Badges"
 msgstr "Badges Requis"
+
+#: front/src/pages/event-slots/BEventSlotBadge.vue
+msgid "Needs"
+msgstr "Besoin de"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:100
 msgid "Neop Access Code"
@@ -4086,6 +4595,10 @@ msgstr "Nouvelle proposition de modification pour '{0}'"
 msgid "New guide"
 msgstr "Nouveau guide"
 
+#: front/src/components/BTicketForm.vue
+msgid "New request"
+msgstr "Nouvelle Demande"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:941
 #: bookings/ui/api_handlers/book.py:135
 msgid "New resource booking error"
@@ -4095,6 +4608,10 @@ msgstr "Erreur de nouvelle réservation de ressource"
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.json:131
 msgid "New rule"
 msgstr "Nouvelle règle"
+
+#: front/src/pages/blog/blog-home.vue
+msgid "News"
+msgstr "Actualités"
 
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:814
 #: front/src/components/BGuideSlideshow.vue:265
@@ -4130,6 +4647,10 @@ msgstr "Aucun article disponible"
 msgid "No booking deposit account is configured for company {0}"
 msgstr "Aucun compte de dépôt de garantie n'a été configuré pour la société {0}"
 
+#: front/src/pages/resource/my-bookings.vue
+msgid "No bookings"
+msgstr "Aucune réservation"
+
 #: bookings/public/js/widgets/credit_burndown.js:102
 msgid "No change"
 msgstr "Aucun changement"
@@ -4162,6 +4683,10 @@ msgstr "Aucun dépôt de garantie pour le moment"
 msgid "No description"
 msgstr "Aucune description"
 
+#: front/src/pages/events/events-upcoming.vue
+msgid "No events"
+msgstr "Aucun évènement"
+
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:52
 msgid "No events grant this badge yet."
 msgstr "Aucun événement n'attribue encore ce badge."
@@ -4169,6 +4694,10 @@ msgstr "Aucun événement n'attribue encore ce badge."
 #: front/src/pages/event-slots/event-slots.vue:74
 msgid "No events to display"
 msgstr "Aucun événement à afficher"
+
+#: front/src/components/BMyBadges.vue
+msgid "No expiry"
+msgstr "Sans expiration"
 
 #: front/src/pages/creation-guides/creation-guides.vue:275
 msgid "No guides found."
@@ -4181,6 +4710,10 @@ msgstr "Aucun historique trouvé."
 #: bookings/public/js/linked_resources_editor.js:72
 msgid "No linked resources"
 msgstr "Aucune ressource liée"
+
+#: front/src/components/BPaymentMethods.vue
+msgid "No payment method saved."
+msgstr "Aucun moyen de paiement enregistré."
 
 #: bookings/public/js/event.js:214
 msgid "No pending registrations to mark attended."
@@ -4206,6 +4739,10 @@ msgstr "Aucun prix ajouté"
 #: bookings/bookings/doctype/event_slot/event_slot.js:39
 msgid "No registered user"
 msgstr "Aucun utilisateur enregistré"
+
+#: front/src/pages/events/my-event-registrations.vue
+msgid "No registrations"
+msgstr "Aucune inscription"
 
 #: bookings/public/js/widgets/contract_occupancy.js:53
 msgid "No resource is offered in a booking contract type"
@@ -4247,9 +4784,13 @@ msgstr "Aucun événement public à venir pour l'aperçu."
 msgid "No venue"
 msgstr "Sans lieu"
 
-#: bookings/ui/api_handlers/customer.py:110
-msgid "Nom complet"
-msgstr "Nom complet"
+#: front/src/pages/venue.vue
+msgid "No venue is available."
+msgstr "Aucun lieu n'est disponible."
+
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "No way of obtaining this badge is configured. Contact an administrator."
+msgstr "Aucun parcours d'obtention configuré pour ce badge. Contactez un administrateur."
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:576
 #: bookings/public/js/booking_credit_allocation_rules.js:84
@@ -4288,6 +4829,10 @@ msgstr "Non autorisé"
 #: bookings/ui/api_handlers/creation_guide.py:739
 msgid "Not permitted to delete this guide."
 msgstr "Vous n'êtes pas autorisé à supprimer ce guide."
+
+#: front/src/pages/resource/category.vue
+msgid "Not published"
+msgstr "Non publié"
 
 #. Label of the notes (Small Text) field in DocType 'Bookings Guide Resource'
 #. Label of the notes (Small Text) field in DocType 'Bookings Guide Supply'
@@ -4390,6 +4935,10 @@ msgstr ""
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:498
 msgid "On Payment"
 msgstr "Sur paiement"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "On hold"
+msgstr "En attente"
 
 #. Option for the 'Recurrence' (Select) field in DocType 'Booking Contract Type
 #. Credit Rule'
@@ -4499,10 +5048,38 @@ msgstr "Ouvert aux modifications de la communauté"
 msgid "Open-ended"
 msgstr "Sans date de fin"
 
+#: front/src/components/BResourceSchedule.vue
+msgid "Opening hours"
+msgstr "Horaires"
+
 #. Label of the optional (Check) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json:51
 msgid "Optional"
 msgstr "Optionnel"
+
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "Or join one of the upcoming sessions:"
+msgstr "Ou rejoignez l'une des prochaines sessions :"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Ordered"
+msgstr "Commandé"
+
+#: front/src/components/BSidebarContents.vue
+msgid "Orders"
+msgstr "Commandes"
+
+#: front/src/components/BSidebarContents.vue
+msgid "Organization"
+msgstr "Organisation"
+
+#: bookings/ui/api_handlers/customer.py
+msgid "Organization identity"
+msgstr "Identité de la structure"
+
+#: front/src/components/BEventMetaItems.vue
+msgid "Organized by"
+msgstr "Organisé par"
 
 #. Description of the 'Registration cutoff' (Duration) field in DocType 'Event'
 #: bookings/bookings/custom/event.json:75
@@ -4570,6 +5147,10 @@ msgstr "Type de tiers"
 msgid "Password"
 msgstr "Mot de passe"
 
+#: front/src/pages/events/my-event-registrations.vue
+msgid "Past"
+msgstr "Passées"
+
 #: front/src/pages/event-slots/BEventSlotMyBookings.vue:48
 #, python-brace-format
 msgid "Past ({0})"
@@ -4604,6 +5185,10 @@ msgstr "Écriture de paiement"
 msgid "Payment Status"
 msgstr "Statut de paiement"
 
+#: front/src/pages/me/account.vue
+msgid "Payment methods"
+msgstr "Moyens de paiement"
+
 #. Option for the 'Status' (Select) field in DocType 'Booking Contract'
 #. Option for the 'Status' (Select) field in DocType 'Bookings Guide Edit
 #. Proposal'
@@ -4634,6 +5219,10 @@ msgstr "Suggestions de modifications en attente"
 msgid "Pending Signature"
 msgstr "Signature en attente"
 
+#: front/src/components/list/StatusBadge.vue
+msgid "Pending upload"
+msgstr "En attente"
+
 #: bookings/public/js/quotation.js:14
 #, python-brace-format
 msgid "Permanently delete {0}? Its {1} linked resource booking(s) will be deleted too."
@@ -4649,6 +5238,10 @@ msgstr "Téléphone"
 #: bookings/ui/api_handlers/customer.py:146
 msgid "Pincode"
 msgstr "Code postal"
+
+#: front/src/pages/cart.vue
+msgid "Place order"
+msgstr "Valider la commande"
 
 #. Label of a Workspace Sidebar Item
 #: bookings/workspace_sidebar/bookings.json:54
@@ -4694,6 +5287,10 @@ msgstr "Veuillez ajouter des crédits de réservation avant de faire une déduct
 msgid "Please check the validation checkbox in order to sign your contract"
 msgstr "Veuillez cocher la case de validation pour accepter les termes et conditions du contrat"
 
+#: front/src/pages/venue.vue
+msgid "Please choose a venue."
+msgstr "Veuillez choisir un lieu."
+
 #: bookings/install.py:31
 msgid "Please edit it from the associated Booking Resource"
 msgstr "Veuillez le modifier depuis la ressource de réservation associée"
@@ -4709,6 +5306,10 @@ msgstr "Veuillez saisir un code promo"
 #: bookings/bookings/shopping_cart/cart.py:1056
 msgid "Please enter a valid coupon code"
 msgstr "Veuillez saisir un code promo valide"
+
+#: front/src/components/BResourceSlotCustomForm.vue
+msgid "Please fill in the form before booking."
+msgstr "Merci de remplir le formulaire avant de réserver."
 
 #: bookings/bookings/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:5
 msgid "Please find the details below."
@@ -4778,6 +5379,11 @@ msgstr "Précédent"
 #: bookings/bookings/web_template/event_card/event_card.html:108
 msgid "Price"
 msgstr "Prix"
+
+#: front/src/components/BResourceBookingWidget.vue
+msgctxt "Booking rate"
+msgid "Price"
+msgstr "Tarif"
 
 #. Label of the cart_price_display_suffix (Data) field in DocType 'Booking
 #. Settings'
@@ -4852,6 +5458,14 @@ msgstr "Préavis (Mois)"
 msgid "Private Raven workspace for portal members. It is created if it does not exist."
 msgstr "Espace de travail Raven privé pour les membres du portail. Il est créé s'il n'existe pas."
 
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "Profile picture"
+msgstr "Photo de profil"
+
+#: front/src/components/BUserProfilePictureForm.vue
+msgid "Profile picture updated successfully!"
+msgstr "Photo de profil mise à jour avec succès !"
+
 #. Label of the proposed_by (Link) field in DocType 'Bookings Guide Edit
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json:29
@@ -4896,6 +5510,10 @@ msgstr "Publié"
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:86
 #: front/src/components/BCreationGuideCard.vue:83
 msgid "Published On"
+msgstr "Publié le"
+
+#: front/src/pages/blog/blog-home.vue
+msgid "Published on"
 msgstr "Publié le"
 
 #. Label of the published (Check) field in DocType 'Booking Resource'
@@ -4947,6 +5565,10 @@ msgstr "Quantité ?"
 #: front/src/components/BCreditTypeCard.vue
 msgid "Quantity of {0} in the cart"
 msgstr "Quantité de {0} dans le panier"
+
+#: front/src/pages/home.vue
+msgid "Quick links"
+msgstr "Liens rapides"
 
 #. Label of the quotation_series (Select) field in DocType 'Booking Cart
 #. Settings'
@@ -5039,6 +5661,10 @@ msgstr "Prix de facturation récurrent additionné de tous les articles complém
 msgid "Redirect old pages to new portal"
 msgstr "Rediriger vers le nouveau portail client"
 
+#: front/src/components/widgets/BSignContract.vue
+msgid "Redirecting…"
+msgstr "Redirection en cours"
+
 #. Label of the reference_doctype (Link) field in DocType 'Bookings Portal
 #. Permission'
 #: bookings/bookings/doctype/bookings_portal_permission/bookings_portal_permission.json:22
@@ -5096,6 +5722,18 @@ msgstr "Remboursé"
 msgid "Register"
 msgstr "S'inscrire"
 
+#: front/src/pages/events/event.vue
+msgid "Register for this event"
+msgstr "M'inscrire à cet évènement"
+
+#: front/src/pages/event-slots/BEventSlotRegistrationDialog.vue
+msgid "Register me"
+msgstr "M'inscrire"
+
+#: front/src/pages/event-slots/BEventSlotBadge.vue
+msgid "Registered"
+msgstr "Inscrit⋅e"
+
 #. Label of the registered_emails (Small Text) field in DocType 'Event Slot'
 #: bookings/bookings/doctype/event_slot/event_slot.json:103
 msgid "Registered Emails"
@@ -5106,6 +5744,10 @@ msgstr "E-mails enregistrés"
 #: bookings/bookings/doctype/event_slot/event_slot.json:93
 msgid "Registered Users"
 msgstr "Utilisateurs enregistrés"
+
+#: front/src/pages/events/my-event-registrations.vue
+msgid "Registrant"
+msgstr "Inscrit"
 
 #. Label of the registration_form (Link) field in DocType 'Event'
 #: bookings/bookings/custom/event.json:92
@@ -5128,6 +5770,10 @@ msgstr "Montant d'inscription"
 #: bookings/bookings/doctype/event_registration/event_registration.py:449
 msgid "Registration amount is zero but an invoice was requested."
 msgstr "Le montant d'inscription est nul mais une facture a été demandée."
+
+#: front/src/components/BEventMyRegistrations.vue
+msgid "Registration confirmed"
+msgstr "Confirmée"
 
 #. Label of the registration_cutoff (Duration) field in DocType 'Event'
 #. Label of the registration_cutoff (Duration) field in DocType 'Booking
@@ -5170,6 +5816,14 @@ msgctxt "Event"
 msgid "Registrations"
 msgstr "Inscriptions"
 
+#: front/src/components/BEventMetaItems.vue
+msgid "Registrations are closed"
+msgstr "Les inscriptions sont closes"
+
+#: front/src/pages/events/event-register.vue
+msgid "Registrations for this event are closed."
+msgstr "Les inscriptions pour cet événement sont closes."
+
 #: front/src/components/BGuideSuggestionsModal.vue:165
 msgid "Reject"
 msgstr "Rejeter"
@@ -5199,9 +5853,21 @@ msgstr "Rejet..."
 msgid "Remove"
 msgstr "Supprimer"
 
+#: front/src/components/BResourceSlot.vue
+msgid "Remove from my cart"
+msgstr "Retirer de mon panier"
+
 #: front/src/components/BCreditTypeCard.vue
 msgid "Remove one"
 msgstr "Retirer un"
+
+#: front/src/pages/cart.vue
+msgid "Remove this item ({0} {1})?"
+msgstr "Retirer cet article ({0} {1}) ?"
+
+#: front/src/pages/org/members.vue
+msgid "Remove this member by checking this box."
+msgstr "Supprimez ce membre en cochant cette case."
 
 #: front/src/components/BGuideHistoryModal.vue:184
 #: front/src/components/BGuideSuggestionsModal.vue:229
@@ -5240,6 +5906,10 @@ msgstr "Demandé"
 msgid "Required Resources"
 msgstr "Ressources requises"
 
+#: front/src/pages/resource/resource.vue
+msgid "Required badges"
+msgstr "Badges nécessaires"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:406
 msgid "Resend to customer"
 msgstr "Renvoyer au client"
@@ -5248,6 +5918,10 @@ msgstr "Renvoyer au client"
 #: bookings/workspace_sidebar/bookings.json:42
 msgid "Reservations"
 msgstr "Réservations"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Resolved"
+msgstr "Résolu"
 
 #. Label of the resource (Link) field in DocType 'Bookings Guide Resource'
 #: bookings/bookings/doctype/bookings_guide_resource/bookings_guide_resource.json:16
@@ -5291,6 +5965,10 @@ msgstr "Groupe de ressources"
 msgid "Resource bookings cannot be added to a {0}"
 msgstr "Les réservations de ressource ne peuvent pas être ajoutées à un(e) {0}"
 
+#: front/src/pages/resource/category.vue
+msgid "Resource group title"
+msgstr "Titre du groupe de ressources"
+
 #: front/src/pages/creation-guides/creation-guides.vue:246
 msgid "Resource:"
 msgstr "Ressource :"
@@ -5326,10 +6004,18 @@ msgstr "HTML Ressources"
 msgid "Resources needed"
 msgstr "Ressources nécessaires"
 
+#: front/src/pages/org/members.vue
+msgid "Restore member"
+msgstr "Rétablir le membre"
+
 #: bookings/public/js/subscription.js:95
 #, python-brace-format
 msgid "Resuming this subscription cancels the termination of booking contract {0}, scheduled on {1}. The contract will resume its original term."
 msgstr "Reprendre cet abonnement annule la résiliation du contrat de réservation {0}, prévue le {1}. Le contrat reprendra sa durée initiale."
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Return / Credit note"
+msgstr "Retour / Note de crédit"
 
 #. Label of an action in the Onboarding Step 'Review booking settings'
 #: bookings/bookings/onboarding_step/review_booking_settings/review_booking_settings.json:3
@@ -5497,6 +6183,10 @@ msgstr "Enregistrer"
 msgid "Save Quotations as Draft"
 msgstr "Enregistrer les devis comme brouillons"
 
+#: front/src/pages/org/members.vue
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
 #: bookings/bookings/doctype/booking_badge_type/booking_badge_type.js:36
 msgid "Save the badge type to view linked events."
 msgstr "Enregistrez le type de badge pour afficher les événements liés."
@@ -5508,6 +6198,10 @@ msgstr "Enregistrez le contrat pour ajouter des dépôts de garantie"
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:11
 msgid "Save the guide first to generate its URL."
 msgstr "Enregistrez le guide d'abord pour générer son URL."
+
+#: front/src/components/BEditInput.vue
+msgid "Save this edit"
+msgstr "Enregistrer cette modification"
 
 #: front/src/pages/creation-guides/creation-guide-edit.vue:454
 msgid "Saved"
@@ -5528,6 +6222,10 @@ msgstr "Rechercher une ressource"
 #: front/src/components/BResourceSearch.vue
 msgid "Search a resource…"
 msgstr "Rechercher une ressource…"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "Search for an event…"
+msgstr "Rechercher un évènement…"
 
 #: front/src/pages/creation-guides/creation-guides.vue:146
 msgid "Search guides…"
@@ -5560,6 +6258,10 @@ msgstr "Dépôts de garantie"
 msgid "See all"
 msgstr "Tout voir"
 
+#: front/src/components/BCreditTypesGrid.vue
+msgid "See all credits"
+msgstr "Voir tous les crédits"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:307
 msgid "Select"
 msgstr "Sélectionner"
@@ -5582,6 +6284,10 @@ msgstr "Sélectionnez un client"
 msgid "Select a customer..."
 msgstr "Sélectionnez un client..."
 
+#: front/src/components/BResourceBookingWidget.vue
+msgid "Select a resource to book"
+msgstr "Sélectionnez une ressource à réserver"
+
 #: front/src/components/BGuideContentPanel.vue:438
 msgid "Select a stage or step to edit, or add a new stage."
 msgstr "Sélectionnez une phase ou une étape à modifier, ou ajoutez-en une nouvelle."
@@ -5600,6 +6306,18 @@ msgstr "Sélectionner un article"
 msgid "Select at least one attendee."
 msgstr "Sélectionnez au moins un participant."
 
+#: front/src/components/BResourceBookingPicker.vue
+msgid "Select your slot"
+msgstr "Sélectionnez votre créneau"
+
+#: front/src/components/BResourceBookingPicker.vue
+msgid "Select your slots"
+msgstr "Sélectionnez vos créneaux"
+
+#: front/src/components/BResourceBookingPicker.vue
+msgid "Select your week"
+msgstr "Sélectionnez votre semaine"
+
 #. Label of the uom (Link) field in DocType 'Resource Booking'
 #: bookings/bookings/doctype/resource_booking/resource_booking.json:246
 msgid "Selected Unit of Measure"
@@ -5609,6 +6327,18 @@ msgstr "Unité de mesure sélectionnée"
 #, python-brace-format
 msgid "Selected attendees will be granted the <b>{0}</b> badge."
 msgstr "Les participants sélectionnés se verront attribuer le badge <b>{0}</b>."
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "Selected dates"
+msgstr "Dates sélectionnées"
+
+#: front/src/components/BResourceBookingWidget.vue
+msgid "Selected resource"
+msgstr "Ressource choisie"
+
+#: front/src/components/BResourceBookingPickerWeek.vue
+msgid "Selected week"
+msgstr "Semaine sélectionnée"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:169
 msgid "Send Now"
@@ -5788,6 +6518,18 @@ msgstr "Affiché sur les factures, devis et commandes"
 msgid "Sign"
 msgstr "Signer"
 
+#: front/src/components/widgets/BSignContract.vue
+msgid "Sign later"
+msgstr "Signer plus tard"
+
+#: front/src/pages/home.vue
+msgid "Sign or terminate contracts"
+msgstr "Signer ou résilier des contrats"
+
+#: front/src/pages/me/contract.vue
+msgid "Sign the contract"
+msgstr "Signer le contrat"
+
 #: bookings/templates/emails/booking_contract.html:14
 msgid "Sign your contract"
 msgstr "Signer votre contrat"
@@ -5807,6 +6549,10 @@ msgstr "Signature"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json:256
 msgid "Signature Date / Time"
 msgstr "Date / Heure de signature"
+
+#: front/src/components/widgets/BSignContract.vue
+msgid "Signature date"
+msgstr "Date de signature"
 
 #: bookings/public/js/widgets/contract_occupancy.js:182
 msgid "Signed contracts / simultaneous bookings allowed"
@@ -6185,6 +6931,22 @@ msgstr "Synchroniser avec Google Agenda"
 msgid "System Manager"
 msgstr "Responsable Système"
 
+#: front/src/pages/cart.vue
+msgid "TOTAL incl. tax"
+msgstr "TOTAL TTC"
+
+#: front/src/pages/blog/blog-post.vue
+msgid "Table of contents"
+msgstr "Table des matières"
+
+#: front/src/pages/home.vue
+msgid "Take part in events"
+msgstr "Participer à des évènements"
+
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "Take the online course"
+msgstr "Suivre la formation en ligne"
+
 #. Label of the target_name (Data) field in DocType 'Bookings Guide Edit
 #. Proposal'
 #: bookings/bookings/doctype/bookings_guide_edit_proposal/bookings_guide_edit_proposal.json:50
@@ -6205,6 +6967,10 @@ msgstr "UdM cible"
 #: bookings/ui/api_handlers/customer.py:117
 msgid "Tax ID"
 msgstr "N° de TVA"
+
+#: front/src/pages/cart.vue
+msgid "Tax amount"
+msgstr "Montant des taxes"
 
 #. Label of the template_section (Section Break) field in DocType 'Booking
 #. Contract Type'
@@ -6232,6 +6998,14 @@ msgstr "Résilier le contrat de réservation {0}"
 msgid "Terminate contract"
 msgstr "Résilier le contrat"
 
+#: front/src/components/list/CancelContractButton.vue
+msgid "Terminate contract?"
+msgstr "Résilier le contrat ?"
+
+#: front/src/components/list/CancelContractButton.vue
+msgid "Terminate on {0}"
+msgstr "Résilier le {0}"
+
 #: front/src/components/list/CancelSubscriptionButton.vue:27
 msgid "Terminate subscription?"
 msgstr "Résilier l'abonnement ?"
@@ -6251,6 +7025,11 @@ msgctxt "Contract or subscription badge"
 msgid "Terminated"
 msgstr "Résilié"
 
+#: front/src/components/list/StatusBadge.vue
+msgctxt "Status badge"
+msgid "Terminated"
+msgstr "Clôturé"
+
 #: bookings/bookings/web_form/booking_contract/booking_contract.py:37
 #, python-brace-format
 msgid "Terminated by the customer from the portal, ends on {0}"
@@ -6269,6 +7048,10 @@ msgstr "Date de résiliation"
 #: bookings/public/js/subscription.js:103
 msgid "Termination cancelled"
 msgstr "Résiliation annulée"
+
+#: front/src/components/list/CancelContractButton.vue
+msgid "Termination date"
+msgstr "Date de résiliation"
 
 #. Label of the termination_requested (Check) field in DocType 'Booking
 #. Contract'
@@ -6293,6 +7076,10 @@ msgstr "Merci ! Vous avez été inscrit avec succès."
 #: bookings/templates/emails/booking_contract.html:20
 msgid "Thanks"
 msgstr "Merci"
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "That is {0}"
+msgstr "Soit {0}"
 
 #: bookings/controllers/raven.py:112
 #, python-brace-format
@@ -6325,6 +7112,10 @@ msgstr "Le contact sera attribué automatiquement si vous avez déjà défini un
 msgid "The contract could not be signed. Please try again or contact us."
 msgstr "Le contrat n'a pas pu être signé. Veuillez réessayer ou nous contacter."
 
+#: front/src/components/widgets/BSignContract.vue
+msgid "The contract will be signed with the following information."
+msgstr "Le contrat sera signé avec les informations suivantes."
+
 #: bookings/bookings/doctype/booking_deposit/booking_deposit.py:38
 msgid "The deposit amount must be greater than 0"
 msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
@@ -6356,9 +7147,17 @@ msgstr "L'image de cet événement a été rendue publique pour être affichée 
 msgid "The image will be replaced by this slideshow."
 msgstr "Cette image sera remplacée par ce diaporama."
 
+#: front/src/components/list/BListOfDocuments.vue
+msgid "The list is empty"
+msgstr "La liste est vide"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:160
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
 msgstr "Le nombre maximum de réservations simultanées autorisées pour cet article a été atteint."
+
+#: bookings/bookings/doctype/booking_contract_type/booking_contract_type.py
+msgid "The recurrence period was enabled automatically for the item {0}"
+msgstr "La période de récurrence a été activée automatiquement pour l'article {0}"
 
 #: bookings/bookings/shopping_cart/cart.py:1133
 msgid "The shipping method is no longer applicable"
@@ -6368,6 +7167,10 @@ msgstr "Le mode de livraison n'est plus applicable"
 msgid "The shopping cart has been emptied because none of the items are available in the selected company."
 msgstr "Le panier a été vidé car aucun des articles n'est disponible dans la société sélectionnée."
 
+#: front/src/components/widgets/BSignContract.vue
+msgid "The signature could not be saved. Please try again or contact your manager."
+msgstr "La signature n'a pas pu être enregistrée. Veuillez réessayer ou contacter votre gestionnaire."
+
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:579
 msgid "The weekly event digest is enabled but no recipients could be resolved. Please check the Weekly Digest tab in Booking Settings."
 msgstr "Le résumé hebdomadaire des événements est activé mais aucun destinataire n'a pu être déterminé. Veuillez vérifier l'onglet Résumé hebdomadaire dans les Paramètres de réservation."
@@ -6376,6 +7179,10 @@ msgstr "Le résumé hebdomadaire des événements est activé mais aucun destina
 #, python-brace-format
 msgid "The {0} has been updated"
 msgstr "Le/La {0} a été mis(e) à jour"
+
+#: front/src/pages/org/members.vue
+msgid "There are unsaved changes."
+msgstr "Il y a des modifications non enregistrées."
 
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:62
 #, python-brace-format
@@ -6419,6 +7226,14 @@ msgstr "Ce contrat n'est pas en attente de signature"
 msgid "This contract is set to be terminated on {0}"
 msgstr "Ce contrat sera résilié le {0}"
 
+#: front/src/pages/me/contract.vue
+msgid "This contract is waiting for your signature."
+msgstr "Ce contrat est en attente de votre signature."
+
+#: front/src/components/widgets/BSignContract.vue
+msgid "This contract must be signed by the contact person named on the contract. You can read it, but you cannot sign it with your account."
+msgstr "Ce contrat doit être signé par la personne de contact indiquée sur le contrat. Vous pouvez le consulter, mais pas le signer avec votre compte."
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:587
 #, python-brace-format
 msgid "This contract was replaced by the amendment {0}. The subscription, sales orders and invoices listed here also apply to the amendment."
@@ -6438,6 +7253,10 @@ msgstr "Ce document sera automatiquement supprimé dans {0} minutes s'il n'est p
 #: bookings/public/js/event.js:223
 msgid "This event does not grant a badge — attendance will be recorded only."
 msgstr "Cet événement n'attribue pas de badge — seule la présence sera enregistrée."
+
+#: front/src/components/BEventMetaItems.vue
+msgid "This event is full"
+msgstr "Cet événement est complet"
 
 #: bookings/bookings/doctype/event_registration/event/event.py:19
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:234
@@ -6472,9 +7291,17 @@ msgstr "Ce guide n'est pas encore publié."
 msgid "This item cannot be added to this shopping cart. Please select another company."
 msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionner une autre société."
 
+#: front/src/pages/resource/category.vue
+msgid "This item group is not published, so it is not accessible."
+msgstr "Ce groupe d'article n'est pas publié donc n'est pas accessible."
+
 #: bookings/www/bookings_ui/index.py:32
 msgid "This method is only meant for developer mode"
 msgstr "Cette méthode est réservée au mode développeur"
+
+#: front/src/components/BPaymentMethodDisplay.vue
+msgid "This payment method will be permanently removed from your customer account."
+msgstr "Cette méthode de paiement sera définitivement retirée de votre compte client."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:9
 msgid "This resource booking is overlapping with another booking for the same resource"
@@ -6488,6 +7315,14 @@ msgstr "Cette réservation de ressource chevauche une autre réservation de ress
 #, python-brace-format
 msgid "This resource cannot be booked more than {0} in advance."
 msgstr "Cette ressource ne peut pas être réservée plus de {0} à l'avance."
+
+#: front/src/pages/resource/resource.vue
+msgid "This resource is not yet available for booking."
+msgstr "Cette ressource n'est pas encore disponible à la réservation."
+
+#: front/src/pages/resource/resource.vue
+msgid "This resource is protected. Get the required badges below to be able to book it."
+msgstr "Cette ressource est protégée. Obtenez les badges requis ci-dessous pour pouvoir la réserver."
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:255
 #, python-brace-format
@@ -6531,6 +7366,10 @@ msgstr "Cet utilisateur est déjà lié avec une version active de ce badge."
 msgid "This user is not allowed to send this contract"
 msgstr "Cet utilisateur n'est pas autorisé à envoyer ce contrat"
 
+#: front/src/pages/venue.vue
+msgid "This venue is not available. Please choose another one."
+msgstr "Ce lieu n'est pas disponible. Veuillez en choisir un autre."
+
 #: bookings/bookings/doctype/booking_availability/booking_availability.js:5
 msgid "Thu"
 msgstr "Jeu"
@@ -6541,6 +7380,14 @@ msgstr "Jeu"
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:562
 msgid "Thursday"
 msgstr "Jeudi"
+
+#: front/src/components/BTicketForm.vue
+msgid "Ticket no. {0}"
+msgstr "Ticket n° {0}"
+
+#: front/src/components/BSidebarContents.vue
+msgid "Tickets"
+msgstr "Tickets"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:185
 #: bookings/bookings/doctype/booking_settings/booking_settings.py:189
@@ -6580,6 +7427,10 @@ msgstr "Conseil / Avertissement (optionnel)"
 #: bookings/bookings/web_template/event_card/event_card.json
 msgid "Title"
 msgstr "Titre"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "To pay"
+msgstr "À payer"
 
 #. Option for the 'Payment Status' (Select) field in DocType 'Event
 #. Registration'
@@ -6635,6 +7486,10 @@ msgstr "Montant total récurrent"
 #: bookings/bookings/number_card/total_resources/total_resources.json
 msgid "Total Resources"
 msgstr "Total des ressources"
+
+#: front/src/pages/cart.vue
+msgid "Total excl. tax"
+msgstr "Total HT"
 
 #: front/src/components/list/BListOfSubscriptions.vue:32
 msgid "Trial period"
@@ -6698,11 +7553,19 @@ msgstr "URL"
 msgid "URL-friendly identifier, auto-generated from the document name"
 msgstr "Identifiant compatible URL, généré automatiquement à partir du nom du document"
 
+#: front/src/pages/events/event-register.vue
+msgid "Unable to register for this event"
+msgstr "Impossible de s'inscrire à cet événement"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking_calendar.js:112
 #: bookings/templates/generators/item/booking_resource_prices.html:138
 #: bookings/ui/api_handlers/booking.py:246
 msgid "Unavailable"
 msgstr "Indisponible"
+
+#: front/src/components/BResourceBookingPickerMinute.vue
+msgid "Unfortunately there are no more slots available on"
+msgstr "Malheureusement il n'y a plus de créneaux disponibles"
 
 #. Label of the unit (Link) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json:43
@@ -6745,6 +7608,10 @@ msgstr "Impayé"
 msgid "Unpaid Sales Invoice"
 msgstr "Factures impayées"
 
+#: front/src/components/list/BListOfSalesInvoice.vue
+msgid "Unpaid invoices"
+msgstr "Non payées"
+
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.js:23
 msgid "Unpublish"
 msgstr "Dépublier"
@@ -6770,10 +7637,30 @@ msgstr "À venir"
 msgid "Upcoming Events"
 msgstr "Événements à venir"
 
+#: front/src/components/BRequiredBadgeCard.vue
+msgid "Upcoming sessions:"
+msgstr "Prochaines sessions :"
+
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:228
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.js:82
 msgid "Update"
 msgstr "Mettre à jour"
+
+#: front/src/components/BDocumentUploader.vue
+msgid "Upload a document"
+msgstr "Téléverser un document"
+
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Upload my document"
+msgstr "Charger mon document"
+
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Upload this document?"
+msgstr "Téléverser ce document ?"
+
+#: front/src/components/BDocumentUploader.vue
+msgid "Uploading {0}%"
+msgstr "Téléversement {0}%"
 
 #: front/src/components/BGuideContentPanel.vue:341
 #: front/src/components/BGuideContentPanel.vue:378
@@ -6859,6 +7746,14 @@ msgstr "Les utilisateurs ayant ce rôle pourront effectuer des réservations san
 msgid "Vacant"
 msgstr "Vacante"
 
+#: front/src/components/BCreditTypeCard.vue
+msgid "Valid for {0}"
+msgstr "Valide pendant {0}"
+
+#: front/src/components/BMyBadges.vue
+msgid "Valid until {0}"
+msgstr "Valide jusqu'au {0}"
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.js:348
 msgid "Validate"
 msgstr "Valider"
@@ -6910,6 +7805,10 @@ msgstr "Lieu"
 msgid "Venue Manager"
 msgstr "Gestionnaire du lieu"
 
+#: front/src/components/BTopBarContents.vue
+msgid "Venue: {0}. Change venue"
+msgstr "Lieu : {0}. Changer de lieu"
+
 #. Label of the view_count (Int) field in DocType 'Bookings Creation Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:105
 #: front/src/components/BCreationGuideCard.vue:87
@@ -6923,6 +7822,22 @@ msgstr "Voir la liste"
 #: bookings/templates/emails/weekly_events.html:70
 msgid "View event"
 msgstr "Voir l'événement"
+
+#: front/src/pages/resource/resources-all.vue
+msgid "View my bookings"
+msgstr "Voir mes réservations"
+
+#: front/src/components/BResourceBookingPickerDay.vue
+msgid "View my cart"
+msgstr "Voir mon panier"
+
+#: front/src/pages/events/events-upcoming.vue
+msgid "View my registrations"
+msgstr "Voir mes inscriptions"
+
+#: front/src/components/list/BListOfTickets.vue
+msgid "View ticket"
+msgstr "Voir le ticket"
 
 #. Name of a role
 #: bookings/bookings/doctype/event_slot/event_slot.json:160
@@ -7074,9 +7989,29 @@ msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
 
+#: front/src/components/BPaymentMethodDisplay.vue
+msgid "Yes, delete permanently"
+msgstr "Oui, supprimer définitivement"
+
 #: bookings/public/js/calendar_pages/event_slots_calendar.js:98
 msgid "You are already registered"
 msgstr "Vous êtes déjà inscrit"
+
+#: front/src/pages/resource/resource.vue
+msgid "You are missing the following badge to book this resource:"
+msgstr "Il vous manque le badge suivant pour pouvoir réserver cette ressource :"
+
+#: front/src/pages/resource/resource.vue
+msgid "You are missing the following badges to book this resource:"
+msgstr "Il vous manque les badges suivants pour pouvoir réserver cette ressource :"
+
+#: front/src/components/BResourceBookingWidget.vue
+msgid "You are missing the following badges:"
+msgstr "Il vous manque les badges suivants :"
+
+#: front/src/components/BResourceBookingWidget.vue
+msgid "You are not allowed to book this resource"
+msgstr "Vous n'êtes pas autorisé·e à réserver cette ressource"
 
 #: bookings/ui/api_handlers/contract.py:13
 msgid "You are not permitted to sign this contract"
@@ -7090,6 +8025,14 @@ msgstr "Vous n'êtes pas autorisé à résilier ce contrat"
 msgid "You are not registered for any upcoming event slot."
 msgstr "Vous n'êtes inscrit⋅e sur aucun poste d'événement à venir."
 
+#: front/src/App.vue
+msgid "You are now offline"
+msgstr "Vous êtes hors ligne"
+
+#: front/src/App.vue
+msgid "You are now online"
+msgstr "Vous êtes de nouveau en ligne"
+
 #: bookings/bookings/doctype/event_slot/event_slot.py:119
 msgid "You are registered"
 msgstr "Vous êtes inscrit"
@@ -7097,6 +8040,10 @@ msgstr "Vous êtes inscrit"
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:250
 msgid "You are registered for this event"
 msgstr "Vous êtes inscrit pour cet événement"
+
+#: front/src/pages/event-slots/BEventSlotRegistrationDialog.vue
+msgid "You are registered for this event slot."
+msgstr "Vous êtes inscrit⋅e sur ce Poste d'événement."
 
 #: bookings/templates/emails/booking_contract.html:26
 msgid "You can also copy-paste following link in your browser"
@@ -7113,6 +8060,10 @@ msgstr "Vous pouvez marquer la présence uniquement après le début de l'évén
 msgid "You can use any icon available from <a href=\"https://feathericons.com/\">Feather icons</a>"
 msgstr "Vous pouvez utiliser n'importe quelle icône disponible depuis <a href=\"https://feathericons.com/\">Feather icons</a>"
 
+#: front/src/components/BMyBadges.vue
+msgid "You do not have any badges yet."
+msgstr "Vous n'avez pas encore de badge."
+
 #: bookings/ui/api_handlers/creation_guide.py:569
 msgid "You do not have permission to create a guide."
 msgstr "Vous n'avez pas la permission de créer un guide."
@@ -7122,14 +8073,46 @@ msgstr "Vous n'avez pas la permission de créer un guide."
 msgid "You do not have permission to edit this guide."
 msgstr "Vous n'avez pas la permission de modifier ce guide."
 
+#: front/src/components/util/BFeatureWall.vue
+msgid "You do not have the required permissions to book this resource"
+msgstr "Vous n'avez pas les autorisations nécessaires pour réserver cette ressource"
+
+#: front/src/components/BResourceBookingPickerMinute.vue
+msgid "You have <b>{0} credits</b> available."
+msgstr "Vous avez <b>{0} crédits</b> disponibles."
+
+#: front/src/pages/resource/resource.vue
+msgid "You have all the badges required for this resource."
+msgstr "Vous disposez de tous les badges nécessaires pour cette ressource."
+
+#: front/src/pages/events/event-register.vue
+msgid "You have already booked {0} places"
+msgstr "Vous avez déjà réservé {0} places"
+
 #: bookings/bookings/doctype/event_registration/event_registration.py:41
 #, python-brace-format
 msgid "You have already registered for this event. You can cancel your registration on the event page: {0}"
 msgstr "Vous êtes déjà inscrit pour cet événement. Vous pouvez annuler votre inscription sur la page de l'événement : {0}"
 
+#: front/src/pages/resource/my-bookings.vue
+msgid "You have no bookings yet."
+msgstr "Vous n'avez pas encore de réservation."
+
 #: front/src/pages/me/contracts.vue:22
 msgid "You have no contracts or subscriptions in progress."
 msgstr "Vous n'avez aucun contrat ni abonnement en cours."
+
+#: front/src/pages/events/my-event-registrations.vue
+msgid "You have not registered for any event yet."
+msgstr "Vous n'avez pas encore d'inscription à un événement."
+
+#: front/src/components/list/StatusBadge.vue
+msgid "You have received a reply"
+msgstr "Une réponse vous a été apportée"
+
+#: front/src/pages/events/event-register.vue
+msgid "You have {0} places in your cart"
+msgstr "Vous avez {0} places dans votre panier"
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:75
 msgid "You must allow at least one booking per slot for this resource."
@@ -7167,6 +8150,30 @@ msgstr "Vous devez être connecté pour accéder à cette page"
 msgid "You were not logged in when you registered, so we are sending you this message to remind you of the details of the event you wish to attend. For your next registration, create an account on <a href='{0}'>our website</a> to manage your registrations more easily."
 msgstr "Vous n'étiez pas connecté lors de votre inscription, nous vous envoyons donc ce message pour vous rappeler les détails de l'événement auquel vous souhaitez assister. Pour votre prochaine inscription, créez un compte sur <a href='{0}'>notre site web</a> pour gérer plus facilement vos inscriptions."
 
+#: front/src/components/list/BookingStatusAlert.vue
+msgid "Your booking has been cancelled"
+msgstr "Votre réservation a été annulée"
+
+#: front/src/components/list/BookingStatusAlert.vue
+msgid "Your booking has been confirmed!"
+msgstr "Votre réservation a été confirmée !"
+
+#: front/src/components/list/BookingStatusAlert.vue
+msgid "Your booking has not been confirmed by the venue managers"
+msgstr "Votre réservation n'a pas été confirmée par les gestionnaires du lieu"
+
+#: front/src/components/list/BookingStatusAlert.vue
+msgid "Your booking is in your cart. It will be confirmed once you place your order."
+msgstr "Votre réservation est dans votre panier. Elle sera confirmée quand vous aurez passé commande."
+
+#: front/src/pages/cart.vue
+msgid "Your cart is empty."
+msgstr "Votre panier est vide."
+
+#: front/src/components/list/CancelContractButton.vue
+msgid "Your contract can be terminated from <em>{0}</em>."
+msgstr "Votre contrat peut-être résilié à partir du <em>{0}</em>."
+
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:626
 msgid "Your contract is ready to be signed"
 msgstr "Votre contrat est prêt à être signé"
@@ -7179,6 +8186,22 @@ msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:1105
 msgid "Your contracts"
 msgstr "Vos contrats"
+
+#: front/src/components/BCreditBalance.vue
+msgid "Your credit balance is zero"
+msgstr "Votre solde de crédits est à zéro"
+
+#: front/src/pages/resource/booking.vue
+msgid "Your credits will be refunded automatically."
+msgstr "Vos crédits seront remboursés automatiquement."
+
+#: front/src/pages/resource/booking.vue
+msgid "Your credits will not be refunded automatically."
+msgstr "Vos crédits ne seront pas remboursés automatiquement."
+
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Your document date"
+msgstr "Date de votre document"
 
 #: bookings/templates/emails/booking_contract.html:9
 msgid "Your login id is"
@@ -7200,6 +8223,10 @@ msgstr "réservations"
 #: bookings/bookings/doctype/booking_contract_type/booking_contract_type.js:148
 msgid "credit(s)"
 msgstr "crédit(s)"
+
+#: front/src/composables/datetime.ts
+msgid "d."
+msgstr "j."
 
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:166
 msgid "e.g. Hour, Half-Day, 1h30"
@@ -7243,6 +8270,10 @@ msgstr "expire après {0} jours"
 msgid "file"
 msgstr "fichier"
 
+#: front/src/composables/datetime.ts
+msgid "hr."
+msgstr "hr."
+
 #: front/src/components/list/BCommitmentCard.vue:50
 msgid "incl. tax"
 msgstr "TTC"
@@ -7255,9 +8286,25 @@ msgstr "label"
 msgid "level"
 msgstr "niveau"
 
+#: front/src/composables/datetime.ts
+msgid "min."
+msgstr "min."
+
+#: front/src/composables/datetime.ts
+msgid "month"
+msgstr "mois"
+
 #: bookings/bookings/doctype/booking_credit_type/booking_credit_type.py:54
 msgid "none"
 msgstr "aucun"
+
+#: front/src/components/BFormattedDatetime.vue
+msgid "on <i>unknown date</i>"
+msgstr "le <i>date inconnue</i>"
+
+#: front/src/components/BFormattedDatetime.vue
+msgid "on {0}"
+msgstr "le {0}"
 
 #: front/src/components/BGuideSupplyRow.vue:91
 #: front/src/components/BGuideSupplyWidget.vue:24
@@ -7267,6 +8314,14 @@ msgstr "optionnel"
 #: bookings/public/js/widgets/occupancy_gauges.js:152
 msgid "pers.-h"
 msgstr "pers.-h"
+
+#: front/src/components/BMyBadges.vue
+msgid "resources"
+msgstr "ressources"
+
+#: front/src/composables/datetime.ts
+msgid "sec."
+msgstr "sec."
 
 #: bookings/bookings/doctype/event_slot/event_slot.py:114
 msgid "slot available"
@@ -7281,6 +8336,19 @@ msgstr "créneaux disponibles"
 msgid "the resource page"
 msgstr "la page de la ressource"
 
+#: front/src/components/BResourceBookingPickerDay.vue
+msgctxt "Date range end"
+msgid "to"
+msgstr "au"
+
+#: front/src/components/BFormattedDate.vue
+msgid "today"
+msgstr "aujourd'hui"
+
+#: front/src/components/BFormattedDatetime.vue
+msgid "today at {0}"
+msgstr "aujourd'hui à {0}"
+
 #: bookings/templates/emails/weekly_events.html:27
 msgid "upcoming event(s)"
 msgstr "événement(s) à venir"
@@ -7288,6 +8356,10 @@ msgstr "événement(s) à venir"
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:599
 msgid "user"
 msgstr "utilisateur"
+
+#: front/src/composables/datetime.ts
+msgid "year"
+msgstr "année"
 
 #: front/src/components/BGuideProgressBar.vue:22
 #, python-brace-format
@@ -7298,6 +8370,10 @@ msgstr "{0} / {1} étapes"
 #, python-brace-format
 msgid "{0} Not in Stock"
 msgstr "{0} non en stock"
+
+#: front/src/components/BResourceCard.vue
+msgid "{0} badges required"
+msgstr "{0} badges requis"
 
 #: bookings/public/js/widgets/contract_occupancy.js:483
 #, python-brace-format
@@ -7320,6 +8396,10 @@ msgstr "{0} dépôt(s) de garantie de {1} vont être validés et marqués comme 
 msgid "{0} is not a valid Email Address"
 msgstr "{0} n'est pas une adresse e-mail valide"
 
+#: front/src/components/BFormattedSeats.vue
+msgid "{0} left"
+msgstr "{0} restants"
+
 #: bookings/public/js/event.js:264
 #, python-brace-format
 msgid "{0} marked attended — {1} badge(s) granted."
@@ -7329,6 +8409,14 @@ msgstr "{0} marqué(s) présent(s) — {1} badge(s) attribué(s)."
 #, python-brace-format
 msgid "{0} must be unique"
 msgstr "{0} doit être unique"
+
+#: front/src/composables/datetime.ts
+msgid "{0} night"
+msgstr "{0} nuit"
+
+#: front/src/composables/datetime.ts
+msgid "{0} nights"
+msgstr "{0} nuits"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:213
 #, python-brace-format
@@ -7344,6 +8432,14 @@ msgstr "{0} places occupées sur {1}"
 #, python-brace-format
 msgid "{0} pending"
 msgstr "{0} en attente"
+
+#: front/src/pages/events/event-register.vue
+msgid "{0} places left"
+msgstr "Il reste {0} places"
+
+#: front/src/pages/resource/categories.vue
+msgid "{0} resources"
+msgstr "{0} ressources"
 
 #: front/src/components/BResourceSearch.vue
 msgid "{0} resources found"
@@ -7374,6 +8470,10 @@ msgstr "{0} créneaux sont encore disponibles pour cet article et ce créneau ho
 #, python-brace-format
 msgid "{0} to {1}"
 msgstr "{0} à {1}"
+
+#: front/src/pages/event-slots/BEventSlotBadge.vue
+msgid "{0} too many"
+msgstr "{0} en trop"
 
 #: bookings/bookings/doctype/booking_settings/booking_settings.js:218
 #, python-brace-format

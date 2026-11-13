@@ -20,15 +20,15 @@ function getTitleText(bkg?: item_booking_t) {
   return bkg.label || bkg.booking_resource;
 }
 
-const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  "Not confirmed": { label: "Non confirmé", color: "bg-orange-600" },
-  Confirmed: { label: "Confirmé", color: "bg-green-600" },
-  "In cart": { label: "Dans le panier", color: "bg-red-600" },
-  Cancelled: { label: "Annulé", color: "bg-red-600" },
-};
+const getStatusStyles = (): Record<string, { label: string; color: string }> => ({
+  "Not confirmed": { label: __("Not confirmed"), color: "bg-orange-600" },
+  Confirmed: { label: __("Confirmed"), color: "bg-green-600" },
+  "In cart": { label: __("In cart"), color: "bg-red-600" },
+  Cancelled: { label: __("Cancelled"), color: "bg-red-600" },
+});
 
 function getStatus(status: string) {
-  return STATUS_STYLES[status] ?? { label: status, color: "bg-gray-600" };
+  return getStatusStyles()[status] ?? { label: status, color: "bg-gray-600" };
 }
 </script>
 

@@ -26,7 +26,7 @@ const res = createResource({
     variant="solid"
     icon-left="shopping-cart"
   >
-    <span v-if="res.error">Error</span>
-    <span v-else>Pay</span>
+    <span v-if="res.error">{{ __("Error") }}</span>
+    <span v-else>{{ __("Pay") }}</span>
   </BButton>
 </template>

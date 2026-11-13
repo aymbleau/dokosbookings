@@ -25,7 +25,7 @@ const signing = computed(() => pending.value && showSign.value);
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mon contrat">
+      <BHeader :title="__('My contract')">
         <BHeaderActions>
           <BButton
             v-if="pending && doc?.can_sign && !showSign"
@@ -33,7 +33,7 @@ const signing = computed(() => pending.value && showSign.value);
             trailing-icon="pen-tool.-rotate-90"
             @click="showSign = true"
           >
-            Signer le contrat
+            {{ __("Sign the contract") }}
           </BButton>
           <BButton
             v-if="!pending && doc?.print_url"
@@ -42,7 +42,7 @@ const signing = computed(() => pending.value && showSign.value);
             leading-icon="download"
             variant="soft"
           >
-            Télécharger
+            {{ __("Download") }}
           </BButton>
         </BHeaderActions>
       </BHeader>
@@ -53,11 +53,11 @@ const signing = computed(() => pending.value && showSign.value);
           @close="showSign = false"
         />
         <BAlert v-if="pending && !showSign && doc?.can_sign" theme="yellow">
-          Ce contrat est en attente de votre signature.
+          {{ __("This contract is waiting for your signature.") }}
         </BAlert>
         <template v-if="!signing && doc?.print_url">
           <BAlert v-if="!loaded" icon="loader.motion-safe:animate-spin">
-            Chargement du contrat en cours…
+            {{ __("Loading the contract…") }}
           </BAlert>
           <iframe
             v-show="loaded"

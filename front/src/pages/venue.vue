@@ -41,13 +41,13 @@ function redirectTarget(): string {
 async function submit() {
   error.value = "";
   if (!selected.value) {
-    error.value = "Veuillez choisir un lieu.";
+    error.value = __("Please choose a venue.");
     return;
   }
   try {
     await selectRes.submit({ venue: selected.value });
   } catch (e: any) {
-    error.value = e?.messages?.[0] || "Ce lieu n'est pas disponible. Veuillez en choisir un autre.";
+    error.value = e?.messages?.[0] || __("This venue is not available. Please choose another one.");
     return;
   }
   // Full reload: the catalogue, prices and cart all depend on the venue's company.
@@ -58,21 +58,20 @@ async function submit() {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Choisir un lieu" />
+      <BHeader :title="__('Choose a venue')" />
 
       <p class="mb-4">
-        Choisissez le lieu de votre réservation. Les ressources, les prix et la
-        facturation dépendent du lieu.
+        {{ __("Choose the venue for your booking. Resources, prices and invoicing depend on the venue.") }}
       </p>
 
-      <p v-if="!venues.length" class="opacity-70">Aucun lieu n'est disponible.</p>
+      <p v-if="!venues.length" class="opacity-70">{{ __("No venue is available.") }}</p>
 
       <form v-else novalidate @submit.prevent="submit">
         <fieldset
           :aria-describedby="error ? 'venue-error' : undefined"
           :aria-invalid="error ? 'true' : undefined"
         >
-          <legend class="mb-2 font-semibold">Lieu</legend>
+          <legend class="mb-2 font-semibold">{{ __("Venue") }}</legend>
           <ul class="grid gap-2 md:grid-cols-2">
             <li v-for="venue in venues" :key="venue.name">
               <label
@@ -94,7 +93,7 @@ async function submit() {
                   <span :id="`venue-${venue.name}-details`" class="block text-sm text-gray-700">
                     <span v-if="venue.address" class="block">{{ venue.address }}</span>
                     <span v-if="venues.some((v) => v.company !== venue.company)" class="block">
-                      Facturé par {{ venue.company_label || venue.company }}
+                      {{ __("Invoiced by {0}", [venue.company_label || venue.company]) }}
                     </span>
                   </span>
                 </span>
@@ -120,7 +119,7 @@ async function submit() {
             :disabled="selectRes.loading"
             @click="submit"
           >
-            Continuer
+            {{ __("Continue") }}
           </BButton>
         </div>
       </form>

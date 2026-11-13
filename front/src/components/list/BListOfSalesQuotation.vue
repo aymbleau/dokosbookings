@@ -32,7 +32,7 @@ const rowStatus = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Nom",
+    label: __("Name"),
     width: 3,
     prefix: ({ row }) => {
       return h("div", { class: "flex gap-2" }, [
@@ -43,17 +43,17 @@ const COLUMNS = [
     },
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix({ row }) {
       return h(StatusBadge, { status: rowStatus(row) });
     },
   },
   {
-    label: "Date",
+    label: __("Date"),
     getLabel: ({ row }) => formatDate(new Date(row.transaction_date)),
   },
   {
-    label: "Total HT",
+    label: __("Total excl. tax"),
     getLabel: ({ row }) => formatCurrency(row.net_total, row.currency),
   },
   // {
@@ -67,7 +67,7 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "La liste est vide",
+    title: __("The list is empty"),
   },
 };
 

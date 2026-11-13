@@ -16,23 +16,11 @@ const showRegistrationList = true;
 // The event flag is a Check field (0/1); the server refuses cancellation when it is off.
 const allowCancellations = computed(() => Boolean(props.res.data?.allow_cancellations));
 
-const __ = (x) => {
-  return (
-    {
-      "My registrations": "Mes inscriptions",
-      Cancel: "Annuler",
-      Cancelled: "Annulé",
-      Refunded: "Remboursé",
-      Unpaid: "Non payé",
-      Confirmed: "Confirmée",
-      Paid: "Payé",
-      "Full Name": "Nom complet",
-      Status: "Statut",
-      Actions: "Actions",
-      "In Cart": "Dans le panier",
-    }[x] ?? x
-  );
-};
+const paymentStatusLabels = (): Record<string, string> => ({
+  Paid: __("Paid"),
+  Unpaid: __("Unpaid"),
+  Refunded: __("Refunded"),
+});
 
 const actions = {
   cancel: createResource({
@@ -48,7 +36,7 @@ const loading = computed(() => {
 });
 
 function cancelOneRegistration(name) {
-  if (confirm("Annuler mon inscription ?")) {
+  if (confirm(__("Cancel my registration?"))) {
     actions.cancel.fetch({ name });
   }
 }
@@ -90,18 +78,18 @@ function cancelOneRegistration(name) {
             <td>
               <template v-if="reg.docstatus === 0">
                 <BBadge theme="orange">
-                  {{ __("In Cart") }}
+                  {{ __("In cart") }}
                 </BBadge>
               </template>
               <template v-if="reg.docstatus === 1">
                 <template v-if="reg.amount">
                   <BBadge theme="gray">
-                    {{ __(reg.payment_status || "Unpaid") }}
+                    {{ paymentStatusLabels()[reg.payment_status || "Unpaid"] ?? reg.payment_status }}
                   </BBadge>
                 </template>
                 <template v-else>
                   <BBadge theme="green" v-if="reg.docstatus == 1">
-                    Confirmée
+                    {{ __('Registration confirmed') }}
                   </BBadge>
                 </template>
               </template>

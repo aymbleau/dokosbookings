@@ -8,7 +8,7 @@ const cart = useCart();
 
 const res = makeUpdateCartRes();
 async function removeItem(it: any) {
-  if (!confirm(`Retirer cet article (${it.qty} ${it.item_name}) ?`)) return;
+  if (!confirm(__('Remove this item ({0} {1})?', [it.qty, it.item_name]))) return;
   await res.fetch({
     item_code: it.item_code,
     qty: 0,
@@ -51,19 +51,19 @@ async function removeItem(it: any) {
   <table class="w-full my-4 BCartTotalsTable">
     <tbody>
       <tr class="text-sm">
-        <th class="text-left">Total HT</th>
+        <th class="text-left">{{ __('Total excl. tax') }}</th>
         <td class="text-right">
           {{ formatCurrency(cart.net_total, cart.currency) }}
         </td>
       </tr>
       <tr class="text-sm">
-        <th class="text-left">Montant des taxes</th>
+        <th class="text-left">{{ __('Tax amount') }}</th>
         <td class="text-right">
           {{ formatCurrency(cart.total_taxes_and_charges, cart.currency) }}
         </td>
       </tr>
       <tr class="text-lg">
-        <th class="text-left">TOTAL TTC</th>
+        <th class="text-left">{{ __('TOTAL incl. tax') }}</th>
         <td class="text-right pt-1 border-t border-">
           {{ formatCurrency(cart.grand_total, cart.currency) }}
         </td>
@@ -80,7 +80,7 @@ async function removeItem(it: any) {
       leading-icon="shopping-bag"
       trailing-icon="arrow-right"
     >
-      Valider la commande
+      {{ __('Place order') }}
     </BButton>
   </div>
 

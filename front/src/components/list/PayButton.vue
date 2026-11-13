@@ -25,6 +25,6 @@ const res = createResource({
     variant="solid"
     leading-icon="shopping-cart"
   >
-    Payer
+    {{ __("Pay") }}
   </BButton>
 </template>

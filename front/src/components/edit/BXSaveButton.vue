@@ -14,7 +14,7 @@ const handle = injectEditHandle();
     @click="handle.save()"
   >
     <slot>
-      Enregistrer
+      {{ __('Save') }}
     </slot>
   </BButton>
 </template>

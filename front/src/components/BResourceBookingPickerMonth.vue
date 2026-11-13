@@ -145,25 +145,24 @@ watch(monthBooking, () => {
       class="basis-[400px] grow p-6 border rounded flex flex-col gap-4"
     >
       <template #warning>
-        <span><u>Connectez-vous</u> pour réserver ce créneau</span>
+        <span v-html="__('<u>Log in</u> to book this slot')" />
       </template>
       <BIconCard v-if="!vRange" icon="help-circle">
-        Cliquez sur le calendrier pour sélectionner une date de début puis une
-        date de fin.
+        {{ __("Click on the calendar to select a start date then an end date.") }}
       </BIconCard>
 
       <BIconCard v-if="vRange" icon="calendar">
         <div class="space-y-2">
-          <strong> Dates sélectionnées </strong>
+          <strong> {{ __("Selected dates") }} </strong>
           <div class="text-2xl">
-            Du
+            {{ __("From", null, "Date range start") }}
             <span>
               <span class="font-medium">{{
                 formatDate(bookingStart, { month: "long" })
               }}</span>
             </span>
             <br />
-            au
+            {{ __("to", null, "Date range end") }}
             <span>
               <span class="font-medium">{{
                 formatDate(bookingEnd, { month: "long" })
@@ -184,7 +183,7 @@ watch(monthBooking, () => {
         theme="black"
         trailing-icon="arrow-right"
       >
-        Ajouter ce créneau à mon panier
+        {{ __("Add this slot to my cart") }}
       </BButton>
 
       <BButton
@@ -195,8 +194,8 @@ watch(monthBooking, () => {
         trailing-icon="check"
       >
         <span>
-          <span class="bg-white/20 px-2 py-1 rounded-full">Ajouté !</span>
-          Voir mon panier
+          <span class="bg-white/20 px-2 py-1 rounded-full">{{ __("Added!") }}</span>
+          {{ __("View my cart") }}
         </span>
       </BButton>
 

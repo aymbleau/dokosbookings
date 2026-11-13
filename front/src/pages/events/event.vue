@@ -55,7 +55,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
             >
               <template #default="{ handle }">
                 <div class="flex items-center gap-2">
-                  <BHeader2 class="!p-0" v-if="strip(event.description) || handle.editable"> Description </BHeader2>
+                  <BHeader2 class="!p-0" v-if="strip(event.description) || handle.editable"> {{ __("Description") }} </BHeader2>
                   <BXButtons />
                 </div>
 
@@ -79,7 +79,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
             <BButtonCard
               class="sticky top-0 ml-auto"
               icon="check-square#shade.text-blue-700"
-              title="S'inscrire"
+              :title="__('Register')"
               :to="{ name: 'EventRegister', params: { eventId: event.id } }"
               v-if="
                 event?.allow_registrations &&
@@ -104,11 +104,11 @@ const handle = provideEditHandle({ res, doctype: "Event" });
                 </BBadge>
 
                 <BBadge class="self-start" size="sm" v-if="event.capacity_info?.has_limit">
-                  Il reste {{ event.capacity_info?.free }} places
+                  {{ __("{0} places left", [event.capacity_info?.free]) }}
                 </BBadge>
 
                 <BBadge class="self-start" size="sm" v-if="event.registrations?.length">
-                  Vous avez déjà réservé {{ event.registrations?.length }} places
+                  {{ __("You have already booked {0} places", [event.registrations?.length]) }}
                 </BBadge>
 
                 <BButton
@@ -117,7 +117,7 @@ const handle = provideEditHandle({ res, doctype: "Event" });
                   variant="soft"
                   class="self-start mb-2"
                 >
-                  M'inscrire à cet évènement
+                  {{ __("Register for this event") }}
                 </BButton>
               </div>
             </BButtonCard>

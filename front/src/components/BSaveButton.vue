@@ -33,9 +33,9 @@ async function like() {
     theme="pink"
   >
     <span :class="noTitle && 'sr-only'">
-      <template v-if="userLikesDoc">Enregistré</template>
+      <template v-if="userLikesDoc">{{ __("Saved") }}</template>
       <template v-else>
-        <slot> Enregistrer </slot>
+        <slot> {{ __("Save") }} </slot>
       </template>
     </span>
   </BButton>

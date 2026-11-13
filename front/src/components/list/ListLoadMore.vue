@@ -5,7 +5,7 @@ defineProps(["resource"])
 <template>
   <div class="text-center">
     <BButton v-if="resource?.hasNextPage && !resource.list.loading" @click="resource.next()">
-      Afficher plus
+      {{ __("Show more") }}
     </BButton>
   </div>
 </template>

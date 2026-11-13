@@ -18,7 +18,7 @@ const currentCustomerInfo = useSelectedCustomerInfo();
 const options = computed(() => {
   return [
     {
-      group: "Mes organisations",
+      group: __("My organizations"),
       items: allCustomers.value.map(({ name, customer_name }) => {
         return {
           label: customer_name,

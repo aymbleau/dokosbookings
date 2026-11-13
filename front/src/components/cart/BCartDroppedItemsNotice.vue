@@ -13,7 +13,7 @@ const droppedItems = useDroppedCartItems();
     >
       <div>
         <p class="font-semibold">
-          Article·s retiré·s du panier : non disponible·s pour le lieu choisi.
+          {{ __('Items removed from the cart: not available for the selected venue.') }}
         </p>
         <ul class="list-disc pl-5">
           <li v-for="name in droppedItems" :key="name">{{ name }}</li>
@@ -24,7 +24,7 @@ const droppedItems = useDroppedCartItems();
         size="xs"
         variant="ghost"
         leading-icon="x"
-        aria-label="Fermer le message"
+        :aria-label="__('Close the message')"
         @click="droppedItems = []"
       />
     </div>

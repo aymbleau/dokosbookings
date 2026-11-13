@@ -18,6 +18,8 @@ const badges = createResource({
 
 const items = computed<my_badge_t[]>(() => badges.data || []);
 
+const noBadgeParts = __("Check the {0} to find out how to get one.", ["\u0001"]).split("\u0001");
+
 function formatDate(iso: string | null): string {
   if (!iso) return "";
   try {
@@ -32,22 +34,21 @@ function expiryHint(b: my_badge_t): { tone: "neutral" | "warning"; label: string
   const days = Math.round(
     (new Date(b.expiration_date).getTime() - Date.now()) / 86_400_000,
   );
-  if (days < 0) return { tone: "neutral", label: `Expiré le ${formatDate(b.expiration_date)}` };
+  if (days < 0) return { tone: "neutral", label: __("Expired on {0}", [formatDate(b.expiration_date)]) };
   if (days <= 30)
     return {
       tone: "warning",
-      label: `Expire dans ${days} jour${days === 1 ? "" : "s"}`,
+      label: days === 1 ? __("Expires in {0} day", [days]) : __("Expires in {0} days", [days]),
     };
-  return { tone: "neutral", label: `Valide jusqu'au ${formatDate(b.expiration_date)}` };
+  return { tone: "neutral", label: __("Valid until {0}", [formatDate(b.expiration_date)]) };
 }
 </script>
 
 <template>
   <section>
     <div v-if="!items.length" class="text-sm text-gray-600">
-      Vous n'avez pas encore de badge. Consultez les
-      <RouterLink :to="{ name: 'Resources' }" class="underline">ressources</RouterLink>
-      pour découvrir comment en obtenir.
+      {{ __("You do not have any badges yet.") }}
+      {{ noBadgeParts[0] }}<RouterLink :to="{ name: 'Resources' }" class="underline">{{ __("resources") }}</RouterLink>{{ noBadgeParts[1] }}
     </div>
 
     <BLayoutGrid v-else>
@@ -62,15 +63,15 @@ function expiryHint(b: my_badge_t): { tone: "neutral" | "warning"; label: string
           <div class="flex-1 font-medium">{{ b.badge_type }}</div>
           <BBadge v-if="b.status === 'Active'" theme="green" variant="subtle" size="md">
             <FeatherIcon name="check-circle" class="!size-3 mr-1" />
-            Actif
+            {{ __("Active") }}
           </BBadge>
           <BBadge v-else-if="b.status === 'Expired'" theme="gray" variant="subtle" size="md">
             <FeatherIcon name="x-circle" class="!size-3 mr-1" />
-            Expiré
+            {{ __("Expired") }}
           </BBadge>
           <BBadge v-else theme="red" variant="subtle" size="md">
             <FeatherIcon name="slash" class="!size-3 mr-1" />
-            Annulé
+            {{ __("Cancelled") }}
           </BBadge>
         </div>
 
@@ -82,7 +83,7 @@ function expiryHint(b: my_badge_t): { tone: "neutral" | "warning"; label: string
           {{ expiryHint(b)?.label }}
         </div>
         <div v-else-if="b.status === 'Active'" class="text-xs text-gray-600">
-          Sans expiration
+          {{ __("No expiry") }}
         </div>
       </div>
     </BLayoutGrid>

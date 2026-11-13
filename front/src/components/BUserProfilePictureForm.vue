@@ -77,7 +77,7 @@ async function doUpload(file: File) {
       >
         <img
           :src="previewUrl || currentAvatarUrl || userinfo.data?.user?.image"
-          alt="Photo de profil"
+          :alt="__('Profile picture')"
           class="w-full h-full object-cover"
         />
 
@@ -103,7 +103,7 @@ async function doUpload(file: File) {
         class="absolute inset-0 flex items-center justify-center w-full h-full"
         title=""
       >
-        <span class="sr-only"> Changer ma photo de profil </span>
+        <span class="sr-only"> {{ __("Change my profile picture") }} </span>
       </button>
     </div>
 
@@ -117,11 +117,11 @@ async function doUpload(file: File) {
 
     <div class="space-y-3 mr-auto">
       <h2 class="text-xl font-semibold text-gray-800 mb-4">
-        Ajouter ou modifier ma photo de profil
+        {{ __("Add or change my profile picture") }}
       </h2>
 
       <p v-if="!selectedFile && !uploadStatus" class="text-sm opacity-70">
-        Formats de fichier autorisés : *.jpeg, *.jpg, *.png
+        {{ __("Allowed file formats: *.jpeg, *.jpg, *.png") }}
       </p>
 
       <div v-if="selectedFile" class="space-x-2">
@@ -133,7 +133,7 @@ async function doUpload(file: File) {
           theme="primary"
           size="lg"
         >
-          Mettre à jour
+          {{ __("Update") }}
         </BButton>
 
         <BButton
@@ -144,7 +144,7 @@ async function doUpload(file: File) {
           size="lg"
           trailing-icon="x"
         >
-          Annuler
+          {{ __("Cancel") }}
         </BButton>
       </div>
 
@@ -152,14 +152,13 @@ async function doUpload(file: File) {
         v-if="uploadStatus === 'success'"
         class="p-3 bg-green-50 text-green-700 text-sm rounded-md text-center"
       >
-        Photo de profil mise à jour avec succès !
+        {{ __("Profile picture updated successfully!") }}
       </div>
       <div
         v-if="uploadStatus === 'error'"
         class="p-3 bg-red-50 text-red-700 text-sm rounded-md text-center"
       >
-        Une erreur est survenue lors de la mise à jour de la photo de profil.
-        Veuillez réessayer.
+        {{ __("An error occurred while updating the profile picture. Please try again.") }}
       </div>
     </div>
   </div>

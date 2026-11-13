@@ -53,11 +53,11 @@ async function upload() {
 
 <template>
   <BDocumentUploader @file-success="display_modal"/>
-  <FDialog v-model="modal" :options="{ title: 'Téléverser ce document ?', size: '2xl' }">
+  <FDialog v-model="modal" :options="{ title: __('Upload this document?'), size: '2xl' }">
     <template #body-content>
       <p class="mb-5">
         <BInput
-          label="Date de votre document"
+          :label="__('Your document date')"
           v-model="documentDate"
           type="date"
           required
@@ -72,7 +72,7 @@ async function upload() {
           />
       <div class="flex justify-end gap-2 mt-5">
         <BButton :disabled="res.loading" variant="soft" @click="modal = false">
-          Annuler
+          {{ __("Cancel") }}
         </BButton>
         <BButton
           :loading="res.loading"
@@ -80,7 +80,7 @@ async function upload() {
           theme="green"
           @click="upload"
         >
-          Charger mon document
+          {{ __("Upload my document") }}
         </BButton>
       </div>
     </template>

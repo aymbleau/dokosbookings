@@ -15,7 +15,7 @@ const props = defineProps<{
         </BHeader1>
       </BHeader>
 
-      <main>Crédits 1</main>
+      <main>{{ __("Credits") }} 1</main>
     </BLayoutPage>
   </BLayout>
 </template>

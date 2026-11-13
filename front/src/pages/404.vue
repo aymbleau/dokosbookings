@@ -10,14 +10,14 @@ import {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Page non trouvée" />
+      <BHeader :title="__('Page not found')" />
       <div class="min-h-[60vh] flex flex-col items-center justify-center gap-4">
         <BIcon name="help-circle" class="size-16 text-primary" />
         <div class="text-[5vmin] font-semibold text-center">
-          Page non trouvée
+          {{ __("Page not found") }}
         </div>
         <BButton size="xl" theme="primary" :to="{ name: 'Home' }">
-          Retourner à l'accueil
+          {{ __("Back to home") }}
         </BButton>
       </div>
     </BLayoutPage>

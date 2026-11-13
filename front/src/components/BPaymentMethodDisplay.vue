@@ -23,7 +23,7 @@ async function doDelete() {
 
 <template>
   <article class="flex flex-col shadow border rounded p-1 aspect-[3]">
-    <div class="font-bold px-1">Carte bancaire</div>
+    <div class="font-bold px-1">{{ __("Bank card") }}</div>
     <div class="mt-auto flex items-center justify-end">
       <BButton
         theme="red"
@@ -31,17 +31,16 @@ async function doDelete() {
         leading-icon="x"
         @click="dialog = true"
       >
-        Supprimer…
+        {{ __("Delete…") }}
       </BButton>
     </div>
     <FDialog
       v-model="dialog"
-      :options="{ title: 'Supprimer cette méthode de paiement' }"
+      :options="{ title: __('Delete this payment method') }"
     >
       <template #body-content>
         <p class="bg-red-500/10 rounded p-2 mb-4 font-medium">
-          Cette méthode de paiement sera définitivement retirée de votre compte
-          client.
+          {{ __("This payment method will be permanently removed from your customer account.") }}
         </p>
         <div class="flex justify-end flex-wrap-reverse gap-2">
           <BButton
@@ -50,7 +49,7 @@ async function doDelete() {
             :loading="res.loading"
             @click="dialog = false"
           >
-            Ne rien faire
+            {{ __("Do nothing") }}
           </BButton>
           <BButton
             theme="red"
@@ -58,7 +57,7 @@ async function doDelete() {
             :loading="res.loading"
             @click="doDelete"
           >
-            Oui, supprimer définitivement
+            {{ __("Yes, delete permanently") }}
           </BButton>
         </div>
       </template>

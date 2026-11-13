@@ -28,20 +28,20 @@ const addressLink = computed(() => {
 <template>
   <template v-if="event">
     <BBadge class="self-start" size="md" theme="red" v-if="event?.allow_registrations && event.capacity_info?.is_full">
-        Cet événement est complet
+        {{ __('This event is full') }}
       </BBadge>
     <BBadge class="self-start" size="md" theme="red" v-if="event?.allow_registrations && event.capacity_info?.registration_closed">
-        Les inscriptions sont closes
+        {{ __('Registrations are closed') }}
       </BBadge>
     <div class="mb-2 font-semibold" v-if="event.venue">
       <span class="pb-1 border-b-2">
-        <span class="opacity-75"> Organisé par </span>
+        <span class="opacity-75"> {{ __('Organized by') }} </span>
         <RouterLink :to="{ name: 'Events', params: { venue: event.venue.id } }">
           {{ event.venue.label }}
         </RouterLink>
       </span>
     </div>
-    <BKeyValuePair icon="calendar" label="Date" :href="getIcsUrl(event?.id)">
+    <BKeyValuePair icon="calendar" :label="__('Date')" :href="getIcsUrl(event?.id)">
       {{
         formatDateTimeRange(
           new Date(event.starts_on),
@@ -52,7 +52,7 @@ const addressLink = computed(() => {
     <BKeyValuePair
       v-if="event.category"
       icon="folder"
-      label="Catégorie"
+      :label="__('Category')"
       :to="{ name: 'Events', params: { category: event.category.id } }"
     >
       {{ event.category.label }}
@@ -60,7 +60,7 @@ const addressLink = computed(() => {
     <BKeyValuePair
       v-if="shortAddress"
       icon="map-pin"
-      label="Adresse"
+      :label="__('Address')"
       :href="addressLink"
     >
       {{ shortAddress }}
@@ -71,7 +71,7 @@ const addressLink = computed(() => {
     >
       <FeatherIcon name="award" class="!size-4" />
       <span>
-        <span class="opacity-75">Badge délivré : </span>
+        <span class="opacity-75">{{ __('Badge awarded:') }} </span>
         <span class="font-medium">{{ event.grants_badge.name }}</span>
       </span>
     </div>

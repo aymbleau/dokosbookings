@@ -6,7 +6,7 @@ import { BHeader2 } from "@/dokos-ui";
 
 <template>
   <BHeader2>
-    Informations de facturation
+    {{ __('Billing information') }}
   </BHeader2>
   <BGenericForm
     url="bookings.ui.api.get_customer_details"

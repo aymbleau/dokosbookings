@@ -6,7 +6,7 @@ import BListOfSalesOrder from "@/components/list/BListOfSalesOrder.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes commandes" />
+      <BHeader :title="__('My orders')" />
       <main>
         <BListOfSalesOrder />
       </main>

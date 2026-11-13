@@ -29,6 +29,6 @@ function slug(name) {
     variant="soft"
     leading-icon="edit"
   >
-    Modifier
+    {{ __('Edit') }}
   </BButton>
 </template>

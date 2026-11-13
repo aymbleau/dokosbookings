@@ -14,7 +14,7 @@ const handle = injectEditHandle();
     @click="handle.reset()"
   >
     <slot>
-      Annuler les modifications
+      {{ __('Cancel changes') }}
     </slot>
   </BButton>
 </template>

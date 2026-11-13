@@ -121,23 +121,23 @@ const hasSeveralPrices = computed(() => (resource.value?.prices?.length ?? 0) > 
 const title1 = computed(() => resource.value?.website_item_data?.web_item_name);
 const title2 = computed(() => resource.value?.name);
 const title = computed(() => title1.value || title2.value);
-useTitle(computed(() => "Réserver - " + title.value));
+useTitle(computed(() => __("Book") + " - " + title.value));
 </script>
 
 <template>
-  <BHeader title="Réserver" />
+  <BHeader :title="__('Book')" />
 
   <section>
     <BHeader2 v-if="vAutocompleteValue" class="mb-1">
-      Ressource
+      {{ __("Resource") }}
     </BHeader2>
-    <BHeader2 v-else class="mb-1"> Sélectionnez une ressource à réserver </BHeader2>
+    <BHeader2 v-else class="mb-1"> {{ __("Select a resource to book") }} </BHeader2>
 
     <div class="">
       <FAutocomplete
         v-model="vAutocompleteValue"
         type="select"
-        label="Ressource choisie"
+        :label="__('Selected resource')"
         :options="groupedByForDropdown(resources, (x) => x.group || '')"
         placeholder=""
         class="max-w-[400px]"
@@ -151,7 +151,7 @@ useTitle(computed(() => "Réserver - " + title.value));
             class="mr-2"
           />
           <span v-else class="truncate text-sm font-medium opacity-75 self-start w-full">
-            Cliquez ici pour sélectionner une salle, machine, …
+            {{ __("Click here to select a room, machine, …") }}
           </span>
         </template>
         <template #item-prefix="{ option }">
@@ -166,7 +166,7 @@ useTitle(computed(() => "Réserver - " + title.value));
 
   <section v-if="resource">
     <div v-if="price" class="space-y-2">
-      <BHeader2> Tarif </BHeader2>
+      <BHeader2> {{ __("Price", null, "Booking rate") }} </BHeader2>
       <div
         class="flex flex-wrap flex-row-reverse justify-end items-center gap-3"
       >
@@ -179,13 +179,13 @@ useTitle(computed(() => "Réserver - " + title.value));
           variant="solid"
           @click="vSelectedUom = null"
         >
-          Changer de tarif
+          {{ __("Change price") }}
         </BButton>
       </div>
     </div>
     <div v-else-if="missing_badges.length">
-      <BHeader2> Vous n'êtes pas autorisé·e à réserver cette ressource </BHeader2>
-      <div>Il vous manque les badges suivants :</div>
+      <BHeader2> {{ __("You are not allowed to book this resource") }} </BHeader2>
+      <div>{{ __("You are missing the following badges:") }}</div>
       <BLayoutGrid>
         <BResourceBadge
           v-for="badge in missing_badges"
@@ -194,7 +194,7 @@ useTitle(computed(() => "Réserver - " + title.value));
       </BLayoutGrid>
     </div>
     <div v-else-if="resource.prices?.length" class="flex flex-col gap-2">
-      <BHeader2> Choisissez un tarif </BHeader2>
+      <BHeader2> {{ __("Choose a price") }} </BHeader2>
       <BLayoutGrid>
         <BResourcePrice
           :selected="vSelectedUom == p.from_uom"
@@ -205,7 +205,7 @@ useTitle(computed(() => "Réserver - " + title.value));
       </BLayoutGrid>
     </div>
     <BAlert v-else icon="info" theme="gray">
-      Cette ressource n'est pas encore disponible à la réservation.
+      {{ __("This resource is not yet available for booking.") }}
     </BAlert>
 
     <br />

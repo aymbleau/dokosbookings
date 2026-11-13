@@ -15,8 +15,9 @@ const redirecting = ref(false);
 const signError = ref("");
 const now = useNow({ interval: 1000 });
 
-const FALLBACK_ERROR =
-  "La signature n'a pas pu être enregistrée. Veuillez réessayer ou contacter votre gestionnaire.";
+const FALLBACK_ERROR = __(
+  "The signature could not be saved. Please try again or contact your manager.",
+);
 // Only messages written for the user (frappe.throw) are shown; anything else is a technical failure.
 const USER_FACING_ERRORS = new Set(["ValidationError", "PermissionError", "DoesNotExistError"]);
 
@@ -85,13 +86,13 @@ useEventListener(document, "keydown", (event: KeyboardEvent) => {
     >
       <div class="col-span-2 flex items-start justify-between gap-4">
         <h2 id="BSignContract__title" class="text-lg font-semibold">
-          Signature du contrat &mdash; {{ doc.name }}
+          {{ __("Contract signature — {0}", [doc.name]) }}
         </h2>
         <BButton
           variant="text"
           leading-icon="x"
-          aria-label="Fermer"
-          title="Fermer"
+          :aria-label="__('Close')"
+          :title="__('Close')"
           @click="emit('close')"
         />
       </div>
@@ -101,7 +102,7 @@ useEventListener(document, "keydown", (event: KeyboardEvent) => {
           class="w-full h-full justify-center"
           icon="loader.motion-safe:animate-spin"
         >
-          Chargement du contrat en cours…
+          {{ __("Loading the contract…") }}
         </BAlert>
         <iframe
           v-show="loaded"
@@ -114,10 +115,10 @@ useEventListener(document, "keydown", (event: KeyboardEvent) => {
       <div class="basis-[256px] lg:w-[256px] flex flex-col gap-2 items-center">
         <template v-if="doc.can_sign">
           <div class="space-y-5">
-            <p>Le contrat sera signé avec les informations suivantes.</p>
-            <BInput label="Signataire" :model-value="session.user" readonly />
+            <p>{{ __("The contract will be signed with the following information.") }}</p>
+            <BInput :label="__('Signatory')" :model-value="session.user" readonly />
             <BInput
-              label="Date de signature"
+              :label="__('Signature date')"
               :model-value="formatDateTime(now, 'no')"
               readonly
             />
@@ -133,7 +134,7 @@ useEventListener(document, "keydown", (event: KeyboardEvent) => {
             v-if="!redirecting"
             class="flex flex-col gap-2 items-center bg-green-100 -mx-2 p-2 rounded"
           >
-            <p>Cliquez sur le bouton ci-dessous pour signer le contrat :</p>
+            <p>{{ __("Click the button below to sign the contract:") }}</p>
 
             <BButton
               :loading="sign.loading || !loaded"
@@ -142,25 +143,23 @@ useEventListener(document, "keydown", (event: KeyboardEvent) => {
               theme="green"
               trailing-icon="pen-tool.-rotate-90"
             >
-              Signer le contrat
+              {{ __("Sign the contract") }}
             </BButton>
           </div>
           <BAlert theme="green" icon="loader.motion-safe:animate-spin" v-else>
-            Redirection en cours
+            {{ __("Redirecting…") }}
           </BAlert>
         </template>
         <BAlert v-else theme="blue" icon="info" class="w-full">
-          Ce contrat doit être signé par la personne de contact indiquée sur le
-          contrat. Vous pouvez le consulter, mais pas le signer avec votre
-          compte.
+          {{ __("This contract must be signed by the contact person named on the contract. You can read it, but you cannot sign it with your account.") }}
         </BAlert>
 
         <div class="mt-auto flex flex-col items-center gap-2">
           <BButton :href="doc.print_url" variant="text">
-            Un problème d'affichage ? Consulter le contrat dans un nouvel onglet
+            {{ __("Display problem? View the contract in a new tab") }}
           </BButton>
           <BButton variant="outline" @click="emit('close')">
-            Signer plus tard
+            {{ __("Sign later") }}
           </BButton>
         </div>
       </div>

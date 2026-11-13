@@ -6,13 +6,13 @@ import BListOfTickets from "@/components/list/BListOfTickets.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes tickets">
+      <BHeader :title="__('My tickets')">
         <div>
           <BButton
             to="/ticket/new"
             theme="black"
             variant="solid"
-            >+ Nouveau ticket</BButton>
+            >{{ __("+ New ticket") }}</BButton>
         </div>
       </BHeader>
       <main>

@@ -20,9 +20,9 @@ const empty = computed(() => res.data && Object.keys(res.data).length === 0)
     </div>
   </div>
   <div v-if="empty && res.loading">
-    Chargement…
+    {{ __('Loading...') }}
   </div>
   <div v-else-if="empty">
-    Votre solde de crédits est à zéro
+    {{ __('Your credit balance is zero') }}
   </div>
 </template>

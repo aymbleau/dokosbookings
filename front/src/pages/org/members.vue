@@ -111,15 +111,15 @@ function getDraftMember(user: string) {
 
 function getRole(member) {
   if (member.ADDED) {
-    return "Nouveau";
+    return __("New");
   } else if (member.REMOVED) {
-    return "Supprimé";
+    return __("Removed");
   } else if (member.p_manage_members) {
-    return "Administrateur";
+    return __("Administrator");
   } else if (member.p_read_all_invoices) {
-    return "Comptable";
+    return __("Accountant");
   }
-  return "Membre";
+  return __("Member");
 }
 
 function makeMember(data) {
@@ -145,7 +145,7 @@ function addMember() {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Gérer les membres" />
+      <BHeader :title="__('Manage members')" />
 
       <BAlert v-if="orgMembers.error?.messages">
         {{ orgMembers.error?.messages?.join(" ") }}
@@ -160,19 +160,19 @@ function addMember() {
           :resource="setter"
           no-refresh
           no-loading
-          title="An error occurred while saving permissions."
+          :title="__('An error occurred while saving permissions.')"
         />
 
         <div class="pb-2">
           <span v-if="!updates">
-            Cliquez sur les cases à cocher pour modifier les permissions.
+            {{ __("Click the checkboxes to change permissions.") }}
           </span>
 
           <span role="status" aria-live="polite" class="text-primary-dark">
             <span v-if="updates">
-              Il y a des modifications non enregistrées.
+              {{ __("There are unsaved changes.") }}
               <button class="underline" @click="save()">
-                Enregistrer les modifications</button
+                {{ __("Save changes") }}</button
               >.
             </span>
           </span>
@@ -220,8 +220,8 @@ function addMember() {
                   <span>{{ mapping.label }}</span>
                   <span
                     v-if="hasChanged(member.user, mapping.fieldname)"
-                    aria-label="Modified but not yet saved"
-                    title="Modified but not yet saved"
+                    :aria-label="__('Modified but not yet saved')"
+                    :title="__('Modified but not yet saved')"
                     class="absolute flex items-center top-[-1px] bottom-[-1px] w-full"
                     style="z-index: -1"
                   >
@@ -240,7 +240,7 @@ function addMember() {
             >
               <input class="sr-only" type="checkbox" v-model="member.REMOVED" />
               <span class="sr-only">
-                Supprimez ce membre en cochant cette case.
+                {{ __("Remove this member by checking this box.") }}
               </span>
               <BButton
                 aria-hidden="true"
@@ -250,7 +250,7 @@ function addMember() {
                 variant="soft"
                 icon-right="user-minus"
               >
-                Supprimer
+                {{ __("Remove") }}
               </BButton>
               <BButton
                 aria-hidden="true"
@@ -258,7 +258,7 @@ function addMember() {
                 v-else-if="getDraftMember(member.user)?.REMOVED != null"
                 icon-right="rotate-ccw"
               >
-                Rétablir le membre
+                {{ __("Restore member") }}
               </BButton>
             </label>
           </fieldset>
@@ -268,29 +268,26 @@ function addMember() {
             theme="green"
             icon="plus"
             @click="addNewMemberDialog = true"
-            title="Ajouter un membre"
+            :title="__('Add a member')"
           />
         </BLayoutGrid>
 
         <FDialog
           v-model="addNewMemberDialog"
-          :options="{ title: 'Ajouter un membre' }"
+          :options="{ title: __('Add a member') }"
         >
           <template #body-content>
             <form @submit.prevent="addMember()" class="space-y-2">
               <p class="text-gray-800 mb-4">
-                Saisissez l'adresse électronique du nouveau membre. Vous devrez
-                enregistrer les autorisations pour que le nouveau membre soit
-                ajouté. Veuillez noter que l'utilisateur recevra un courriel
-                pour créer son compte s'il n'en a pas déjà un.
+                {{ __("Enter the email address of the new member. You will need to save the permissions for the new member to be added. Please note that the user will receive an email to create their account if they do not already have one.") }}
               </p>
               <BInput
                 required
-                label="Adresse e-mail"
+                :label="__('Email address')"
                 v-model="newMemberUserEmail"
               />
               <BButton type="submit" theme="green" trailing-icon="check">
-                Valider
+                {{ __("Validate") }}
               </BButton>
             </form>
           </template>
@@ -304,7 +301,7 @@ function addMember() {
             variant="soft"
             @click="discard()"
           >
-            Annuler
+            {{ __("Cancel") }}
           </BButton>
           <BButton
             :disabled="!updates"
@@ -315,7 +312,7 @@ function addMember() {
             trailing-icon="check"
             @click="save()"
           >
-            Enregistrer les modifications
+            {{ __("Save changes") }}
           </BButton>
         </div>
       </form>

@@ -62,7 +62,7 @@ const shared = computed(() => ({
       </BRichCardBadge>
     </template>
     <p class="px-2 pb-2 text-sm" v-if="creditType.validity">
-      Valide pendant {{ formatDuration(creditType.validity * 1000) }}
+      {{ __('Valid for {0}', [formatDuration(creditType.validity * 1000)]) }}
     </p>
     <div class="px-2 pb-2 mt-auto flex items-center justify-end gap-2">
       <template v-if="currentQty">
@@ -100,7 +100,7 @@ const shared = computed(() => ({
         @click="setQty(1)"
         trailing-icon="shopping-cart"
       >
-        Ajouter au panier
+        {{ __('Add to cart') }}
       </BButton>
     </div>
   </BRichCard>

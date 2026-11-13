@@ -15,11 +15,11 @@ const nowDate = ymd(new Date());
 
 const COLUMNS = [
   {
-    label: "Ressource",
+    label: __("Resource"),
     getLabel: ({ row }) => row.label || row.booking_resource,
   },
   {
-    label: "Date",
+    label: __("Date"),
     getLabel: ({ row }) => {
       const start = new Date(row.starts_on);
       const end = new Date(row.ends_on);
@@ -29,25 +29,25 @@ const COLUMNS = [
     },
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix: ({ row }) => h(StatusBadge, { status: row.status, variant: "subtle" }),
   },
   {
-    label: "Référence",
+    label: __("Reference"),
     getLabel: ({ row }) => row.name,
   },
 ];
 
 const FILTERS = [
   {
-    label: "À venir",
+    label: __("Upcoming"),
     filters: {
       ends_on: [">=", nowDate],
       status: ["not in", ["In cart", "Cancelled"]],
     },
   },
   {
-    label: "Passées",
+    label: __("Past"),
     filters: {
       ends_on: ["<", nowDate],
       status: ["not in", ["In cart"]],
@@ -62,8 +62,8 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "Aucune réservation",
-    description: "Vous n'avez pas encore de réservation.",
+    title: __("No bookings"),
+    description: __("You have no bookings yet."),
   },
   onRowClick: (row) => {
     router.push({
@@ -87,7 +87,7 @@ watch(useSelectedCustomer(), () => resource.reload());
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes réservations" :back-to="{ name: 'Resources' }" />
+      <BHeader :title="__('My bookings')" :back-to="{ name: 'Resources' }" />
       <ListFilters :resource="resource" :filters="FILTERS" class="mb-4" />
       <ListLoading :resource="resource" />
       <ListView

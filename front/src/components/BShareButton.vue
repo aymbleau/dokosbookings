@@ -11,11 +11,11 @@ async function click() {
     });
   } else {
     await navigator.clipboard?.writeText(document.location.href);
-    $toast("Copié dans le presse-papiers");
+    $toast(__("Copied to clipboard"));
   }
 }
 </script>
 
 <template>
-  <BButton v-if="hasClipApi" @click="click" theme="orange" variant="soft" leading-icon="share">Partager</BButton>
+  <BButton v-if="hasClipApi" @click="click" theme="orange" variant="soft" leading-icon="share">{{ __("Share") }}</BButton>
 </template>

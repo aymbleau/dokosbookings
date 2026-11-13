@@ -5,9 +5,9 @@ const cartSettings = useCartSettings()
 
 const tr = (x: string) => {
 	if (x == "Excl. Tax") {
-		return "HT"
+		return __("excl. tax")
 	} else if (x == "Incl. Tax") {
-		return "TTC"
+		return __("incl. tax")
 	}
 	return x
 }

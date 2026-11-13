@@ -35,12 +35,12 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
       />
     </slot>
     <div class="inline-flex items-center gap-2">
-      <FTooltip text="Annuler la modification" class="!gap-0">
+      <FTooltip :text="__('Cancel the edit')" class="!gap-0">
         <BButton
           type="button"
           variant="soft"
           theme="red"
-          title="Annuler la modification"
+          :title="__('Cancel the edit')"
           trailing-icon="x"
           @click="
             vModel = initialValue;
@@ -48,19 +48,19 @@ watchImmediate(toRef(props, "initialValue"), (x) => (vModel.value = x));
           "
           :loading="loading"
         >
-          <template v-if="direction == 'block'"> Annuler </template>
+          <template v-if="direction == 'block'"> {{ __('Cancel') }} </template>
         </BButton>
       </FTooltip>
-      <FTooltip text="Enregistrer cette modification" class="!gap-0">
+      <FTooltip :text="__('Save this edit')" class="!gap-0">
         <BButton
           type="submit"
           variant="soft"
           theme="green"
-          title="Enregistrer cette modification"
+          :title="__('Save this edit')"
           trailing-icon="check"
           :loading="loading"
         >
-          <template v-if="direction == 'block'"> Enregistrer </template>
+          <template v-if="direction == 'block'"> {{ __('Save') }} </template>
         </BButton>
       </FTooltip>
     </div>

@@ -66,7 +66,7 @@ watch(selectedItemGroup, () => {
 function get_resource_area_columns() {
   return [
     {
-      headerContent: "Ressources Réservables",
+      headerContent: __("Bookable resources"),
       field: "title",
       cellContent: (arg) => {
         const props = arg.resource.extendedProps;
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
         v-model="selectedItemGroup"
         class="w-64 p-2 border border-gray-300 rounded"
       >
-        <option value="">Tous les groupes</option>
+        <option value="">{{ __("All groups") }}</option>
         <option
           v-for="option in itemGroupOptions"
           :key="option.value"

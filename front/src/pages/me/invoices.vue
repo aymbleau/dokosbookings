@@ -6,7 +6,7 @@ import BListOfSalesInvoice from "@/components/list/BListOfSalesInvoice.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes factures" />
+      <BHeader :title="__('My invoices')" />
       <main>
         <BListOfSalesInvoice />
       </main>

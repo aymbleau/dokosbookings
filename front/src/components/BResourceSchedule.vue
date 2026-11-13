@@ -17,7 +17,7 @@ function unitsLabel(group: resource_schedule_t) {
 
 <template>
   <section v-if="schedule?.length">
-    <BHeader2 class="mb-1"> Horaires </BHeader2>
+    <BHeader2 class="mb-1"> {{ __("Opening hours") }} </BHeader2>
 
     <div :class="!isSingle && 'grid gap-4 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]'">
       <div

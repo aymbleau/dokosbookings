@@ -143,20 +143,20 @@ watch(useCart(), () => {
         />
 
       <div v-if="credits" class="border border-gray-300 rounded text-sm p-3">
-        Vous avez <b>{{ credits }} crédits</b> disponibles.
+        <span v-html="__('You have <b>{0} credits</b> available.', [credits])" />
       </div>
     </div>
     <div class="basis-[400px] grow p-6 border rounded space-y-4">
       <div class="text-xl font-bold">
         <span>
-          Créneaux disponibles <BFormattedDate :date="dateRangeStart" />
+          {{ __("Available slots") }} <BFormattedDate :date="dateRangeStart" />
           <BSpinner class="inline ms-1" v-if="slotsRes.loading" />
         </span>
       </div>
       <div v-if="slotsRes.loading || loading">
       </div>
       <div v-else-if="slots?.length == 0">
-        Malheureusement il n'y a plus de créneaux disponibles
+        {{ __("Unfortunately there are no more slots available on") }}
         <BRoughNotation animate :iterations="3" type="underline" color="hsla(0,100%,50%,0.25)">
           <BFormattedDate :date="dateRangeStart" />
         </BRoughNotation>.
@@ -164,7 +164,7 @@ watch(useCart(), () => {
 
       <BFeatureWall :soft="resource.calendar_display == 'Show calendar'" :enabled="isGuest() || !hasPermission('p_resources_bookings_allowed')" :redirect_to_login="isGuest()">
         <template #warning v-if="isGuest()">
-          <span><u>Connectez-vous</u> pour réserver un créneau</span>
+          <span v-html="__('<u>Log in</u> to book a slot')" />
         </template>
         <BLayoutGrid childSize="160px" class="transition-opacity" :class="(slotsRes.loading || loading) ? 'motion-safe:opacity-50 delay-200' : ''" :inert="loading">
           <BResourceSlot

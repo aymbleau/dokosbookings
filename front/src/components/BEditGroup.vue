@@ -38,7 +38,7 @@ const handle = injectEditHandle()
       <slot name="value" :value="initialValue" f>
         <span>{{ initialValue }}</span>
       </slot>
-      <FTooltip v-if="handle?.editable" :text="`Modifier - ${label}`" class="!gap-0">
+      <FTooltip v-if="handle?.editable" :text="__('Edit - {0}', [label])" class="!gap-0">
         <BEditButton v-model="open" :title="title" />
       </FTooltip>
     </div>

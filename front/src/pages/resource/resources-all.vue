@@ -34,14 +34,14 @@ const searchedResources = computed(() =>
 <template>
   <BLayout>
     <BLayoutPage v-if="data">
-      <BHeader title="Réserver" :back-to="{ name: 'Home' }">
+      <BHeader :title="__('Book')" :back-to="{ name: 'Home' }">
         <BHeaderActions>
           <BButton
             theme="primary"
             leading-icon="calendar"
             :to="{ name: 'My Bookings' }"
           >
-            Voir mes réservations
+            {{ __("View my bookings") }}
           </BButton>
         </BHeaderActions>
       </BHeader>

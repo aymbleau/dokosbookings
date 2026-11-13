@@ -22,11 +22,11 @@ function docstatusToStatus(docstatus: number) {
 
 const COLUMNS = [
   {
-    label: "Événement",
+    label: __("Event"),
     getLabel: ({ row }) => row.event_subject || row.event,
   },
   {
-    label: "Date",
+    label: __("Date"),
     getLabel: ({ row }) =>
       row.event_starts_on
         ? formatDateTimeRange(
@@ -36,26 +36,26 @@ const COLUMNS = [
         : "",
   },
   {
-    label: "Inscrit",
+    label: __("Registrant"),
     getLabel: ({ row }) => `${row.first_name} ${row.last_name}`,
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix: ({ row }) => h(StatusBadge, { status: docstatusToStatus(row.docstatus), variant: "subtle" }),
   },
   {
-    label: "Paiement",
+    label: __("Payment"),
     getLabel: ({ row }) => row.payment_status || "-",
   },
 ];
 
 const FILTERS = [
   {
-    label: "À venir",
+    label: __("Upcoming"),
     filters: { filter_type: "upcoming" },
   },
   {
-    label: "Passées",
+    label: __("Past"),
     filters: { filter_type: "past" },
   },
 ];
@@ -67,8 +67,8 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "Aucune inscription",
-    description: "Vous n'avez pas encore d'inscription à un événement.",
+    title: __("No registrations"),
+    description: __("You have not registered for any event yet."),
   },
   onRowClick: (row) => {
     router.push({
@@ -92,7 +92,7 @@ watch(useSelectedCustomer(), () => resource.reload());
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Mes inscriptions" :back-to="{ name: 'Events' }" />
+      <BHeader :title="__('My registrations')" :back-to="{ name: 'Events' }" />
       <ListFilters :resource="resource" :filters="FILTERS" class="mb-4" />
       <ListLoading :resource="resource" />
       <ListView

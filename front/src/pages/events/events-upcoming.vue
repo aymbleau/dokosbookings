@@ -45,7 +45,7 @@ const venueOptions = computed(() => {
 });
 
 const selectedVenueLabel = computed(() =>
-  venueOptions.value.find((o) => o.value === selectedVenue.value)?.label || "Tous les lieux",
+  venueOptions.value.find((o) => o.value === selectedVenue.value)?.label || __("All venues"),
 );
 
 const filteredEvents = computed(() => {
@@ -57,16 +57,16 @@ const filteredEvents = computed(() => {
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Évènements" :back-to="{ name: 'Home' }">
+      <BHeader :title="__('Events')" :back-to="{ name: 'Home' }">
         <BHeaderActions>
           <BButton
             theme="primary"
             leading-icon="calendar"
             :to="{ name: 'My Event Registrations' }"
           >
-            Voir mes inscriptions
+            {{ __("View my registrations") }}
           </BButton>
-          <BInput v-model="search.q" placeholder="Rechercher un évènement…" />
+          <BInput v-model="search.q" :placeholder="__('Search for an event…')" />
           <label v-if="venueOptions.length > 1" class="venue-select relative flex items-center text-[16px] leading-normal shadow-input rounded-sm px-2 py-1 cursor-pointer">
             <FeatherIcon name="map-pin" class="h-4 w-4 mr-1.5 text-[#999] shrink-0" />
             <span :class="selectedVenue ? 'text-current' : 'text-[#999]'">{{ selectedVenueLabel }}</span>
@@ -75,7 +75,7 @@ const filteredEvents = computed(() => {
               v-model="selectedVenue"
               class="absolute inset-0 opacity-0 cursor-pointer"
             >
-              <option value="">Tous les lieux</option>
+              <option value="">{{ __("All venues") }}</option>
               <option v-for="opt in venueOptions" :key="opt.value" :value="opt.value">
                 {{ opt.label }}
               </option>
@@ -84,8 +84,8 @@ const filteredEvents = computed(() => {
         </BHeaderActions>
       </BHeader>
 
-      <template v-if="res.loading"> Chargement… </template>
-      <template v-else-if="!data?.length"> Aucun évènement </template>
+      <template v-if="res.loading"> {{ __("Loading…") }} </template>
+      <template v-else-if="!data?.length"> {{ __("No events") }} </template>
       <template v-else>
         <div v-if="hasCategories" class="flex flex-wrap items-center gap-2 mb-4">
           <BBadgeFilters
@@ -99,14 +99,14 @@ const filteredEvents = computed(() => {
         <template v-for="group in groupEvents(filteredEvents)">
           <div v-if="group.events.length">
             <BHeader2>
-              <template v-if="group.groupKey == 'registered'"> Mes Inscriptions </template>
-              <template v-if="group.groupKey == 'liked'"> Mes Favoris </template>
-              <template v-if="group.groupKey == 'today'"> Aujourd'hui </template>
+              <template v-if="group.groupKey == 'registered'"> {{ __("My registrations") }} </template>
+              <template v-if="group.groupKey == 'liked'"> {{ __("My favourites") }} </template>
+              <template v-if="group.groupKey == 'today'"> {{ __("Today") }} </template>
               <template v-if="group.groupKey == 'thisWeek'">
-                Plus tard cette semaine
+                {{ __("Later this week") }}
               </template>
               <template v-if="group.groupKey == 'thisMonth'">
-                Plus tard ce mois-ci
+                {{ __("Later this month") }}
               </template>
               <template v-if="group.groupKey == 'future'">
                 <hr />

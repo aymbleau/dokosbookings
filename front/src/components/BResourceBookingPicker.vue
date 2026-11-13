@@ -40,9 +40,9 @@ const fixedCalendarWeeks = useFixedCalendarWeeks();
     <!-- no UOM selected -->
   </template>
   <template v-else-if="price.target_type == 'Minute'">
-    <BHeader2 class="mb-1"> Sélectionnez vos créneaux </BHeader2>
+    <BHeader2 class="mb-1"> {{ __("Select your slots") }} </BHeader2>
     <p class="mb-4 text-sm">
-        Cliquez sur un créneau pour l'ajouter à votre panier.
+        {{ __("Click on a slot to add it to your cart.") }}
     </p>
     <BResourceBookingPickerMinute
       v-model:dateRangeStart="dateRangeStart"
@@ -51,7 +51,7 @@ const fixedCalendarWeeks = useFixedCalendarWeeks();
     />
   </template>
   <template v-else-if="price.target_type == 'Week' && fixedCalendarWeeks">
-    <BHeader2 class="mb-1"> Sélectionnez votre semaine </BHeader2>
+    <BHeader2 class="mb-1"> {{ __("Select your week") }} </BHeader2>
     <BResourceBookingPickerWeek
       v-model:bookingStart="bookingStart"
       v-model:bookingEnd="bookingEnd"
@@ -60,7 +60,7 @@ const fixedCalendarWeeks = useFixedCalendarWeeks();
     />
   </template>
   <template v-else-if="price.target_type == 'Month'">
-    <BHeader2 class="mb-1"> Sélectionnez votre créneau </BHeader2>
+    <BHeader2 class="mb-1"> {{ __("Select your slot") }} </BHeader2>
     <!-- <p class="mb-4 text-sm"></p> -->
     <BResourceBookingPickerMonth
       v-model:bookingStart="bookingStart"
@@ -70,7 +70,7 @@ const fixedCalendarWeeks = useFixedCalendarWeeks();
     />
   </template>
   <template v-else>
-    <BHeader2 class="mb-1"> Sélectionnez votre créneau </BHeader2>
+    <BHeader2 class="mb-1"> {{ __("Select your slot") }} </BHeader2>
     <!-- <p class="mb-4 text-sm"></p> -->
     <BResourceBookingPickerDay
       v-model:bookingStart="bookingStart"

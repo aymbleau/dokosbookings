@@ -14,7 +14,7 @@ const rowStatus = (row: any) => {
 
 const COLUMNS = [
   {
-    label: "Document",
+    label: __("Document"),
     width: 1,
     prefix: ({ row }) => {
       return h("div", { class: "flex gap-2" }, [
@@ -29,17 +29,17 @@ const COLUMNS = [
     },
   },
   {
-    label: "Statut",
+    label: __("Status"),
     prefix({ row }) {
       return h(StatusBadge, { status: rowStatus(row) });
     },
   },
   {
-    label: "Date du document",
+    label: __("Document date"),
     getLabel: ({ row }) => row.document_date ? formatDate(new Date(row.document_date)) : "",
   },
   {
-    label: "Date d'expiration",
+    label: __("Expiry date"),
     getLabel: ({ row }) => row.expiration_date ? formatDate(new Date(row.expiration_date)) : "",
   },
   {
@@ -53,7 +53,7 @@ const COLUMNS = [
             variant: "soft",
             theme: "blue"
           },
-          () => ["Voir le document"],
+          () => [__("View document")],
         ),
         (row.status == "Expired") && h(BUploadDocumentButton, {
           row: row, onDone: () => {
@@ -74,7 +74,7 @@ const options = {
   showTooltip: false,
   resizeColumn: false,
   emptyState: {
-    title: "La liste est vide",
+    title: __("The list is empty"),
   },
 };
 

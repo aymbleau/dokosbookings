@@ -7,15 +7,15 @@ import { BHeader, BHeader2, BLayout, BLayoutPage } from "@/dokos-ui"
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader title="Crédits" />
+      <BHeader :title="__('Credits')" />
 
       <main class="space-y-4">
         <section>
-          <BHeader2>Solde de crédits</BHeader2>
+          <BHeader2>{{ __("Credit balance") }}</BHeader2>
           <BCreditBalance />
         </section>
         <section>
-          <BHeader2>Obtenir des crédits</BHeader2>
+          <BHeader2>{{ __("Get credits") }}</BHeader2>
           <BCreditTypesGrid :limit="3" />
         </section>
       </main>

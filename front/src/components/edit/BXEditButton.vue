@@ -13,7 +13,7 @@ const handle = injectEditHandle();
     @click="handle.setEditMode(true)"
   >
     <slot>
-      Modifier
+      {{ __('Edit') }}
     </slot>
   </BButton>
 </template>

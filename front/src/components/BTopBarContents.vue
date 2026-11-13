@@ -25,13 +25,13 @@ const multicompany = useMulticompany();
     variant="ghost"
     leading-icon="map-pin"
     :to="{ name: 'Venue', query: { redirect: $route.fullPath } }"
-    :aria-label="multicompany.current_venue ? `Lieu : ${multicompany.current_venue.label}. Changer de lieu` : 'Choisir un lieu'"
+    :aria-label="multicompany.current_venue ? __('Venue: {0}. Change venue', [multicompany.current_venue.label]) : __('Choose a venue')"
   >
-    <span class="truncate">{{ multicompany.current_venue?.label || "Choisir un lieu" }}</span>
+    <span class="truncate">{{ multicompany.current_venue?.label || __("Choose a venue") }}</span>
   </BButton>
 
   <BButton v-if="isGuest()" theme="primary" :to="{ name: 'Login' }">
-    Se connecter
+    {{ __("Log in") }}
   </BButton>
   <template v-else>
     <BTeamSwitcher class="shrink-0" />
@@ -39,11 +39,11 @@ const multicompany = useMulticompany();
     <FDropdown
       :options="[
         {
-            label: 'Mon Compte',
+            label: __('My Account'),
             onClick: () => $router.push({ name: 'Account' }),
         },
         {
-            label: 'Se Déconnecter',
+            label: __('Log out'),
             onClick: () => session.logout.submit(),
         },
       ]"

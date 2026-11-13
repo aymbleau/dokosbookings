@@ -15,21 +15,21 @@ const props = defineProps<{
 <template>
   <template v-if="!status"></template>
   <BBadge v-else-if="status == 'Cancelled'" theme="red" variant="solid" size="lg">
-    Annulé
+    {{ __('Cancelled') }}
   </BBadge>
   <!-- <BBadge v-else-if="status == 'Confirmed'" theme="green" variant="solid" size="lg">
     Confirmé
   </BBadge> -->
   <BBadge v-else-if="status == 'Not Confirmed'" theme="orange" variant="solid" size="lg">
-    Non confirmé
+    {{ __('Not confirmed') }}
   </BBadge>
   <!-- <BBadge v-else-if="status == 'Open'" theme="blue" variant="solid" size="lg">
     Ouvert
   </BBadge> -->
   <BBadge v-else-if="status == 'Closed'" theme="red" variant="solid" size="lg">
-    Fermé
+    {{ __('Closed') }}
   </BBadge>
   <BBadge v-else-if="status == 'Completed'" theme="gray" variant="solid" size="lg">
-    Terminé
+    {{ __('Completed') }}
   </BBadge>
 </template>

@@ -17,7 +17,7 @@ const { data: doc } = useResource(
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader :title="doc?.booking_document_template || 'Mon Document'">
+      <BHeader :title="doc?.booking_document_template || __('My document')">
         <BHeaderActions>
           <!-- <BButton
             v-if="!pending && doc?.print_url"
@@ -33,7 +33,7 @@ const { data: doc } = useResource(
       <main>
         <template v-if="doc?.file">
           <BAlert v-if="!loaded" icon="loader.motion-safe:animate-spin">
-            Chargement du document en cours…
+            {{ __("Loading the document…") }}
           </BAlert>
           <iframe
             v-show="loaded"

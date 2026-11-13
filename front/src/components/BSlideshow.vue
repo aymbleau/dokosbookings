@@ -79,7 +79,7 @@ function onPointerUp() {
     :class="props.class"
     tabindex="0"
     role="region"
-    aria-label="Slideshow"
+    :aria-label="__('Slideshow')"
     @keydown.left="hasMultiple && go(-1)"
     @keydown.right="hasMultiple && go(1)"
     @pointerdown="onPointerDown"
@@ -107,14 +107,14 @@ function onPointerUp() {
       <button
         class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full size-8 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity"
         @click.stop="go(-1)"
-        aria-label="Previous"
+        :aria-label="__('Previous')"
       >
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <button
         class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full size-8 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity"
         @click.stop="go(1)"
-        aria-label="Next"
+        :aria-label="__('Next')"
       >
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
@@ -127,7 +127,7 @@ function onPointerUp() {
           class="size-2 rounded-full transition-colors"
           :class="i === current ? 'bg-white' : 'bg-white/50 hover:bg-white/75'"
           @click.stop="current = i"
-          :aria-label="`Slide ${i + 1}`"
+          :aria-label="__('Slide {0}', [i + 1])"
         />
       </div>
     </template>

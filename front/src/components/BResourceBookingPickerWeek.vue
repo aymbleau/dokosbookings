@@ -133,20 +133,20 @@ async function book() {
       class="basis-[400px] grow p-6 border rounded flex flex-col gap-4"
     >
       <template #warning>
-        <span><u>Connectez-vous</u> pour réserver ce créneau</span>
+        <span v-html="__('<u>Log in</u> to book this slot')" />
       </template>
       <BIconCard v-if="!bookableRange" icon="help-circle">
-        Cliquez sur une semaine dans le calendrier pour la sélectionner.
+        {{ __("Click on a week in the calendar to select it.") }}
       </BIconCard>
 
       <BIconCard v-else icon="calendar">
         <div class="space-y-2">
-          <strong> Semaine sélectionnée </strong>
+          <strong> {{ __("Selected week") }} </strong>
           <div class="text-2xl">
-            Du
+            {{ __("From", null, "Date range start") }}
             <span class="font-medium">{{ formatDate(bookableRange.first) }}</span>
             <br />
-            au
+            {{ __("to", null, "Date range end") }}
             <span class="font-medium">{{ formatDate(bookableRange.last) }}</span>
           </div>
         </div>
@@ -162,7 +162,7 @@ async function book() {
         theme="black"
         trailing-icon="arrow-right"
       >
-        Ajouter ce créneau à mon panier
+        {{ __("Add this slot to my cart") }}
       </BButton>
 
       <BButton
@@ -173,8 +173,8 @@ async function book() {
         trailing-icon="check"
       >
         <span>
-          <span class="bg-white/20 px-2 py-1 rounded-full">Ajouté !</span>
-          Voir mon panier
+          <span class="bg-white/20 px-2 py-1 rounded-full">{{ __("Added!") }}</span>
+          {{ __("View my cart") }}
         </span>
       </BButton>
     </BFeatureWall>

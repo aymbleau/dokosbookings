@@ -22,7 +22,7 @@ withDefaults(defineProps<{
     <RouterLink class="cursor-default" :to="{ name: 'Login' }">
       <BButton size="lg" theme="white" trailing-icon="arrow-right" class="mb-4 shadow-2xl">
         <slot name="warning">
-          <span><u>Connectez-vous</u> pour accéder à cette fonctionnalité</span>
+          <span v-html="__('<u>Log in</u> to access this feature')" />
         </slot>
       </BButton>
     </RouterLink>
@@ -38,14 +38,14 @@ withDefaults(defineProps<{
     <RouterLink v-if="redirect_to_login" :to="{ name: 'Login' }" v-bind="$attrs" class="absolute inset-0 bg-black/25 backdrop-blur-sm grid place-items-center place-content-center gap-1">
       <BButton as="div" size="lg" theme="white" trailing-icon="arrow-right" class="shadow-2xl">
         <slot name="warning">
-          <span><u>Connectez-vous</u> pour accéder à cette fonctionnalité</span>
+          <span v-html="__('<u>Log in</u> to access this feature')" />
         </slot>
       </BButton>
     </RouterLink>
     <div v-else class="absolute inset-0 bg-black/25 backdrop-blur-sm grid place-items-center place-content-center gap-1">
       <BButton as="div" size="lg" theme="white" class="shadow-2xl">
         <slot name="warning">
-          <span>Vous n'avez pas les autorisations nécessaires pour réserver cette ressource</span>
+          <span>{{ __("You do not have the required permissions to book this resource") }}</span>
         </slot>
       </BButton>
     </div>

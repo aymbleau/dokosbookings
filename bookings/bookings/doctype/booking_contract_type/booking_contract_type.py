@@ -71,7 +71,9 @@ class BookingContractType(Document):
 			expected_recurrence = {"recurrence_period": self.billing_recurrence}
 			if not item_doc.get("recurrence_periods", expected_recurrence):
 				frappe.msgprint(
-					f"La période de récurrence a été activée automatiquement pour l'Article {self.recurring_billing_item!r}"
+					_("The recurrence period was enabled automatically for the item {0}").format(
+						frappe.bold(self.recurring_billing_item)
+					)
 				)
 				item_doc.append("recurrence_periods", expected_recurrence)
 				item_doc.save()

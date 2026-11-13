@@ -15,7 +15,7 @@ const cart = useCart();
           variant="soft"
           leading-icon="shopping-cart"
           @click="togglePopover"
-          aria-label="Panier"
+          :aria-label="__('Cart')"
         />
         <BMicroChipGroup v-if="cart?.total_qty" class="pointer-events-none">
           <BMicroChip
@@ -27,7 +27,7 @@ const cart = useCart();
       </div>
     </template>
     <template #body>
-      <FCard v-if="cart" title="Panier">
+      <FCard v-if="cart" :title="__('Cart')">
         <BCartFullSummary />
       </FCard>
     </template>

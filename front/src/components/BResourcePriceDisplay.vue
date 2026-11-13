@@ -19,7 +19,7 @@ defineProps<{
       {{ price.from_uom_label || price.from_uom }}
     </div>
 
-    <BChevron v-if="chevron" title="Click to select this price" />
+    <BChevron v-if="chevron" :title="__('Click to select this price')" />
 
     <div class="truncate" :class="chevron && 'mr-4'">
       <BFormattedRate :formattedRate="price.formatted_rate" :hidePrice="Boolean(price.price_doc.hide_price)"/>

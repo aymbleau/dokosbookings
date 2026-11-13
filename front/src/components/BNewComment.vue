@@ -45,7 +45,7 @@ const sendComment = async() => {
 <template>
 	<div>
 		<BButton as="button" theme="blue" variant="soft" class="self-start mb-2" @click="addComment = !addComment" v-show="!addComment">
-			Ajouter un commentaire
+			{{ __("Add a comment") }}
 		</BButton>
 
 		<div>
@@ -53,7 +53,7 @@ const sendComment = async() => {
 		</div>
 
 		<BButton as="button" theme="blue" variant="soft" class="self-start mb-2 mt-5" @click="sendComment" v-show="addComment">
-			Envoyer
+			{{ __("Send") }}
 		</BButton>
 	</div>
 </template>

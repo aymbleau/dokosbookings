@@ -89,7 +89,7 @@ watchImmediate(
     </template>
 
     <BAlert v-if="!customForm.valid">
-      Merci de remplir le formulaire avant de réserver.
+      {{ __("Please fill in the form before booking.") }}
     </BAlert>
   </template>
 </template>
