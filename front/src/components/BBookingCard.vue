@@ -2,13 +2,18 @@
 import { item_booking_t } from "../types";
 import { BRichCard, BRichCardBadge } from "@/dokos-ui";
 import { formatDateTimeRange } from "@/composables/datetime";
+import { isPeriodOnDay } from "@/composables/day";
 
 const props = defineProps<{
   booking: item_booking_t;
 }>();
 
 function getTimeText(bkg?: item_booking_t) {
-  return formatDateTimeRange(new Date(bkg?.starts_on), new Date(bkg?.ends_on));
+  const start = new Date(bkg?.starts_on);
+  const end = new Date(bkg?.ends_on);
+  const period = formatDateTimeRange(start, end);
+  // The date is left out for a booking of the day: say it is today.
+  return isPeriodOnDay(start, end) ? __("Today, {0}", [period]) : period;
 }
 
 function getTitleText(bkg?: item_booking_t) {

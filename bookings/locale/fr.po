@@ -6588,6 +6588,10 @@ msgstr "Réservations du jour"
 msgid "Today's Occupancy"
 msgstr "Occupation du jour"
 
+#: front/src/components/BBookingCard.vue
+msgid "Today, {0}"
+msgstr "Aujourd'hui, {0}"
+
 #. Label of the last_auth_token (Password) field in DocType 'Neop Integration
 #. Settings'
 #: bookings/bookings/doctype/neop_integration_settings/neop_integration_settings.json:42
