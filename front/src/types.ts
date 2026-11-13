@@ -22,6 +22,13 @@ export interface website_item_t {
   formatted_number_of_seats?: string
   required_badges?: { name: string }[]
 }
+// Fields searched by the resource search bar.
+export const RESOURCE_SEARCH_FIELDS: (keyof website_item_t)[] = [
+  "web_item_name",
+  "item_name",
+  "name",
+  "item_group",
+];
 export interface badge_grant_routes_t {
   badge_type: string
   lms_course?: { name: string; title: string; url: string } | null
