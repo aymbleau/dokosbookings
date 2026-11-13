@@ -711,6 +711,9 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréve
 msgid "Array of Guide Step row names"
 msgstr "Liste des noms de lignes d'étapes de guide"
 
+msgid "Ask the customer for a new version before this date."
+msgstr "Demandez une nouvelle version au client avant cette date."
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:2153
 msgid "Associated bookings"
 msgstr "Réservations associées"
@@ -2690,6 +2693,13 @@ msgstr "Voulez-vous vous inscrire pour ce créneau ?"
 msgid "Document Date"
 msgstr "Date du document"
 
+#: front/src/components/list/BListOfDocuments.vue
+msgid "Document date"
+msgstr "Date du document"
+
+msgid "Document {0} of {1} expires soon"
+msgstr "Le document {0} de {1} expire bientôt"
+
 #. Group in Booking Document Template's connections
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json:100
 msgid "Documents"
@@ -3744,7 +3754,10 @@ msgstr "Laisser vide pour une création automatique"
 msgid "Leave empty if no expiration"
 msgstr "Laisser vide si pas d'expiration"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:687
+msgid "Leave empty to compute it with the expiration rule of the template"
+msgstr "Laissez vide pour la calculer avec la règle d'expiration du modèle"
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:681
 msgid "Leave empty to record the payment later from each deposit"
 msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépôt de garantie"
 
@@ -4800,6 +4813,9 @@ msgstr "Veuillez sélectionner au moins une ressource"
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:663
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
+
+msgid "Please upload a new version from your space before this date."
+msgstr "Merci de déposer une nouvelle version depuis votre espace avant cette date."
 
 #. Label of a Link in the Bookings Workspace
 #: bookings/bookings/workspace/bookings/bookings.json:118
@@ -6405,6 +6421,9 @@ msgstr "Le contact sera attribué automatiquement si vous avez déjà défini un
 msgid "The deposit amount must be greater than 0"
 msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
 
+msgid "The document {0} of {1} expires on {2}."
+msgstr "Le document {0} de {1} expire le {2}."
+
 #: bookings/bookings/doctype/event_slot/event_slot.py:37
 msgid "The end time must be greater than the start time"
 msgstr "L'heure de fin doit être supérieure à l'heure de début"
@@ -6412,6 +6431,9 @@ msgstr "L'heure de fin doit être supérieure à l'heure de début"
 #: bookings/bookings/doctype/booking_badge/booking_badge.js:8
 msgid "The expiration date is in the past"
 msgstr "La date d'expiration est dans le passé"
+
+msgid "The expiration date must be after the document date"
+msgstr "La date d'expiration doit être postérieure à la date du document"
 
 #. Description of the 'Prices' (Table) field in DocType 'Booking Resource'
 #: bookings/bookings/doctype/booking_resource/booking_resource.js:395
@@ -7277,6 +7299,28 @@ msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 #: bookings/bookings/doctype/booking_contract/booking_contract.py:1101
 msgid "Your contracts"
 msgstr "Vos contrats"
+
+#: front/src/components/BCreditBalance.vue
+msgid "Your credit balance is zero"
+msgstr "Votre solde de crédits est à zéro"
+
+#: front/src/pages/resource/booking.vue
+msgid "Your credits will be refunded automatically."
+msgstr "Vos crédits seront remboursés automatiquement."
+
+#: front/src/pages/resource/booking.vue
+msgid "Your credits will not be refunded automatically."
+msgstr "Vos crédits ne seront pas remboursés automatiquement."
+
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Your document date"
+msgstr "Date de votre document"
+
+msgid "Your document {0} expires on {1}."
+msgstr "Votre document {0} expire le {1}."
+
+msgid "Your document {0} expires soon"
+msgstr "Votre document {0} expire bientôt"
 
 #: bookings/templates/emails/booking_contract.html:9
 msgid "Your login id is"
