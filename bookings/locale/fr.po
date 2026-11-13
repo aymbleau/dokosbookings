@@ -304,6 +304,10 @@ msgstr ""
 "Ajoutez des liens vers des pages web internes ou externes dans votre portail client.<br>\n"
 "Vous pouvez utiliser n'importe quelle icône disponible parmi les <a href=\"https://feathericons.com/\" rel=\"noopener noreferrer\">icônes Feather</a>"
 
+#: front/src/components/BCreditTypeCard.vue
+msgid "Add one"
+msgstr "Ajouter un"
+
 #: front/src/components/BGuideContentPanel.vue:220
 msgid "Add resource link"
 msgstr "Ajouter un lien de ressource"
@@ -4919,6 +4923,10 @@ msgstr "Quantité"
 msgid "Quantity ?"
 msgstr "Quantité ?"
 
+#: front/src/components/BCreditTypeCard.vue
+msgid "Quantity of {0} in the cart"
+msgstr "Quantité de {0} dans le panier"
+
 #. Label of the quotation_series (Select) field in DocType 'Booking Cart
 #. Settings'
 #. Label of the cart_quotation_series (Data) field in DocType 'Booking
@@ -5169,6 +5177,10 @@ msgstr "Rejet..."
 #: front/src/components/BGuideContentPanel.vue:239
 msgid "Remove"
 msgstr "Supprimer"
+
+#: front/src/components/BCreditTypeCard.vue
+msgid "Remove one"
+msgstr "Retirer un"
 
 #: front/src/components/BGuideHistoryModal.vue:184
 #: front/src/components/BGuideSuggestionsModal.vue:229
@@ -7426,15 +7438,3 @@ msgstr "Ce lieu n'est pas disponible."
 #: bookings/controllers/quotation.py
 msgid "These items are not available for {0} and were removed from the cart: {1}"
 msgstr "Ces articles ne sont pas disponibles pour {0} et ont été retirés du panier : {1}"
-
-#: front/src/components/BCreditTypeCard.vue
-msgid "Remove one"
-msgstr "Retirer un"
-
-#: front/src/components/BCreditTypeCard.vue
-msgid "Add one"
-msgstr "Ajouter un"
-
-#: front/src/components/BCreditTypeCard.vue
-msgid "Quantity of {0} in the cart"
-msgstr "Quantité de {0} dans le panier"
