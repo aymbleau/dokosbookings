@@ -531,7 +531,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	def test_booking_a_resource_of_a_set_removes_the_set_availability(self):
 		# Regression #93: the set looked free while one of its rooms was booked on its own
 		room_set = self._make_set_resource(
-			"_Test Set of rooms #93", self.CALENDAR_1.name, [self.RESOURCE_2.name]
+			"_Test Set of rooms 93", self.CALENDAR_1.name, [self.RESOURCE_2.name]
 		)
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
@@ -553,7 +553,7 @@ class TestResourceBooking(BaseTestWithBookableItem):
 	)
 	def test_booking_a_resource_of_a_set_removes_the_set_whole_slot(self):
 		room_set = self._make_set_resource(
-			"_Test Set of rooms with whole slots #93", self.CALENDAR_3.name, [self.RESOURCE_2.name]
+			"_Test Set of rooms with whole slots 93", self.CALENDAR_3.name, [self.RESOURCE_2.name]
 		)
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
