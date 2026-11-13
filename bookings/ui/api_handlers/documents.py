@@ -17,7 +17,7 @@ def get_last_document_for_template(doc):
 
 
 @frappe.whitelist()
-def create_document(template, file_url, document_date, expiration_date=None):
+def create_document(template: str, file_url: str, document_date: str, expiration_date: str | None = None):
 	document = frappe.new_doc("Booking Document")
 	document.booking_document_template = template
 	document.customer = ui_get_party().get("name")
