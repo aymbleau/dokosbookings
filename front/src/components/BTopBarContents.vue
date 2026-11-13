@@ -1,16 +1,18 @@
 <script setup>
 import BCartButton from "@/components/BCartButton.vue";
+import BCartDrawer from "@/components/cart/BCartDrawer.vue";
 import BLayoutBrand from "@/components/BLayoutBrand.vue";
 import BTeamSwitcher from "@/components/BTeamSwitcher.vue";
 import { Dropdown as FDropdown, Button, FeatherIcon } from "frappe-ui";
 import { isGuest, session } from "@/composables/session";
+import { useCartRailVisible } from "@/composables/useCart";
 import BButton from "@/dokos-ui/components/buttons/BButton.vue";
 import BSidebarToggle from "@/dokos-ui/components/buttons/BSidebarToggle.vue";
 import { useMulticompany } from "@/composables/settings";
 
 const multicompany = useMulticompany();
 
-
+const railVisible = useCartRailVisible();
 </script>
 
 <template>
@@ -36,6 +38,7 @@ const multicompany = useMulticompany();
   <template v-else>
     <BTeamSwitcher class="shrink-0" />
     <BCartButton class="shrink-0" />
+    <BCartDrawer v-if="!railVisible" />
     <FDropdown
       :options="[
         {

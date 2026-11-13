@@ -88,6 +88,16 @@ export function useFixedCalendarWeeks() {
   return computed(() => Boolean(res.data?.booking_settings?.fixed_calendar_weeks))
 }
 
+// Booking Settings' portal_booking_confirmation_mode: only "On Order" confirms the
+// bookings when the customer checks out. "On Payment" and "Never" leave them in the
+// "Not confirmed" status, so checkout may promise no more than a recorded booking.
+export function useBookingsConfirmedOnOrder() {
+  maybeReload()
+  return computed(
+    () => res.data?.booking_settings?.portal_booking_confirmation_mode === "On Order",
+  )
+}
+
 export function hasFeature(key: string) {
   maybeReload()
   return Boolean(res.data?.enabled_features?.[key] || false)

@@ -8691,3 +8691,48 @@ msgstr "Clôturé le"
 
 msgid "Refunded On"
 msgstr "Remboursé le"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Your booking"
+msgstr "Votre réservation"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Confirm booking"
+msgstr "Confirmer la réservation"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Booking confirmed"
+msgstr "Réservation confirmée"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Booking recorded"
+msgstr "Réservation enregistrée"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "It is awaiting confirmation."
+msgstr "Elle reste en attente de confirmation."
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Total incl. tax"
+msgstr "TOTAL TTC"
+
+#: front/src/components/cart/BookingsCart.vue
+msgctxt "Cart"
+msgid "Remove"
+msgstr "Retirer"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Your cart is empty"
+msgstr "Votre panier est vide"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Book a resource to find it here."
+msgstr "Réservez une ressource pour la retrouver ici."
+
+#: front/src/components/cart/BCheckoutAddress.vue
+msgid "It will appear on your invoice, and we need it to confirm the order."
+msgstr "Elle figurera sur votre facture et nous en avons besoin pour valider la commande."
+
+#: front/src/components/cart/BCheckoutAddress.vue
+msgid "Add an address"
+msgstr "Ajouter une adresse"

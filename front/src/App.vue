@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { withCustomTheme } from "@/composables/withCustomTheme";
-import { provideNavContents, provideTopBarContents } from "@/dokos-ui";
+import { provideAsideContents, provideNavContents, provideTopBarContents } from "@/dokos-ui";
+import BCartRail from "./components/cart/BCartRail.vue";
 import { createToast } from "@/utils";
 import { Toasts } from "frappe-ui";
 import { onMounted } from "vue";
@@ -29,6 +30,7 @@ withCustomTheme();
 
 provideNavContents(BSidebarContents);
 provideTopBarContents(BTopBarContents);
+provideAsideContents(BCartRail);
 </script>
 
 <template>
