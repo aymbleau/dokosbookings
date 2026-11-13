@@ -4502,6 +4502,10 @@ msgstr "Mes commandes"
 msgid "My organizations"
 msgstr "Mes organisations"
 
+#: front/src/pages/me/quotations.vue
+msgid "My quotations"
+msgstr "Mes devis"
+
 #: bookings/bookings/doctype/event_registration/event/templates/event.html:271
 #: front/src/components/BEventMyRegistrations.vue:63
 #: front/src/pages/event-slots/BEventSlotMyBookings.vue:21

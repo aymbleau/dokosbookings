@@ -6,7 +6,7 @@ import BListOfSalesQuotation from "@/components/list/BListOfSalesQuotation.vue";
 <template>
   <BLayout>
     <BLayoutPage>
-      <BHeader :title="__('My orders')" />
+      <BHeader :title="__('My quotations')" />
       <main>
         <BListOfSalesQuotation />
       </main>
