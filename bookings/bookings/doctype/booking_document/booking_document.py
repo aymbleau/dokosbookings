@@ -3,6 +3,7 @@
 
 import frappe
 from dateutil.rrule import rrulestr
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, nowdate
 from frappe.utils.user import is_system_user
@@ -40,15 +41,11 @@ class BookingDocument(Document):
 
 	def set_status(self, commit=False):
 		status = "Inactive"
-		if self.docstatus.is_cancelled():
-			status = "Cancelled"
-
-		elif self.expiration_date and getdate(self.expiration_date) <= getdate(nowdate()):
+		if self.expiration_date and getdate(self.expiration_date) <= getdate(nowdate()):
 			status = "Expired"
 
 		elif getdate(self.document_date) <= getdate(nowdate()):
 			status = "Active"
-
 
 		if commit and self.status != status:
 			self.db_set("status", status)
@@ -56,24 +53,24 @@ class BookingDocument(Document):
 		self.status = status
 
 	def set_expiration_date(self):
-		self.expiration_date = self.get_expiration_date()
+		# A date given by the user wins: the template's rule is only the default
+		if not self.expiration_date:
+			self.expiration_date = self.get_expiration_date()
+		elif getdate(self.expiration_date) <= getdate(self.document_date):
+			frappe.throw(_("The expiration date must be after the document date"))
 
 	def get_expiration_date(self):
 		template = frappe.get_cached_doc("Booking Document Template", self.booking_document_template)
 		if template.has_expiration_rule and template.rrule:
-
-			if (rrule_r := rrulestr(
+			if rrule_r := rrulestr(
 				template.rrule,
 				dtstart=getdate(self.document_date),
 				ignoretz=True,
 				cache=False,
-			)):
+			):
 				for day in list(rrule_r):
 					if getdate(day) > getdate(nowdate()):
 						return getdate(day)
-
-	def on_cancel(self):
-		self.set_status()
 
 	def has_permission(self, permtype="read", *, debug=False, user=None):
 		if is_system_user(user or frappe.session.user):
@@ -88,10 +85,13 @@ class BookingDocument(Document):
 		return False
 
 
-
 def set_documents_statuses():
-	for document in frappe.get_all("Booking Document", {"docstatus": 1, "status": "Inactive", "document_date": ("<=", nowdate())}):
+	for document in frappe.get_all(
+		"Booking Document", {"docstatus": 1, "status": "Inactive", "document_date": ("<=", nowdate())}
+	):
 		frappe.get_doc("Booking Document", document.name).set_status(commit=True)
 
-	for document in frappe.get_all("Booking Document", {"docstatus": 1, "status": "Active", "expiration_date": ("<=", nowdate())}):
+	for document in frappe.get_all(
+		"Booking Document", {"docstatus": 1, "status": "Active", "expiration_date": ("<=", nowdate())}
+	):
 		frappe.get_doc("Booking Document", document.name).set_status(commit=True)

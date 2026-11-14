@@ -1,0 +1,5 @@
+<p>{{ _("Hello") }},</p>
+
+<p>{{ _("Your document {0} expires on {1}.").format(doc.booking_document_template, frappe.utils.format_date(doc.expiration_date)) }}</p>
+
+<p>{{ _("Please upload a new version from your space before this date.") }}</p>

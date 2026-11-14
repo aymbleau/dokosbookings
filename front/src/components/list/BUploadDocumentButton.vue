@@ -26,10 +26,18 @@ const documentDate = computed<string>({
 });
 
 
+// Optional: left empty, the expiration rule of the document type sets it
+const expirationDate = ref("");
+
 const res = createResource({
   url: "bookings.ui.api.create_document",
   makeParams() {
-    return { template: props.row.template_title, file_url: file_url.value, document_date: documentDate.value };
+    return {
+      template: props.row.template_title,
+      file_url: file_url.value,
+      document_date: documentDate.value,
+      expiration_date: expirationDate.value || null,
+    };
   },
 });
 
@@ -42,6 +50,7 @@ watch(file_name, () => {
 const display_modal = (res) => {
   file_name.value = res.name;
   file_url.value = res.file_url;
+  expirationDate.value = "";
 }
 
 async function upload() {
@@ -63,6 +72,18 @@ async function upload() {
           required
         />
       </p>
+      <div class="mb-5">
+        <BInput
+          :label="__('Expiration date (optional)')"
+          v-model="expirationDate"
+          type="date"
+          :min="documentDate"
+          aria-describedby="document-expiration-help"
+        />
+        <span id="document-expiration-help" class="block mt-1 text-sm text-gray-600">
+          {{ __("Leave empty if the document does not expire or if its expiration date is computed automatically.") }}
+        </span>
+      </div>
       <iframe
             v-show="file_url && loaded"
             class="rounded-sm w-full h-[70vh]"

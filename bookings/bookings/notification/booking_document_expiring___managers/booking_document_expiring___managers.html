@@ -1,0 +1,7 @@
+<p>{{ _("Hello") }},</p>
+
+<p>{{ _("The document {0} of {1} expires on {2}.").format(doc.booking_document_template, doc.customer_name or doc.customer, frappe.utils.format_date(doc.expiration_date)) }}</p>
+
+<p>{{ _("Ask the customer for a new version before this date.") }}</p>
+
+<p>{{ _("Open Document") }}: {{ frappe.utils.get_link_to_form(doc.doctype, doc.name) }}</p>
