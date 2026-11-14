@@ -29,4 +29,5 @@ bookings.patches.backfill_booking_resource
 bookings.patches.backfill_resource_group
 execute:frappe.delete_doc_if_exists("DocType", "Booking Calendar Long")
 bookings.patches.migrate_booking_deposits_to_types
+bookings.patches.create_registration_items_for_paid_event_forms
 bookings.patches.create_missing_portal_permissions
