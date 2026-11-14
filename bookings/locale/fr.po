@@ -7485,6 +7485,27 @@ msgstr "{0} : {1}"
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
 
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:60
+#, python-brace-format
+msgid "Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
+msgstr "Le dépôt de garantie {0} a été remboursé par {1}. Passez une écriture de correction au lieu de l'annuler."
+
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:114
+#, python-brace-format
+msgid "Only a paid deposit can be refunded. Deposit {0} is {1}."
+msgstr "Seul un dépôt de garantie payé peut être remboursé. Le dépôt de garantie {0} est au statut {1}."
+
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:142
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:24
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:25
+msgid "Refund"
+msgstr "Remboursement"
+
+#. Label of the refund_entry (Link) field in DocType 'Booking Deposit'
+#: bookings/bookings/doctype/booking_deposit/booking_deposit.json:132
+msgid "Refund Entry"
+msgstr "Ecriture de remboursement"
+
 #. Label of the only_companies (Table MultiSelect) custom field in Item Group
 #: bookings/bookings/doctype/booking_settings/booking_settings.py
 msgid "Show only for the following companies"
@@ -7511,139 +7532,12 @@ msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ress
 msgid "Contract Occupancy Snapshot"
 msgstr "Aperçu de l'occupation par contrat"
 
-#: bookings/bookings/doctype/event_registration/event/event.py
-msgid "The web form {0} accepts payments. Paid registration through a web form is no longer supported for events: set a Registration Item instead."
-msgstr "Le formulaire web {0} accepte les paiements. L'inscription payante par formulaire web n'est plus prise en charge pour les événements : renseignez plutôt un « Article de facturation »."
-
-#: bookings/bookings/doctype/event_registration/event/event.py
-msgid "Not supported"
-msgstr "Non pris en charge"
-
-#: bookings/ui/api_handlers/event_registration.py
-msgid "Online registration is not available for this event. Please contact the organizer to register."
-msgstr "L'inscription en ligne n'est pas disponible pour cet événement. Veuillez contacter l'organisateur pour vous inscrire."
-
-#. Description of the registration_form (Link) custom field in DocType 'Event'
-#: bookings/bookings/custom/event.json
-msgid "Free registrations only. For paid registrations, set a Registration Item."
-msgstr "Inscriptions gratuites uniquement. Pour les inscriptions payantes, renseignez un « Article de facturation »."
-
-#: bookings/bookings/doctype/event_registration/event_registration.py
-msgid "This event is not open to registrations."
-msgstr "Cet événement n'est pas ouvert aux inscriptions."
-
-#: bookings/bookings/doctype/event_registration/event_registration.py
-msgid "The amount to pay ({0}) is not the amount of the registration ({1}). Please contact the organizer."
-msgstr "Le montant à payer ({0}) ne correspond pas au montant de l'inscription ({1}). Veuillez contacter l'organisateur."
-
-#: bookings/public/js/event.js
-msgid "{0} resource·s booked"
-msgstr "{0} ressource·s réservée·s"
-
-#: bookings/public/js/event.js
-msgid "Booked resources"
-msgstr "Ressources réservées"
-
-#: bookings/public/js/event.js
-msgid "Resources not booked"
-msgstr "Ressources non réservées"
-
-#: bookings/public/js/event.js
-msgid "Some resources were not booked"
-msgstr "Certaines ressources n'ont pas été réservées"
-
-#: bookings/public/js/event.js
-msgid "No resource was booked"
-msgstr "Aucune ressource n'a été réservée"
-
-#: bookings/public/js/event.js
-msgid "Unknown error"
-msgstr "Erreur inconnue"
-
-msgid "Retained Amount"
-msgstr "Montant retenu"
-
-msgid "Closing Entry"
-msgstr "Écriture de clôture"
-
-msgid "Close Deposit"
-msgstr "Clôturer le dépôt"
-
-msgid "Refund the Rest To"
-msgstr "Rembourser le reste sur"
-
-msgid "Customer Account"
-msgstr "Compte client"
-
-msgid "Partially Retained"
-msgstr "Partiellement retenu"
-
-msgid "Retained"
-msgstr "Retenu"
-
 msgid "Retained Deposit Account"
 msgstr "Compte de retenue sur dépôt"
 
 msgid "Income account for the part of a booking deposit kept at its closing"
 msgstr "Compte de produit pour la part d'un dépôt de garantie retenue à sa clôture"
 
-msgid "Part of the deposit kept, for a lost key or damage. The deposit is {0}."
-msgstr "Part du dépôt retenue, pour une clé perdue ou des dégradations. Le dépôt est de {0}."
-
-msgid "A credit on the customer account settles their unpaid invoices"
-msgstr "Un crédit au compte client peut être lettré avec ses factures impayées"
-
-msgid "Only a paid deposit can be closed. Deposit {0} is {1}."
-msgstr "Seul un dépôt payé peut être clôturé. Le dépôt {0} est {1}."
-
-msgid "The retained amount must be between 0 and the deposit amount"
-msgstr "Le montant retenu doit être compris entre 0 et le montant du dépôt"
-
-msgid "The rest of the deposit is refunded to the bank or to the customer account"
-msgstr "Le reste du dépôt est remboursé en banque ou sur le compte client"
-
-msgid "Select the mode of payment of the refund"
-msgstr "Sélectionnez le mode de paiement du remboursement"
-
-msgid "Deposit {0} was closed with {1}. Post a correcting journal entry instead of cancelling it."
-msgstr "Le dépôt {0} a été clôturé par {1}. Passez une écriture de correction au lieu de l'annuler."
-
-msgid "Please add a retained deposit account in company {0}"
-msgstr "Veuillez ajouter un compte de retenue sur dépôt dans la société {0}"
-
-msgid "Security Deposit Request"
-msgstr "Appel de dépôt de garantie"
-
-msgid "Security Deposit Receipt"
-msgstr "Reçu de dépôt de garantie"
-
-msgid "Security Deposit Refund"
-msgstr "Remboursement du dépôt de garantie"
-
-msgid "Security Deposit Closing Statement"
-msgstr "Clôture du dépôt de garantie"
-
-msgid "Amount Due"
-msgstr "Montant dû"
-
-msgid "Paid On"
-msgstr "Payé le"
-
-msgid "Paid With Invoice"
-msgstr "Payé par la facture"
-
-msgid "Refunded Amount"
-msgstr "Montant remboursé"
-
-msgid "credited to the customer account"
-msgstr "crédité au compte client"
-
-msgid "Closed On"
-msgstr "Clôturé le"
-
 #: bookings/controllers/quotation.py
 msgid "These items are not available for {0} and were removed from the cart: {1}"
 msgstr "Ces articles ne sont pas disponibles pour {0} et ont été retirés du panier : {1}"
-
-msgid "Refunded On"
-msgstr "Remboursé le"
