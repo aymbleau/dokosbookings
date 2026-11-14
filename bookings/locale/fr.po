@@ -3407,6 +3407,10 @@ msgstr "Règle d'expiration"
 msgid "Expiration Rule:"
 msgstr "Règle d'expiration :"
 
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Expiration date (optional)"
+msgstr "Date d'expiration (facultative)"
+
 #. Label of the expiration_date (Date) field in DocType 'Booking Document'
 #: bookings/bookings/doctype/booking_document/booking_document.json:70
 msgid "Expiration date"
@@ -4124,6 +4128,10 @@ msgstr "Laisser vide pour une création automatique"
 #: bookings/public/js/booking_credit_allocation_rules.js:235
 msgid "Leave empty if no expiration"
 msgstr "Laisser vide si pas d'expiration"
+
+#: front/src/components/list/BUploadDocumentButton.vue
+msgid "Leave empty if the document does not expire or if its expiration date is computed automatically."
+msgstr "Laissez vide si le document n'expire pas ou si sa date d'expiration est calculée automatiquement."
 
 msgid "Leave empty to compute it with the expiration rule of the template"
 msgstr "Laissez vide pour la calculer avec la règle d'expiration du modèle"
