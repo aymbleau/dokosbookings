@@ -74,14 +74,14 @@ async function upload() {
       </p>
       <div class="mb-5">
         <BInput
-          label="Date d'expiration (facultative)"
+          :label="__('Expiration date (optional)')"
           v-model="expirationDate"
           type="date"
           :min="documentDate"
           aria-describedby="document-expiration-help"
         />
         <span id="document-expiration-help" class="block mt-1 text-sm text-gray-600">
-          Laissez vide si le document n'expire pas ou si sa date d'expiration est calculée automatiquement.
+          {{ __("Leave empty if the document does not expire or if its expiration date is computed automatically.") }}
         </span>
       </div>
       <iframe
