@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import BEditGroup from "@/components/BEditGroup.vue";
 import BResourceCard from "@/components/BResourceCard.vue";
+import BResourceSearch from "@/components/BResourceSearch.vue";
+import { filterBySearch } from "@/composables/search";
 import {
   makeHandleFromProps,
   provideEditHandle,
   useSetValueResource,
 } from "@/composables/editBoundary";
 import { BAlert, BButton, BHeader, BHeaderActions, BLayout, BLayoutGrid, BLayoutPage, BTextEditor } from "@/dokos-ui";
-import { permissions_t, Resource, website_item_t } from "@/types";
+import { permissions_t, Resource, RESOURCE_SEARCH_FIELDS, website_item_t } from "@/types";
 import { useTitle } from "@vueuse/core";
 import {
   createResource,
@@ -15,7 +17,7 @@ import {
   Badge as FBadge,
   FeatherIcon,
 } from "frappe-ui";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 const props = defineProps(["categoryId"]);
 
@@ -37,6 +39,11 @@ const res: Resource<{
 
 const title = computed(() => res.data?.website_title || res.data?.name);
 useTitle(title);
+
+const searchQuery = ref("");
+const searchedResources = computed(() =>
+  filterBySearch(res.data?.resources, searchQuery.value, RESOURCE_SEARCH_FIELDS),
+);
 
 const handle = provideEditHandle(makeHandleFromProps({ res }));
 const _publish = useSetValueResource({ handle });
@@ -102,8 +109,13 @@ const unpublish = () => _publish.set({ show_in_website: false });
         </template>
       </BEditGroup>
 
+      <BResourceSearch
+        v-if="res.data?.resources?.length"
+        v-model="searchQuery"
+        :result-count="searchedResources.length"
+      />
       <BLayoutGrid>
-        <BResourceCard v-for="itm in res.data?.resources" :itm="itm" />
+        <BResourceCard v-for="itm in searchedResources" :itm="itm" />
       </BLayoutGrid>
     </BLayoutPage>
   </BLayout>
