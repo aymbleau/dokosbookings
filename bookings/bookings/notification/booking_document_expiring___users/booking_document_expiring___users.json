@@ -1,0 +1,32 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.docstatus == 1 and doc.status == \"Active\" and not frappe.db.exists(\"Booking Document\", {\"booking_document_template\": doc.booking_document_template, \"customer\": doc.customer, \"docstatus\": 1, \"document_date\": [\">\", doc.document_date]})",
+ "condition_type": "Python",
+ "creation": "2026-11-13 12:00:00.000000",
+ "date_changed": "expiration_date",
+ "days_in_advance": 15,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Booking Document",
+ "enabled": 0,
+ "event": "Days Before",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>{{ _(\"Hello\") }},</p>\n\n<p>{{ _(\"Your document {0} expires on {1}.\").format(doc.booking_document_template, frappe.utils.format_date(doc.expiration_date)) }}</p>\n\n<p>{{ _(\"Please upload a new version from your space before this date.\") }}</p>\n",
+ "message_type": "HTML",
+ "minutes_offset": 0,
+ "modified": "2026-11-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bookings",
+ "name": "Booking Document Expiring - Users",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "{{ _(\"Your document {0} expires soon\").format(doc.booking_document_template) }}"
+}

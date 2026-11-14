@@ -62,13 +62,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Leave empty to compute it with the expiration rule of the template",
    "fieldname": "expiration_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "in_preview": 1,
    "in_standard_filter": 1,
-   "label": "Expiration date",
-   "read_only": 1
+   "label": "Expiration date"
   },
   {
    "default": "Today",
@@ -106,7 +106,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-24 16:01:59.583757",
+ "modified": "2026-11-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bookings",
  "name": "Booking Document",
