@@ -11,7 +11,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 Translations (bookings/locale/fr.po)
 - fr.po has no duplicate msgid (a duplicate breaks msgfmt)  -> HERE (TestDokosFrenchTranslations)
 - v5-dev-only French strings survive backports that resolve
-  fr.po conflicts with -Xtheirs (MR !815 dropped them)      -> HERE (TestDokosFrenchTranslations)
+  fr.po conflicts with -Xtheirs (MRs !815 and !863)      -> HERE (TestDokosFrenchTranslations)
 """
 
 import ast
@@ -31,6 +31,7 @@ V5_ONLY_MSGIDS = (
 	"Each unit of the line quantity books one place on the resource",
 	"Show only for the following companies",
 	"Venue Management",
+	"Refunded On",
 )
 
 

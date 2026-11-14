@@ -7443,3 +7443,6 @@ msgstr "Clôturé le"
 #: bookings/controllers/quotation.py
 msgid "These items are not available for {0} and were removed from the cart: {1}"
 msgstr "Ces articles ne sont pas disponibles pour {0} et ont été retirés du panier : {1}"
+
+msgid "Refunded On"
+msgstr "Remboursé le"
