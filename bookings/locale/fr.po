@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bookings VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-11-14 03:13+0000\n"
+"POT-Creation-Date: 2026-11-15 03:14+0000\n"
 "PO-Revision-Date: 2026-03-14 10:16+0100\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -17,15 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.18.0\n"
-
-msgid "These open documents still use another email address. Update them to {0}?"
-msgstr "Ces documents en cours utilisent encore une autre adresse e-mail. Les mettre à jour avec {0} ?"
-
-msgid "Email updated on {0} documents"
-msgstr "E-mail mis à jour sur {0} documents"
-
-msgid "Email changed from {0} to {1} after a change of the contact"
-msgstr "E-mail modifié de {0} à {1} suite à une modification du contact"
 
 #. Label of the add_granting_event (Button) field in DocType 'Booking Badge
 #. Type'
@@ -316,7 +307,7 @@ msgstr ""
 "Ajoutez des liens vers des pages web internes ou externes dans votre portail client.<br>\n"
 "Vous pouvez utiliser n'importe quelle icône disponible parmi les <a href=\"https://feathericons.com/\" rel=\"noopener noreferrer\">icônes Feather</a>"
 
-#: front/src/components/BCreditTypeCard.vue
+#: front/src/components/BCreditTypeCard.vue:94
 msgid "Add one"
 msgstr "Ajouter un"
 
@@ -711,10 +702,11 @@ msgstr "Êtes-vous sûr de vouloir supprimer ce guide ? Cette action est irréve
 msgid "Array of Guide Step row names"
 msgstr "Liste des noms de lignes d'étapes de guide"
 
+#: bookings/bookings/notification/booking_document_expiring___managers/booking_document_expiring___managers.html:5
 msgid "Ask the customer for a new version before this date."
 msgstr "Demandez une nouvelle version au client avant cette date."
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2153
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2223
 msgid "Associated bookings"
 msgstr "Réservations associées"
 
@@ -1349,7 +1341,7 @@ msgstr "Ressource réservable liée"
 msgid "Booking Resource Pricing"
 msgstr "Tarif de la ressource"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2075
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2145
 #, python-brace-format
 msgid "Booking Resource not found for Google Calendar {0}"
 msgstr "Ressource de réservation introuvable pour Google Calendar {0}"
@@ -1395,7 +1387,7 @@ msgstr "Unités de mesure de réservation"
 msgid "Booking Venue"
 msgstr "Lieu de réservation"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2190
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2260
 #, python-brace-format
 msgid "Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot"
 msgstr "La réservation pour {0} ({1}) n'a pas pu être décalée car elle chevauche des réservations existantes sur le même créneau"
@@ -2173,14 +2165,6 @@ msgstr "Créez un client qui réservera des ressources ou souscrira à des contr
 msgid "Create a quotation"
 msgstr "Créer un devis"
 
-#: bookings/patches/create_registration_items_for_paid_event_forms.py
-msgid "Registration Item {0} set by the migration of the paid registration web form {1}."
-msgstr "Article de facturation {0} renseigné par la migration du formulaire web d'inscription payante {1}."
-
-#: bookings/patches/create_registration_items_for_paid_event_forms.py
-msgid "Registration to the event {0}"
-msgstr "Inscription à l'événement {0}"
-
 #. Title of an Onboarding Step
 #: bookings/bookings/onboarding_step/create_a_venue/create_a_venue.json:20
 msgid "Create a venue"
@@ -2693,13 +2677,6 @@ msgstr "Voulez-vous vous inscrire pour ce créneau ?"
 msgid "Document Date"
 msgstr "Date du document"
 
-#: front/src/components/list/BListOfDocuments.vue
-msgid "Document date"
-msgstr "Date du document"
-
-msgid "Document {0} of {1} expires soon"
-msgstr "Le document {0} de {1} expire bientôt"
-
 #. Group in Booking Document Template's connections
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json:100
 msgid "Documents"
@@ -2808,6 +2785,16 @@ msgstr "Groupe d'e-mails"
 #: bookings/public/js/event.js:14
 msgid "Email Registrants"
 msgstr "Envoyer un email aux inscrits"
+
+#: bookings/controllers/contact.py:71
+#, python-brace-format
+msgid "Email changed from {0} to {1} after a change of the contact"
+msgstr "E-mail modifié de {0} à {1} suite à une modification du contact"
+
+#: bookings/public/js/contact.js:27
+#, python-brace-format
+msgid "Email updated on {0} documents"
+msgstr "E-mail mis à jour sur {0} documents"
 
 #. Label of the enable_multi_companies (Check) field in DocType 'Booking
 #. Settings'
@@ -2968,6 +2955,10 @@ msgstr "Objet de l'événement"
 msgid "Event has not started"
 msgstr "L'événement n'a pas commencé"
 
+#: bookings/patches/create_registration_items_for_paid_event_forms.py:79
+msgid "Event registration"
+msgstr "Inscription à un événement"
+
 #. Group in Contact's connections
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
@@ -3114,14 +3105,14 @@ msgstr "Règle d'expiration"
 msgid "Expiration Rule:"
 msgstr "Règle d'expiration :"
 
-#: front/src/components/list/BUploadDocumentButton.vue
-msgid "Expiration date (optional)"
-msgstr "Date d'expiration (facultative)"
-
 #. Label of the expiration_date (Date) field in DocType 'Booking Document'
-#: bookings/bookings/doctype/booking_document/booking_document.json:70
+#: bookings/bookings/doctype/booking_document/booking_document.json:71
 msgid "Expiration date"
 msgstr "Date d'expiration"
+
+#: front/src/components/list/BUploadDocumentButton.vue:77
+msgid "Expiration date (optional)"
+msgstr "Date d'expiration (facultative)"
 
 #. Option for the 'Status' (Select) field in DocType 'Booking Badge'
 #. Option for the 'Status' (Select) field in DocType 'Booking Credit'
@@ -3345,7 +3336,7 @@ msgstr "Bonjour"
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2066
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2136
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
 msgstr "Google Calendar - Événement ignoré {0} : heure de début ou de fin manquante"
@@ -3392,6 +3383,8 @@ msgstr "Informations sur le guide"
 msgid "Guide title"
 msgstr "Titre du guide"
 
+#: bookings/bookings/notification/booking_document_expiring___managers/booking_document_expiring___managers.html:1
+#: bookings/bookings/notification/booking_document_expiring___users/booking_document_expiring___users.html:1
 #: bookings/bookings/notification/reservation_de_ressource___notification_gestionnaire/reservation_de_ressource___notification_gestionnaire.html:1
 #: bookings/bookings/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:1
 #: bookings/templates/emails/booking_contract.html:2
@@ -3758,14 +3751,17 @@ msgstr "Laisser vide pour une création automatique"
 msgid "Leave empty if no expiration"
 msgstr "Laisser vide si pas d'expiration"
 
-#: front/src/components/list/BUploadDocumentButton.vue
+#: front/src/components/list/BUploadDocumentButton.vue:84
 msgid "Leave empty if the document does not expire or if its expiration date is computed automatically."
 msgstr "Laissez vide si le document n'expire pas ou si sa date d'expiration est calculée automatiquement."
 
+#. Description of the 'Expiration date' (Date) field in DocType 'Booking
+#. Document'
+#: bookings/bookings/doctype/booking_document/booking_document.json:65
 msgid "Leave empty to compute it with the expiration rule of the template"
 msgstr "Laissez vide pour la calculer avec la règle d'expiration du modèle"
 
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:681
+#: bookings/bookings/doctype/booking_contract/booking_contract.js:687
 msgid "Leave empty to record the payment later from each deposit"
 msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépôt de garantie"
 
@@ -4273,7 +4269,7 @@ msgstr "Aucun utilisateur enregistré"
 msgid "No resource is offered in a booking contract type"
 msgstr "Aucune ressource n'est proposée dans un type de contrat de réservation"
 
-#: front/src/components/BResourceSearch.vue
+#: front/src/components/BResourceSearch.vue:28
 msgid "No resource matches your search."
 msgstr "Aucune ressource ne correspond à votre recherche."
 
@@ -4410,7 +4406,7 @@ msgstr "Occupée"
 msgid "October"
 msgstr "Octobre"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2158
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2228
 msgid "Offset bookings"
 msgstr "Décaler les réservations"
 
@@ -4531,6 +4527,7 @@ msgstr "Seulement {0} utilisateurs peuvent être réservés pour ce créneau d'�
 msgid "Open"
 msgstr "Ouvert"
 
+#: bookings/bookings/notification/booking_document_expiring___managers/booking_document_expiring___managers.html:7
 #: bookings/bookings/notification/cancelled_event_registration_needs_reimbursement/cancelled_event_registration_needs_reimbursement.html:3
 msgid "Open Document"
 msgstr "Ouvrir le document"
@@ -4822,6 +4819,7 @@ msgstr "Veuillez sélectionner au moins une ressource"
 msgid "Please set Email Address"
 msgstr "Veuillez définir une adresse email"
 
+#: bookings/bookings/notification/booking_document_expiring___users/booking_document_expiring___users.html:5
 msgid "Please upload a new version from your space before this date."
 msgstr "Merci de déposer une nouvelle version depuis votre espace avant cette date."
 
@@ -5011,7 +5009,8 @@ msgstr "Quantité"
 msgid "Quantity ?"
 msgstr "Quantité ?"
 
-#: front/src/components/BCreditTypeCard.vue
+#: front/src/components/BCreditTypeCard.vue:76
+#, python-brace-format
 msgid "Quantity of {0} in the cart"
 msgstr "Quantité de {0} dans le panier"
 
@@ -5185,6 +5184,11 @@ msgstr "Formulaire d'inscription"
 msgid "Registration Item"
 msgstr "Article de facturation"
 
+#: bookings/patches/create_registration_items_for_paid_event_forms.py:55
+#, python-brace-format
+msgid "Registration Item {0} set by the migration of the paid registration web form {1}."
+msgstr "Article de facturation {0} renseigné par la migration du formulaire web d'inscription payante {1}."
+
 #. Label of the registration_amount (Currency) field in DocType 'Event'
 #. Label of the amount (Currency) field in DocType 'Event Registration'
 #: bookings/bookings/custom/event.json:106
@@ -5224,6 +5228,11 @@ msgstr "Les inscriptions pour cet événement sont closes."
 #: bookings/bookings/custom/event.json:117
 msgid "Registration success message"
 msgstr "Message de réussite d'inscription"
+
+#: bookings/patches/create_registration_items_for_paid_event_forms.py:93
+#, python-brace-format
+msgid "Registration to the event {0}"
+msgstr "Inscription à l'événement {0}"
 
 #. Label of the registrations_section (Section Break) field in DocType 'Event'
 #. Group in Event's connections
@@ -5266,7 +5275,7 @@ msgstr "Rejet en cours..."
 msgid "Remove"
 msgstr "Supprimer"
 
-#: front/src/components/BCreditTypeCard.vue
+#: front/src/components/BCreditTypeCard.vue:73
 msgid "Remove one"
 msgstr "Retirer un"
 
@@ -5608,11 +5617,11 @@ msgstr "Enregistrement en cours…"
 msgid "Scope"
 msgstr "Périmètre"
 
-#: front/src/components/BResourceSearch.vue
+#: front/src/components/BResourceSearch.vue:9
 msgid "Search a resource"
 msgstr "Rechercher une ressource"
 
-#: front/src/components/BResourceSearch.vue
+#: front/src/components/BResourceSearch.vue:20
 msgid "Search a resource…"
 msgstr "Rechercher une ressource…"
 
@@ -5770,6 +5779,7 @@ msgstr "Service"
 #: bookings/bookings/doctype/booking_contract/booking_contract.json:362
 #: bookings/bookings/doctype/booking_resource/booking_resource.json:81
 #: bookings/bookings/sidebar/bookings/bookings.json:283
+#: bookings/patches/create_registration_items_for_paid_event_forms.py:119
 #: bookings/templates/generators/item/booking_resource_card.html:18
 #: bookings/workspace_sidebar/bookings.json:247
 msgid "Services"
@@ -6137,7 +6147,7 @@ msgstr "Abonné.e"
 #. Rule'
 #: bookings/bookings/doctype/booking_credit/booking_credit.json:164
 #: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json:80
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1613
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1653
 msgid "Subscription"
 msgstr "Abonnement"
 
@@ -6429,6 +6439,8 @@ msgstr "Le contact sera attribué automatiquement si vous avez déjà défini un
 msgid "The deposit amount must be greater than 0"
 msgstr "Le montant du dépôt de garantie doit être supérieur à 0"
 
+#: bookings/bookings/notification/booking_document_expiring___managers/booking_document_expiring___managers.html:3
+#, python-brace-format
 msgid "The document {0} of {1} expires on {2}."
 msgstr "Le document {0} de {1} expire le {2}."
 
@@ -6440,6 +6452,7 @@ msgstr "L'heure de fin doit être supérieure à l'heure de début"
 msgid "The expiration date is in the past"
 msgstr "La date d'expiration est dans le passé"
 
+#: bookings/bookings/doctype/booking_document/booking_document.py:60
 msgid "The expiration date must be after the document date"
 msgstr "La date d'expiration doit être postérieure à la date du document"
 
@@ -6717,7 +6730,9 @@ msgstr "Réservations du jour"
 msgid "Today's Occupancy"
 msgstr "Occupation du jour"
 
-#: front/src/components/BBookingCard.vue
+#: front/src/components/BBookingCard.vue:16
+#: front/src/pages/resource/my-bookings.vue:28
+#, python-brace-format
 msgid "Today, {0}"
 msgstr "Aujourd'hui, {0}"
 
@@ -6820,6 +6835,7 @@ msgstr "Indisponible"
 
 #. Label of the unit (Link) field in DocType 'Bookings Guide Supply'
 #: bookings/bookings/doctype/bookings_guide_supply/bookings_guide_supply.json:43
+#: bookings/patches/create_registration_items_for_paid_event_forms.py:128
 msgid "Unit"
 msgstr "Unité"
 
@@ -7197,7 +7213,7 @@ msgstr "Créneau complet"
 msgid "Would you like to cancel the associated resource bookings ?"
 msgstr "Souhaitez-vous annuler les réservations de ressources associées ?"
 
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:2152
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2222
 #, python-brace-format
 msgid "Would you like to move the associated resource bookings from {0} days ?"
 msgstr "Souhaitez-vous déplacer les réservations de ressources associées de {0} jours ?"
@@ -7308,27 +7324,10 @@ msgstr "Votre contrat est prêt à être signé à l'adresse {0}."
 msgid "Your contracts"
 msgstr "Vos contrats"
 
-#: front/src/components/BCreditBalance.vue
-msgid "Your credit balance is zero"
-msgstr "Votre solde de crédits est à zéro"
-
-#: front/src/pages/resource/booking.vue
-msgid "Your credits will be refunded automatically."
-msgstr "Vos crédits seront remboursés automatiquement."
-
-#: front/src/pages/resource/booking.vue
-msgid "Your credits will not be refunded automatically."
-msgstr "Vos crédits ne seront pas remboursés automatiquement."
-
-#: front/src/components/list/BUploadDocumentButton.vue
-msgid "Your document date"
-msgstr "Date de votre document"
-
+#: bookings/bookings/notification/booking_document_expiring___users/booking_document_expiring___users.html:3
+#, python-brace-format
 msgid "Your document {0} expires on {1}."
 msgstr "Votre document {0} expire le {1}."
-
-msgid "Your document {0} expires soon"
-msgstr "Votre document {0} expire bientôt"
 
 #: bookings/templates/emails/booking_contract.html:9
 msgid "Your login id is"
@@ -7494,16 +7493,17 @@ msgstr "{0} places occupées sur {1}"
 msgid "{0} pending"
 msgstr "{0} en attente"
 
+#: front/src/components/BResourceSearch.vue:25
+#, python-brace-format
+msgid "{0} resources found"
+msgstr "{0} ressources trouvées"
+
 #: bookings/public/js/event.js:188
 #, python-brace-format
 msgid "{0} resource·s booked"
 msgstr "{0} ressource·s réservée·s"
 
-#: front/src/components/BResourceSearch.vue
-msgid "{0} resources found"
-msgstr "{0} ressources trouvées"
-
-#: bookings/bookings/doctype/event_registration/event/event.py:133
+#: bookings/bookings/doctype/event_registration/event/event.py:187
 #: bookings/ui/api_handlers/resource.py:266
 #, python-brace-format
 msgid "{0} seats"
@@ -7542,7 +7542,7 @@ msgstr "{0}/{1}"
 #: bookings/bookings/doctype/event_registration/event_registration.py:673
 #: bookings/bookings/doctype/event_registration/event_registration_list.js:31
 #: bookings/bookings/doctype/resource_booking/resource_booking.js:99
-#: bookings/bookings/doctype/resource_booking/resource_booking.py:1612
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:1652
 #: bookings/public/js/event.js:234
 #, python-brace-format
 msgid "{0}: {1}"
@@ -7552,27 +7552,6 @@ msgstr "{0} : {1}"
 #, python-brace-format
 msgid "{0}d left (est.)"
 msgstr "{0}j restants (est.)"
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:60
-#, python-brace-format
-msgid "Deposit {0} was refunded with {1}. Post a correcting journal entry instead of cancelling it."
-msgstr "Le dépôt de garantie {0} a été remboursé par {1}. Passez une écriture de correction au lieu de l'annuler."
-
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.py:114
-#, python-brace-format
-msgid "Only a paid deposit can be refunded. Deposit {0} is {1}."
-msgstr "Seul un dépôt de garantie payé peut être remboursé. Le dépôt de garantie {0} est au statut {1}."
-
-#: bookings/bookings/doctype/booking_contract/booking_contract.js:142
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:24
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.js:25
-msgid "Refund"
-msgstr "Remboursement"
-
-#. Label of the refund_entry (Link) field in DocType 'Booking Deposit'
-#: bookings/bookings/doctype/booking_deposit/booking_deposit.json:132
-msgid "Refund Entry"
-msgstr "Ecriture de remboursement"
 
 #. Label of the only_companies (Table MultiSelect) custom field in Item Group
 #: bookings/bookings/doctype/booking_settings/booking_settings.py
@@ -7599,13 +7578,3 @@ msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ress
 #: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
 msgid "Contract Occupancy Snapshot"
 msgstr "Aperçu de l'occupation par contrat"
-
-msgid "Retained Deposit Account"
-msgstr "Compte de retenue sur dépôt"
-
-msgid "Income account for the part of a booking deposit kept at its closing"
-msgstr "Compte de produit pour la part d'un dépôt de garantie retenue à sa clôture"
-
-#: bookings/controllers/quotation.py
-msgid "These items are not available for {0} and were removed from the cart: {1}"
-msgstr "Ces articles ne sont pas disponibles pour {0} et ont été retirés du panier : {1}"
