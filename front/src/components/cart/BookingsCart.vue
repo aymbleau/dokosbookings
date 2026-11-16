@@ -8,14 +8,25 @@ import { closeCart, makeUpdateCartRes, useCart } from "@/composables/useCart";
 const cart = useCart();
 const updateRes = makeUpdateCartRes();
 
-const totals = computed(() => [
-  { label: __("Total excl. tax"), value: cart.value?.net_total, variant: "muted" as const },
-  {
-    label: __("Tax amount"),
-    value: cart.value?.total_taxes_and_charges,
-    variant: "muted" as const,
-  },
-  { label: __("Total incl. tax"), value: cart.value?.grand_total, variant: "strong" as const },
+type CartTotal = { label: string; value?: number; variant?: "muted" | "strong" };
+
+// One row per tax rather than a single tax total, so the recap shows what the customer
+// is charged. `tax_amount` is the amount before the cart's discount, which is not what
+// the order books; only `tax_amount_after_discount_amount` adds up to the total below.
+const taxTotals = computed<CartTotal[]>(() =>
+  (cart.value?.taxes ?? [])
+    .filter((tax: any) => tax.tax_amount_after_discount_amount)
+    .map((tax: any) => ({
+      label: tax.description,
+      value: tax.tax_amount_after_discount_amount,
+      variant: "muted",
+    })),
+);
+
+const totals = computed<CartTotal[]>(() => [
+  { label: __("Total excl. tax"), value: cart.value?.net_total, variant: "muted" },
+  ...taxTotals.value,
+  { label: __("Total incl. tax"), value: cart.value?.grand_total, variant: "strong" },
 ]);
 
 // booking_starts_on / booking_ends_on are fetched onto the Quotation Item from the
