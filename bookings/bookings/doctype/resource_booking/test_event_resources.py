@@ -1,19 +1,23 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_to_date, get_datetime
 
-from bookings.bookings.doctype.resource_booking.event_resources import get_event_resources
+from bookings.bookings.doctype.resource_booking.event_resources import (
+	_book_for_target_event,
+	copy_bookings_from_event,
+	get_event_resources,
+)
 from bookings.bookings.doctype.resource_booking.test_resource_booking import BaseTestWithBookableItem
 
 
-class TestEventResources(BaseTestWithBookableItem):
+class EventBookingTestCase(BaseTestWithBookableItem):
 	def setUp(self):
 		super().setUp()
-		self.RESOURCE_1.db_set("image", "/files/coworking-space.jpg")
 		self.party = self.make_event("Staff party", "2026-10-08 19:00:00")
-		self.expo = self.make_event("Science expo", "2026-10-08 09:00:00")
 
 	def make_event(self, subject, starts_on):
 		event = frappe.get_doc(
@@ -29,6 +33,13 @@ class TestEventResources(BaseTestWithBookableItem):
 		)
 		booking.db_set("event", event.name)
 		return booking
+
+
+class TestEventResources(EventBookingTestCase):
+	def setUp(self):
+		super().setUp()
+		self.RESOURCE_1.db_set("image", "/files/coworking-space.jpg")
+		self.expo = self.make_event("Science expo", "2026-10-08 09:00:00")
 
 	def test_bookings_are_grouped_by_event_in_start_order(self):
 		late = self.book_for(self.party, "2026-10-08 21:00:00")
@@ -60,3 +71,70 @@ class TestEventResources(BaseTestWithBookableItem):
 		self.assertIn(self.party.name, resources)
 		self.assertNotIn(self.expo.name, resources)
 		self.assertEqual(get_event_resources([]), {})
+
+
+class TestCopyBookingsFromEvent(EventBookingTestCase):
+	def setUp(self):
+		super().setUp()
+		self.next_party = self.make_event("Staff party next year", "2026-10-09 19:00:00")
+
+	def make_copy(self):
+		result = copy_bookings_from_event(self.party.name, self.next_party.name)
+		for row in result["copied"]:
+			self.addCleanup(
+				frappe.delete_doc, "Resource Booking", row["name"], force=True, ignore_permissions=True
+			)
+		return result
+
+	def test_bookings_keep_their_offset_and_duration(self):
+		# Booked one hour before the event starts, for two hours
+		self.book_for(self.party, "2026-10-08 18:00:00", hours=2)
+
+		result = self.make_copy()
+
+		self.assertEqual(len(result["copied"]), 1)
+		self.assertEqual(result["skipped"], [])
+		copy = frappe.get_doc("Resource Booking", result["copied"][0]["name"])
+		self.assertEqual(copy.event, self.next_party.name)
+		self.assertEqual(copy.booking_resource, self.RESOURCE_1.name)
+		self.assertEqual(copy.starts_on, get_datetime("2026-10-09 18:00:00"))
+		self.assertEqual(copy.ends_on, get_datetime("2026-10-09 20:00:00"))
+		self.assertEqual(copy.status, "Not confirmed")
+
+	def test_cancelled_bookings_are_not_copied(self):
+		self.book_for(self.party, "2026-10-08 19:00:00").db_set("status", "Cancelled")
+
+		self.assertEqual(self.make_copy(), {"copied": [], "skipped": []})
+
+	def test_source_bookings_are_left_untouched(self):
+		source = self.book_for(self.party, "2026-10-08 19:00:00")
+
+		self.make_copy()
+
+		source.reload()
+		self.assertEqual(source.event, self.party.name)
+		self.assertEqual(source.status, "Confirmed")
+
+	def test_a_resource_that_cannot_be_booked_is_skipped_with_its_reason(self):
+		self.book_for(self.party, "2026-10-08 19:00:00")
+		self.book_for(self.party, "2026-10-08 20:00:00")
+		real = _book_for_target_event
+
+		def fail_on_first(booking, source, target):
+			if get_datetime(booking.starts_on) == get_datetime("2026-10-08 19:00:00"):
+				frappe.throw("The resource is not available")
+			return real(booking, source, target)
+
+		with patch(
+			"bookings.bookings.doctype.resource_booking.event_resources._book_for_target_event",
+			side_effect=fail_on_first,
+		):
+			result = self.make_copy()
+
+		self.assertEqual(len(result["copied"]), 1)
+		self.assertEqual(len(result["skipped"]), 1)
+		self.assertIn("not available", result["skipped"][0]["reason"])
+
+	def test_copying_from_the_same_event_is_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			copy_bookings_from_event(self.party.name, self.party.name)
