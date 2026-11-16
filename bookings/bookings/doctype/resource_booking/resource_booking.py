@@ -2193,7 +2193,18 @@ def update_event_in_google_calendar(doc, method=None):
 
 
 def delete_event_in_google_calendar(doc, method=None):
-	_gcal_sync.push_delete(doc)
+	# An expired or revoked Google authorization (RefreshError) must never block the deletion.
+	try:
+		_gcal_sync.push_delete(doc)
+	except Exception:
+		frappe.log_error(title=_("Google Calendar - Could not delete the event for {0}").format(doc.name))
+		frappe.msgprint(
+			_(
+				"The Google Calendar event of this booking could not be deleted. Reconnect Google Calendar and remove the event manually."
+			),
+			indicator="orange",
+			alert=True,
+		)
 
 
 @frappe.whitelist()
