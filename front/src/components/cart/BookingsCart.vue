@@ -23,11 +23,28 @@ const taxTotals = computed<CartTotal[]>(() =>
     })),
 );
 
-const totals = computed<CartTotal[]>(() => [
-  { label: __("Total excl. tax"), value: cart.value?.net_total, variant: "muted" },
-  ...taxTotals.value,
-  { label: __("Total incl. tax"), value: cart.value?.grand_total, variant: "strong" },
-]);
+const totals = computed<CartTotal[]>(() => {
+  const rows: CartTotal[] = [
+    { label: __("Total excl. tax"), value: cart.value?.net_total, variant: "muted" },
+    ...taxTotals.value,
+  ];
+
+  // The lines above are already net of the discount, so the reduction is shown for the
+  // customer to recognise and labelled so nobody subtracts it a second time.
+  if (cart.value?.discount_amount) {
+    rows.push({
+      label:
+        cart.value.apply_discount_on === "Grand Total" && cart.value.total_taxes_and_charges
+          ? __("Discount incl. tax (already deducted)")
+          : __("Discount excl. tax (already deducted)"),
+      value: cart.value.discount_amount,
+      variant: "muted",
+    });
+  }
+
+  rows.push({ label: __("Total incl. tax"), value: cart.value?.grand_total, variant: "strong" });
+  return rows;
+});
 
 // booking_starts_on / booking_ends_on are fetched onto the Quotation Item from the
 // Resource Booking (see bookings/install.py). Lines without a booking — an event
