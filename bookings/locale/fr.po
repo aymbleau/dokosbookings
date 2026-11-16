@@ -8761,3 +8761,11 @@ msgstr "Code promo"
 #: front/src/components/cart/BCheckoutVoucher.vue
 msgid "Your code"
 msgstr "Votre code"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Discount excl. tax (already deducted)"
+msgstr "Remise HT (déjà déduite)"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Discount incl. tax (already deducted)"
+msgstr "Remise TTC (déjà déduite)"
