@@ -5,7 +5,6 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import frappe
-from erpnext.accounts.doctype.payment_request.payment_request import run_as_administrator
 from erpnext.accounts.party import complete_contact_details
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from frappe import _
@@ -28,6 +27,7 @@ from bookings.bookings.doctype.booking_deposit.booking_deposit import CLOSED_STA
 from bookings.bookings.doctype.bookings_portal_permission.bookings_portal_permission import (
 	grant_owner_permission,
 )
+from bookings.bookings.doctype.event_registration.event_registration import run_as_administrator
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
