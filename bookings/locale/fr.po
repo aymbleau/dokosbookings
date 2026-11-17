@@ -8813,3 +8813,64 @@ msgstr "Copier les réservations"
 #: bookings/public/js/event.js
 msgid "This event has no resource booking to copy."
 msgstr "Cet événement n'a aucune réservation de ressource à copier."
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "Validation"
+msgstr "Validation"
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "Reject the document"
+msgstr "Rejeter le document"
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "The customer sees this reason on the portal"
+msgstr "Le client voit ce motif sur le portail"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Please give a reason for the rejection"
+msgstr "Veuillez indiquer le motif du rejet"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Only submitted documents can be approved or rejected"
+msgstr "Seuls les documents validés (soumis) peuvent être approuvés ou rejetés"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Document approved by {0}"
+msgstr "Document approuvé par {0}"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Document rejected by {0}: {1}"
+msgstr "Document rejeté par {0} : {1}"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Validation Status"
+msgstr "Statut de validation"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Rejection Reason"
+msgstr "Motif du rejet"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Review of the document by a manager. Independent from the date based status."
+msgstr "Revue du document par un gestionnaire. Indépendante du statut basé sur les dates."
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Pending validation"
+msgstr "En attente de validation"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Missing"
+msgstr "Manquant"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+msgid "Conditions"
+msgstr "Conditions"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+#: bookings/bookings/doctype/booking_document_template_rule/booking_document_template_rule.json
+msgid "Applies To"
+msgstr "S'applique à"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+msgid "Without any condition, every customer must provide this document. With conditions, only the customers matching at least one line must provide it."
+msgstr "Sans condition, tous les clients doivent fournir ce document. Avec des conditions, seuls les clients correspondant à au moins une ligne doivent le fournir."
