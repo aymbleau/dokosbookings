@@ -252,7 +252,7 @@ def get_billing_addresses(party=None, doc=None):
 
 
 @frappe.whitelist()
-def place_order(quotation_name=None):
+def place_order(quotation_name=None, mode_of_payment=None):
 	if quotation_name:
 		quotation = frappe.get_doc("Quotation", quotation_name)
 	else:
@@ -261,6 +261,11 @@ def place_order(quotation_name=None):
 	cart_settings = get_shopping_cart_settings()
 
 	quotation.company = cart_settings.company
+
+	if mode_of_payment and mode_of_payment not in {
+		mode["name"] for mode in get_cart_modes_of_payment(quotation.company)
+	}:
+		frappe.throw(_("{0} is not an accepted payment method").format(mode_of_payment))
 
 	validate_shipping_rule(quotation, cart_settings, throw_exception=True)
 
@@ -307,9 +312,58 @@ def place_order(quotation_name=None):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
 
 	return (
-		sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings)
+		sales_order.run_method(
+			"get_redirect_url", shopping_cart_settings=cart_settings, mode_of_payment=mode_of_payment
+		)
 		or f"/orders/{quote(sales_order.name)}"
 	)
+
+
+def get_cart_modes_of_payment(company):
+	return [
+		{"name": mode.name, "title": mode.title or _(mode.name), "icon": mode.icon}
+		for mode in _get_usable_modes_of_payment(company).values()
+	]
+
+
+def _get_usable_modes_of_payment(company):
+	"""The cart's authorized modes of payment that have an enabled gateway for this company.
+
+	Reads erpnext's list directly, not the `authorized_modes_of_payment` hook: with webshop
+	installed, that hook returns the methods of Webshop Settings instead of the cart's.
+	"""
+	from erpnext.accounts.doctype.mode_of_payment.mode_of_payment import get_authorized_modes_of_payment
+
+	cart_settings = get_shopping_cart_settings()
+	if cart_settings.no_payment_gateway:
+		return {}
+
+	usable = {mode.name: mode for mode in get_authorized_modes_of_payment(company)}
+	return {name: usable[name] for name in cart_settings.authorized_modes_of_payment if name in usable}
+
+
+def get_cart_payment_url(payment_request, mode_of_payment):
+	"""Bind the method the customer picked to the payment request and return where to pay.
+
+	Same steps as the /payments page's `get_payment_url`, which looks the gateway up through the
+	`authorized_modes_of_payment` hook and so would miss a cart method absent from webshop.
+	"""
+	from payments.controllers import PaymentController
+	from payments.utils import is_v2_gateway
+
+	request = frappe.get_doc("Payment Request", payment_request)
+	gateway = _get_usable_modes_of_payment(request.company)[mode_of_payment].payment_gateway
+	request.db_set({"mode_of_payment": mode_of_payment, "payment_gateway": gateway, "payment_gateway_account": None})
+
+	if not is_v2_gateway(gateway):
+		return request.get_payment_url(gateway)
+
+	tx_data = request.get_tx_data()
+	tx_data.mode_of_payment = mode_of_payment
+	_controller, session_log = PaymentController.initiate(tx_data, gateway)
+	if request.meta.has_field("payment_session_log"):
+		request.db_set("payment_session_log", session_log)
+	return PaymentController.get_payment_url(session_log)
 
 
 @frappe.whitelist()
@@ -1048,6 +1102,9 @@ def show_terms(doc):
 def apply_coupon_code(applied_code, applied_referral_sales_partner):
 	quotation = True
 
+	if not cint(get_shopping_cart_settings().show_apply_coupon_code_in_website):
+		frappe.throw(_("Coupon codes are not enabled for the cart"))
+
 	if not applied_code:
 		frappe.throw(_("Please enter a coupon code"))
 
@@ -1086,6 +1143,14 @@ def remove_coupon_code():
 	quotation = _get_cart_quotation()
 	quotation.coupon_code = ""
 	quotation.referral_sales_partner = ""
+
+	# apply_pricing_rule_on_transaction() zeroes additional_discount_percentage when no
+	# coupon is set, but set_discount_amount() only recomputes discount_amount from a
+	# non-zero percentage — so the amount the coupon put there would survive its removal.
+	# Any still-valid rule re-applies both fields during the save below.
+	quotation.additional_discount_percentage = 0
+	quotation.discount_amount = 0
+
 	quotation.flags.ignore_permissions = True
 	quotation.save()
 

@@ -37,6 +37,12 @@ export function useAvailableCustomers() {
   });
 }
 
+// useAvailableCustomers() only loads once, so a customer renamed after that keeps its
+// old label everywhere until a page reload unless something asks for this.
+export function reloadAvailableCustomers() {
+  return res.reload()
+}
+
 watch(() => res.data, () => {
   if (!res.data?.length) return;
 

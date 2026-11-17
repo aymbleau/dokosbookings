@@ -21,6 +21,7 @@ CART_FIELD_MAP = {
 	"no_payment_gateway": "cart_no_payment_gateway",
 	"allow_items_not_in_stock": "cart_allow_items_not_in_stock",
 	"show_price": "cart_show_price",
+	"show_apply_coupon_code_in_website": "cart_show_coupon_code",
 	"save_quotations_as_draft": "cart_save_quotations_as_draft",
 	"price_display_suffix_custom": "cart_price_display_suffix",
 }
