@@ -8766,6 +8766,14 @@ msgstr "Votre code"
 msgid "Payment method"
 msgstr "Moyen de paiement"
 
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Continue to payment"
+msgstr "Continuer vers le paiement"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Send booking request"
+msgstr "Envoyer la demande de réservation"
+
 #: bookings/bookings/shopping_cart/cart.py
 msgid "{0} is not an accepted payment method"
 msgstr "{0} n'est pas un moyen de paiement accepté"
