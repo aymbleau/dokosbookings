@@ -7661,3 +7661,20 @@ msgstr "Revue du document par un gestionnaire. Indépendante du statut basé sur
 #: front/src/components/list/StatusBadge.vue
 msgid "Pending validation"
 msgstr "En attente de validation"
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Missing"
+msgstr "Manquant"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+msgid "Conditions"
+msgstr "Conditions"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+#: bookings/bookings/doctype/booking_document_template_rule/booking_document_template_rule.json
+msgid "Applies To"
+msgstr "S'applique à"
+
+#: bookings/bookings/doctype/booking_document_template/booking_document_template.json
+msgid "Without any condition, every customer must provide this document. With conditions, only the customers matching at least one line must provide it."
+msgstr "Sans condition, tous les clients doivent fournir ce document. Avec des conditions, seuls les clients correspondant à au moins une ligne doivent le fournir."
