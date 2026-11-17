@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe import _
 from frappe.utils import add_to_date, get_datetime
 
 from bookings.bookings.doctype.resource_booking.event_resources import (
@@ -122,7 +123,7 @@ class TestCopyBookingsFromEvent(EventBookingTestCase):
 
 		def fail_on_first(booking, source, target):
 			if get_datetime(booking.starts_on) == get_datetime("2026-10-08 19:00:00"):
-				frappe.throw("The resource is not available")
+				frappe.throw(_("The resource is not available"))
 			return real(booking, source, target)
 
 		with patch(
