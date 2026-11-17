@@ -2,6 +2,9 @@ import frappe
 from frappe.desk.reportview import validate_args
 from frappe.utils import get_url
 
+from bookings.bookings.doctype.booking_document_template.booking_document_template import (
+	get_applicable_templates,
+)
 from bookings.ui.api_handlers.documents import (
 	get_last_document_for_template,
 	get_portal_document_status,
@@ -219,6 +222,7 @@ def _get_user_list_config(doctype: str) -> doctype_list_config_t | None:
 			"fields": ["template_title", "description", "name"],
 			"filters": {
 				"published": 1,
+				"name": ["in", get_applicable_templates(frappe.session.user, ui_get_party()) or [""]],
 			},
 			"order_by": "creation desc",
 			"postprocess": [_postprocess_add_status_and_due_date],
