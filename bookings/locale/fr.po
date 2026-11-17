@@ -8857,3 +8857,11 @@ msgstr "Revue du document par un gestionnaire. Indépendante du statut basé sur
 #: front/src/components/list/StatusBadge.vue
 msgid "Pending validation"
 msgstr "En attente de validation"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Only a reviewer can approve or reject a document"
+msgstr "Seul un relecteur peut approuver ou rejeter un document"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "You cannot review your own document"
+msgstr "Vous ne pouvez pas valider votre propre document"
