@@ -27,7 +27,6 @@ from bookings.bookings.doctype.booking_deposit.booking_deposit import CLOSED_STA
 from bookings.bookings.doctype.bookings_portal_permission.bookings_portal_permission import (
 	grant_owner_permission,
 )
-from bookings.bookings.doctype.event_registration.event_registration import run_as_administrator
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
@@ -814,15 +813,10 @@ class BookingContract(WebsiteGenerator):
 
 			subscription_doc: Subscription = frappe.get_doc("Subscription", subscription.name)
 			subscription_doc.flags.booking_contract_amendment = True
-			# The amendment bills from its start date: the days of the period already ordered after
-			# it are credited, or taken off the order if it is not invoiced yet (#212). The customer
-			# may sign on the portal, without the rights to credit the invoice or update the order.
-			with run_as_administrator():
-				subscription_doc.cancel_subscription(
-					cancellation_date=add_days(self.amendment_start_date, -1),
-					prorate_last_invoice=True,
-					ignore_permissions=True,
-				)
+			subscription_doc.cancel_subscription(
+				cancellation_date=add_days(self.amendment_start_date, -1),
+				ignore_permissions=True,
+			)
 
 	def set_amended_contract_status(self):
 		frappe.db.set_value("Booking Contract", self.amended_contract, "status", "Amended")
