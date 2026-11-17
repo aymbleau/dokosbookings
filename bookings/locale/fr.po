@@ -7578,3 +7578,11 @@ msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ress
 #: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
 msgid "Contract Occupancy Snapshot"
 msgstr "Aperçu de l'occupation par contrat"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "Google Calendar - Could not delete the event for {0}"
+msgstr "Google Agenda - Impossible de supprimer l'événement de {0}"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "The Google Calendar event of this booking could not be deleted. Reconnect Google Calendar and remove the event manually."
+msgstr "L'événement Google Agenda de cette réservation n'a pas pu être supprimé. Reconnectez Google Agenda et supprimez l'événement manuellement."
