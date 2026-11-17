@@ -39,7 +39,12 @@ class BookingDocumentTemplate(Document):
 
 		query = (
 			frappe.qb.from_(booking_document)
-			.select(booking_document.name, booking_document.document_date, booking_document.expiration_date)
+			.select(
+				booking_document.name,
+				booking_document.document_date,
+				booking_document.expiration_date,
+				booking_document.validation_status,
+			)
 			.where(booking_document.booking_document_template == self.name)
 			.where(booking_document.docstatus == 1)
 			.orderby(booking_document.expiration_date, order=Order.desc)
@@ -52,6 +57,22 @@ class BookingDocumentTemplate(Document):
 			query = query.where(booking_document.owner == user)
 
 		if documents := query.run(as_dict=True):
+			# A rejected document is not a valid one: a pending or approved one wins.
+			# When only rejected documents exist, the latest is returned to show the reason.
+			if accepted := [d for d in documents if d["validation_status"] != "Rejected"]:
+				documents = accepted
+			else:
+				return frappe.get_doc(
+					"Booking Document",
+					frappe.get_all(
+						"Booking Document",
+						{"name": ["in", [d.name for d in documents]]},
+						pluck="name",
+						order_by="creation desc",
+						limit=1,
+					)[0],
+				)
+
 			if documents_without_expiration_date := [d for d in documents if not d["expiration_date"]]:
 				return frappe.get_doc("Booking Document", documents_without_expiration_date[0].name)
 

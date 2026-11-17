@@ -27,14 +27,47 @@ class BookingDocument(Document):
 		document_date: DF.Date
 		expiration_date: DF.Date | None
 		file: DF.Attach
+		rejection_reason: DF.SmallText | None
 		status: DF.Literal["Inactive", "Active", "Expired"]
 		title: DF.Data | None
+		validation_status: DF.Literal["Pending", "Approved", "Rejected"]
 	# end: auto-generated types
+
+	def before_insert(self):
+		# A new document always waits for a review
+		self.validation_status = "Pending"
+		self.rejection_reason = None
 
 	def validate(self):
 		self.set_title()
 		self.set_expiration_date()
 		self.set_status()
+
+	@frappe.whitelist()
+	def approve(self):
+		"""Accept the document. Only managers who can write on it may do it."""
+		self._set_validation("Approved")
+
+	@frappe.whitelist()
+	def reject(self, reason: str):
+		"""Refuse the document. The reason is shown to the customer on the portal."""
+		if not (reason or "").strip():
+			frappe.throw(_("Please give a reason for the rejection"))
+		self._set_validation("Rejected", reason.strip())
+
+	def _set_validation(self, validation_status, reason=None):
+		self.check_permission("write")
+		if self.docstatus != 1:
+			frappe.throw(_("Only submitted documents can be approved or rejected"))
+
+		# Validation is independent from the lifecycle: the document stays submitted and
+		# the date based status is untouched. Only a rejected document leaves the "valid" set.
+		self.db_set({"validation_status": validation_status, "rejection_reason": reason})
+		user = frappe.bold(frappe.session.user)
+		if reason:
+			self.add_comment("Info", _("Document rejected by {0}: {1}").format(user, reason))
+		else:
+			self.add_comment("Info", _("Document approved by {0}").format(user))
 
 	def set_title(self):
 		self.title = f"{self.booking_document_template} - {self.customer}"

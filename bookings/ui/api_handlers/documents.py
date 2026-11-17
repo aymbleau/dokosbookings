@@ -16,6 +16,24 @@ def get_last_document_for_template(doc):
 	return template.get_last_document_for(user=frappe.session.user, customer=ui_get_party())
 
 
+def get_portal_document_status(document) -> str:
+	"""Status shown to the customer for the last document of a template.
+
+	The review result comes first: a document that is not approved yet, or was rejected,
+	is not usable whatever its dates say. An empty `document` means nothing was uploaded.
+	"""
+	if not document:
+		return "Missing"
+
+	if document.get("validation_status") == "Pending":
+		return "Pending Validation"
+
+	if document.get("validation_status") == "Rejected":
+		return "Rejected"
+
+	return document.get("status")
+
+
 @frappe.whitelist()
 def create_document(template: str, file_url: str, document_date: str, expiration_date: str | None = None):
 	document = frappe.new_doc("Booking Document")

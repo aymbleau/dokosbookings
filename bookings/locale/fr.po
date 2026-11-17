@@ -7617,3 +7617,47 @@ msgstr "Chaque unité de la quantité de la ligne réserve une place sur la ress
 #: bookings/bookings/custom_html_block/contract_occupancy_snapshot/contract_occupancy_snapshot.json
 msgid "Contract Occupancy Snapshot"
 msgstr "Aperçu de l'occupation par contrat"
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "Validation"
+msgstr "Validation"
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "Reject the document"
+msgstr "Rejeter le document"
+
+#: bookings/bookings/doctype/booking_document/booking_document.js
+msgid "The customer sees this reason on the portal"
+msgstr "Le client voit ce motif sur le portail"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Please give a reason for the rejection"
+msgstr "Veuillez indiquer le motif du rejet"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Only submitted documents can be approved or rejected"
+msgstr "Seuls les documents validés (soumis) peuvent être approuvés ou rejetés"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Document approved by {0}"
+msgstr "Document approuvé par {0}"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Document rejected by {0}: {1}"
+msgstr "Document rejeté par {0} : {1}"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Validation Status"
+msgstr "Statut de validation"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Rejection Reason"
+msgstr "Motif du rejet"
+
+#: bookings/bookings/doctype/booking_document/booking_document.json
+msgid "Review of the document by a manager. Independent from the date based status."
+msgstr "Revue du document par un gestionnaire. Indépendante du statut basé sur les dates."
+
+#: front/src/components/list/StatusBadge.vue
+msgid "Pending validation"
+msgstr "En attente de validation"
