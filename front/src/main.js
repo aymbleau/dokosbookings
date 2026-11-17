@@ -86,7 +86,26 @@ app.config.globalProperties.$socket = socket;
 app.config.globalProperties.$toast = createToast;
 app.config.globalProperties.$session = session;
 
+const PORTAL_PATH = "/bookings-ui";
+
 if (import.meta.env.DEV) {
+  // Remove the service worker an earlier dev session installed. Scoped to this
+  // portal: other PWAs of the site share the origin.
+  const isOurs = (url) => new URL(url, location.origin).pathname.startsWith(PORTAL_PATH);
+  navigator.serviceWorker
+    ?.getRegistrations()
+    .then((registrations) =>
+      registrations.filter((r) => isOurs(r.scope)).forEach((r) => r.unregister()),
+    )
+    .catch((error) => console.warn("bookings-ui: service worker cleanup failed", error));
+  window.caches
+    ?.keys()
+    .then((keys) =>
+      // Workbox suffixes its cache names with the registration scope.
+      keys.filter((key) => key.includes(PORTAL_PATH)).forEach((key) => window.caches.delete(key)),
+    )
+    .catch((error) => console.warn("bookings-ui: cache cleanup failed", error));
+
   frappeRequest({
     url: "/api/method/bookings.www.bookings_ui.index.get_context_for_dev",
   }).then((values) => {
@@ -101,6 +120,17 @@ if (import.meta.env.DEV) {
       } catch(e) {}
     }
     app.mount("#app");
+  }).catch((error) => {
+    // Frappe picks the site from the Host header, so a bare localhost URL 404s here.
+    console.error("bookings-ui: dev boot failed", error);
+    const root = document.querySelector("#app");
+    if (root) {
+      root.style.cssText = "padding:2rem;white-space:pre-wrap;font-family:monospace";
+      root.textContent =
+        `The portal failed to start.\n\n${String(error?.message || error)}\n\n` +
+        `Check that the URL uses the site name — http://<site>.localhost:8080/bookings-ui/ — ` +
+        `not http://localhost:8080/.`;
+    }
   });
 } else {
   app.mount("#app");
