@@ -37,16 +37,34 @@ class TestCartPaymentMethod(UnitTestCase):
 
 		quotation.submit.assert_not_called()
 
+	def test_the_cart_lists_its_own_methods_whatever_webshop_accepts(self):
+		erpnext_modes = [
+			frappe._dict(name="Online", title="Card", icon="Credit Card", payment_gateway="Gateway"),
+			frappe._dict(name="Other gateway", title=None, icon=None, payment_gateway="Other"),
+		]
+		with (
+			patch.object(cart, "get_shopping_cart_settings", return_value=CART_SETTINGS),
+			patch(
+				"erpnext.accounts.doctype.mode_of_payment.mode_of_payment.get_authorized_modes_of_payment",
+				return_value=erpnext_modes,
+			),
+			# What the hook returns when webshop is installed and its settings list no method
+			patch("payments.www.payments.index.get_modes_of_payment", return_value=[]),
+		):
+			modes = cart.get_cart_modes_of_payment("_Test Company")
+
+		self.assertEqual(modes, [{"name": "Online", "title": "Card", "icon": "Credit Card"}])
+
 	def test_the_chosen_method_is_bound_to_the_payment_request(self):
 		with (
 			patch.object(frappe.db, "exists", return_value=PAYMENT_REQUEST),
-			patch(
-				"payments.www.payments.index.get_payment_url", return_value="https://gateway.test/pay"
+			patch.object(
+				cart, "get_cart_payment_url", return_value="https://gateway.test/pay"
 			) as get_payment_url,
 		):
 			url = self.make_order().get_redirect_url(CART_SETTINGS, mode_of_payment="Online")
 
-		get_payment_url.assert_called_once_with("Payment Request", PAYMENT_REQUEST, "Online")
+		get_payment_url.assert_called_once_with(PAYMENT_REQUEST, "Online")
 		self.assertEqual(url, "https://gateway.test/pay")
 
 	def test_without_a_method_the_customer_picks_one_on_the_payment_page(self):
