@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { BButton, BHeader2 } from "@/dokos-ui";
 import BookingsCart from "@/components/cart/BookingsCart.vue";
 import BCheckoutAddress from "@/components/cart/BCheckoutAddress.vue";
 import BCartDroppedItemsNotice from "@/components/cart/BCartDroppedItemsNotice.vue";
 import BCheckoutVoucher from "@/components/cart/BCheckoutVoucher.vue";
+import BCheckoutPaymentMethod from "@/components/cart/BCheckoutPaymentMethod.vue";
 import {
   closeCart,
   makePlaceOrderRes,
@@ -26,6 +27,25 @@ const couponCodeEnabled = useCouponCodeEnabled();
 
 const addressComplete = ref(false);
 const isEmpty = computed(() => !cart.value?.items?.length);
+
+// Empty when the cart takes no online payment or the order costs nothing: the order
+// then goes through without a payment step.
+const modesOfPayment = computed<{ name: string; title: string }[]>(() =>
+  cart.value?.grand_total > 0 ? cart.value?.modes_of_payment ?? [] : []
+);
+const chosenModeOfPayment = ref<string>();
+watch(
+  modesOfPayment,
+  (modes) => {
+    if (!modes.some((mode) => mode.name === chosenModeOfPayment.value)) {
+      chosenModeOfPayment.value = modes.length === 1 ? modes[0].name : undefined;
+    }
+  },
+  { immediate: true }
+);
+const canPlaceOrder = computed(
+  () => addressComplete.value && (!modesOfPayment.value.length || !!chosenModeOfPayment.value)
+);
 
 const PORTAL_PREFIX = "/bookings-ui";
 
@@ -55,6 +75,7 @@ async function placeOrder() {
   try {
     redirectUrl = await placeOrderRes.fetch({
       webshop_customer: useSelectedCustomer().value,
+      mode_of_payment: modesOfPayment.value.length ? chosenModeOfPayment.value : undefined,
     });
   } catch {
     // place_order throws on a missing address, a slot that sold out under the customer
@@ -98,6 +119,11 @@ async function placeOrder() {
         <template v-if="!isEmpty">
           <BCheckoutVoucher v-if="couponCodeEnabled" />
           <BCheckoutAddress @complete="addressComplete = $event" />
+          <BCheckoutPaymentMethod
+            v-if="modesOfPayment.length"
+            v-model="chosenModeOfPayment"
+            :modes="modesOfPayment"
+          />
         </template>
       </template>
     </div>
@@ -112,7 +138,7 @@ async function placeOrder() {
         align="center"
         leading-icon="shopping-bag"
         trailing-icon="arrow-right"
-        :disabled="!addressComplete"
+        :disabled="!canPlaceOrder"
         :loading="placeOrderRes.loading"
         :error="placeOrderRes.error"
         @click="placeOrder"
