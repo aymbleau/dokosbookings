@@ -8762,6 +8762,14 @@ msgstr "Code promo"
 msgid "Your code"
 msgstr "Votre code"
 
+#: front/src/components/cart/BCheckoutPaymentMethod.vue
+msgid "Payment method"
+msgstr "Moyen de paiement"
+
+#: bookings/bookings/shopping_cart/cart.py
+msgid "{0} is not an accepted payment method"
+msgstr "{0} n'est pas un moyen de paiement accepté"
+
 #: front/src/components/cart/BookingsCart.vue
 msgid "Discount excl. tax (already deducted)"
 msgstr "Remise HT (déjà déduite)"
