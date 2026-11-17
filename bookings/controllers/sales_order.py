@@ -1,7 +1,7 @@
 import frappe
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from frappe import _
-from frappe.utils import add_days, add_months, cint, flt, getdate, squoted
+from frappe.utils import add_days, add_months, cint, flt, get_url, getdate, squoted
 
 from bookings.bookings.doctype.booking_deposit.booking_deposit import (
 	get_charged_deposits,
@@ -80,7 +80,7 @@ class BookingSalesOrder(SalesOrder):
 			contract.signatory = signatories[0]
 			contract.signature_datetime = quotations_are_signed[0].booking_contract_accepted_datetime
 
-	def get_redirect_url(self, shopping_cart_settings, payment_link=False):
+	def get_redirect_url(self, shopping_cart_settings, payment_link=False, mode_of_payment=None):
 		if (
 			not payment_link
 			and self.booking_contract
@@ -103,20 +103,30 @@ class BookingSalesOrder(SalesOrder):
 		# reuse an existing submitted Payment Request or create a new one.
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 
-		if existing_pr := frappe.db.exists(
+		payment_request = frappe.db.exists(
 			"Payment Request",
 			dict(reference_doctype=self.doctype, reference_name=self.name, docstatus=1),
-		):
-			return frappe.db.get_value("Payment Request", existing_pr, "payment_url")
-
-		pr = make_payment_request(
+		) or make_payment_request(
 			dn=self.name,
 			dt=self.doctype,
 			submit_doc=1,
 			order_type="Shopping Cart",
 			return_doc=1,
+		).name
+
+		if mode_of_payment:
+			# The method the customer picked in the cart, bound the way the /payments page binds it
+			from payments.www.payments.index import get_payment_url
+
+			url = get_payment_url("Payment Request", payment_request, mode_of_payment)
+			return get_url(url) if url and url.startswith("/") else url
+
+		# A request gets a gateway only from the customer's default mode of payment; without
+		# one it has no URL, and /payments lets the customer pick a method instead.
+		payment_url, payment_key = frappe.db.get_value(
+			"Payment Request", payment_request, ["payment_url", "payment_key"]
 		)
-		return pr.payment_url
+		return payment_url or get_url(f"/payments?link={payment_key}")
 
 	def on_cancel(self):
 		super().on_cancel()
