@@ -115,10 +115,9 @@ class BookingSalesOrder(SalesOrder):
 		).name
 
 		if mode_of_payment:
-			# The method the customer picked in the cart, bound the way the /payments page binds it
-			from payments.www.payments.index import get_payment_url
+			from bookings.bookings.shopping_cart.cart import get_cart_payment_url
 
-			url = get_payment_url("Payment Request", payment_request, mode_of_payment)
+			url = get_cart_payment_url(payment_request, mode_of_payment)
 			return get_url(url) if url and url.startswith("/") else url
 
 		# A request gets a gateway only from the customer's default mode of payment; without

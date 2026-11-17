@@ -320,19 +320,50 @@ def place_order(quotation_name=None, mode_of_payment=None):
 
 
 def get_cart_modes_of_payment(company):
-	"""The cart's authorized modes of payment that the payment page can use for this company."""
-	from payments.www.payments.index import get_modes_of_payment
+	return [
+		{"name": mode.name, "title": mode.title or _(mode.name), "icon": mode.icon}
+		for mode in _get_usable_modes_of_payment(company).values()
+	]
+
+
+def _get_usable_modes_of_payment(company):
+	"""The cart's authorized modes of payment that have an enabled gateway for this company.
+
+	Reads erpnext's list directly, not the `authorized_modes_of_payment` hook: with webshop
+	installed, that hook returns the methods of Webshop Settings instead of the cart's.
+	"""
+	from erpnext.accounts.doctype.mode_of_payment.mode_of_payment import get_authorized_modes_of_payment
 
 	cart_settings = get_shopping_cart_settings()
 	if cart_settings.no_payment_gateway:
-		return []
+		return {}
 
-	usable = {mode.name: mode for mode in get_modes_of_payment(company=company)}
-	return [
-		{"name": name, "title": usable[name].get("title") or _(name), "icon": usable[name].get("icon")}
-		for name in cart_settings.authorized_modes_of_payment
-		if name in usable
-	]
+	usable = {mode.name: mode for mode in get_authorized_modes_of_payment(company)}
+	return {name: usable[name] for name in cart_settings.authorized_modes_of_payment if name in usable}
+
+
+def get_cart_payment_url(payment_request, mode_of_payment):
+	"""Bind the method the customer picked to the payment request and return where to pay.
+
+	Same steps as the /payments page's `get_payment_url`, which looks the gateway up through the
+	`authorized_modes_of_payment` hook and so would miss a cart method absent from webshop.
+	"""
+	from payments.controllers import PaymentController
+	from payments.utils import is_v2_gateway
+
+	request = frappe.get_doc("Payment Request", payment_request)
+	gateway = _get_usable_modes_of_payment(request.company)[mode_of_payment].payment_gateway
+	request.db_set({"mode_of_payment": mode_of_payment, "payment_gateway": gateway, "payment_gateway_account": None})
+
+	if not is_v2_gateway(gateway):
+		return request.get_payment_url(gateway)
+
+	tx_data = request.get_tx_data()
+	tx_data.mode_of_payment = mode_of_payment
+	_controller, session_log = PaymentController.initiate(tx_data, gateway)
+	if request.meta.has_field("payment_session_log"):
+		request.db_set("payment_session_log", session_log)
+	return PaymentController.get_payment_url(session_log)
 
 
 @frappe.whitelist()
