@@ -13,7 +13,7 @@ const applyRes = makeApplyCouponRes();
 const removeRes = makeRemoveCouponRes();
 
 const code = ref("");
-const appliedCode = computed(() => cart.value?.coupon_code);
+const appliedCode = computed(() => cart.value?.applied_coupon_code);
 
 // frappeRequest puts the server messages — "Please enter a valid coupon code" and the
 // expiry and usage-limit throws — on the error as a clean array. The button's Error
