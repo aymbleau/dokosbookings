@@ -4,6 +4,7 @@ from frappe.utils import get_url
 
 from bookings.ui.api_handlers.documents import (
 	get_last_document_for_template,
+	get_portal_document_status,
 )
 from bookings.ui.api_handlers.members import bookings_has_org_permission
 from bookings.ui.types import doctype_list_config_t
@@ -338,7 +339,9 @@ def _postprocess_add_resource_label(doctype: str, docs: list[dict]):
 def _postprocess_add_status_and_due_date(doctype: str, docs: list[dict]):
 	for doc in docs:
 		last_document = get_last_document_for_template(doc)
-		doc["status"] = last_document.get("status") or "Pending Upload"
+		doc["status"] = get_portal_document_status(last_document)
+		doc["validation_status"] = last_document.get("validation_status")
+		doc["rejection_reason"] = last_document.get("rejection_reason")
 		doc["expiration_date"] = last_document.get("expiration_date")
 		doc["document_date"] = last_document.get("document_date")
 		doc["document_name"] = last_document.get("name")

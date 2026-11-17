@@ -120,6 +120,22 @@ const STATUSES = {
     label: __("Pending upload"),
     theme: "orange",
   },
+  Missing: {
+    label: __("Missing"),
+    theme: "orange",
+    icon: "alert-circle",
+  },
+  "Pending Validation": {
+    label: __("Pending validation"),
+    theme: "orange",
+    icon: "clock",
+  },
+  Rejected: {
+    label: __("Rejected"),
+    theme: "red",
+    variant: "solid",
+    icon: "x",
+  },
   "Not confirmed": {
     label: __("Not confirmed"),
     theme: "orange",
