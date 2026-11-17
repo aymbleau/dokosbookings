@@ -14,6 +14,7 @@ from bookings.bookings.doctype.booking_credit.test_booking_credit import (
 )
 from bookings.bookings.shopping_cart import cart
 from bookings.tests.utils import BookingsTestSuite
+from bookings.ui.utils import ui_get_cart
 
 TEST_USER = "cart_coupon@example.com"
 COUPON = "_Test Coupon 10"
@@ -192,3 +193,17 @@ class TestCartCouponDiscount(BookingsTestSuite):
 		self.assertFalse(removed.coupon_code)
 		self.assertEqual(removed.discount_amount, 0)
 		self.assertEqual(removed.grand_total, RATE)
+
+	def test_the_cart_shows_the_code_the_customer_typed(self):
+		"""The Coupon Code document is named after its coupon_name, not its coupon_code."""
+		code = "PORTAL10"
+		frappe.db.set_value("Coupon Code", self.coupon, "coupon_code", code)
+		self.addCleanup(frappe.db.set_value, "Coupon Code", self.coupon, "coupon_code", COUPON)
+		frappe.db.set_value("Quotation", self.quotation.name, "coupon_code", self.coupon)
+
+		with with_user(TEST_USER):
+			payload = ui_get_cart()
+
+		assert payload, "the portal user has a cart"
+		self.assertEqual(payload["coupon_code"], self.coupon)
+		self.assertEqual(payload["applied_coupon_code"], code)
