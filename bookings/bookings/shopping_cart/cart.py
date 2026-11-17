@@ -329,7 +329,7 @@ def get_cart_modes_of_payment(company):
 
 	usable = {mode.name: mode for mode in get_modes_of_payment(company=company)}
 	return [
-		{"name": name, "title": usable[name].get("title") or _(name)}
+		{"name": name, "title": usable[name].get("title") or _(name), "icon": usable[name].get("icon")}
 		for name in cart_settings.authorized_modes_of_payment
 		if name in usable
 	]
