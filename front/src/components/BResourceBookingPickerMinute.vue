@@ -174,7 +174,7 @@ watch(useCart(), () => {
             :end="slot.end"
             :uom="uom"
             :item="resource.item_code"
-            :web_item="resource.website_item"
+            :web_item="resource.name"
             :quantity="quantity"
             :available="slot.remaining ?? (slot.total_available - slot.number)"
             :isConfirmed="slot.status == 'confirmed'"
