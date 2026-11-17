@@ -65,7 +65,7 @@ async function book() {
   await resBook.fetch({
     start: bookingStart.value,
     end: bookingEnd.value,
-    web_item: props.resource.website_item,
+    web_item: props.resource.name,
     uom: uom.value,
     // quantity: (+props.quantity) || 1, // TODO
     skip_cart: true, // TODO
