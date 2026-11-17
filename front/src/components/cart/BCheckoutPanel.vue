@@ -43,6 +43,12 @@ watch(
   },
   { immediate: true }
 );
+// An order that needs a contract signed first still reads "Continue to payment":
+// the cart cannot tell, and the payment does follow the signature.
+const placeOrderLabel = computed(() => {
+  if (modesOfPayment.value.length) return __("Continue to payment");
+  return confirmedOnOrder.value ? __("Confirm booking") : __("Send booking request");
+});
 const canPlaceOrder = computed(
   () => addressComplete.value && (!modesOfPayment.value.length || !!chosenModeOfPayment.value)
 );
@@ -143,10 +149,7 @@ async function placeOrder() {
         :error="placeOrderRes.error"
         @click="placeOrder"
       >
-        <!-- Not "Confirm and pay": whether a payment step follows is decided by
-             SalesOrder.get_redirect_url, on gateway configuration and advance paid,
-             none of which the cart knows. Promising it here is often a lie. -->
-        {{ __("Confirm booking") }}
+        {{ placeOrderLabel }}
       </BButton>
     </footer>
   </div>
