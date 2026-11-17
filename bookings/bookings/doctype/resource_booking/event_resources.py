@@ -4,6 +4,8 @@
 """The resources booked for events, shown on the Event calendar (hover card and popover)."""
 
 import frappe
+from frappe import _
+from frappe.utils import get_datetime, strip_html
 
 MAX_EVENTS = 500
 
@@ -48,3 +50,75 @@ def get_resource_images(resources: set[str]) -> dict[str, str]:
 			as_list=True,
 		)
 	)
+
+
+@frappe.whitelist()
+def copy_bookings_from_event(source_event: str, target_event: str) -> dict[str, list[dict]]:
+	"""Book on the target event the resources booked on the source event.
+
+	Each booking keeps its offset and duration relative to the start of its event, and is
+	created as "Not confirmed". A resource that cannot be booked on the new dates is skipped:
+	the other ones are still copied. Returns the copied and the skipped resources, with the reason.
+	"""
+	frappe.only_for("Desk User")
+	if source_event == target_event:
+		frappe.throw(_("Choose another event to copy the bookings from."))
+
+	source = frappe.get_doc("Event", source_event)
+	source.check_permission("read")
+	target = frappe.get_doc("Event", target_event)
+	target.check_permission("write")
+
+	bookings = frappe.get_list(
+		"Resource Booking",
+		filters={
+			"event": source.name,
+			"status": ["!=", "Cancelled"],
+			"parent_resource_booking": ["is", "not set"],
+		},
+		fields=[
+			"booking_resource",
+			"starts_on",
+			"ends_on",
+			"all_day",
+			"uom",
+			"user",
+			"sync_with_google_calendar",
+		],
+		order_by="starts_on asc",
+	)
+
+	copied, skipped = [], []
+	for booking in bookings:
+		try:
+			frappe.db.savepoint("copy_event_booking")
+			doc = _book_for_target_event(booking, source, target)
+			copied.append({"booking_resource": booking.booking_resource, "name": doc.name})
+		except Exception as e:
+			frappe.db.rollback(save_point="copy_event_booking")
+			skipped.append({"booking_resource": booking.booking_resource, "reason": strip_html(str(e))})
+	# The reasons are returned in the summary: no separate dialog for each skipped resource.
+	frappe.clear_messages()
+
+	return {"copied": copied, "skipped": skipped}
+
+
+def _book_for_target_event(booking, source, target):
+	offset = get_datetime(booking.starts_on) - get_datetime(source.starts_on)
+	duration = get_datetime(booking.ends_on) - get_datetime(booking.starts_on)
+	starts_on = get_datetime(target.starts_on) + offset
+
+	return frappe.get_doc(
+		{
+			"doctype": "Resource Booking",
+			"booking_resource": booking.booking_resource,
+			"starts_on": starts_on,
+			"ends_on": starts_on + duration,
+			"all_day": booking.all_day,
+			"uom": booking.uom,
+			"user": booking.user,
+			"status": "Not confirmed",
+			"event": target.name,
+			"sync_with_google_calendar": booking.sync_with_google_calendar,
+		}
+	).insert(ignore_permissions=True)
