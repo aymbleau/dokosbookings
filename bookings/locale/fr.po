@@ -8874,3 +8874,10 @@ msgstr "S'applique à"
 #: bookings/bookings/doctype/booking_document_template/booking_document_template.json
 msgid "Without any condition, every customer must provide this document. With conditions, only the customers matching at least one line must provide it."
 msgstr "Sans condition, tous les clients doivent fournir ce document. Avec des conditions, seuls les clients correspondant à au moins une ligne doivent le fournir."
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "Only a reviewer can approve or reject a document"
+msgstr "Seul un relecteur peut approuver ou rejeter un document"
+
+#: bookings/bookings/doctype/booking_document/booking_document.py
+msgid "You cannot review your own document"
+msgstr "Vous ne pouvez pas valider votre propre document"

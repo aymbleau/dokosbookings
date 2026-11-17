@@ -1,6 +1,8 @@
 # Copyright (c) 2025, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.email.doctype.notification.notification import get_context
 from frappe.modules.import_file import read_doc_from_file
@@ -188,3 +190,87 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 		document.reject("Wrong document")
 		document.reload()
 		self.assertFalse(frappe.safe_eval(notification.condition, None, get_context(document)))
+
+
+class IntegrationTestBookingDocumentReviewSecurity(BookingsTestSuite):
+	def setUp(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		self.customer_user = self.make_user("docs.customer@example.com", roles=[])
+
+	def make_user(self, email, roles):
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": email.split("@")[0].replace(".", ""),
+				"username": email.split("@")[0].replace(".", ""),
+				"send_welcome_email": 0,
+			}
+		)
+		try:
+			user.insert(ignore_permissions=True)
+		except frappe.DuplicateEntryError:
+			return email
+		user.add_roles(*roles)
+		return email
+
+	def make_own_document(self):
+		"""A document uploaded by the customer, as the portal does."""
+		frappe.set_user(self.customer_user)
+		document = make_document(make_template())
+		return document
+
+	def test_the_owner_cannot_approve_their_own_document(self):
+		document = self.make_own_document()
+
+		with self.assertRaises(frappe.PermissionError):
+			document.approve()
+
+		with self.assertRaises(frappe.PermissionError):
+			document.reject("No")
+		frappe.set_user("Administrator")
+		document.reload()
+		self.assertEqual(document.validation_status, "Pending")
+
+	def test_a_user_without_reviewer_role_cannot_review_even_with_write_permission(self):
+		document = self.make_own_document()
+		other = self.make_user("docs.other@example.com", roles=["Accounts User"])
+		frappe.set_user(other)
+
+		with self.assertRaises(frappe.PermissionError):
+			document.approve()
+
+	def test_a_normal_save_cannot_change_the_review_fields(self):
+		frappe.set_user("Administrator")
+		document = make_document(make_template())
+		document.reject("Wrong file")
+
+		document.reload()
+		document.validation_status = "Approved"
+		document.rejection_reason = None
+		document.save()  # allow_on_submit: goes through before_update_after_submit
+		document.reload()
+
+		self.assertEqual(document.validation_status, "Rejected")
+		self.assertEqual(document.rejection_reason, "Wrong file")
+
+	def test_a_draft_save_cannot_set_the_review_fields(self):
+		document = make_document(make_template(), submit=False)
+		document.validation_status = "Approved"
+		document.save()
+
+		self.assertEqual(document.validation_status, "Pending")
+
+	def test_the_portal_upload_creates_a_pending_document(self):
+		from bookings.ui.api_handlers.documents import create_document
+
+		template = make_template()
+		frappe.set_user(self.customer_user)
+		with patch(
+			"bookings.ui.api_handlers.documents.ui_get_party",
+			return_value=frappe._dict(name="_Test Customer"),
+		):
+			create_document(template.name, "/private/files/a.pdf", nowdate())
+
+		name = frappe.db.get_value("Booking Document", {"booking_document_template": template.name})
+		self.assertEqual(frappe.db.get_value("Booking Document", name, "validation_status"), "Pending")
