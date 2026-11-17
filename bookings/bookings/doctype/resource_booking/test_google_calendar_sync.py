@@ -5,9 +5,11 @@ from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from google.auth.exceptions import RefreshError
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
 	ResourceBookingGCalSync,
+	delete_event_in_google_calendar,
 )
 
 # ---------------------------------------------------------------------------
@@ -322,3 +324,27 @@ class TestResourceBookingGCalSync(FrappeTestCase):
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="Room Calendar")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertTrue(self.sync.should_push(doc))
+
+
+class TestDeleteEventInGoogleCalendar(FrappeTestCase):
+	"""An invalid Google authorization must not block the deletion of a booking."""
+
+	@patch("bookings.bookings.doctype.resource_booking.resource_booking.frappe.msgprint")
+	@patch("bookings.bookings.doctype.resource_booking.resource_booking.frappe.log_error")
+	@patch("bookings.bookings.doctype.resource_booking.resource_booking._gcal_sync")
+	def test_refresh_error_is_logged_and_does_not_raise(self, mock_sync, mock_log, mock_msgprint):
+		mock_sync.push_delete.side_effect = RefreshError("invalid_grant: Bad Request")
+		doc = _MockDoc(name="RB-TEST-0001")
+
+		delete_event_in_google_calendar(doc, "on_trash")
+
+		mock_log.assert_called_once()
+		mock_msgprint.assert_called_once()
+
+	@patch("bookings.bookings.doctype.resource_booking.resource_booking.frappe.log_error")
+	@patch("bookings.bookings.doctype.resource_booking.resource_booking._gcal_sync")
+	def test_no_error_means_no_log(self, mock_sync, mock_log):
+		delete_event_in_google_calendar(_MockDoc(name="RB-TEST-0002"), "on_trash")
+
+		mock_sync.push_delete.assert_called_once()
+		mock_log.assert_not_called()

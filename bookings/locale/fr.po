@@ -8785,3 +8785,11 @@ msgstr "Remise HT (déjà déduite)"
 #: front/src/components/cart/BookingsCart.vue
 msgid "Discount incl. tax (already deducted)"
 msgstr "Remise TTC (déjà déduite)"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "Google Calendar - Could not delete the event for {0}"
+msgstr "Google Agenda - Impossible de supprimer l'événement de {0}"
+
+#: bookings/bookings/doctype/resource_booking/resource_booking.py
+msgid "The Google Calendar event of this booking could not be deleted. Reconnect Google Calendar and remove the event manually."
+msgstr "L'événement Google Agenda de cette réservation n'a pas pu être supprimé. Reconnectez Google Agenda et supprimez l'événement manuellement."
