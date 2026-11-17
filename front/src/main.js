@@ -89,14 +89,8 @@ app.config.globalProperties.$session = session;
 const PORTAL_PATH = "/bookings-ui";
 
 if (import.meta.env.DEV) {
-  // Tear down any service worker left behind by an earlier dev session. Turning the
-  // dev PWA off stops new ones being installed but cannot remove the one already in
-  // the browser, which would go on serving a stale shell forever.
-  //
-  // Scoped to this portal: a bench site serves several PWAs from the same origin, and
-  // unregistering all of them would take Drive, HR and the built portal down with us.
-  // `window.caches` rather than a bare `caches`, which is undeclared — and therefore a
-  // ReferenceError, not undefined — on a non-secure origin.
+  // Remove the service worker an earlier dev session installed. Scoped to this
+  // portal: other PWAs of the site share the origin.
   const isOurs = (url) => new URL(url, location.origin).pathname.startsWith(PORTAL_PATH);
   navigator.serviceWorker
     ?.getRegistrations()
@@ -108,7 +102,7 @@ if (import.meta.env.DEV) {
     ?.keys()
     .then((keys) =>
       // Workbox suffixes its cache names with the registration scope.
-      keys.filter((key) => key.includes(PORTAL_PATH)).forEach((key) => caches.delete(key)),
+      keys.filter((key) => key.includes(PORTAL_PATH)).forEach((key) => window.caches.delete(key)),
     )
     .catch((error) => console.warn("bookings-ui: cache cleanup failed", error));
 
@@ -127,18 +121,15 @@ if (import.meta.env.DEV) {
     }
     app.mount("#app");
   }).catch((error) => {
-    // mount() only ran on the success path, so any boot failure left a blank page with
-    // nothing in it to explain itself. The usual cause is the hostname: Frappe picks
-    // the site from the Host header, and localhost matches no site, so the request
-    // 404s with "localhost does not exist" and the app never starts.
+    // Frappe picks the site from the Host header, so a bare localhost URL 404s here.
     console.error("bookings-ui: dev boot failed", error);
     const root = document.querySelector("#app");
     if (root) {
       root.style.cssText = "padding:2rem;white-space:pre-wrap;font-family:monospace";
       root.textContent =
-        `Le portail n'a pas pu démarrer.\n\n${String(error?.message || error)}\n\n` +
-        `Vérifiez que l'URL utilise le nom du site — http://<site>.localhost:8080/bookings-ui/ — ` +
-        `et non http://localhost:8080/.`;
+        `The portal failed to start.\n\n${String(error?.message || error)}\n\n` +
+        `Check that the URL uses the site name — http://<site>.localhost:8080/bookings-ui/ — ` +
+        `not http://localhost:8080/.`;
     }
   });
 } else {
