@@ -8793,3 +8793,23 @@ msgstr "Google Agenda - Impossible de supprimer l'événement de {0}"
 #: bookings/bookings/doctype/resource_booking/resource_booking.py
 msgid "The Google Calendar event of this booking could not be deleted. Reconnect Google Calendar and remove the event manually."
 msgstr "L'événement Google Agenda de cette réservation n'a pas pu être supprimé. Reconnectez Google Agenda et supprimez l'événement manuellement."
+
+#: bookings/public/js/event.js
+msgid "Copy bookings from another event"
+msgstr "Copier les réservations d'un autre événement"
+
+#: bookings/public/js/event.js
+msgid "Event to copy the bookings from"
+msgstr "Événement dont copier les réservations"
+
+#: bookings/public/js/event.js
+msgid "The resources booked on this event are booked again on the dates of the current event."
+msgstr "Les ressources réservées sur cet événement sont réservées de nouveau aux dates de l'événement courant."
+
+#: bookings/public/js/event.js
+msgid "Copy bookings"
+msgstr "Copier les réservations"
+
+#: bookings/public/js/event.js
+msgid "This event has no resource booking to copy."
+msgstr "Cet événement n'a aucune réservation de ressource à copier."
