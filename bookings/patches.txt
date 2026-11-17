@@ -33,3 +33,4 @@ bookings.patches.create_registration_items_for_paid_event_forms
 bookings.patches.create_missing_portal_permissions
 bookings.patches.copy_cart_modes_of_payment_from_webshop
 bookings.patches.copy_cart_settings_from_webshop
+bookings.patches.approve_existing_booking_documents
