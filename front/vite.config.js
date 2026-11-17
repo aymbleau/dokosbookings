@@ -22,8 +22,9 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: "autoUpdate",
+      // A dev service worker serves a stale app shell over HMR.
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
       workbox: {
         cleanupOutdatedCaches: true,
