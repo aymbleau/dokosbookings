@@ -2,7 +2,7 @@
 import { formatCurrency } from "@/composables/format";
 import { isGuest, getSessionUserInfo } from "@/composables/session";
 import { hasFeature, usePortalSettings, useWebsiteSettings } from "@/composables/settings";
-import { useCart } from "@/composables/useCart";
+import { toggleCart, useCart } from "@/composables/useCart";
 import { useCommitmentsLabel, useCommitmentsSummary } from "@/composables/useCommitments";
 import { hasPermission } from "@/composables/usePermissions";
 import { BBadge, BButton, BSidebarLink } from "@/dokos-ui";
@@ -71,9 +71,9 @@ const normalizeUrl = (url: string) => {
     <BSidebarLink to="/account" icon="user" :label="__('My account')" />
     <BSidebarLink
       v-if="cart?.items?.length"
-      to="/cart"
       icon="shopping-cart"
       :label="__('Cart')"
+      @click="toggleCart"
     >
       <div class="relative">
         <span> {{ __("Cart") }} </span>

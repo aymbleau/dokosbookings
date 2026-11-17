@@ -36,8 +36,10 @@ import BLayoutGrid from "./components/layout/BLayoutGrid.vue";
 import BLayoutPage from "./components/layout/BLayoutPage.vue";
 import BLayoutPanel from "./components/layout/BLayoutPanel.vue";
 
+import BCart from "./components/widgets/BCart.vue";
 import BMapIframe from "./components/widgets/BMapIframe.vue";
 
+export { provideAsideContents } from "./composables/provideAsideContents";
 export { provideNavContents } from "./composables/provideNavContents";
 export { provideTopBarContents } from "./composables/provideTopBarContents";
 
@@ -81,5 +83,6 @@ export {
   BLayoutPanel,
   BLayoutTop,
 
+  BCart,
   BMapIframe,
 }

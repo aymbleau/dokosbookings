@@ -9,7 +9,7 @@ from frappe.utils.caching import request_cache
 from frappe.utils.data import convert_utc_to_system_timezone, get_datetime, get_system_timezone
 from pytz import timezone
 
-from bookings.bookings.shopping_cart.cart import _get_cart_quotation, get_party
+from bookings.bookings.shopping_cart.cart import _get_cart_quotation, get_cart_modes_of_payment, get_party
 from bookings.bookings.shopping_cart.settings import (
 	get_shopping_cart_settings as _get_shopping_cart_settings,
 )
@@ -64,7 +64,17 @@ def ui_get_cart():
 		item.uom = frappe._(item.uom or "")
 	# Lines removed because they do not belong to the company of the selected venue.
 	cart.set_onload("dropped_items", pop_dropped_items())
-	return cart
+
+	payload = cart.as_dict()
+	# The field holds the coupon's name, which can carry internal wording; the customer
+	# only knows the code they typed.
+	payload["applied_coupon_code"] = ""
+	if cart.coupon_code:
+		payload["applied_coupon_code"] = (
+			frappe.db.get_value("Coupon Code", cart.coupon_code, "coupon_code") or cart.coupon_code
+		)
+	payload["modes_of_payment"] = get_cart_modes_of_payment(cart.company)
+	return payload
 
 
 def is_timezoned(s: str) -> bool:

@@ -2329,6 +2329,10 @@ msgstr "Impossible de supprimer la réservation {0} en raison d'une modification
 msgid "Country"
 msgstr "Pays"
 
+#: bookings/bookings/shopping_cart/cart.py
+msgid "Coupon codes are not enabled for the cart"
+msgstr "Les codes promo ne sont pas activés pour le panier"
+
 #. Label of the cover_image (Attach Image) field in DocType 'Bookings Creation
 #. Guide'
 #: bookings/bookings/doctype/bookings_creation_guide/bookings_creation_guide.json:69
@@ -4145,6 +4149,12 @@ msgstr "Laisser vide pour enregistrer le paiement plus tard depuis chaque dépô
 #: bookings/bookings/custom/event.json:4
 msgid "Leave this field empty or write 0 to not set a limit."
 msgstr "Laissez ce champ vide ou écrivez 0 pour ne pas définir de limite."
+
+#. Description of the cart_show_coupon_code (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Let customers enter a coupon code when they check out their cart on the portal"
+msgstr "Permettre aux clients de saisir un code promo lors de la validation de leur panier sur le portail"
 
 #. Label of a field in the Event Card web template
 #: bookings/bookings/web_template/event_card/event_card.json
@@ -6491,6 +6501,12 @@ msgstr "Afficher les détails de facturation"
 msgid "Show Booking Details"
 msgstr "Afficher les détails de réservation"
 
+#. Label of the cart_show_coupon_code (Check) field in DocType 'Booking
+#. Settings'
+#: bookings/bookings/doctype/booking_settings/booking_settings.json
+msgid "Show Coupon Code"
+msgstr "Afficher le code promo"
+
 #. Label of the cart_show_price (Check) field in DocType 'Booking Settings'
 #: bookings/bookings/doctype/booking_settings/booking_settings.json:679
 msgid "Show Price"
@@ -8691,6 +8707,84 @@ msgstr "Clôturé le"
 
 msgid "Refunded On"
 msgstr "Remboursé le"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Your booking"
+msgstr "Votre réservation"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Confirm booking"
+msgstr "Confirmer la réservation"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Booking confirmed"
+msgstr "Réservation confirmée"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Booking recorded"
+msgstr "Réservation enregistrée"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "It is awaiting confirmation."
+msgstr "Elle reste en attente de confirmation."
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Total incl. tax"
+msgstr "TOTAL TTC"
+
+#: front/src/components/cart/BookingsCart.vue
+#: front/src/components/cart/BCheckoutVoucher.vue
+msgctxt "Cart"
+msgid "Remove"
+msgstr "Retirer"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Your cart is empty"
+msgstr "Votre panier est vide"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Book a resource to find it here."
+msgstr "Réservez une ressource pour la retrouver ici."
+
+#: front/src/components/cart/BCheckoutAddress.vue
+msgid "It will appear on your invoice, and we need it to confirm the order."
+msgstr "Elle figurera sur votre facture et nous en avons besoin pour valider la commande."
+
+#: front/src/components/cart/BCheckoutAddress.vue
+msgid "Add an address"
+msgstr "Ajouter une adresse"
+
+#: front/src/components/cart/BCheckoutVoucher.vue
+msgid "Promo code"
+msgstr "Code promo"
+
+#: front/src/components/cart/BCheckoutVoucher.vue
+msgid "Your code"
+msgstr "Votre code"
+
+#: front/src/components/cart/BCheckoutPaymentMethod.vue
+msgid "Payment method"
+msgstr "Moyen de paiement"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Continue to payment"
+msgstr "Continuer vers le paiement"
+
+#: front/src/components/cart/BCheckoutPanel.vue
+msgid "Send booking request"
+msgstr "Envoyer la demande de réservation"
+
+#: bookings/bookings/shopping_cart/cart.py
+msgid "{0} is not an accepted payment method"
+msgstr "{0} n'est pas un moyen de paiement accepté"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Discount excl. tax (already deducted)"
+msgstr "Remise HT (déjà déduite)"
+
+#: front/src/components/cart/BookingsCart.vue
+msgid "Discount incl. tax (already deducted)"
+msgstr "Remise TTC (déjà déduite)"
 
 #: bookings/bookings/doctype/resource_booking/resource_booking.py
 msgid "Google Calendar - Could not delete the event for {0}"

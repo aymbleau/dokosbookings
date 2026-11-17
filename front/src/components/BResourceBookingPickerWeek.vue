@@ -3,7 +3,7 @@ import { addDays, formatDate, midnight } from "@/composables/datetime";
 import { isGuest } from "@/composables/session";
 import { useFirstDayOfWeek } from "@/composables/settings";
 import { useBookingCustomForm } from "@/composables/useBookingCustomForm";
-import { refreshCart } from "@/composables/useCart";
+import { openCart, refreshCart } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BButton, BDatePicker, BIconCard } from "@/dokos-ui";
 import { booking_resource_t } from "@/types";
@@ -167,7 +167,7 @@ async function book() {
 
       <BButton
         v-if="justBooked"
-        :to="{ name: 'Cart' }"
+        @click="openCart"
         size="xl"
         theme="green"
         trailing-icon="check"

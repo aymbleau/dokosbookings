@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
 import { ensureSettings, needsVenue } from "@/composables/settings";
+import { openCart } from "@/composables/useCart";
 
 export const REDIRECT_PAGE = "/login?redirect-to=/bookings-ui";
 
@@ -73,10 +74,15 @@ const routes = [
     component: () => import("@/pages/resource/book.vue"),
   },
   {
+    // Checkout happens beside the page now — the rail on a wide screen, the drawer
+    // below it — so there is no cart page left. The route survives for old links:
+    // open the checkout and put the portal behind it.
     path: "/cart",
     name: "Cart",
-    meta: { venue: true },
-    component: () => import("@/pages/cart.vue"),
+    redirect: () => {
+      openCart();
+      return { name: "Home" };
+    },
   },
   {
     path: "/login",

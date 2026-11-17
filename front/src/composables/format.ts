@@ -1,9 +1,3 @@
-export function formatCurrency(value: number, currency: string) {
-  if (typeof value == "number" && typeof currency == "string") {
-    try {
-      const formatter = new Intl.NumberFormat(navigator.language, { style: "currency", currency: currency, currencyDisplay: "narrowSymbol" })
-      return formatter.format(value)
-    } catch (e) { }
-  }
-  return `${value} ${currency}`
-}
+// Lives in dokos-ui so its components can format without reaching back into the app;
+// re-exported here because that is where the portal has always imported it from.
+export { formatCurrency } from "@/dokos-ui/composables/format"

@@ -2,7 +2,7 @@
 import { addDays, formatDate, midnight, ymdhms } from "@/composables/datetime";
 import { isGuest } from "@/composables/session";
 import { useBookingCustomForm } from "@/composables/useBookingCustomForm";
-import { refreshCart } from "@/composables/useCart";
+import { openCart, refreshCart } from "@/composables/useCart";
 import { useSelectedCustomer } from "@/composables/useCustomer";
 import { BButton, BDatePicker, BIconCard } from "@/dokos-ui";
 import { booking_resource_slot_t, booking_resource_t, Resource } from "@/types";
@@ -188,7 +188,7 @@ watch(monthBooking, () => {
 
       <BButton
         v-if="justBooked"
-        :to="{ name: 'Cart' }"
+        @click="openCart"
         size="xl"
         theme="green"
         trailing-icon="check"
