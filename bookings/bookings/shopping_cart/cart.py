@@ -252,7 +252,7 @@ def get_billing_addresses(party=None, doc=None):
 
 
 @frappe.whitelist()
-def place_order(quotation_name=None):
+def place_order(quotation_name=None, mode_of_payment=None):
 	if quotation_name:
 		quotation = frappe.get_doc("Quotation", quotation_name)
 	else:
@@ -261,6 +261,11 @@ def place_order(quotation_name=None):
 	cart_settings = get_shopping_cart_settings()
 
 	quotation.company = cart_settings.company
+
+	if mode_of_payment and mode_of_payment not in {
+		mode["name"] for mode in get_cart_modes_of_payment(quotation.company)
+	}:
+		frappe.throw(_("{0} is not an accepted payment method").format(mode_of_payment))
 
 	validate_shipping_rule(quotation, cart_settings, throw_exception=True)
 
@@ -307,9 +312,27 @@ def place_order(quotation_name=None):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
 
 	return (
-		sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings)
+		sales_order.run_method(
+			"get_redirect_url", shopping_cart_settings=cart_settings, mode_of_payment=mode_of_payment
+		)
 		or f"/orders/{quote(sales_order.name)}"
 	)
+
+
+def get_cart_modes_of_payment(company):
+	"""The cart's authorized modes of payment that the payment page can use for this company."""
+	from payments.www.payments.index import get_modes_of_payment
+
+	cart_settings = get_shopping_cart_settings()
+	if cart_settings.no_payment_gateway:
+		return []
+
+	usable = {mode.name: mode for mode in get_modes_of_payment(company=company)}
+	return [
+		{"name": name, "title": usable[name].get("title") or _(name)}
+		for name in cart_settings.authorized_modes_of_payment
+		if name in usable
+	]
 
 
 @frappe.whitelist()
