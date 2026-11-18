@@ -1,7 +1,7 @@
 {
  "attach_print": 0,
  "channel": "Email",
- "condition": "doc.docstatus == 1 and doc.status == \"Active\" and not frappe.db.exists(\"Booking Document\", {\"booking_document_template\": doc.booking_document_template, \"customer\": doc.customer, \"docstatus\": 1, \"document_date\": [\">\", doc.document_date]})",
+ "condition": "doc.docstatus == 1 and doc.status == \"Active\" and doc.validation_status != \"Rejected\" and not frappe.db.exists(\"Booking Document\", {\"booking_document_template\": doc.booking_document_template, \"customer\": doc.customer, \"docstatus\": 1, \"validation_status\": [\"!=\", \"Rejected\"], \"document_date\": [\">\", doc.document_date]})",
  "condition_type": "Python",
  "creation": "2026-11-13 12:00:00.000000",
  "date_changed": "expiration_date",
