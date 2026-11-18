@@ -68,6 +68,8 @@ def copy_bookings_from_event(source_event: str, target_event: str) -> dict[str, 
 	source.check_permission("read")
 	target = frappe.get_doc("Event", target_event)
 	target.check_permission("write")
+	# Checked once here: a refusal inside the copy loop would only show as skipped resources.
+	frappe.has_permission("Resource Booking", "create", throw=True)
 
 	bookings = frappe.get_list(
 		"Resource Booking",
@@ -121,4 +123,4 @@ def _book_for_target_event(booking, source, target):
 			"event": target.name,
 			"sync_with_google_calendar": booking.sync_with_google_calendar,
 		}
-	).insert(ignore_permissions=True)
+	).insert()

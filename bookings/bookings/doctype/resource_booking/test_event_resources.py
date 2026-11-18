@@ -139,3 +139,27 @@ class TestCopyBookingsFromEvent(EventBookingTestCase):
 	def test_copying_from_the_same_event_is_refused(self):
 		with self.assertRaises(frappe.ValidationError):
 			copy_bookings_from_event(self.party.name, self.party.name)
+
+	def test_a_user_who_cannot_create_bookings_is_refused(self):
+		source = self.book_for(self.party, "2026-10-08 19:00:00")
+		email = "event-copy-no-booking@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				doctype="User",
+				email=email,
+				first_name="No booking",
+				send_welcome_email=0,
+				roles=[{"role": "Accounts User"}],
+			).insert(ignore_permissions=True)
+		self.assertFalse(frappe.has_permission("Resource Booking", "create", user=email))
+		# Shared for read only: the user sees the source booking but may not create one.
+		frappe.share.add("Resource Booking", source.name, email, read=1, notify=0)
+		self.party.db_set("event_type", "Public")
+		self.next_party.db_set("event_type", "Public")
+
+		frappe.set_user(email)
+		self.addCleanup(frappe.set_user, "Administrator")
+		with self.assertRaises(frappe.PermissionError):
+			copy_bookings_from_event(self.party.name, self.next_party.name)
+
+		self.assertFalse(frappe.db.exists("Resource Booking", {"event": self.next_party.name}))
