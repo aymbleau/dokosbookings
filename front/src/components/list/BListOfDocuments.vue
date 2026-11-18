@@ -31,7 +31,13 @@ const COLUMNS = [
   {
     label: "Statut",
     prefix({ row }) {
-      return h(StatusBadge, { status: rowStatus(row) });
+      // The reason is written out: the customer must not rely on the badge colour alone
+      return h("div", { class: "flex flex-col gap-1" }, [
+        h(StatusBadge, { status: rowStatus(row) }),
+        row.status == "Rejected" && row.rejection_reason
+          ? h("span", { class: "text-sm text-gray-700 whitespace-normal" }, row.rejection_reason)
+          : null,
+      ]);
     },
   },
   {
@@ -55,7 +61,7 @@ const COLUMNS = [
           },
           () => ["Voir le document"],
         ),
-        (row.status == "Expired") && h(BUploadDocumentButton, {
+        (row.status == "Expired" || row.status == "Rejected") && h(BUploadDocumentButton, {
           row: row, onDone: () => {
             resource.reload()
           }
