@@ -12,6 +12,10 @@ Translations (bookings/locale/fr.po)
 - fr.po has no duplicate msgid (a duplicate breaks msgfmt)  -> HERE (TestDokosFrenchTranslations)
 - v5-dev-only French strings survive backports that resolve
   fr.po conflicts with -Xtheirs (MRs !815 and !863)      -> HERE (TestDokosFrenchTranslations)
+
+Patches (bookings/patches.txt)
+- every listed patch module exists on this branch; -Xtheirs
+  on patches.txt drags develop-only entries (MR !885)     -> HERE (TestDokosPatchesList)
 """
 
 import ast
@@ -81,4 +85,20 @@ class TestDokosFrenchTranslations(FrappeTestCase):
 	def test_v5_only_strings_are_translated(self):
 		translated = {msgid for _, msgid, msgstr in self.entries if msgstr}
 		missing = [msgid for msgid in V5_ONLY_MSGIDS if msgid not in translated]
+		self.assertEqual(missing, [])
+
+
+class TestDokosPatchesList(FrappeTestCase):
+	"""@dokos: patches.txt only lists patch modules that exist on this branch."""
+
+	def test_every_patch_module_exists(self):
+		app_path = frappe.get_app_path("bookings")
+		with open(os.path.join(app_path, "patches.txt"), encoding="utf-8") as f:
+			lines = [line.split("#", 1)[0].strip() for line in f]
+		modules = [line for line in lines if line.startswith("bookings.")]
+		missing = [
+			module
+			for module in modules
+			if not os.path.exists(os.path.join(os.path.dirname(app_path), *module.split(".")) + ".py")
+		]
 		self.assertEqual(missing, [])
