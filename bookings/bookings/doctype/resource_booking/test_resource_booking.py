@@ -1941,7 +1941,7 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 			"end": {"dateTime": "2026-04-03T11:00:00+02:00", "timeZone": "Europe/Paris"},
 		}
 		# Fill the exact slot the sync will use, regardless of the site's timezone.
-		start, end = map(get_datetime, sync.parse_gcal_datetimes(event))
+		start, end = (get_datetime(value) for value in sync.parse_gcal_datetimes(event))
 		for _ in range(MAX_SIMULTANEOUS_BOOKINGS_1):
 			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, start, end)
 
