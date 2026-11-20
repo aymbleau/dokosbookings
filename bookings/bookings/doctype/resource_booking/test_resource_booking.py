@@ -14,6 +14,7 @@ from frappe.tests.utils import make_test_records_for_doctype
 from frappe.utils import add_to_date, get_datetime, get_time, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
+	ExceptionTooManyBookings,
 	ResourceBookingGCalSync,
 	get_availabilities,
 	get_booking_count,
@@ -1958,6 +1959,37 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 		booking.reload()
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
 		self.assertEqual(booking.title, "Updated meeting title")
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"enable_simultaneous_booking": 1, "no_overlap_per_item": 1}
+	)
+	def test_pull_allows_overbooking(self):
+		sync = ResourceBookingGCalSync()
+		event = {
+			"id": "_test_gcal_overbooking",
+			"summary": "Test meeting",
+			"start": {"dateTime": "2026-04-03T10:00:00+02:00", "timeZone": "Europe/Paris"},
+			"end": {"dateTime": "2026-04-03T11:00:00+02:00", "timeZone": "Europe/Paris"},
+		}
+		# Fill the exact slot the sync will use, regardless of the site's timezone.
+		start, end = (get_datetime(value) for value in sync.parse_gcal_datetimes(event))
+		for _ in range(MAX_SIMULTANEOUS_BOOKINGS_1):
+			self.makeBookingWithAutocleanup(self.RESOURCE_1.name, start, end)
+
+		# A manual booking confirms that the capacity limit is enforced.
+		with self.assertRaises(ExceptionTooManyBookings):
+			self.makeBooking(self.RESOURCE_1.name, start, end)
+
+		# The same slot must accept an event imported from Google.
+		sync.pull_insert(self.GCAL, event)
+		booking = frappe.get_doc("Resource Booking", {"google_calendar_event_id": event["id"]})
+		self.addCleanup(frappe.db.delete, "Resource Booking", {"name": booking.name})
+		self.assertEqual(booking.starts_on, start)
+
+		# Move the start within the full slot to exercise the update path too.
+		event["start"]["dateTime"] = "2026-04-03T10:30:00+02:00"
+		sync.pull_update(self.GCAL, event)
+		self.assertEqual(booking.reload().starts_on, add_to_date(start, minutes=30))
 
 
 def setup_booking_settings():
