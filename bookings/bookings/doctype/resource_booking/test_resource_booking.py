@@ -1501,6 +1501,43 @@ class TestResourceBookingWithSubscription(BaseTestWithSubscriptionForBookableIte
 class TestBookingNotice(BaseTestWithBookableItem):
 	"""Tests for the min/max advance-notice fields on Booking Availability (issue #19)."""
 
+	PORTAL_USER = "booking-notice-portal@example.com"
+
+	def setUp(self) -> None:
+		super().setUp()
+		if not frappe.db.exists("User", self.PORTAL_USER):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": self.PORTAL_USER,
+					"first_name": "Portal",
+					"user_type": "Website User",
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+
+	def _get_portal_availabilities(self, start, end):
+		with self.set_user(self.PORTAL_USER):
+			return get_availabilities(self.RESOURCE_1.name, start=start, end=end, uom="Hour")
+
+	def _make_booking(self, start, end):
+		return frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"booking_resource": self.RESOURCE_1.name,
+				"starts_on": start,
+				"ends_on": end,
+				"uom": "Hour",
+				"status": "Confirmed",
+				"party_type": "Customer",
+				"party_name": TEST_CUSTOMER,
+			}
+		)
+
+	def _insert_as_portal_user(self, booking):
+		with self.set_user(self.PORTAL_USER):
+			booking.insert(ignore_permissions=True)
+
 	def _set_notice(self, min_notice_seconds=0, max_notice_seconds=0):
 		self.CALENDAR_1.minimum_notice = min_notice_seconds
 		self.CALENDAR_1.maximum_notice = max_notice_seconds
@@ -1519,8 +1556,7 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, days=1)
 
 		self._set_notice(0, 0)
-		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
-		self.assertEqual(len(availabilities), 10)
+		self.assertEqual(len(self._get_portal_availabilities(dt_start, dt_end)), 10)
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1531,8 +1567,7 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, days=1)
 
 		self._set_notice(min_notice_seconds=self._seconds(hours=48))
-		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
-		self.assertEqual(len(availabilities), 0)
+		self.assertEqual(len(self._get_portal_availabilities(dt_start, dt_end)), 0)
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1543,7 +1578,7 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		dt_end = add_to_date(dt_start, days=7)
 
 		self._set_notice(max_notice_seconds=self._seconds(days=3))
-		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = self._get_portal_availabilities(dt_start, dt_end)
 
 		max_start = add_to_date(get_datetime(), seconds=self._seconds(days=3))
 		self.assertTrue(availabilities, "expected at least one slot within the max-notice window")
@@ -1557,21 +1592,9 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		self._set_notice(min_notice_seconds=self._seconds(hours=4))
 
 		start = add_to_date(get_datetime(), hours=2)
-		end = add_to_date(start, hours=1)
-		booking = frappe.get_doc(
-			{
-				"doctype": "Resource Booking",
-				"booking_resource": self.RESOURCE_1.name,
-				"starts_on": start,
-				"ends_on": end,
-				"uom": "Hour",
-				"status": "Confirmed",
-				"party_type": "Customer",
-				"party_name": TEST_CUSTOMER,
-			}
-		)
-		with self.assertRaises(frappe.ValidationError):
-			booking.insert()
+		booking = self._make_booking(start, add_to_date(start, hours=1))
+		with self.assertRaisesRegex(frappe.ValidationError, "minimum notice"):
+			self._insert_as_portal_user(booking)
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1582,21 +1605,29 @@ class TestBookingNotice(BaseTestWithBookableItem):
 		start = add_to_date(get_datetime(), days=5)
 		# Keep start on the same weekday as the allowed window (all days open in CALENDAR_1).
 		start = start.replace(hour=10, minute=0, second=0, microsecond=0)
-		end = add_to_date(start, hours=1)
-		booking = frappe.get_doc(
-			{
-				"doctype": "Resource Booking",
-				"booking_resource": self.RESOURCE_1.name,
-				"starts_on": start,
-				"ends_on": end,
-				"uom": "Hour",
-				"status": "Confirmed",
-				"party_type": "Customer",
-				"party_name": TEST_CUSTOMER,
-			}
+		booking = self._make_booking(start, add_to_date(start, hours=1))
+		with self.assertRaisesRegex(frappe.ValidationError, "in advance"):
+			self._insert_as_portal_user(booking)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
+	def test_system_user_ignores_notice(self):
+		self._set_notice(min_notice_seconds=self._seconds(hours=48), max_notice_seconds=self._seconds(days=3))
+
+		dt_start = getdate()
+		availabilities = get_availabilities(
+			self.RESOURCE_1.name, start=dt_start, end=add_to_date(dt_start, days=7), uom="Hour"
 		)
-		with self.assertRaises(frappe.ValidationError):
-			booking.insert()
+		self.assertTrue(
+			any(get_datetime(a["start"]) < add_to_date(get_datetime(), hours=48) for a in availabilities)
+		)
+		self.assertTrue(
+			any(get_datetime(a["start"]) > add_to_date(get_datetime(), days=3) for a in availabilities)
+		)
+
+		start = add_to_date(get_datetime(), hours=2)
+		self._make_booking(start, add_to_date(start, hours=1)).insert()
 
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
@@ -1621,7 +1652,7 @@ class TestBookingNotice(BaseTestWithBookableItem):
 
 		dt_start = getdate()
 		dt_end = add_to_date(dt_start, days=1)
-		availabilities = get_availabilities(self.RESOURCE_1.name, start=dt_start, end=dt_end, uom="Hour")
+		availabilities = self._get_portal_availabilities(dt_start, dt_end)
 		min_start = add_to_date(get_datetime(), hours=4)
 		for a in availabilities:
 			self.assertGreaterEqual(get_datetime(a["start"]), min_start)
