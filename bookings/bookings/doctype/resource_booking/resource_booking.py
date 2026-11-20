@@ -264,6 +264,9 @@ class ResourceBooking(Document):
 			)
 
 	def check_overlaps(self):
+		if self.flags.get("pulled_from_google_calendar"):
+			return
+
 		overlapping_bookings = self.get_overlapping_bookings()
 		overlapping_subscriptions = self.get_overlapping_subscriptions()
 		overlaps = overlapping_bookings + overlapping_subscriptions
