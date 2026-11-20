@@ -465,7 +465,7 @@ frappe.ui.form.on("Booking Contract", {
 		const contract_types = await frappe.xcall("frappe.client.get_list", {
 			doctype: "Booking Contract Type",
 			filters: { disabled: 0 },
-			fields: ["name", "contract_type", "icon"],
+			fields: ["name", "contract_type", "icon", "one_time_billing_item"],
 			order_by: "contract_type asc",
 			limit_page_length: 0,
 		});
@@ -546,6 +546,14 @@ frappe.ui.form.on("Booking Contract", {
 				},
 			],
 			onShow: async (stepData, controls) => {
+				const has_one_time_billing_item = Boolean(
+					contract_types.find((ct) => ct.name === stepData.contract_type)?.one_time_billing_item,
+				);
+				// Hide the container, not the control: a hidden control's get_value() is undefined,
+				// so the dialog would fall back to the raw formatted input text.
+				controls.one_time_fees.$wrapper.parent().toggle(has_one_time_billing_item);
+				if (!has_one_time_billing_item) controls.one_time_fees.set_value(0);
+
 				// Only pre-fill on first visit (values are all 0)
 				const already_filled = flt(controls.recurring_rate.get_value())
 					|| flt(controls.one_time_fees.get_value());
