@@ -50,7 +50,14 @@ class IntegrationTestBookingDocumentTemplate(BookingsTestSuite):
 		self.assertTrue(template.applies_to("Administrator", make_customer("Docs Group A")))
 
 	def test_customer_group_condition_includes_child_groups(self):
-		parent = make_customer("Docs Parent Group").customer_group
+		parent = frappe.get_doc(
+			{
+				"doctype": "Customer Group",
+				"customer_group_name": "Docs Parent Group",
+				"parent_customer_group": "All Customer Groups",
+				"is_group": 1,
+			}
+		).insert(ignore_permissions=True).name
 		frappe.get_doc(
 			{
 				"doctype": "Customer Group",
@@ -61,7 +68,8 @@ class IntegrationTestBookingDocumentTemplate(BookingsTestSuite):
 		template = make_template([("Customer Group", parent)])
 
 		self.assertTrue(template.applies_to("Administrator", make_customer("Docs Child Group")))
-		self.assertTrue(template.applies_to("Administrator", make_customer(parent)))
+		parent_customer = frappe.get_doc({"doctype": "Customer", "customer_group": parent})
+		self.assertTrue(template.applies_to("Administrator", parent_customer))
 		self.assertFalse(template.applies_to("Administrator", make_customer("Docs Other Group")))
 		self.assertFalse(template.applies_to("Administrator", None))
 
