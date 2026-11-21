@@ -1954,6 +1954,42 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 		self.assertEqual(booking.booking_resource, self.RESOURCE_1.name)
 		self.assertEqual(booking.title, "Updated meeting title")
 
+	def test_portal_booking_inherits_resource_google_calendar(self):
+		"""Portal bookings created with only `item` must inherit the resource's google_calendar.
+
+		Same root cause as the calendar_color case: booking_resource is linked by the
+		set_link_to_resource validate hook, which runs after the class-level validate()
+		where google_calendar is resolved, so it must be resolved from item too — otherwise
+		portal bookings with sync enabled never sync to the resource's calendar.
+		"""
+		# Keep the outbound push off so insert doesn't call the Google API; we only
+		# assert that validate() resolves google_calendar from item.
+		frappe.db.set_value("Google Calendar", self.GCAL.name, "push_to_google_calendar", 0)
+
+		dt_start = add_to_date(getdate(), days=1, hours=8, minutes=0)
+		dt_end = add_to_date(dt_start, hours=1)
+
+		booking = frappe.get_doc(
+			{
+				"doctype": "Resource Booking",
+				"item": self.ITEM_BOOKABLE_1.name,
+				"starts_on": dt_start,
+				"ends_on": dt_end,
+				"user": TEST_USER_1,
+				"uom": "Hour",
+				"sync_with_google_calendar": 1,
+			}
+		)
+		booking.flags.from_portal = True
+		booking.insert(ignore_permissions=True)
+		self.addCleanup(booking.delete)
+
+		self.assertEqual(
+			booking.google_calendar,
+			self.GCAL.name,
+			"Portal bookings must inherit the resource's google_calendar",
+		)
+
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"enable_simultaneous_booking": 1, "no_overlap_per_item": 1}
 	)
