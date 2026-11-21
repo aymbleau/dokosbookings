@@ -20,6 +20,7 @@ from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 )
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
+from frappe.permissions import is_system_user
 from frappe.utils import (
 	add_days,
 	add_to_date,
@@ -238,9 +239,10 @@ class ResourceBooking(Document):
 	def check_booking_notice(self):
 		"""Enforce the minimum/maximum notice configured on the Booking Availability.
 
-		Only enforced on insert. Rescheduling an existing booking does not re-check notice.
+		Only enforced on insert, and only for portal users: staff book on behalf of customers.
+		Rescheduling an existing booking does not re-check notice.
 		"""
-		if not self.is_new():
+		if not self.is_new() or is_system_user():
 			return
 
 		availability = get_availability(self.booking_resource, self.uom)
@@ -1109,15 +1111,15 @@ class ResourceBookingAvailabilities:
 					output = eng.filter_from_op(op, output)
 
 		# Also filter slots added by `+` exception operations, which bypass the
-		# day iteration and its _min_allowed_start-shifted dt_now.
-		if self.minimum_notice_in_seconds or self._max_allowed_start:
-			output = [
-				s
-				for s in output
-				if self._min_allowed_start
-				<= get_datetime(s.get("start"))
-				<= (self._max_allowed_start or get_datetime(s.get("start")))
-			]
+		# day iteration and its _min_allowed_start-shifted dt_now. Applied even without
+		# notice so that past `+` slots are dropped like past regular ones.
+		output = [
+			s
+			for s in output
+			if self._min_allowed_start
+			<= get_datetime(s.get("start"))
+			<= (self._max_allowed_start or get_datetime(s.get("start")))
+		]
 
 		if self.limit:
 			output = output[: self.limit]
@@ -1129,10 +1131,14 @@ class ResourceBookingAvailabilities:
 
 	@cached_property
 	def minimum_notice_in_seconds(self) -> int:
+		if is_system_user():
+			return 0
 		return cint(self.item_calendar.get("minimum_notice_in_seconds"))
 
 	@cached_property
 	def maximum_notice_in_seconds(self) -> int:
+		if is_system_user():
+			return 0
 		return cint(self.item_calendar.get("maximum_notice_in_seconds"))
 
 	@cached_property
