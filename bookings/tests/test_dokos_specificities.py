@@ -8,6 +8,9 @@ refactor cannot drop them again without a red test.
 Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it.
 
+Google Calendar
+- portal booking inherits the resource calendar           -> test_resource_booking.TestGoogleCalendarSync.test_portal_booking_inherits_resource_google_calendar
+
 Translations (bookings/locale/fr.po)
 - fr.po has no duplicate msgid (a duplicate breaks msgfmt)  -> HERE (TestDokosFrenchTranslations)
 - v5-dev-only French strings survive backports that resolve
