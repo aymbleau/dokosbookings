@@ -10,6 +10,9 @@ frappe.ui.form.on("Event", {
 			frm.add_custom_button(__("Book a resource"), function () {
 				resourceBookingDialog(frm);
 			});
+			frm.add_custom_button(__("Copy bookings from another event"), function () {
+				copyBookingsDialog(frm);
+			});
 			if (frappe.model.can_read("Event Registration")) {
 				frm.add_custom_button(__("Email Registrants"), function () {
 					emailRegistrants(frm);
@@ -131,6 +134,52 @@ const resourceBookingDialog = (frm) => {
 			d.dialog.hide();
 		},
 	});
+};
+
+const copyBookingsDialog = (frm) => {
+	const d = new frappe.ui.Dialog({
+		title: __("Copy bookings from another event"),
+		fields: [
+			{
+				fieldname: "source_event",
+				fieldtype: "Link",
+				options: "Event",
+				label: __("Event to copy the bookings from"),
+				description: __(
+					"The resources booked on this event are booked again on the dates of the current event."
+				),
+				reqd: 1,
+				get_query: () => ({ filters: { name: ["!=", frm.doc.name] } }),
+			},
+		],
+		primary_action_label: __("Copy bookings"),
+		primary_action: async ({ source_event }) => {
+			d.hide();
+			await copyBookings(frm, source_event);
+		},
+	});
+	d.show();
+};
+
+const copyBookings = async (frm, sourceEvent) => {
+	const { copied, skipped } = await frappe.xcall(
+		"bookings.bookings.doctype.resource_booking.event_resources.copy_bookings_from_event",
+		{ source_event: sourceEvent, target_event: frm.doc.name }
+	);
+	frm.refresh();
+
+	if (!copied.length && !skipped.length) {
+		frappe.msgprint(__("This event has no resource booking to copy."));
+		return;
+	}
+
+	// Same summary as "Book a resource": one line per resource, with the reason when it was skipped.
+	const values = [...copied, ...skipped].map((row) => row.booking_resource);
+	const results = [
+		...copied.map(() => ({ status: "fulfilled" })),
+		...skipped.map((row) => ({ status: "rejected", reason: frappe.utils.escape_html(row.reason) })),
+	];
+	showBookingSummary(values, results);
 };
 
 const bookResources = async (frm, values) => {
