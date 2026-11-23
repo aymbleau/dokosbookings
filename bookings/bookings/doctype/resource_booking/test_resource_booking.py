@@ -1082,6 +1082,44 @@ class TestResourceBooking(BaseTestWithBookableItem):
 					f"Slot {start}-{end} overflows the 14:30-16:00 free window",
 				)
 
+	def test_bookings_ended_before_line_start_do_not_create_slots(self):
+		from bookings.bookings.doctype.resource_booking.resource_booking import (
+			ResourceBookingAvailabilities,
+		)
+
+		av = ResourceBookingAvailabilities(
+			resource=self.RESOURCE_1.name,
+			start=getdate(),
+			end=add_to_date(getdate(), days=1),
+			uom="Hour",
+		)
+
+		dt_base = datetime.combine(getdate(), datetime.min.time())
+		line = {
+			"start": dt_base.replace(hour=14),
+			"end": dt_base.replace(hour=18),
+			"base_start": dt_base.replace(hour=8),
+			"whole": False,
+		}
+		scheduled_items = [
+			{
+				"name": f"_TestPastBooking{hour}",
+				"starts_on": dt_base.replace(hour=hour),
+				"ends_on": dt_base.replace(hour=hour + 1),
+				"user": "Administrator",
+				"status": "Confirmed",
+			}
+			for hour in (8, 9, 10, 11)
+		]
+
+		for simultaneous_booking_allowed in (True, False):
+			with self.subTest(simultaneous_booking_allowed=simultaneous_booking_allowed):
+				slots = av._get_all_slots(line, simultaneous_booking_allowed, scheduled_items)
+				self.assertEqual(
+					[s["starts_on"].hour for s in slots],
+					[14, 15, 16, 17],
+				)
+
 	def _make_resource_without_uom(self, label: str):
 		# A resource has a bookable UOM only through its price rows; create one
 		# with none so its derived sales_uom is empty.
