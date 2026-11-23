@@ -319,8 +319,12 @@ class TestResourceBookingGCalSync(FrappeTestCase):
 		doc.flags.pulled_from_google_calendar = True
 		self.assertFalse(self.sync.should_push(doc))
 
-	@patch.object(frappe.db, "exists", return_value="Room Calendar")
-	def test_should_push_allowed_for_synced_confirmed_booking(self, mock_exists):
+	@patch.object(
+		frappe.db,
+		"get_value",
+		return_value=frappe._dict(push_to_google_calendar=1, authorization_status="Connected"),
+	)
+	def test_should_push_allowed_for_synced_confirmed_booking(self, mock_get_value):
 		doc = _MockDoc(sync_with_google_calendar=1, google_calendar="Room Calendar")
 		doc.flags.pulled_from_google_calendar = False
 		self.assertTrue(self.sync.should_push(doc))
