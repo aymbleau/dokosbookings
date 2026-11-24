@@ -70,14 +70,13 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 				event[key] = event[value]
 			});
 
-			if (event.status === "Not confirmed") {
-				event.classNames = ["fc-event--outlined", "fc-event--tentative"];
-				event.borderColor = event.color;
-				event.backgroundColor = "transparent";
-				event.textColor = "var(--text-color)";
-			}
-
-			return event;
+			return frappe.views.Calendar.prototype.prepare_colors.call(
+				{
+					event_color_style: frappe.views.get_event_color_style(),
+					is_tentative_event: (d) => d.status === "Not confirmed",
+				},
+				event
+			);
 		})
 	}
 
