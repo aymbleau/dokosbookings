@@ -1113,16 +1113,7 @@ class ResourceBookingAvailabilities:
 				elif op.type == "-":
 					output = eng.filter_from_op(op, output)
 
-		# Also filter slots added by `+` exception operations, which bypass the
-		# day iteration and its _min_allowed_start-shifted dt_now. Applied even without
-		# notice so that past `+` slots are dropped like past regular ones.
-		output = [
-			s
-			for s in output
-			if self._min_allowed_start
-			<= get_datetime(s.get("start"))
-			<= (self._max_allowed_start or get_datetime(s.get("start")))
-		]
+		output = [s for s in output if self._is_still_bookable(s)]
 
 		if self.limit:
 			output = output[: self.limit]
@@ -1153,6 +1144,16 @@ class ResourceBookingAvailabilities:
 		if not self.maximum_notice_in_seconds:
 			return None
 		return now_datetime() + timedelta(seconds=self.maximum_notice_in_seconds)
+
+	def _is_still_bookable(self, slot) -> bool:
+		start = get_datetime(slot.get("start"))
+		if self._max_allowed_start and start > self._max_allowed_start:
+			return False
+		if self.minimum_notice_in_seconds:
+			return start >= self._min_allowed_start
+		# Without notice, the day iteration offers the slot in progress (and a started whole
+		# slot) from its rounded-down start, so only an ended slot is past.
+		return get_datetime(slot.get("end")) > self._min_allowed_start
 
 	def _check_availability(self, date):
 		date = getdate(date)
