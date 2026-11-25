@@ -1646,6 +1646,41 @@ class TestBookingNotice(BaseTestWithBookableItem):
 	@BookingsTestSuite.change_settings(
 		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
 	)
+	def test_started_slot_stays_bookable_without_notice(self):
+		today = getdate()
+		self.CALENDAR_1.append(
+			"exceptions",
+			{
+				"type": "Add",
+				"start_date": today,
+				"end_date": today,
+				"start_time": "06:00:00",
+				"end_time": "07:00:00",
+			},
+		)
+		self._set_notice(0, 0)
+		noon_half = datetime.combine(today, datetime.min.time()).replace(hour=12, minute=30)
+
+		with (
+			patch(
+				"bookings.bookings.doctype.resource_booking.resource_booking.now_datetime",
+				return_value=noon_half,
+			),
+			self.set_user(self.PORTAL_USER),
+		):
+			whole_day = get_availabilities(
+				self.RESOURCE_3.name, start=today, end=add_to_date(today, days=1), uom="Hour"
+			)
+			hourly = get_availabilities(
+				self.RESOURCE_1.name, start=today, end=add_to_date(today, days=1), uom="Hour"
+			)
+
+		self.assertEqual([get_datetime(s["end"]).hour for s in whole_day], [18])
+		self.assertEqual([get_datetime(s["start"]).hour for s in hourly], [12, 13, 14, 15, 16, 17])
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1}
+	)
 	def test_minimum_notice_applies_to_plus_exception(self):
 		# Availability "+" exceptions add slots outside the regular schedule; make sure
 		# they still respect the minimum notice window.
