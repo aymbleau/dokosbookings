@@ -212,6 +212,9 @@ def _get_info(event_id: str) -> _Info:
 	if web_form_name := event.get("registration_form"):
 		web_form: "WebForm" = frappe.get_cached_doc("Web Form", web_form_name)  # type: ignore
 		for df in web_form.web_form_fields:
+			# The portal form renders any other layout or display row as an empty input
+			if df.fieldtype not in (*data_fieldtypes, "Section Break"):
+				continue
 			fields.append(_get_field_from_df(df))
 
 		if web_form.get("accept_payment"):
