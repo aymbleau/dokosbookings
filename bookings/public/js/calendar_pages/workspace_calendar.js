@@ -73,7 +73,7 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 			if (event.status === "Not confirmed") {
 				event.classNames = ["fc-event--outlined", "fc-event--tentative"];
 				event.borderColor = event.color;
-				event.backgroundColor = "transparent";
+				event.backgroundColor = "var(--card-bg)";
 				event.textColor = "var(--text-color)";
 			}
 
