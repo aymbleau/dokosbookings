@@ -4019,6 +4019,11 @@ msgstr "Google Agenda"
 msgid "Google Calendar - Could not delete the event for {0}"
 msgstr "Google Agenda - Impossible de supprimer l'événement de {0}"
 
+#: bookings/bookings/doctype/resource_booking/resource_booking.py:2237
+#, python-brace-format
+msgid "Google Calendar - Occurrence {0} has no usable original start"
+msgstr "Google Agenda - L'occurrence {0} n'a pas de date de début d'origine exploitable"
+
 #: bookings/bookings/doctype/resource_booking/resource_booking.py:2145
 #, python-brace-format
 msgid "Google Calendar - Skipping event {0}: missing start or end datetime"
