@@ -70,6 +70,10 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 				event[key] = event[value]
 			});
 
+			// The timeline row already names the resource: label the event with who booked it
+			event.full_title = event.title;
+			event.title = event.party_title || event.user_full_name || event.title;
+
 			return frappe.views.Calendar.prototype.prepare_colors.call(
 				{
 					event_color_style: frappe.views.get_event_color_style(),
@@ -107,6 +111,8 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 		const options = super.calendar_options();
 		Object.assign(options, {
 			eventClassNames: "workspace-calendar",
+			eventDidMount: (info) => this.add_hover_card(info),
+			eventWillUnmount: (info) => $(info.el).data("es-hover-card")?.destroy(),
 			eventMinWidth: 0,
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
 			resourceAreaColumns: this.get_resource_area_columns(),
@@ -134,6 +140,79 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 		delete options.noEventsContent;
 
 		return options
+	}
+
+	add_hover_card(info) {
+		frappe.ui.hover_card(info.el, {
+			content: () => this.build_hover_card(info.event),
+			side: "right",
+			align: "start",
+			open_delay: 300,
+		});
+	}
+
+	build_hover_card(event) {
+		const props = event.extendedProps;
+		const card = document.createElement("div");
+		card.className = "calendar-hover-card";
+
+		const title = document.createElement("div");
+		title.className = "calendar-hover-card__title";
+		title.textContent = props.full_title || event.title;
+		card.append(title);
+
+		const list = document.createElement("dl");
+		list.className = "calendar-hover-card__fields";
+		for (const [label, value] of this.get_hover_card_rows(event)) {
+			const row = document.createElement("div");
+			const term = document.createElement("dt");
+			term.textContent = label;
+			const content = document.createElement("dd");
+			content.textContent = value;
+			row.append(term, content);
+			list.append(row);
+		}
+		card.append(list);
+		return card;
+	}
+
+	get_hover_card_rows(event) {
+		const props = event.extendedProps;
+		const party_label = props.party_type
+			? __(props.party_type)
+			: __("Party");
+		const rows = [
+			[__("Status"), props.status && __(props.status)],
+			[__("Date"), this.format_event_range(event)],
+			[
+				__("Booking Resource"),
+				props.booking_resource || props.resource_name,
+			],
+			[__("Item"), props.item_name],
+			[__("Quantity"), props.qty > 1 ? String(props.qty) : null],
+			[party_label, props.party_title],
+			[__("User"), props.user_full_name],
+			[__("Notes"), this.truncate(props.notes)],
+		];
+		return rows.filter(([, value]) => value);
+	}
+
+	format_event_range(event) {
+		const options = event.allDay
+			? { dateStyle: "medium" }
+			: { dateStyle: "medium", timeStyle: "short" };
+		// FullCalendar ends an all-day event at midnight on the next day
+		const end =
+			event.allDay && event.end
+				? new Date(event.end.getTime() - 1)
+				: event.end;
+		const formatter = new Intl.DateTimeFormat(frappe.boot.lang, options);
+		return formatter.formatRange(event.start, end || event.start);
+	}
+
+	truncate(text, length = 200) {
+		const plain = strip_html(text || "").trim();
+		return plain.length > length ? `${plain.slice(0, length)}…` : plain;
 	}
 
 	get_resource_area_columns() {
