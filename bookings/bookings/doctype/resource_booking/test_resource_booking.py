@@ -11,11 +11,12 @@ from unittest.mock import patch
 import frappe
 from erpnext import get_default_company
 from frappe.tests.utils import make_test_records_for_doctype
-from frappe.utils import add_to_date, get_datetime, get_time, getdate
+from frappe.utils import add_days, add_to_date, get_datetime, get_time, getdate
 
 from bookings.bookings.doctype.resource_booking.resource_booking import (
 	ExceptionTooManyBookings,
 	ResourceBookingGCalSync,
+	_get_events,
 	get_availabilities,
 	get_booking_count,
 	get_calendar_resource,
@@ -2063,6 +2064,81 @@ class TestGoogleCalendarSync(BaseTestWithBookableItem):
 		event["start"]["dateTime"] = "2026-04-03T10:30:00+02:00"
 		sync.pull_update(self.GCAL, event)
 		self.assertEqual(booking.reload().starts_on, add_to_date(start, minutes=30))
+
+	def make_google_series(self, first_start):
+		series = self.makeBookingWithAutocleanup(
+			self.RESOURCE_1.name, first_start, add_to_date(first_start, hours=1)
+		)
+		series.db_set(
+			{
+				"repeat_this_event": 1,
+				"rrule": "RRULE:FREQ=WEEKLY",
+				"google_calendar_event_id": "_test_gcal_series",
+			}
+		)
+		return series
+
+	def get_series_starts(self, series, start, end):
+		return [
+			get_datetime(event.get("starts_on"))
+			for event in _get_events(start, end, resource=self.RESOURCE_1.name)
+			if event.get("name") == series.name
+		]
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"enable_simultaneous_booking": 1, "no_overlap_per_item": 1}
+	)
+	def test_occurrence_deleted_in_google_frees_its_slot(self):
+		self.assert_deleted_occurrence_frees_its_slot(days_into_series=7)
+
+	@BookingsTestSuite.change_settings(
+		"Booking Settings", {"enable_simultaneous_booking": 1, "no_overlap_per_item": 1}
+	)
+	def test_first_occurrence_deleted_in_google_frees_its_slot(self):
+		self.assert_deleted_occurrence_frees_its_slot(days_into_series=0)
+
+	def assert_deleted_occurrence_frees_its_slot(self, days_into_series):
+		sync = ResourceBookingGCalSync()
+		cancelled = {
+			"id": "_test_gcal_series_20261109T090000Z",
+			"status": "cancelled",
+			"recurringEventId": "_test_gcal_series",
+			"originalStartTime": {"dateTime": "2026-11-09T10:00:00+01:00", "timeZone": "Europe/Paris"},
+		}
+		occurrence = get_datetime(sync.parse_gcal_original_start(cancelled))
+		occurrence_end = add_to_date(occurrence, hours=1)
+		series = self.make_google_series(add_days(occurrence, -days_into_series))
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, occurrence, occurrence_end)
+
+		sync.pull_delete(self.GCAL, cancelled)
+
+		self.assertEqual(self.get_series_starts(series, occurrence, occurrence_end), [])
+		# The series no longer holds a place, so the slot takes a second booking.
+		self.makeBookingWithAutocleanup(self.RESOURCE_1.name, occurrence, occurrence_end)
+
+	def test_occurrence_edited_in_google_replaces_its_series_slot(self):
+		sync = ResourceBookingGCalSync()
+		edited = {
+			"id": "_test_gcal_series_20261116T090000Z",
+			"status": "confirmed",
+			"summary": "Moved meeting",
+			"recurringEventId": "_test_gcal_series",
+			"originalStartTime": {"dateTime": "2026-11-16T10:00:00+01:00", "timeZone": "Europe/Paris"},
+			"start": {"dateTime": "2026-11-17T10:00:00+01:00", "timeZone": "Europe/Paris"},
+			"end": {"dateTime": "2026-11-17T11:00:00+01:00", "timeZone": "Europe/Paris"},
+		}
+		occurrence = get_datetime(sync.parse_gcal_original_start(edited))
+		series = self.make_google_series(add_days(occurrence, -7))
+
+		sync.pull_insert(self.GCAL, edited)
+		moved = frappe.get_doc("Resource Booking", {"google_calendar_event_id": edited["id"]})
+		self.addCleanup(frappe.db.delete, "Resource Booking", {"name": moved.name})
+
+		self.assertEqual(self.get_series_starts(series, occurrence, add_days(occurrence, 1)), [])
+		self.assertEqual(
+			self.get_series_starts(series, add_days(occurrence, 7), add_days(occurrence, 8)),
+			[add_days(occurrence, 7)],
+		)
 
 
 def setup_booking_settings():
