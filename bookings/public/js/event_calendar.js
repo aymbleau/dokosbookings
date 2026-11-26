@@ -29,7 +29,8 @@
 			return events;
 		},
 
-		// Subject, resources and preview fields. The time and the status are on the event already.
+		// Subject, status, resources and preview fields. The time is on the event already; the
+		// status dot is color-only, so the status is spelled out.
 		get_hover_card(info, calendar) {
 			const shown_elsewhere = new Set([
 				"subject",
@@ -42,6 +43,7 @@
 				(fieldname) => !shown_elsewhere.has(fieldname)
 			);
 			const rows = calendar.get_preview_rows(info, fieldnames);
+			rows.unshift(...calendar.get_status_rows(info, rows));
 
 			const resources = info.event.extendedProps.resources || [];
 			if (resources.length) {
