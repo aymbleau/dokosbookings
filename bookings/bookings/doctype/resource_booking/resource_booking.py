@@ -1529,7 +1529,7 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 	if fields and isinstance(fields, str):
 		fields: list = frappe.parse_json(fields)
 
-	fields = fields or []  # default value
+	fields = [*(fields or []), "party_type", "party_name"]
 
 	for f in field_map.values():
 		dt = doctype
@@ -1552,7 +1552,51 @@ def get_events_for_calendar(doctype, start, end, field_map, filters=None, fields
 	events: list = _get_events(
 		start, end, resource=None, user=None, filters=filters, fields=fields, excluded_statuses=["Cancelled"]
 	)
+	return _add_display_names(events)
+
+
+def _add_display_names(events: list) -> list:
+	"""Add `party_title` and `user_full_name`, so that a calendar can show a name instead of an ID."""
+	for event in events:
+		if event.get("doctype") == "Subscription":
+			event["party_type"], event["party_name"] = "Customer", event.get("customer")
+
+	party_titles = _get_party_titles(events)
+	user_names = _get_user_full_names({event.get("user") for event in events} - {None, ""})
+
+	for event in events:
+		party = (event.get("party_type"), event.get("party_name"))
+		event["party_title"] = party_titles.get(party) or event.get("party_name")
+		event["user_full_name"] = user_names.get(event.get("user")) or event.get("user")
+
 	return events
+
+
+def _get_party_titles(events: list) -> dict[tuple[str, str], str]:
+	names_by_party_type: dict[str, set[str]] = {}
+	for event in events:
+		if event.get("party_type") and event.get("party_name"):
+			names_by_party_type.setdefault(event["party_type"], set()).add(event["party_name"])
+
+	titles = {}
+	for party_type, names in names_by_party_type.items():
+		title_field = frappe.get_meta(party_type).title_field
+		if not title_field or title_field == "name":
+			continue
+		rows = frappe.get_all(
+			party_type, filters={"name": ("in", list(names))}, fields=["name", title_field], as_list=True
+		)
+		titles.update({(party_type, name): title for name, title in rows})
+	return titles
+
+
+def _get_user_full_names(users: set[str]) -> dict[str, str]:
+	if not users:
+		return {}
+	rows = frappe.get_all(
+		"User", filters={"name": ("in", list(users))}, fields=["name", "full_name"], as_list=True
+	)
+	return dict(rows)
 
 
 def _get_events(
