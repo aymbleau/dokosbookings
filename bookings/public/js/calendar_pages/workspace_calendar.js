@@ -74,13 +74,16 @@ class Calendar extends frappe.ui.BaseWebCalendar {
 			event.full_title = event.title;
 			event.title = event.party_title || event.user_full_name || event.title;
 
-			return frappe.views.Calendar.prototype.prepare_colors.call(
-				{
-					event_color_style: frappe.views.get_event_color_style(),
-					is_tentative_event: (d) => d.status === "Not confirmed",
-				},
-				event
-			);
+			// @dokos: v5 keeps the event color and its own tentative style; the switch to the desk
+			// calendar's prepare_colors (bookings!903) is develop-only
+			if (event.status === "Not confirmed") {
+				event.classNames = ["fc-event--outlined", "fc-event--tentative"];
+				event.borderColor = event.color;
+				event.backgroundColor = "var(--card-bg)";
+				event.textColor = "var(--text-color)";
+			}
+
+			return event;
 		})
 	}
 
