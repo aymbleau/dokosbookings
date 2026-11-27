@@ -19,6 +19,12 @@ Translations (bookings/locale/fr.po)
 Patches (bookings/patches.txt)
 - every listed patch module exists on this branch; -Xtheirs
   on patches.txt drags develop-only entries (MR !885)     -> HERE (TestDokosPatchesList)
+
+Workspace calendar (public/js/calendar_pages/workspace_calendar.js)
+- v5 keeps the event color and its own "Not confirmed"
+  style; -Xtheirs pulled in develop-only prepare_colors
+  (bookings!903) with the hover-card backport (MR !912)   -> HERE (TestDokosWorkspaceCalendar)
+  + inline // @dokos in that file
 """
 
 import ast
@@ -105,3 +111,16 @@ class TestDokosPatchesList(FrappeTestCase):
 			if not os.path.exists(os.path.join(os.path.dirname(app_path), *module.split(".")) + ".py")
 		]
 		self.assertEqual(missing, [])
+
+
+class TestDokosWorkspaceCalendar(FrappeTestCase):
+	"""@dokos: the v5 workspace calendar keeps its own event colors (bookings!903 is develop-only)."""
+
+	def test_events_keep_the_fork_colors(self):
+		path = os.path.join(
+			frappe.get_app_path("bookings"), "public", "js", "calendar_pages", "workspace_calendar.js"
+		)
+		with open(path, encoding="utf-8") as f:
+			source = f.read()
+		self.assertFalse("Calendar.prototype.prepare_colors" in source, "develop-only bookings!903 colors")
+		self.assertTrue('event.backgroundColor = "var(--card-bg)";' in source, "v5 tentative style dropped")
