@@ -132,7 +132,7 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			document.approve()
 
-	def test_a_rejected_document_does_not_hide_a_pending_one(self):
+	def test_a_new_upload_replaces_an_older_rejected_one(self):
 		template = make_template()
 		old = make_document(template, document_date=add_days(nowdate(), -5))
 		old.reject("Wrong document")
@@ -141,6 +141,20 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 		last = template.get_last_document_for(user=None, customer=frappe._dict(name="_Test Customer"))
 
 		self.assertEqual(last.name, new.name)
+		self.assertEqual(get_portal_document_status(last), "Pending Validation")
+
+	def test_a_newer_rejected_document_hides_an_older_approved_one(self):
+		template = make_template()
+		old = make_document(template, document_date=add_days(nowdate(), -5))
+		old.approve()
+		new = make_document(template)
+		new.reject("The scan is unreadable")
+
+		last = template.get_last_document_for(user=None, customer=frappe._dict(name="_Test Customer"))
+
+		self.assertEqual(last.name, new.name)
+		self.assertEqual(last.rejection_reason, "The scan is unreadable")
+		self.assertEqual(get_portal_document_status(last), "Rejected")
 
 	def test_when_only_rejected_documents_exist_the_last_one_is_returned(self):
 		template = make_template()
