@@ -50,9 +50,10 @@ class BookingDocumentTemplate(Document):
 		return any(_rule_matches(rule, user, customer) for rule in self.conditions)
 
 	def get_last_document_for(self, user, customer=None):
-		"""Return the most recent submitted upload of `user` (or `customer`) for this template.
+		"""Return the submitted upload of `user` (or `customer`) to show for this template.
 
-		A rejected upload is returned too, so the portal shows the reason and asks for a new one.
+		A document without an expiration date comes first, then the one that expires last.
+		The newest upload breaks ties. Rejected uploads are kept, so the portal shows the reason.
 		"""
 		filters = {"booking_document_template": self.name, "docstatus": 1}
 
@@ -62,12 +63,18 @@ class BookingDocumentTemplate(Document):
 		elif user:
 			filters["owner"] = user
 
-		if names := frappe.get_all(
-			"Booking Document", filters=filters, pluck="name", order_by="creation desc", limit=1
-		):
-			return frappe.get_doc("Booking Document", names[0])
+		documents = frappe.get_all(
+			"Booking Document",
+			filters=filters,
+			fields=["name", "expiration_date"],
+			order_by="expiration_date desc, creation desc",
+		)
+		if not documents:
+			return {}
 
-		return {}
+		# The database sorts empty dates last; they must come first.
+		without_expiration_date = [d for d in documents if not d.expiration_date]
+		return frappe.get_doc("Booking Document", (without_expiration_date or documents)[0].name)
 
 
 def _rule_matches(rule, user, customer) -> bool:
