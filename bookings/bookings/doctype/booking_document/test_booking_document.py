@@ -134,9 +134,11 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 
 	def test_a_new_upload_replaces_an_older_rejected_one(self):
 		template = make_template()
-		old = make_document(template, document_date=add_days(nowdate(), -5))
+		# Same expiration date: the newest upload wins.
+		expiration_date = add_days(nowdate(), 30)
+		old = make_document(template, document_date=add_days(nowdate(), -5), expiration_date=expiration_date)
 		old.reject("Wrong document")
-		new = make_document(template)
+		new = make_document(template, expiration_date=expiration_date)
 
 		last = template.get_last_document_for(user=None, customer=frappe._dict(name="_Test Customer"))
 
@@ -145,9 +147,11 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 
 	def test_a_newer_rejected_document_hides_an_older_approved_one(self):
 		template = make_template()
-		old = make_document(template, document_date=add_days(nowdate(), -5))
+		# Same expiration date: the newest upload wins.
+		expiration_date = add_days(nowdate(), 30)
+		old = make_document(template, document_date=add_days(nowdate(), -5), expiration_date=expiration_date)
 		old.approve()
-		new = make_document(template)
+		new = make_document(template, expiration_date=expiration_date)
 		new.reject("The scan is unreadable")
 
 		last = template.get_last_document_for(user=None, customer=frappe._dict(name="_Test Customer"))
@@ -155,6 +159,16 @@ class IntegrationTestBookingDocumentValidation(BookingsTestSuite):
 		self.assertEqual(last.name, new.name)
 		self.assertEqual(last.rejection_reason, "The scan is unreadable")
 		self.assertEqual(get_portal_document_status(last), "Rejected")
+
+	def test_the_expiration_date_wins_over_a_newer_upload(self):
+		template = make_template()
+		old = make_document(template, document_date=add_days(nowdate(), -5))
+		old.approve()
+		make_document(template, expiration_date=add_days(nowdate(), 30))
+
+		last = template.get_last_document_for(user=None, customer=frappe._dict(name="_Test Customer"))
+
+		self.assertEqual(last.name, old.name)
 
 	def test_when_only_rejected_documents_exist_the_last_one_is_returned(self):
 		template = make_template()
