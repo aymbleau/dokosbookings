@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.model.docstatus import DocStatus
-from frappe.utils import add_days, add_to_date, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
 
 from bookings.bookings.doctype.event_registration.event.event import (
 	PaidRegistrationFormNotSupported,
