@@ -26,6 +26,28 @@ def on_transaction_submit(doc: "Quotation | SalesOrder | SalesInvoice", *args, *
 			er.submit()
 
 
+def add_event_field_to_registration_form(web_form, *args, **kwargs):
+	"""Web forms only save the fields they list, so a registration form without
+	an `event` field silently drops the event it is opened for."""
+	if web_form.doc_type != "Event Registration":
+		return
+	if any(df.fieldname == "event" for df in web_form.web_form_fields):
+		return
+
+	web_form.append(
+		"web_form_fields",
+		{
+			"fieldname": "event",
+			"fieldtype": "Link",
+			"options": "Event",
+			"label": "Event",
+			# Not `reqd`: Web Form refuses hidden mandatory rows, and the DocType already requires `event`
+			"hidden": 1,
+			"read_only": 1,
+		},
+	)
+
+
 def on_cart_item_update(quotation, quotation_items, request_args):
 	er_name = request_args.get("event_registration")
 	if not er_name:

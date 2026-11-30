@@ -702,3 +702,36 @@ class TestEventRegistration(BookingsTestSuite):
 
 		reg.on_webform_save(_WebForm(60))
 		self.assertEqual(reg.payment_status, "Unpaid")
+
+	def test_portal_registration_through_bespoke_web_form(self):
+		from bookings.ui.api_handlers import event_registration as portal
+
+		web_form = frappe.get_doc(
+			{
+				"doctype": "Web Form",
+				"title": f"Bespoke Registration {frappe.generate_hash(length=6)}",
+				"doc_type": "Event Registration",
+				"module": "Bookings",
+				"published": 1,
+				"web_form_fields": [
+					{"fieldname": "first_name", "fieldtype": "Data", "label": "First Name", "reqd": 1},
+					{"fieldname": "last_name", "fieldtype": "Data", "label": "Last Name", "reqd": 1},
+					{"fieldname": "column_break_1", "fieldtype": "Column Break"},
+					{"fieldname": "email", "fieldtype": "Data", "label": "Email Address", "reqd": 1},
+				],
+			}
+		).insert(ignore_permissions=True)
+		event = self._create_test_event(registration_form=web_form.name)
+
+		form = portal.get_event_registration_form(event.name)
+		self.assertNotIn("Column Break", [df["fieldtype"] for df in form["form"]["fields"]])
+
+		portal.register_to_event(
+			event=event.name, first_name="John", last_name="Doe", email="john.doe@test.example"
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Event Registration", {"event": event.name, "email": "john.doe@test.example", "docstatus": 1}
+			)
+		)
+		web_form.reload().save(ignore_permissions=True)
