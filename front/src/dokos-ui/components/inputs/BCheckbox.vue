@@ -16,7 +16,8 @@ const id = "input-" + Math.random().toString(36).slice(2, 10);
       :id="id"
       v-model="vModel"
       v-bind="$attrs"
-      :readonly="readonly"
+      :required="required"
+      :disabled="readonly"
     />
     <label :for="id" class="font-semibold text-sm" :class="!label && 'sr-only'">
       <span v-if="label">{{ label }}</span>
