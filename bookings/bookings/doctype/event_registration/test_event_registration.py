@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.model.docstatus import DocStatus
 from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 from bookings.bookings.doctype.event_registration.event.event import (
@@ -20,6 +21,7 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 )
 from bookings.bookings.utils.pricing import RegistrationPrice, get_item_price_details
 from bookings.tests.utils import BookingsTestSuite
+from bookings.ui.api_handlers.event_registration import register_to_event as register_on_portal
 
 TEST_COMPANY = "Mappemonde"
 TEST_PRICE_LIST = "Test Event Price List"
@@ -654,6 +656,22 @@ class TestEventRegistration(BookingsTestSuite):
 		event = self._create_test_event(published=0)
 		reg = self._make_registration(event)
 		self.assertTrue(reg.name)
+
+	def test_guest_registers_on_portal_through_registration_form(self):
+		frappe.db.set_value("Web Form", "event-registration-form", "published", 1)
+		event = self._create_test_event(registration_form="event-registration-form")
+		email = f"jane-{frappe.generate_hash(length=6)}@test.example"
+
+		frappe.set_user("Guest")
+		try:
+			register_on_portal(event=event.name, first_name="Jane", last_name="Doe", email=email)
+		finally:
+			frappe.set_user("Administrator")
+
+		self.assertEqual(
+			frappe.db.get_value("Event Registration", {"event": event.name, "email": email}, "docstatus"),
+			DocStatus.submitted(),
+		)
 
 	def test_website_values_for_server_fields_are_ignored(self):
 		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
