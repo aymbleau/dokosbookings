@@ -7,6 +7,7 @@ from frappe import _
 from frappe.core.doctype.docfield.docfield import DocField
 from frappe.desk.doctype.event.event import Event
 from frappe.model import data_fieldtypes
+from frappe.model.docstatus import DocStatus
 from frappe.query_builder import Order
 from frappe.query_builder.functions import Coalesce
 from frappe.utils import is_desk
@@ -78,8 +79,8 @@ def register_to_event(**data):
 	if info.registration_item_code:
 		# Only submit registration on transaction submit
 		update_cart(info.registration_item_code, qty=1, event_registration=doc.get("name"))
-	else:
-		# Directly submit registration
+	elif doc.get("docstatus") == DocStatus.draft():
+		# A web form submits the registration itself, through Event Registration.on_webform_save
 		doc.submit()
 
 
@@ -212,6 +213,9 @@ def _get_info(event_id: str) -> _Info:
 	if web_form_name := event.get("registration_form"):
 		web_form: "WebForm" = frappe.get_cached_doc("Web Form", web_form_name)  # type: ignore
 		for df in web_form.web_form_fields:
+			# The portal form renders any other layout or display row as an empty input
+			if df.fieldtype not in (*data_fieldtypes, "Section Break"):
+				continue
 			fields.append(_get_field_from_df(df))
 
 		if web_form.get("accept_payment"):

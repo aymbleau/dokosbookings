@@ -6,6 +6,7 @@ import shutil
 from unittest.mock import patch
 
 import frappe
+from frappe.model.docstatus import DocStatus
 from frappe.utils import add_days, add_to_date, get_site_path, now_datetime, nowdate
 
 from bookings.bookings.doctype.event_registration.event.event import (
@@ -22,6 +23,7 @@ from bookings.bookings.doctype.event_registration.event_registration import (
 )
 from bookings.bookings.utils.pricing import RegistrationPrice, get_item_price_details
 from bookings.tests.utils import BookingsTestSuite
+from bookings.ui.api_handlers.event_registration import register_to_event as register_on_portal
 
 TEST_COMPANY = "Mappemonde"
 TEST_PRICE_LIST = "Test Event Price List"
@@ -677,6 +679,22 @@ class TestEventRegistration(BookingsTestSuite):
 		reg = self._make_registration(event)
 		self.assertTrue(reg.name)
 
+	def test_guest_registers_on_portal_through_registration_form(self):
+		frappe.db.set_value("Web Form", "event-registration-form", "published", 1)
+		event = self._create_test_event(registration_form="event-registration-form")
+		email = f"jane-{frappe.generate_hash(length=6)}@test.example"
+
+		frappe.set_user("Guest")
+		try:
+			register_on_portal(event=event.name, first_name="Jane", last_name="Doe", email=email)
+		finally:
+			frappe.set_user("Administrator")
+
+		self.assertEqual(
+			frappe.db.get_value("Event Registration", {"event": event.name, "email": email}, "docstatus"),
+			DocStatus.submitted(),
+		)
+
 	def test_website_values_for_server_fields_are_ignored(self):
 		event = self._create_test_event(registration_form="event-registration-form", registration_amount=30)
 		customer = frappe.db.get_value("Customer", {}, "name")
@@ -706,3 +724,36 @@ class TestEventRegistration(BookingsTestSuite):
 
 		reg.on_webform_save(_WebForm(60))
 		self.assertEqual(reg.payment_status, "Unpaid")
+
+	def test_portal_registration_through_bespoke_web_form(self):
+		from bookings.ui.api_handlers import event_registration as portal
+
+		web_form = frappe.get_doc(
+			{
+				"doctype": "Web Form",
+				"title": f"Bespoke Registration {frappe.generate_hash(length=6)}",
+				"doc_type": "Event Registration",
+				"module": "Bookings",
+				"published": 1,
+				"web_form_fields": [
+					{"fieldname": "first_name", "fieldtype": "Data", "label": "First Name", "reqd": 1},
+					{"fieldname": "last_name", "fieldtype": "Data", "label": "Last Name", "reqd": 1},
+					{"fieldname": "column_break_1", "fieldtype": "Column Break"},
+					{"fieldname": "email", "fieldtype": "Data", "label": "Email Address", "reqd": 1},
+				],
+			}
+		).insert(ignore_permissions=True)
+		event = self._create_test_event(registration_form=web_form.name)
+
+		form = portal.get_event_registration_form(event.name)
+		self.assertNotIn("Column Break", [df["fieldtype"] for df in form["form"]["fields"]])
+
+		portal.register_to_event(
+			event=event.name, first_name="John", last_name="Doe", email="john.doe@test.example"
+		)
+		self.assertTrue(
+			frappe.db.exists(
+				"Event Registration", {"event": event.name, "email": "john.doe@test.example", "docstatus": 1}
+			)
+		)
+		web_form.reload().save(ignore_permissions=True)
