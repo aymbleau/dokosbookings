@@ -181,6 +181,9 @@ doc_events = {
 	"User": {
 		"validate": "bookings.controllers.raven.on_user_validate",
 	},
+	"Web Form": {
+		"before_validate": "bookings.controllers.event_registration.add_event_field_to_registration_form",
+	},
 	"Raven User": {
 		"after_insert": "bookings.controllers.raven.on_raven_user_update",
 		"on_update": "bookings.controllers.raven.on_raven_user_update",
