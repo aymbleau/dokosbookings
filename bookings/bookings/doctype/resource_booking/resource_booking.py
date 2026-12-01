@@ -15,6 +15,12 @@ from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.setup.utils import get_exchange_rate
 from frappe import _
 from frappe.desk.calendar import process_recurring_events
+from frappe.desk.recurrence import (
+	add_excluded_occurrence,
+	find_occurrence_id,
+	parse_excluded_occurrences,
+	to_instance_id,
+)
 from frappe.integrations.doctype.google_calendar.google_calendar_sync import (
 	GoogleCalendarSyncController,
 )
@@ -180,6 +186,7 @@ class ResourceBooking(Document):
 		deduct_booking_credits: DF.Check
 		ends_on: DF.Datetime
 		event: DF.Link | None
+		excluded_occurrences: DF.SmallText | None
 		google_calendar: DF.Link | None
 		google_calendar_event_id: DF.SmallText | None
 		google_calendar_id: DF.Data | None
@@ -289,10 +296,17 @@ class ResourceBooking(Document):
 			# Example: A recurring event that starts at 23:00 on the day before the current booking.
 
 			time_window = (self_start.date(), self.ends_on)
-			recurring = list(process_recurring_events(rep, *time_window, "starts_on", "ends_on", "rrule"))
+			recurring = list(
+				process_recurring_events(
+					rep, *time_window, "starts_on", "ends_on", "rrule", "excluded_occurrences"
+				)
+			)
 
-			# If the recurring event does not have any instances in the time window, at least keep the original event.
-			if not recurring:
+			# If the recurring event does not have any instances in the time window, at least keep the original event,
+			# unless that first occurrence was itself excluded (e.g. deleted in Google Calendar).
+			if not recurring and to_instance_id(rep.get("starts_on")) not in parse_excluded_occurrences(
+				rep.get("excluded_occurrences")
+			):
 				recurring = [rep]
 
 			def filt(other: dict):
@@ -358,7 +372,9 @@ class ResourceBooking(Document):
 			excluded_statuses.append("Not confirmed")
 
 		query = (
-			frappe.qb.select(IB.name, IB.repeat_this_event, IB.rrule, IB.starts_on, IB.ends_on)
+			frappe.qb.select(
+				IB.name, IB.repeat_this_event, IB.rrule, IB.excluded_occurrences, IB.starts_on, IB.ends_on
+			)
 			.from_(IB)
 			.where(
 				Criterion.all(
@@ -1622,6 +1638,7 @@ def _get_events(
 			"name",
 			"repeat_this_event",
 			"rrule",
+			"excluded_occurrences",
 			"user",
 			"status",
 			*(fields or []),
@@ -1670,7 +1687,11 @@ def _get_events(
 
 	for event in events:
 		if event.get("repeat_this_event") == 1:
-			result.extend(process_recurring_events(event, start, end, "starts_on", "ends_on", "rrule"))
+			result.extend(
+				process_recurring_events(
+					event, start, end, "starts_on", "ends_on", "rrule", "excluded_occurrences"
+				)
+			)
 		else:
 			result.append(event)
 
@@ -2235,6 +2256,47 @@ class ResourceBookingGCalSync(GoogleCalendarSyncController):
 				doc.set_status("Cancelled")
 		else:
 			doc.set_status("Cancelled")
+
+	def cancel_occurrence(self, account, event):
+		self._exclude_occurrence_from_series(event)
+
+	def _after_pull_insert(self, doc, google_event):
+		# An edited occurrence is stored as its own booking, so the series must stop
+		# generating the slot it replaces, or the resource shows up booked twice.
+		if google_event.get("recurringEventId"):
+			self._exclude_occurrence_from_series(google_event)
+
+	def _after_pull_update(self, doc, google_event):
+		# Also repairs edited occurrences stored before their series excluded them.
+		self._after_pull_insert(doc, google_event)
+
+	def _exclude_occurrence_from_series(self, event):
+		series = self.get_frappe_doc({"id": event.get("recurringEventId")})
+		if not series or not series.rrule:
+			return
+
+		occurrence_start = self.parse_gcal_original_start(event)
+		if not occurrence_start:
+			frappe.log_error(
+				title=_("Google Calendar - Occurrence {0} has no usable original start").format(
+					event.get("id")
+				)
+			)
+			return
+
+		instance_id = find_occurrence_id(
+			{"starts_on": series.starts_on, "ends_on": series.ends_on, "rrule": series.rrule},
+			occurrence_start,
+			"starts_on",
+			"ends_on",
+			"rrule",
+		)
+		if not instance_id:
+			return
+
+		excluded = add_excluded_occurrence(series.excluded_occurrences, instance_id)
+		if excluded != (series.excluded_occurrences or ""):
+			series.db_set("excluded_occurrences", excluded, update_modified=False)
 
 
 _gcal_sync = ResourceBookingGCalSync()
