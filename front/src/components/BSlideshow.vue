@@ -88,7 +88,7 @@ function onPointerUp() {
     @pointercancel="onPointerUp"
   >
     <div
-      class="flex h-full touch-pan-y"
+      class="flex h-full max-h-[inherit] touch-pan-y"
       :class="dragging ? '' : 'transition-transform duration-300 ease-out'"
       :style="{ transform: `translateX(calc(-${current * 100}% + ${dragOffset}px))` }"
     >
@@ -97,7 +97,7 @@ function onPointerUp() {
         :key="i"
         :src="slide.image"
         :alt="slide.heading || ''"
-        class="w-full shrink-0 object-cover select-none"
+        class="w-full max-h-[inherit] shrink-0 object-cover select-none"
         draggable="false"
       />
     </div>
