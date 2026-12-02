@@ -685,6 +685,8 @@ def get_list_context(context=None):
 			"title": _("Bookings"),
 			"get_list": get_bookings_list,
 			"row_template": "templates/includes/resource_booking/resource_booking_row.html",
+			# @frappe-cloud: without it Dodock's list page has no template and /bookings answers 500
+			"list_template": "templates/includes/list/list.html",
 			"can_cancel": allow_event_cancellation,
 			"cancellation_delay": cancellation_delay,
 			"header_action": frappe.render_template(
